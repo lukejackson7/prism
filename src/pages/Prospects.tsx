@@ -1,0 +1,122 @@
+import {useState,useEffect} from 'react';
+import {Alert,Box,Button,Checkbox,Dialog,DialogActions,DialogContent,DialogTitle,FormControlLabel,MenuItem,Paper,Stack,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,TableSortLabel,TextField,Typography} from '@mui/material';
+import {Sales} from './Commercial.js';
+
+type Row=Record<string,any>;
+export async function crmRequest(path:string,method='GET',payload?:unknown){
+  const multipart=payload instanceof FormData;
+  const res=await fetch('/api'+path,{method,headers:payload&&!multipart?{'Content-Type':'application/json'}:undefined,
+    body:multipart?payload:payload===undefined?undefined:JSON.stringify(payload)});
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.error||'Request failed');
+  return data;
+}
+const statuses=['Discovered','Screening','Qualified','Report ready','Contacted','Responded','Meeting scheduled','Proposal sent','Won','Lost','Disqualified','Do not contact'];
+const confidence=['Unassessed','Low','Medium','High'];
+const factorNames:Record<string,string>={deficiencies:'Confirmed actionable deficiencies',competitor_gap:'Measured competitor visibility gap',commercial_value:'Commercial value of acquisition',buying_relevance:'AI search relevance to buyers',qualification:'Business qualification'};
+const weights=[30,25,20,15,10];
+const columns:Record<string,string>={business_name:'Business',website:'Website',market_name:'Market',technical_score:'Technical',ai_visibility_score:'AI visibility',opportunity_score:'Opportunity',assessment_confidence:'Confidence',outreach_status:'Outreach'};
+const labels:Record<string,string>={business_name:'Business name',website:'Website',industry:'Industry',service_categories:'Confirmed service categories (one per line)',aliases:'Verified aliases (one per line)',location:'Geographic service area',contact_email:'Public email',contact_phone:'Public phone',contact_name:'Contact name',contact_role:'Contact role',contact_source_url:'Contact source URL',estimated_contract_value:'Estimated contract value ($)',last_contacted_date:'Last contacted',next_follow_up_date:'Next follow-up',notes:'Notes'};
+const listKeys=['aliases','service_categories'];
+const scores=['technical_score','ai_visibility_score','opportunity_score'];
+const blank={outreach_status:'Discovered',assessment_confidence:'Unassessed',market_id:''};
+function priority(a:Row,b:Row){
+  const rank=(p:Row)=>['Qualified','Report ready','Contacted','Responded','Meeting scheduled','Proposal sent'].includes(p.outreach_status)?2:['Won','Lost','Disqualified','Do not contact'].includes(p.outreach_status)?0:1;
+  return rank(b)-rank(a)||(b.opportunity_score??-1)-(a.opportunity_score??-1)||confidence.indexOf(b.assessment_confidence)-confidence.indexOf(a.assessment_confidence)||b.id-a.id;
+}
+export function Prospects({compact=false}:{compact?:boolean}={}){
+  const [rows,setRows]=useState<Row[]>([]),[markets,setMarkets]=useState<Row[]>([]);
+  const [selected,setSelected]=useState<number[]>([]),[filter,setFilter]=useState<Row>({}),[sort,setSort]=useState({key:'',asc:true});
+  const [form,setForm]=useState<Row|null>(null),[factors,setFactors]=useState<Row>({});
+  const [preview,setPreview]=useState<Row[]|null>(null),[merge,setMerge]=useState(false),[bulkMarket,setBulkMarket]=useState('');
+  const [message,setMessage]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const load=async()=>{const [p,m]=await Promise.all([crmRequest('/prospects'),crmRequest('/markets')]);setRows(p);setMarkets(m);};
+  const act=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');setMessage('');try{await fn();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
+  useEffect(()=>{void act(async()=>{
+    await load();
+    const id=Number(new URLSearchParams(location.search).get('prospectId'));
+    if(id) await open(id);
+  });},[]);
+  const open=async(id:number)=>{
+    const detail=await crmRequest('/prospects/'+id);
+    for(const key of listKeys) detail[key]=JSON.parse(detail[key]||'[]').join('\n');
+    setFactors(detail.assessment.factors);setForm(detail);
+  };
+  const save=async()=>{
+    if(!form)return;
+    const payload={...form};
+    for(const key of listKeys) payload[key]=(form[key]||'').split('\n');
+    if(form.id)payload.opportunity_factors=Object.fromEntries(Object.entries(factors).filter(([,v])=>v.value!==''&&v.value!=null||v.evidence?.trim()).map(([k,v])=>[k,{value:v.value===''||v.value==null?null:Number(v.value),evidence:v.evidence||''}]));
+    await crmRequest('/prospects'+(form.id?'/'+form.id:''),form.id?'PATCH':'POST',payload);
+    setForm(null);await load();setMessage('Prospect saved.');
+  };
+  const shown=rows.filter(p=>Object.entries(filter).every(([k,v])=>{
+    if(!v)return true;
+    if(scores.includes(k)) return p[k]!=null&&p[k]>=Number(v);
+    if(k==='search') return [p.business_name,p.website,p.contact_name,p.notes].some(x=>String(x??'').toLowerCase().includes(v.toLowerCase()));
+    if(k==='industry'||k==='location')return String(p[k]??'').toLowerCase().includes(v.toLowerCase());
+    return String(p[k]??'')===v;
+  })).sort((a,b)=>{
+    if(!sort.key)return priority(a,b);
+    const x=a[sort.key],y=b[sort.key];
+    if(x==null||y==null)return Number(x==null)-Number(y==null);
+    return (typeof x==='number'?x-y:String(x).localeCompare(String(y)))*(sort.asc?1:-1);
+  });
+  const selectedRows=shown.filter(p=>selected.includes(p.id));
+  const updateFilter=(k:string,v:string)=>{setFilter({...filter,[k]:v});setSelected([]);};
+  const audit=async(items:Row[])=>{
+    let n=0;
+    for(const p of items){try{await crmRequest('/audits','POST',{url:p.website,prospectId:p.id});n++;}
+      catch(e){throw new Error(n+' queued before '+p.website+' failed: '+String(e));}}
+    setMessage(n+' assessment(s) queued. View progress in Auditor.');
+  };
+  const feedback=error?<Alert severity="error">{error}</Alert>:message?<Alert severity="success">{message}</Alert>:null;
+  return <Stack spacing={2}>
+    <Stack direction="row" flexWrap="wrap" alignItems="center" gap={1}>
+      <Typography variant={compact?'h5':'h4'} sx={{mr:'auto'}}>{compact?'Prioritized prospect queue':'Prospects'}</Typography>
+      <Button onClick={()=>void act(load)} disabled={busy}>Refresh</Button>
+      <Button href="/api/prospects/export">Export CSV</Button>
+      <Button variant="outlined" component="label" disabled={busy}>Import CSV<input hidden type="file" accept=".csv,text/csv" onChange={e=>{
+        const file=e.target.files?.[0];e.target.value='';if(!file)return;
+        void act(async()=>{const data=new FormData();data.append('file',file);setPreview((await crmRequest('/prospects/import/preview','POST',data)).rows);setMerge(false);});
+      }}/></Button>
+      <Button variant="contained" disabled={busy} onClick={()=>{setError('');setFactors({});setForm({...blank});}}>Add prospect</Button>
+    </Stack>
+    {!form&&!preview&&feedback}
+    <Stack direction="row" gap={1} flexWrap="wrap">
+      {Object.entries({search:'Name or website',industry:'Industry',location:'Location'}).map(([k,l])=><TextField size="small" sx={{width:155}} key={k} label={l} value={filter[k]||''} onChange={e=>updateFilter(k,e.target.value)}/>)}
+      {Object.entries({market_id:markets.map(m=>[String(m.id),m.name]),outreach_status:statuses.map(s=>[s,s]),assessment_confidence:confidence.map(s=>[s,s])}).map(([k,opts])=><TextField select size="small" key={k} label={k==='market_id'?'Market':columns[k]} sx={{minWidth:145}} value={filter[k]||''} onChange={e=>updateFilter(k,e.target.value)}><MenuItem value="">All</MenuItem>{opts.map(([v,l])=><MenuItem key={v} value={v}>{l}</MenuItem>)}</TextField>)}
+      {scores.map(k=><TextField size="small" key={k} type="number" label={'Min. '+columns[k]} sx={{width:140}} inputProps={{min:0,max:100}} value={filter[k]??''} onChange={e=>updateFilter(k,e.target.value)}/>)}
+    </Stack>
+    {!!selectedRows.length&&<Stack direction="row" alignItems="center" gap={1}><Typography>{selectedRows.length} selected</Typography>
+      <TextField select label="Assign market" size="small" sx={{minWidth:150}} value={bulkMarket} onChange={e=>setBulkMarket(e.target.value)}><MenuItem value="">Unassigned</MenuItem>{markets.map(m=><MenuItem key={m.id} value={m.id}>{m.name}</MenuItem>)}</TextField>
+      <Button disabled={busy} onClick={()=>void act(async()=>{await crmRequest('/prospects/bulk-market','POST',{ids:selectedRows.map(p=>p.id),market_id:bulkMarket});await load();setSelected([]);})}>Apply assignment</Button>
+      <Button disabled={busy} onClick={()=>void act(()=>audit(selectedRows))}>Audit selected</Button></Stack>}
+    <TableContainer component={Paper}><Table size="small"><TableHead><TableRow><TableCell><Checkbox inputProps={{'aria-label':'Select visible prospects'}} checked={!!shown.length&&selectedRows.length===shown.length} onChange={e=>setSelected(e.target.checked?shown.map(p=>p.id):[])}/></TableCell>{Object.entries(columns).map(([k,l])=><TableCell key={k}><TableSortLabel active={sort.key===k} direction={sort.asc?'asc':'desc'} onClick={()=>setSort({key:k,asc:k!==sort.key||!sort.asc})}>{l}</TableSortLabel></TableCell>)}</TableRow></TableHead>
+      <TableBody>{shown.map(p=><TableRow key={p.id}><TableCell><Checkbox inputProps={{'aria-label':'Select '+p.business_name}} checked={selected.includes(p.id)} onChange={e=>setSelected(e.target.checked?[...selected,p.id]:selected.filter(i=>i!==p.id))}/></TableCell>
+      {Object.keys(columns).map(k=><TableCell key={k}>{k==='business_name'?<Button onClick={()=>void act(()=>open(p.id))}>{p.business_name}</Button>:p[k]??'—'}</TableCell>)}</TableRow>)}</TableBody></Table>
+      {!shown.length&&<Typography sx={{p:3}}>No matching prospects.</Typography>}</TableContainer>
+    <Dialog open={!!preview} maxWidth="md" fullWidth onClose={()=>!busy&&setPreview(null)}><DialogTitle>Review CSV import</DialogTitle><DialogContent>
+      {feedback}<Typography>{preview?.length} rows · {preview?.filter(p=>p.duplicate).length} duplicates</Typography>
+      <FormControlLabel control={<Checkbox checked={merge} onChange={e=>setMerge(e.target.checked)}/>} label="Merge duplicates by filling empty fields and combining verified lists"/>
+      <Table size="small"><TableHead><TableRow>{['Business','Website','Contact','Market','Action'].map(l=><TableCell key={l}>{l}</TableCell>)}</TableRow></TableHead><TableBody>{preview?.map((p,i)=><TableRow key={i}><TableCell>{p.business_name}</TableCell><TableCell>{p.website}</TableCell><TableCell>{p.contact_name}</TableCell><TableCell>{markets.find(m=>m.id===p.market_id)?.name||'—'}</TableCell><TableCell>{p.duplicate?merge?'Merge':'Skip':'Add'}</TableCell></TableRow>)}</TableBody></Table></DialogContent>
+      <DialogActions><Button onClick={()=>setPreview(null)} disabled={busy}>Cancel</Button><Button disabled={busy} onClick={()=>void act(async()=>{const result=await crmRequest('/prospects/import','POST',{rows:preview,merge});setPreview(null);await load();setMessage(result.imported+' added, '+result.merged+' merged, '+result.skipped+' skipped.');})}>Confirm import</Button></DialogActions></Dialog>
+    <Dialog open={!!form} fullWidth maxWidth="md" onClose={()=>!busy&&setForm(null)}><DialogTitle>{form?.id?form.business_name:'Add prospect'}</DialogTitle><DialogContent dividers>
+      {form&&<Stack spacing={2}>{feedback}
+      <Box sx={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:2}}>
+      {Object.entries(labels).map(([k,l])=><TextField size="small" key={k} label={l} required={k==='website'} helperText={k==='business_name'&&!form.id?'Optional. Defaults to the website domain.':undefined} type={k.endsWith('_date')?'date':k==='estimated_contract_value'?'number':'text'} multiline={listKeys.includes(k)||k==='notes'} InputLabelProps={k.endsWith('_date')?{shrink:true}:undefined} value={form[k]??''} onChange={e=>setForm({...form,[k]:e.target.value})}/>)}
+      {Object.entries({market_id:markets.map(m=>[m.id,m.name]),outreach_status:statuses.map(s=>[s,s]),assessment_confidence:confidence.map(s=>[s,s])}).map(([k,opts])=><TextField size="small" select key={k} label={k==='market_id'?'Market':columns[k]} value={form[k]??''} onChange={e=>setForm({...form,[k]:e.target.value})}>{k==='market_id'&&<MenuItem value="">Unassigned</MenuItem>}{opts.map(([v,l])=><MenuItem key={v} value={v}>{l}</MenuItem>)}</TextField>)}</Box>
+      {form.id&&<><Typography variant="h6">Sales opportunity assessment</Typography>
+      <Typography>{form.assessment.provisional?'Provisional · possible score '+form.assessment.possibleRange.join('–'):form.opportunity_score+'/100'} · {form.assessment.coverage}% of factor weight assessed</Typography>
+      {Object.entries(factorNames).map(([k,l],i)=><Stack direction="row" gap={1} key={k}><TextField size="small" label={l+' ('+weights[i]+'%)'} type="number" inputProps={{min:0,max:100}} sx={{width:300}} value={factors[k]?.value??''} onChange={e=>setFactors({...factors,[k]:{...factors[k],value:e.target.value}})}/><TextField fullWidth size="small" label="Evidence or operator confirmation" value={factors[k]?.evidence||''} onChange={e=>setFactors({...factors,[k]:{...factors[k],evidence:e.target.value}})}/></Stack>)}
+      <Typography variant="h6">Assessment history</Typography>
+      {form.audits.map((a:Row)=><Box key={a.id}><a href={'/api/audits/'+a.id} target="_blank" rel="noreferrer">{a.started_at} · {a.status} · {a.url}</a> · {a.score??'Unavailable'}</Box>)}
+      <Stack direction="row"><Button disabled={busy} onClick={()=>void act(()=>audit([form]))}>Audit saved website</Button><Button href={'/reports?prospectId='+form.id}>Review reports</Button></Stack>
+      <Sales prospectId={form.id}/></>}
+      </Stack>}</DialogContent><DialogActions>
+        {form?.id&&<Button color="warning" disabled={busy} onClick={()=>{if(window.confirm('Archive this prospect and retain its history?'))void act(async()=>{await crmRequest('/prospects/'+form.id+'/archive','POST');setForm(null);await load();});}}>Archive</Button>}
+        <Button disabled={busy} onClick={()=>setForm(null)}>Close</Button><Button variant="contained" disabled={busy||!form?.website?.trim()} onClick={()=>void act(save)}>Save prospect</Button>
+      </DialogActions></Dialog>
+  </Stack>;
+}
+export default Prospects;

@@ -1,0 +1,5 @@
+.sidebar{background:#0d1b35;color:#fff;position:fixed;inset:0 auto 0 0;width:238px;overflow:auto}
+.sidebar nav{display:grid}.sidebar a{padding:13px 25px;color:#bcc9de;text-decoration:none}.sidebar a.active,.sidebar a:hover{color:white;background:#213858}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.metric{padding:15px 18px}
+details{border-top:1px solid #e2e8ef;padding:12px 0}summary{cursor:pointer;font-weight:600}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+@media(max-width:800px){.sidebar{position:static;width:auto}.sidebar .brand{padding:12px}.sidebar nav{display:flex;overflow:auto}.sidebar a{padding:10px}.main{margin:0}}

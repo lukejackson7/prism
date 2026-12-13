@@ -1,0 +1,157 @@
+import { useEffect, useState, type ReactNode } from 'react';
+import { Alert, Box, Button, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+
+type Row = Record<string,any>;
+type Run = (fn:()=>Promise<void>)=>Promise<void>;
+async function api(path:string, method='GET', data?:unknown) {
+  const r=await fetch('/api'+path,{method,headers:data?{'Content-Type':'application/json'}:undefined,body:data?JSON.stringify(data):undefined});
+  const result=await r.json();
+  if(!r.ok) throw new Error(result.error?.message || result.error || r.statusText);
+  return result;
+}
+function useAction() {
+  const [error,setError]=useState(''),[busy,setBusy]=useState(false);
+  const run:Run=async fn=>{
+    setBusy(true);setError('');
+    try{await fn();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}
+  };
+  return {run,busy,error:error && <Alert severity="error">{error}</Alert>};
+}
+function useRows(path:string,version=0) {
+  const [resource,setResource]=useState<{path:string;rows:Row[];error:string}>({path:'',rows:[],error:''});
+  useEffect(()=>{
+    let active=true;
+    if(path) api(path).then(rows=>active && setResource({path,rows,error:''})).catch(e=>active && setResource({path,rows:[],error:e.message}));
+    return ()=>{active=false;};
+  },[path,version]);
+  return resource.path===path ? resource : {rows:[],error:''};
+}
+function Panel({title,children}:{title:string;children:ReactNode}) {
+  return <Paper sx={{p:2.5}}><Stack spacing={2}><Typography variant="h6">{title}</Typography>{children}</Stack></Paper>;
+}
+const query=new URLSearchParams(window.location.search);
+const today=()=>new Date().toLocaleDateString('en-CA');
+function Field({label,value,onChange,type='text',multi=false}:{label:string;value:unknown;onChange:(s:string)=>void;type?:string;multi?:boolean}){
+  return <TextField label={label} size="small" fullWidth type={type} multiline={multi} minRows={multi?3:undefined}
+    InputLabelProps={{shrink:true}} value={value??''} onChange={e=>onChange(e.target.value)}/>;
+}
+function Choice({label,value,onChange,options,empty='Choose…'}:{label:string;value:unknown;onChange:(s:string)=>void;options:[string|number,string][];empty?:string}) {
+  return <TextField select size="small" label={label} value={options.some(([id])=>String(id)===String(value))?value:''}
+    InputLabelProps={{shrink:true}} SelectProps={{displayEmpty:true}} onChange={e=>onChange(e.target.value)}>
+    <MenuItem value="">{empty}</MenuItem>{options.map(([id,name])=><MenuItem value={id} key={id}>{name}</MenuItem>)}</TextField>;
+}
+const problem=(s:string)=>s && <Alert severity="error">{s}</Alert>;
+const dollars=(s:string)=>s===''?null:Number(s);
+
+export function Reports() {
+  const params=new URLSearchParams(window.location.search);
+  const [pid,setPid]=useState(params.get('prospectId')||params.get('prospect')||'');
+  const [aid,setAid]=useState(params.get('auditId')||params.get('audit')||'');
+  const [rid,select]=useState(params.get('reportId')||'');
+  const [version,refresh]=useState(0);
+  const prospects=useRows('/prospects'),audits=useRows('/audits'),reports=useRows('/reports'+(pid?'?prospectId='+pid:''),version);
+  useEffect(()=>{
+    if(!pid && aid){const a=audits.rows.find(a=>String(a.id)===aid);if(a?.prospect_id)setPid(String(a.prospect_id));}
+  },[aid,audits.rows,pid]);
+  const {run,busy,error}=useAction();
+  return <Stack spacing={2}><Typography variant="h4">Reports</Typography>{error}{problem(prospects.error||audits.error||reports.error)}
+    <Panel title="Prepare an assessment">
+      <Choice label="Business" value={pid} options={prospects.rows.map(p=>[p.id,p.business_name])} onChange={s=>{setPid(s);setAid('');select('');}}/>
+      <Choice label="Source audit" value={aid} empty="Latest completed assessment" options={audits.rows.filter(a=>String(a.prospect_id)===pid && a.status==='complete').map(a=>[a.id,'#'+a.id+' · '+a.finished_at+' · '+a.url])} onChange={setAid}/>
+      <Box><Button variant="contained" disabled={!pid || busy} onClick={()=>run(async()=>{const r=await api('/reports','POST',{prospectId:Number(pid),auditId:aid?Number(aid):undefined});select(String(r.id));refresh(n=>n+1);})}>Create report draft</Button></Box>
+    </Panel>
+    {rid && <ReportEditor key={rid} id={rid} onSave={()=>refresh(n=>n+1)}/>}
+    <Panel title="Report history">{reports.rows.length ? <Table size="small"><TableHead><TableRow>{['Assessment','Business','Created','Status','Actions'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
+      <TableBody>{reports.rows.map(r=><TableRow key={r.id}><TableCell>{r.title}</TableCell><TableCell>{r.business_name}</TableCell><TableCell>{r.created_at}</TableCell><TableCell>{r.status}</TableCell>
+        <TableCell><Button onClick={()=>select(String(r.id))}>Review</Button>{r.status==='Approved' && <Button href={'/api/reports/'+r.id+'/pdf'}>PDF</Button>}</TableCell></TableRow>)}</TableBody></Table>:'No saved assessments.'}</Panel>
+  </Stack>;
+}
+function ReportEditor({id,onSave}:{id:string;onSave:()=>void}) {
+  const [record,setRecord]=useState<Row>(),[summary,setSummary]=useState(''),[plan,setPlan]=useState('');
+  const {run,busy,error}=useAction();
+  const load=async()=>{const r=await api('/reports/'+id);setRecord(r);setSummary(r.snapshot.summary);setPlan(r.snapshot.plan);};
+  useEffect(()=>{void run(load);},[id]);
+  const save=(approve:boolean)=>run(async()=>{await api('/reports/'+id,'PUT',{summary,plan,revision:record?.revision,approve});await load();onSave();});
+  return <Panel title={'Review assessment #'+id}>{error}{record && <>
+    {record.audit_id && <a href={'/auditor?auditId='+record.audit_id}>Open source audit #{record.audit_id}</a>}
+    <iframe title="Client-facing report preview" sandbox="" src={'/api/reports/'+id+'/preview?v='+record.revision} style={{border:'1px solid #cbd5e1',width:'100%',height:440}}/>
+    {record.status==='Draft' ? <><Field multi label="Executive summary" value={summary} onChange={setSummary}/><Field multi label="Implementation plan" value={plan} onChange={setPlan}/>
+      <Stack direction="row" spacing={1}><Button disabled={busy} onClick={()=>save(false)}>Save and preview</Button>
+      <Button variant="contained" disabled={busy || summary!==record.snapshot.summary || plan!==record.snapshot.plan} onClick={()=>save(true)}>Approve reviewed version</Button></Stack></>
+      :<Button href={'/api/reports/'+id+'/pdf'} variant="outlined">Download approved PDF</Button>}</>}</Panel>;
+}
+
+export function Sales({prospectId}:{prospectId:number}) {return <SalesForm key={prospectId} id={prospectId}/>;}
+function SalesForm({id}:{id:number}) {
+  const [s,set]=useState<Row>(),[event,setEvent]=useState(''),[copied,setCopied]=useState(false);
+  const {run,busy,error}=useAction(),reports=useRows('/reports?prospectId='+id);
+  const url='/prospects/'+id+'/sales';
+  useEffect(()=>{void run(async()=>set(await api(url)));},[url]);
+  const change=(k:string,v:unknown)=>{set(p=>({...p,[k]:v}));setCopied(false);};
+  const save=(opt_out=false)=>run(async()=>{set(await api(url,'PUT',{...s,event,opt_out}));setEvent('');});
+  return <Panel title="Sales workspace">{error}{problem(reports.error)}{s && <>
+    <a href={'/reports?prospectId='+id}>Prepare or review assessment</a>
+    {reports.rows.filter(r=>r.status==='Approved').map(r=><a key={r.id} href={'/api/reports/'+r.id+'/pdf'}>Download assessment #{r.id} · {r.created_at}</a>)}
+    {s.blocked || !s.eligible ? <Alert severity="info">{s.blocked?'Do not contact. Outreach is suppressed.':'Qualify this prospect to prepare outreach.'}</Alert>:
+    <>{s.points.slice(0,5).map((p:Row,i:number)=><Typography key={i}>{p.label} · {p.detail} <a href={p.urls[0]} target="_blank" rel="noreferrer">Evidence</a></Typography>)}
+      <Field multi label="Personalized email draft" value={s.draft} onChange={v=>change('draft',v)}/>
+      <Button disabled={busy || !s.draft} onClick={()=>run(async()=>{await navigator.clipboard.writeText(s.draft);setCopied(true);})}>{copied?'Copied':'Copy email'}</Button>
+      <Stack direction="row" spacing={1}><Field label="Proposed implementation fee ($)" type="number" value={s.implementation_fee} onChange={v=>change('implementation_fee',dollars(v))}/>
+        <Field label="Proposed monthly fee ($)" type="number" value={s.monthly_fee} onChange={v=>change('monthly_fee',dollars(v))}/></Stack>
+      <Field label="Next follow-up" type="date" value={s.follow_up} onChange={v=>change('follow_up',v||null)}/>
+      {s.follow_up && s.follow_up<=today() && <Alert severity="warning">Follow-up due {s.follow_up}</Alert>}
+      <Field label="Log outreach activity" value={event} onChange={setEvent}/>
+      <Button disabled={busy} variant="contained" onClick={()=>save()}>Save outreach details</Button></>}
+    {!s.blocked && <Button color="warning" disabled={busy} onClick={()=>{if(window.confirm('Record an opt-out and suppress future outreach?'))void save(true);}}>Record opt-out</Button>}
+    {s.stage==='Won' && <a href={'/clients?prospectId='+id}>Open client engagement</a>}
+    {s.history.map((h:Row)=><Typography key={h.id} variant="body2">{h.recorded_at} · {h.detail}</Typography>)}</>}</Panel>;
+}
+
+export function Clients(){
+  const [version,refresh]=useState(0),[selected,select]=useState(query.get('prospectId')||new URLSearchParams(window.location.search).get('prospectId')||'');
+  const clients=useRows('/clients',version),prospects=useRows('/prospects');
+  const c=clients.rows.find(c=>String(c.prospect_id)===selected);
+  const won=prospects.rows.filter(p=>p.outreach_status==='Won' && !clients.rows.some(c=>c.prospect_id===p.id));
+  return <Stack spacing={2}><Typography variant="h4">Clients</Typography>{problem(clients.error||prospects.error)}
+    <Panel title="Engagements"><Choice label="Client or won prospect" value={selected} options={[...clients.rows.map(c=>[c.prospect_id,c.business_name+' · '+c.status] as [number,string]),...won.map(p=>[p.id,p.business_name+' · Awaiting conversion'] as [number,string])]} onChange={select}/>
+    {clients.rows.length>0 && <Table size="small"><TableHead><TableRow>{['Business','Status','Monthly fee','Next report'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
+      <TableBody>{clients.rows.map(c=><TableRow key={c.id}><TableCell><Button onClick={()=>select(String(c.prospect_id))}>{c.business_name}</Button></TableCell><TableCell>{c.status}</TableCell><TableCell>{c.monthly_fee??'—'}</TableCell><TableCell>{c.next_reporting_date||'—'}</TableCell></TableRow>)}</TableBody></Table>}</Panel>
+    {selected && (c || won.some(p=>String(p.id)===selected)) && <ClientForm key={selected+'-'+(c?.id||0)} pid={selected} client={c} saved={()=>refresh(n=>n+1)}/>}
+  </Stack>;
+}
+function ClientForm({pid,client,saved}:{pid:string;client?:Row;saved:()=>void}){
+  const [b,set]=useState<Row>(client||{services:'',implementation_fee:null,monthly_fee:null,start_date:today(),status:'Active',baseline_report_id:null,next_reporting_date:null,notes:''});
+  const {run,busy,error}=useAction(),reports=useRows('/reports?prospectId='+pid);
+  const change=(k:string,v:unknown)=>set(p=>({...p,[k]:v}));
+  return <><Panel title={client?'Engagement details':'Convert won prospect'}>{error}{problem(reports.error)}
+    {client && <Typography>{client.business_name} · {client.website} · {client.location}</Typography>}
+    <Field label="Agreed services" value={b.services} onChange={v=>change('services',v)}/>
+    <Stack direction="row" spacing={1}>{(['implementation_fee','monthly_fee'] as const).map((k,i)=><Field key={k} type="number" label={i?'Monthly fee ($)':'Implementation fee ($)'} value={b[k]} onChange={v=>change(k,dollars(v))}/>)}</Stack>
+    <Stack direction="row" spacing={1}>{(['start_date','next_reporting_date'] as const).map((k,i)=><Field key={k} type="date" label={i?'Next report':'Start date'} value={b[k]} onChange={v=>change(k,v||null)}/>)}</Stack>
+    <Choice label="Engagement status" value={b.status} options={['Active','Paused','Ended'].map(s=>[s,s])} onChange={v=>change('status',v)}/>
+    <Choice label="Baseline assessment" value={b.baseline_report_id} options={reports.rows.filter(r=>r.status==='Approved').map(r=>[r.id,'#'+r.id+' · '+r.created_at])} onChange={v=>change('baseline_report_id',v?Number(v):null)}/>
+    <Field multi label="Private engagement notes" value={b.notes} onChange={v=>change('notes',v)}/>
+    <Button disabled={busy || !b.services} variant="contained" onClick={()=>run(async()=>{await api(client?'/clients/'+client.id:'/clients',client?'PUT':'POST',{...b,prospectId:Number(pid)});saved();})}>{client?'Save engagement':'Convert to client'}</Button>
+    <a href={'/reports?prospectId='+pid}>Prepare client report</a></Panel>
+    {client && <ClientActivity key={client.id+'-'+client.baseline_report_id} client={client} reports={reports.rows}/>}</>;
+}
+function ClientActivity({client,reports}:{client:Row;reports:Row[]}){
+  const [kind,setKind]=useState('Task'),[detail,setDetail]=useState(''),[date,setDate]=useState(today),[amount,setAmount]=useState(''),[link,setLink]=useState('');
+  const [version,refresh]=useState(0),[comparison,setComparison]=useState<Row>(),[rid,setRid]=useState('');
+  const path='/clients/'+client.id,activity=useRows(path+'/activity',version),{run,busy,error}=useAction();
+  return <Panel title="Client work and payments">{error}{problem(activity.error)}
+    <Choice label="Activity type" value={kind} options={['Task','Deliverable','Payment'].map(s=>[s,s])} onChange={setKind}/>
+    <Field label={kind==='Deliverable'?'Completed work (included in assessments)':'Description'} value={detail} onChange={setDetail}/>
+    <Field label="Activity date" type="date" value={date} onChange={setDate}/>
+    {kind==='Payment' && <><Field label="Amount received ($)" type="number" value={amount} onChange={setAmount}/><Field label="External payment link" value={link} onChange={setLink}/></>}
+    <Button disabled={busy || !detail || !date || !kind} onClick={()=>run(async()=>{await api(path+'/activity','POST',{kind,detail,date,amount:dollars(amount),payment_url:link});setDetail('');setLink('');setAmount('');refresh(n=>n+1);})}>Record activity</Button>
+    {activity.rows.map(a=><Box key={a.id}>{a.date} · {a.kind} · {a.detail} {a.amount!=null && ' · $'+a.amount} {a.payment_url && <a href={a.payment_url} rel="noreferrer" target="_blank">Payment link</a>}
+      {a.completed_at && ' · Completed '+a.completed_at}{a.kind==='Task' && !a.completed_at && <Button disabled={busy} onClick={()=>run(async()=>{await api(path+'/activity/'+a.id+'/complete','POST');refresh(n=>n+1);})}>Mark complete</Button>}</Box>)}
+    {client.baseline_report_id && <><Choice label={'Compare to baseline #'+client.baseline_report_id} value={rid}
+      options={reports.filter(r=>r.id>client.baseline_report_id && r.status==='Approved').map(r=>[r.id,'#'+r.id+' · '+r.created_at])}
+      onChange={s=>{setRid(s);setComparison(undefined);}}/>
+      <Button disabled={busy || !rid} onClick={()=>run(async()=>setComparison(await api(path+'/comparison?reportId='+rid)))}>Compare assessments</Button></>}
+    {comparison && <><Typography>Technical readiness · {comparison.baselineTechnical??'Unavailable'} ({comparison.baselinePages} pages) → {comparison.currentTechnical??'Unavailable'} ({comparison.currentPages} pages)</Typography>
+      {comparison.comparisons.length===0?'No fresh observations with matching queries and provider configurations.':comparison.comparisons.map((c:Row,i:number)=><Typography key={i}>{c.provider} / {c.model} · {c.prompt} · {['mentions','recommendations','citations'].map(k=>k+' '+c.before[k]+'/'+c.before.total+' → '+c.after[k]+'/'+c.after.total).join(' · ')}</Typography>)}</>}
+  </Panel>;
+}

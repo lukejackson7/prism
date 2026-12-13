@@ -1,34 +1,147 @@
-import dns from 'node:dns/promises';
-import net from 'node:net';
-import { URL } from 'node:url';
 import * as cheerio from 'cheerio';
-import { chromium } from 'playwright';
+import robotsParser from 'robots-parser';
+import { renderShell } from './crawlBrowser.js';
+import { inspectPage, pageChecks, finding, type Page, type Finding } from './crawlEvidence.js';
+import { normalizeWebsite, pinnedRequest, scopedUrl, agentName, type Transport } from './crawlNetwork.js';
+export { normalizeWebsite };
 
-type Finding = { key: string; label: string; status: 'confirmed'|'observation'|'pass'; severity: 'high'|'medium'|'low'|'info'; detail: string; urls: string[]; recommendation?: string };
-const privateIp = (ip: string) => { if (net.isIPv4(ip)) { const [a,b] = ip.split('.').map(Number); return a===10 || a===127 || (a===172 && b>=16 && b<=31) || (a===192 && b===168) || a===0; } return ip === '::1' || ip.startsWith('fc') || ip.startsWith('fd') || ip.startsWith('fe80'); };
-async function safeUrl(raw: string) { const u = new URL(raw); if (!['http:','https:'].includes(u.protocol)) throw new Error('Only HTTP(S) URLs are allowed'); if (u.username || u.password) throw new Error('Credential-bearing URLs are not allowed'); const addresses = await dns.resolve(u.hostname); if (addresses.some(privateIp)) throw new Error('Private or local network targets are blocked'); return u; }
-const pause = (ms:number) => new Promise(r=>setTimeout(r,ms));
+type Options = {maxPages?: number; timeout?: number; delay?: number};
+const bounded = (n: unknown, fallback: number, min: number, max: number) =>
+  Number.isFinite(Number(n)) ? Math.min(max, Math.max(min, Math.floor(Number(n)))) : fallback;
+const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+const redirect = (status: number) => [301,302,303,307,308].includes(status);
+const message = (error: unknown) => error instanceof Error ? error.message : String(error);
+const priority = (url: string) => /\b(service|solution|location|about|contact|portfolio|project|case-stud|faq)/i.test(new URL(url).pathname) ? 0 : 1;
 
-export async function auditSite(raw: string, options = {}) {
-  const config = { maxPages: Number(process.env.CRAWL_MAX_PAGES || 15), timeout: Number(process.env.CRAWL_TIMEOUT_MS || 12000), delay: Number(process.env.CRAWL_DELAY_MS || 350), ...options } as {maxPages:number;timeout:number;delay:number};
-  const root = await safeUrl(raw); const origin = root.origin; const queue = [root.href]; const visited = new Set<string>(); const pages: any[] = []; let robots = ''; let sitemap = false; let browser: any;
-  async function fetchHtml(url:string) { const controller = new AbortController(); const timer = setTimeout(()=>controller.abort(), config.timeout); try { const response = await fetch(url, { signal: controller.signal, redirect:'manual', headers:{'User-Agent':'AEO-Intelligence-Auditor/0.1'} }); if (response.status >= 300 && response.status < 400) { const location = response.headers.get('location'); if (!location) return null; const next = new URL(location, url); if (next.origin !== origin) return null; return fetchHtml(next.href); } if (!response.ok || !(response.headers.get('content-type')||'').includes('text/html')) return null; return await response.text(); } finally { clearTimeout(timer); } }
-  try { const r = await fetch(new URL('/robots.txt', origin)); robots = await r.text(); sitemap = /sitemap:/i.test(robots); } catch { /* recorded as missing */ }
-  const disallows = robots.split(/\r?\n/).filter(line=>/^\s*disallow:/i.test(line)).map(line=>line.split(':').slice(1).join(':').trim()).filter(Boolean);
-  const canVisit = (u:string) => { try { const x=new URL(u); return x.origin===origin && !visited.has(x.href) && !disallows.some(rule=>rule==='/' || x.pathname.startsWith(rule)) && !/\.(pdf|jpg|jpeg|png|gif|zip|css|js)(\?|$)/i.test(x.pathname); } catch { return false; } };
-  while(queue.length && pages.length < config.maxPages) { const url=queue.shift()!; if(!canVisit(url)) continue; visited.add(url); let html = await fetchHtml(url); let rendered=false; if(!html) { try { browser ??= await chromium.launch({headless:true}); const page=await browser.newPage(); await page.goto(url,{waitUntil:'domcontentloaded',timeout:config.timeout}); html=await page.content(); rendered=true; await page.close(); } catch { continue; } } if(!html) continue; const $=cheerio.load(html); const links:string[]=[]; $('a[href]').each((_,el)=>{try{const u=new URL($(el).attr('href')!,url); if(canVisit(u.href)) links.push(u.href);}catch{}}); pages.push({url,title:$('title').first().text().trim(),description:$('meta[name="description"]').attr('content')||'',h1:$('h1').map((_,e)=>$(e).text().trim()).get(),headings:$('h1,h2,h3').map((_,e)=>({level:e.tagName,text:$(e).text().trim()})).get(),structuredData:$('script[type="application/ld+json"]').map((_,e)=>$(e).text()).get(),canonical:$('link[rel="canonical"]').attr('href')||'',links:links.slice(0,100),text:$('body').text().replace(/\s+/g,' ').trim().slice(0,10000),rendered}); queue.push(...links); await pause(config.delay); }
-  if(browser) await browser.close(); const allText=pages.map(p=>p.text).join(' '); const identity = pages[0] ? { companyName: pages[0].title.split(/[|–-]/)[0].trim(), contactEmails: [...new Set(allText.match(/[\w.+-]+@[\w-]+\.[\w.-]+/g)||[])], phones: [...new Set(allText.match(/(?:\+?\d[\d ().-]{7,}\d)/g)||[])] } : {companyName:'',contactEmails:[],phones:[]};
-  const findings:Finding[]=[]; const add=(key:string,label:string,status:Finding['status'],severity:Finding['severity'],detail:string,recommendation?:string,urls=pages.map(p=>p.url))=>findings.push({key,label,status,severity,detail,recommendation,urls:urls.slice(0,5)});
-  add('identity','Company identity',identity.companyName?'pass':'observation',identity.companyName?'info':'medium',identity.companyName?`Observed “${identity.companyName}” from page titles.`:'No clear company identity was observed in crawled titles.','Add a clear Organization schema and consistent site title.');
-  add('titles','Page titles',pages.every(p=>p.title)?'pass':'confirmed',pages.every(p=>p.title)?'info':'medium',`${pages.filter(p=>p.title).length} of ${pages.length} crawled pages have titles.`, 'Give every indexable page a unique, descriptive title.');
-  add('meta','Meta descriptions',pages.every(p=>p.description)?'pass':'confirmed',pages.every(p=>p.description)?'info':'medium',`${pages.filter(p=>p.description).length} of ${pages.length} crawled pages have meta descriptions.`, 'Add useful, intent-aligned descriptions to key pages.');
-  add('headings','Heading structure',pages.some(p=>p.h1.length===0)?'confirmed':'pass',pages.some(p=>p.h1.length===0)?'medium':'info',`${pages.filter(p=>p.h1.length===0).length} pages have no H1 heading.`, 'Use one descriptive H1 and logical H2/H3 sections.');
-  add('schema','Structured data',pages.some(p=>p.structuredData.length)?'pass':'observation',pages.some(p=>p.structuredData.length)?'info':'low',`${pages.filter(p=>p.structuredData.length).length} pages expose JSON-LD structured data.`, 'Consider Organization, LocalBusiness and Service schema where accurate.');
-  add('canonical','Canonical tags',pages.every(p=>p.canonical)?'pass':'observation',pages.every(p=>p.canonical)?'info':'low',`${pages.filter(p=>p.canonical).length} of ${pages.length} pages have canonical tags.`, 'Declare canonical URLs on indexable pages.');
-  add('robots','Robots.txt',robots?'pass':'observation',robots?'info':'medium',robots?'robots.txt was retrieved successfully.':'robots.txt was not available or could not be retrieved.', 'Publish a valid robots.txt with intentional crawler rules.');
-  add('sitemap','Sitemap availability',sitemap?'pass':'observation',sitemap?'info':'low',sitemap?'A sitemap directive was observed in robots.txt.':'No sitemap directive was observed in robots.txt.', 'Publish and reference an XML sitemap.');
-  add('contacts','Public contact information',identity.contactEmails.length||identity.phones.length?'pass':'observation','low',`${identity.contactEmails.length} email(s) and ${identity.phones.length} phone pattern(s) observed publicly.`, 'Make accurate contact details easy for users and crawlers to find.');
-  add('service-pages','Service-specific pages',pages.some(p=>/service|solution|what we do/i.test(p.url+' '+p.text))?'pass':'observation','low',pages.some(p=>/service|solution|what we do/i.test(p.url+' '+p.text))?'Relevant service language was observed.':'No clear service-specific page was observed in the crawl.', 'Create focused pages for high-value commercial services.');
-  add('case-studies','Projects and case studies',pages.some(p=>/case stud|portfolio|project|work with/i.test(p.url+' '+p.text))?'pass':'observation','low',pages.some(p=>/case stud|portfolio|project|work with/i.test(p.url+' '+p.text))?'Project or case-study language was observed.':'No clear project portfolio or case-study content was observed.', 'Show evidence, outcomes and locations for representative work.');
-  const confirmed=findings.filter(f=>f.status==='confirmed'); const score=Math.max(0,Math.round(100-confirmed.reduce((n,f)=>n+(f.severity==='high'?18:f.severity==='medium'?10:4),0))); return {url:root.href,score,pages,identity,findings,robotsAvailable:!!robots,sitemapAvailable:sitemap,limitations:[`Crawl limited to ${config.maxPages} relevant same-origin pages.`, 'Technical checks are deterministic; no paid AI APIs were used.', 'Observations indicate items requiring manual review and are not asserted as deficiencies.']};
+export function auditSite(url: string, options: Options = {}) {
+  return crawl(url, options, pinnedRequest, renderShell);
+}
+
+export async function crawl(raw: string, options: Options, transport: Transport, render = renderShell) {
+  const root = normalizeWebsite(raw);
+  const maxPages = bounded(options.maxPages ?? process.env.CRAWL_MAX_PAGES, 10, 1, 15);
+  const timeout = bounded(options.timeout ?? process.env.CRAWL_TIMEOUT_MS, 12000, 100, 30000);
+  const delay = bounded(options.delay ?? process.env.CRAWL_DELAY_MS, 350, 0, 10000);
+  const requestLimit = 12 + maxPages * 4;
+  const deadline = Date.now() + 90000;
+  let requests = 0, lastRequest = 0, minDelay = delay, renders = 0;
+  const findings: Finding[] = [], pages: Page[] = [], failures: string[] = [];
+  const observedAt = new Date().toISOString();
+  const evidence = (url: string, excerpt: string) => ({url, excerpt, observedAt, confidence: 'high' as const});
+  async function fetchOne(url: string) {
+    if (++requests > requestLimit) throw new Error('Request limit reached');
+    const wait = Math.max(0, lastRequest + minDelay - Date.now());
+    if (Date.now() + wait >= deadline) throw new Error('Crawl deadline reached');
+    if (wait) await pause(wait);
+    lastRequest = Date.now();
+    return transport(url, Math.min(timeout, Math.max(1, deadline - lastRequest)));
+  }
+
+  async function loadRules(origin: string) {
+    const policyUrl = origin + '/robots.txt';
+    let url = policyUrl;
+    for (let i = 0; i <= 4; i++) {
+      const r = await fetchOne(url);
+      if (redirect(r.status) && r.headers.location) {
+        url = scopedUrl(r.headers.location, url, root);
+        if (new URL(url).pathname !== '/robots.txt') throw new Error('Unsupported robots.txt redirect');
+        continue;
+      }
+      const absent = r.status === 404 || r.status === 410;
+      if (!absent && (r.status !== 200 || /^\s*</.test(r.body))) throw new Error('Unable to verify robots.txt (HTTP ' + r.status + ')');
+      const rules = robotsParser(policyUrl, absent ? '' : r.body);
+      minDelay = Math.max(minDelay, (rules.getCrawlDelay(agentName) || 0) * 1000);
+      return {rules, available: !absent, lines: r.body.split(/\r?\n/), url, status: r.status};
+    }
+    throw new Error('Robots redirect limit reached');
+  }
+  const policies = new Map<string, ReturnType<typeof loadRules>>();
+  function policy(url: string) {
+    const origin = new URL(url).origin;
+    if (!policies.has(origin)) policies.set(origin, loadRules(origin));
+    return policies.get(origin)!;
+  }
+  async function read(start: string, visited?: Set<string>) {
+    let url = scopedUrl(start, root, root);
+    for (let i = 0; i <= 4; i++) {
+      if (visited?.has(url)) throw new Error('Previously attempted URL');
+      visited?.add(url);
+      if ((await policy(url)).rules.isAllowed(url, agentName) === false) throw new Error('Disallowed by robots.txt');
+      const response = await fetchOne(url);
+      if (!redirect(response.status)) return {...response, url};
+      if (!response.headers.location) throw new Error('Missing redirect destination');
+      url = scopedUrl(response.headers.location, url, root);
+    }
+    throw new Error('Redirect limit reached');
+  }
+
+  const queue = new Set([root]), visited = new Set<string>();
+  let candidates = 0;
+  while (queue.size && pages.length < maxPages && candidates++ < maxPages * 4 && requests < requestLimit && Date.now() < deadline) {
+    const url = [...queue].sort((a,b) => priority(a) - priority(b))[0];
+    queue.delete(url);
+    if (visited.has(url)) continue;
+    try {
+      const r = await read(url, visited);
+      if (r.status !== 200 || !/^(text\/html|application\/xhtml\+xml)\b/i.test(String(r.headers['content-type'])))
+        throw new Error('Expected HTML page, received HTTP ' + r.status + ' ' + (r.headers['content-type'] || ''));
+      let p = inspectPage(r.url, r, r.body, false);
+      if (/captcha|access denied|verify (?:that )?you are human|checking your browser|just a moment/i.test(p.title + ' ' + p.text.slice(0,180)) && p.text.length < 1500)
+        throw new Error('Access challenge detected');
+      if (p.scriptShell && p.text.length < 60) {
+        if (++renders > 2) throw new Error('Browser render limit reached');
+        const html = await render(r, Math.min(deadline, Date.now() + timeout), read);
+        p = inspectPage(r.url, r, html, true);
+        if (p.text.length < 60 && !p.h1.some(Boolean)) throw new Error('No substantive rendered content');
+      }
+      if (!p.text) throw new Error('Empty page content');
+      pages.push(p);
+      findings.push(...pageChecks(p, observedAt));
+      for (const link of p.links) {
+        if (queue.size < 1000 && !visited.has(link) && !/\.(?:pdf|png|svg|jpg|jpeg|gif|webp|zip|xml|css|js|mp4)$/i.test(new URL(link).pathname)) queue.add(link);
+      }
+      const robots = await policy(r.url);
+      for (const bot of ['Googlebot','Bingbot','OAI-SearchBot','PerplexityBot','GPTBot']) {
+        const allowed = robots.rules.isAllowed(r.url, bot) !== false;
+        const line = robots.rules.getMatchingLineNumber(r.url, bot);
+        const training = bot === 'GPTBot';
+        findings.push(finding('robots-' + bot, bot + ' robots policy', training ? 'Not applicable' : allowed ? 'Pass' : 'Needs review',
+          [evidence(robots.url, 'HTTP ' + robots.status + ' — ' + (robots.lines[line - 1]?.trim() || 'No matching restriction') +
+            ' — ' + (allowed ? 'allowed' : 'disallowed') + ' for ' + r.url), evidence(r.url, 'Evaluated path ' + new URL(r.url).pathname)],
+          training ? 'Training crawler policy is excluded from technical readiness.' : 'Confirm that search crawler access matches publication intent.'));
+      }
+    } catch (error) { failures.push(url + ' — ' + message(error)); }
+  }
+  if (!pages.length) throw new Error('No successfully crawled pages. ' + failures.join(' | '));
+  const first = pages[0];
+  const robots = await policy(first.url);
+  const maps = robots.rules.getSitemaps();
+  const candidatesXml = [...new Set([...maps.slice(0, 2), new URL('/sitemap.xml', first.url).href])];
+  let sitemapAvailable = false;
+  for (const map of candidatesXml) {
+    try {
+      const r = await read(map);
+      const xml = cheerio.load(r.body, {xmlMode: true});
+      const element = xml.root().children().first();
+      const selector = element.is('urlset') ? 'url' : element.is('sitemapindex') ? 'sitemap' : '';
+      const loc = selector && element.children(selector).children('loc').first().text().trim();
+      sitemapAvailable = r.status === 200 && !!loc && URL.canParse(loc) && /^https?:$/.test(new URL(loc).protocol);
+      findings.push(finding('sitemap','XML sitemap',sitemapAvailable ? 'Pass' : 'Needs review',
+        [evidence(r.url, 'HTTP ' + r.status + ' — ' + (loc || 'No recognized sitemap entries observed.'))], 'Verify the published sitemap and listed URLs.'));
+      if (sitemapAvailable) break;
+    } catch (e) { findings.push(finding('sitemap','XML sitemap','Not tested',[evidence(map,message(e))],'Verify sitemap availability manually.')); }
+  }
+  // Each successful page receives equal weight. Only conclusive checks enter the denominator.
+  const scoringKeys = new Set(['http','title','headings','schema','identity','indexability']);
+  const scored = findings.filter(f => scoringKeys.has(f.key) && (f.status === 'Pass' || f.status === 'Confirmed issue'));
+  const passed = scored.filter(f => f.status === 'Pass').length;
+  const score = Math.round(100 * passed / scored.length);
+  return {url: root, score, pages, findings, robotsAvailable: robots.available, sitemapAvailable,
+    scoring: {passed, evaluated: scored.length, method:'Percentage of conclusive technical checks passed across inspected pages.'},
+    identity: {companyName: pages.find(p => p.companyName)?.companyName || '',
+      contactEmails: [...new Set(pages.flatMap(p => p.contactEmails))], phones: [...new Set(pages.flatMap(p => p.phones))]},
+    limitations: ['Inspected ' + pages.length + ' HTML page(s), page cap ' + maxPages + ', request cap ' + requestLimit + '.',
+      'Robots policies describe declared access. Index inclusion, AI rankings and actual bot responses were not measured.',
+      'Content signals require manual verification. Browser rendering permits cached same-origin scripts only.',
+      ...failures]};
 }
