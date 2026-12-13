@@ -3,6 +3,7 @@ import multer from 'multer';
 import {parse as parseCSV} from 'csv-parse/sync';
 import {db} from './db.js';
 import {normalizeWebsite} from './audit.js';
+import {visibilityFor} from './intelligenceStore.js';
 
 export const prospectsRouter = express.Router();
 const router = prospectsRouter;
@@ -87,6 +88,26 @@ function validated(raw:Data,previous:Data={}){
 }
 function get(id:unknown):Data {return db.prepare('SELECT * FROM prospects WHERE id=?').get(String(id)) as Data || fail('Prospect not found.',404);}
 function match(key:string,except=0):Data|undefined {return db.prepare('SELECT * FROM prospects WHERE website_key=? AND id<>? ORDER BY archived_at IS NOT NULL,id LIMIT 1').get(key,except) as Data;}
+export function evidenceFactors(p:Data) {
+  const factors:Factors={...JSON.parse(p.opportunity_factors||'{}')};
+  const audit=db.prepare('SELECT * FROM audits WHERE prospect_id=? ORDER BY id DESC LIMIT 1').get(p.id) as Data|undefined;
+  let deficiencies=0;
+  if(audit?.status==='complete') {
+    const raw=JSON.parse(audit.findings);
+    const issues=(raw.findings??[]).filter((f:Data)=>/^confirmed( issue)?$/i.test(f.status)&&f.recommendation);
+    deficiencies=new Set(issues.map((f:Data)=>f.key||f.label)).size;
+    if(!factors.deficiencies && raw.pages?.length) factors.deficiencies={value:Math.min(100,deficiencies*20),evidence:'Audit #'+audit.id+': '+deficiencies+' distinct confirmed actionable findings across '+raw.pages.length+' observed pages. '+issues.slice(0,3).map((f:Data)=>f.label).join('; ')};
+  }
+  const visibility=db.prepare("SELECT name FROM sqlite_master WHERE name='market_runs'").get()?visibilityFor(p.id):{score:null,byProvider:[],observations:[],competitors:[],count:0,campaignId:0};
+  // Compare within one channel and identical eligible observations; never infer qualification from low visibility.
+  const gaps=visibility.byProvider.flatMap(g=>{
+    const obs=visibility.observations.filter(o=>o.provider===g.label);
+    const peers=visibility.competitors.filter(c=>c.count===visibility.count);
+    return peers.length&&obs.length===visibility.count?peers.map(c=>({name:c.name,gap:Math.max(0,(c.recommendationRate??0)-(g.recommendationRate??0))})):[];
+  }).sort((a,b)=>b.gap-a.gap);
+  if(!factors.competitor_gap && gaps.length) factors.competitor_gap={value:Math.round(gaps[0].gap*100),evidence:'Campaign '+visibility.campaignId+': '+gaps[0].name+' recommendation gap '+Math.round(gaps[0].gap*100)+' percentage points across '+visibility.count+' matching observations. Preliminary if fewer than 10.'};
+  return {assessment:opportunityAssessment(factors),deficiencies,visibility};
+}
 function save(raw:Data,mode:'insert'|'merge'|'edit'='insert',id?:number){
   let existing=id?get(id):undefined;
   let p=validated(raw,existing);
@@ -132,7 +153,10 @@ function inputRows(req:express.Request):Data[]{
   });
 }
 const select='SELECT p.*,m.name market_name FROM prospects p LEFT JOIN markets m ON m.id=p.market_id';
-router.get('/prospects',(req,res)=>res.json(db.prepare(select+(req.query.archived==='all'?'':' WHERE p.archived_at IS NULL')+' ORDER BY p.id DESC').all()));
+router.get('/prospects',(req,res)=>res.json((db.prepare(select+(req.query.archived==='all'?'':' WHERE p.archived_at IS NULL')+' ORDER BY p.id DESC').all() as Data[]).map(p=>{
+  const e=evidenceFactors(p);return {...p,ai_visibility_score:e.visibility.score,opportunity_score:e.assessment.score,actionable_deficiencies:e.deficiencies,opportunity_coverage:e.assessment.coverage,
+    next_action:['Won','Lost','Disqualified','Do not contact'].includes(p.outreach_status)?p.outreach_status==='Won'?'Manage client delivery':'No outreach':p.next_follow_up_date&&p.next_follow_up_date<=new Date().toLocaleDateString('en-CA')?'Follow up':!p.last_audit_id?'Run free assessment':e.assessment.provisional?'Confirm commercial qualification':p.outreach_status==='Qualified'?'Prepare executive assessment':p.outreach_status==='Report ready'?'Prepare personalized outreach':'Review evidence and next contact'};
+})));
 router.post('/prospects',(req,res)=>res.status(201).json({id:save(req.body,req.body.merge===true?'merge':'insert')}));
 router.get('/prospects/export',(_req,res)=>{
   const keys=[...fields,'technical_score','ai_visibility_score','opportunity_score'];
@@ -171,7 +195,19 @@ router.post('/prospects/bulk-market',(req,res)=>{
 });
 router.get('/prospects/:id',(req,res)=>{
   const p=get(req.params.id);
-  res.json({...p,assessment:opportunityAssessment(JSON.parse(p.opportunity_factors)),audits:db.prepare('SELECT id,url,status,score,started_at,finished_at FROM audits WHERE prospect_id=? ORDER BY id DESC').all(p.id)});
+  const e=evidenceFactors(p);
+  res.json({...p,assessment:e.assessment,visibility:e.visibility,audits:db.prepare('SELECT id,url,status,score,started_at,finished_at,findings FROM audits WHERE prospect_id=? ORDER BY id DESC').all(p.id)});
+});
+router.post('/prospects/:id/identity',(req,res)=>{
+  const p=get(req.params.id),audit=db.prepare("SELECT * FROM audits WHERE prospect_id=? AND status='complete' ORDER BY id DESC LIMIT 1").get(p.id) as Data|undefined;
+  if(!audit) fail('Complete an audit first.');
+  const identity=JSON.parse(audit.findings).identity;
+  if(!identity) fail('No extracted identity evidence available.');
+  const source=identity.evidence?.find((e:Data)=>e.companyName||e.emails?.length||e.phones?.length)?.url||audit.url;
+  const values:Data={business_name:identity.companyName,contact_email:identity.contactEmails?.[0],contact_phone:identity.phones?.[0],contact_source_url:source};
+  for(const k of Object.keys(values)) if(!values[k]) delete values[k];
+  if(Object.keys(values).some(k=>p[k]&&p[k]!==values[k]&&!(k==='business_name'&&p[k]===p.website_key)) && req.body.confirmOverwrite!==true) fail('Confirm before replacing saved identity or contact information.',409);
+  save(values,'edit',p.id);res.json(get(p.id));
 });
 router.patch('/prospects/:id',(req,res)=>{
   const p=get(req.params.id);

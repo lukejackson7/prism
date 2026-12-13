@@ -49,16 +49,25 @@ export function Reports() {
   const [aid,setAid]=useState(params.get('auditId')||params.get('audit')||'');
   const [rid,select]=useState(params.get('reportId')||'');
   const [version,refresh]=useState(0);
+  const [campaignId,setCampaign]=useState(''),[format,setFormat]=useState('executive'),[consultant,setConsultant]=useState(''),[periodStart,setStart]=useState(''),[periodEnd,setEnd]=useState('');
+  const [campaigns,setCampaigns]=useState<Row[]>([]);
   const prospects=useRows('/prospects'),audits=useRows('/audits'),reports=useRows('/reports'+(pid?'?prospectId='+pid:''),version);
+  const marketId=prospects.rows.find(p=>String(p.id)===pid)?.market_id;
+  useEffect(()=>{let active=true;setCampaigns([]);setCampaign('');if(marketId)api('/intelligence/markets/'+marketId).then(d=>{if(active){setCampaigns(d.campaigns);setCampaign(String(d.campaigns[0]?.id??0));}}).catch(()=>{});return()=>{active=false;};},[marketId]);
+  useEffect(()=>{api('/report-settings').then(d=>setConsultant(d.consultant)).catch(()=>{});},[]);
   useEffect(()=>{
     if(!pid && aid){const a=audits.rows.find(a=>String(a.id)===aid);if(a?.prospect_id)setPid(String(a.prospect_id));}
   },[aid,audits.rows,pid]);
   const {run,busy,error}=useAction();
   return <Stack spacing={2}><Typography variant="h4">Reports</Typography>{error}{problem(prospects.error||audits.error||reports.error)}
     <Panel title="Prepare an assessment">
+      <Choice label="Report format" value={format} options={[['executive','Executive assessment (two pages)'],['comprehensive','Comprehensive assessment']]} onChange={setFormat}/>
+      <Choice label="Measurement campaign" value={campaignId} empty="Latest campaign or legacy observations" options={[[0,'Legacy observations'],...campaigns.map(c=>[c.id,c.name] as [number,string])]} onChange={setCampaign}/>
+      <Field label="Consultant contact (saved for future reports)" value={consultant} onChange={setConsultant}/>
+      <Stack direction="row" gap={1}><Field type="date" label="Client reporting period start (optional)" value={periodStart} onChange={setStart}/><Field type="date" label="Period end" value={periodEnd} onChange={setEnd}/></Stack>
       <Choice label="Business" value={pid} options={prospects.rows.map(p=>[p.id,p.business_name])} onChange={s=>{setPid(s);setAid('');select('');}}/>
       <Choice label="Source audit" value={aid} empty="Latest completed assessment" options={audits.rows.filter(a=>String(a.prospect_id)===pid && a.status==='complete').map(a=>[a.id,'#'+a.id+' · '+a.finished_at+' · '+a.url])} onChange={setAid}/>
-      <Box><Button variant="contained" disabled={!pid || busy} onClick={()=>run(async()=>{const r=await api('/reports','POST',{prospectId:Number(pid),auditId:aid?Number(aid):undefined});select(String(r.id));refresh(n=>n+1);})}>Create report draft</Button></Box>
+      <Box><Button variant="contained" disabled={!pid || busy} onClick={()=>run(async()=>{const r=await api('/reports','POST',{prospectId:Number(pid),auditId:aid?Number(aid):undefined,campaignId:campaignId===''?undefined:Number(campaignId),format,consultant,periodStart:periodStart||undefined,periodEnd:periodEnd||undefined});select(String(r.id));refresh(n=>n+1);})}>Create report draft</Button></Box>
     </Panel>
     {rid && <ReportEditor key={rid} id={rid} onSave={()=>refresh(n=>n+1)}/>}
     <Panel title="Report history">{reports.rows.length ? <Table size="small"><TableHead><TableRow>{['Assessment','Business','Created','Status','Actions'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
@@ -96,6 +105,7 @@ function SalesForm({id}:{id:number}) {
     <>{s.points.slice(0,5).map((p:Row,i:number)=><Typography key={i}>{p.label} · {p.detail} <a href={p.urls[0]} target="_blank" rel="noreferrer">Evidence</a></Typography>)}
       <Field multi label="Personalized email draft" value={s.draft} onChange={v=>change('draft',v)}/>
       <Button disabled={busy || !s.draft} onClick={()=>run(async()=>{await navigator.clipboard.writeText(s.draft);setCopied(true);})}>{copied?'Copied':'Copy email'}</Button>
+      <Button disabled={busy||!s.draft} onClick={()=>{const url=URL.createObjectURL(new Blob([s.draft],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='Prism-outreach-'+id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}}>Download email</Button>
       <Stack direction="row" spacing={1}><Field label="Proposed implementation fee ($)" type="number" value={s.implementation_fee} onChange={v=>change('implementation_fee',dollars(v))}/>
         <Field label="Proposed monthly fee ($)" type="number" value={s.monthly_fee} onChange={v=>change('monthly_fee',dollars(v))}/></Stack>
       <Field label="Next follow-up" type="date" value={s.follow_up} onChange={v=>change('follow_up',v||null)}/>
@@ -127,9 +137,12 @@ function ClientForm({pid,client,saved}:{pid:string;client?:Row;saved:()=>void}){
     {client && <Typography>{client.business_name} · {client.website} · {client.location}</Typography>}
     <Field label="Agreed services" value={b.services} onChange={v=>change('services',v)}/>
     <Stack direction="row" spacing={1}>{(['implementation_fee','monthly_fee'] as const).map((k,i)=><Field key={k} type="number" label={i?'Monthly fee ($)':'Implementation fee ($)'} value={b[k]} onChange={v=>change(k,dollars(v))}/>)}</Stack>
-    <Stack direction="row" spacing={1}>{(['start_date','next_reporting_date'] as const).map((k,i)=><Field key={k} type="date" label={i?'Next report':'Start date'} value={b[k]} onChange={v=>change(k,v||null)}/>)}</Stack>
+    <Stack direction="row" spacing={1}>{(['start_date','next_reporting_date','next_monitoring_date'] as const).map((k,i)=><Field key={k} type="date" label={['Start date','Next report','Next monitoring'][i]} value={b[k]} onChange={v=>change(k,v||null)}/>)}</Stack>
     <Choice label="Engagement status" value={b.status} options={['Active','Paused','Ended'].map(s=>[s,s])} onChange={v=>change('status',v)}/>
     <Choice label="Baseline assessment" value={b.baseline_report_id} options={reports.rows.filter(r=>r.status==='Approved').map(r=>[r.id,'#'+r.id+' · '+r.created_at])} onChange={v=>change('baseline_report_id',v?Number(v):null)}/>
+    <Choice label="Current assessment" value={b.current_report_id} options={reports.rows.filter(r=>r.status==='Approved').map(r=>[r.id,'#'+r.id+' / '+r.created_at])} onChange={v=>change('current_report_id',v?Number(v):null)}/>
+    <Choice label="Payment status" value={b.payment_status||'Not recorded'} options={['Not recorded','Pending','Paid','Overdue'].map(s=>[s,s])} onChange={v=>change('payment_status',v)}/>
+    <Field label="External payment link" value={b.external_payment_url} onChange={v=>change('external_payment_url',v)}/>
     <Field multi label="Private engagement notes" value={b.notes} onChange={v=>change('notes',v)}/>
     <Button disabled={busy || !b.services} variant="contained" onClick={()=>run(async()=>{await api(client?'/clients/'+client.id:'/clients',client?'PUT':'POST',{...b,prospectId:Number(pid)});saved();})}>{client?'Save engagement':'Convert to client'}</Button>
     <a href={'/reports?prospectId='+pid}>Prepare client report</a></Panel>

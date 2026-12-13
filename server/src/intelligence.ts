@@ -14,7 +14,7 @@ const short = z.string().trim().min(1).max(200);
 const money = z.number().finite().nonnegative().max(10000);
 const promptFields = z.object({query:z.string().trim().min(5).max(1500),service:short,location:short,intent:short});
 const configFields = z.object({enabled:z.boolean(),model:z.string().trim().max(160).regex(/^[a-zA-Z0-9./:_-]*$/),budget:money,tokens:z.number().int().min(128).max(8192),
-  input_rate:money,output_rate:money,search_rate:money});
+  input_rate:money,output_rate:money,search_rate:money,pricing_confirmed:z.boolean().default(false)});
 function route(method:'get'|'post'|'put',path:string,fn:(req:Request)=>unknown) {
   intelligenceRouter[method](base+path,async(req:Request,res:Response)=>{
     try { res.json(await fn(req)); }
@@ -53,22 +53,47 @@ route('put','/settings',req=>{
 });
 route('put','/settings/:provider',req=>{
   const p=providerKey.parse(req.params.provider), c=configFields.parse(req.body);
-  if (c.enabled && !(c.model && c.input_rate && c.output_rate && c.search_rate && process.env[keyNames[p]]))
+  if (c.enabled && !(c.pricing_confirmed && c.model && c.input_rate && c.output_rate && c.search_rate && process.env[keyNames[p]]))
     throw new Error('Configure the backend credential, model and positive pricing estimates before enabling.');
-  write('UPDATE intelligence_providers SET enabled=?,model=?,budget=?,tokens=?,input_rate=?,output_rate=?,search_rate=? WHERE provider=?',
-    Number(c.enabled),c.model,c.budget,c.tokens,c.input_rate,c.output_rate,c.search_rate,p);
+  write('UPDATE intelligence_providers SET enabled=?,model=?,budget=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,pricing_confirmed=? WHERE provider=?',
+    Number(c.enabled),c.model,c.budget,c.tokens,c.input_rate,c.output_rate,c.search_rate,+c.pricing_confirmed,p);
   return settings();
 });
 route('get','/markets/:marketId',req=>{
   const m=market(req.params.marketId);
   const categories=strings(m.categories);
   const templates=(categories.length?categories:[m.industry]).map(service=>({service,location:m.location,intent:m.intent || 'Find a provider',
-    query:'Which companies provide '+service+' in '+m.location+'?'}));
-  return {prompts:prompts(m.id),templates,legacyPrompts:strings(m.prompts),responses:evidence(m.id),settings:settings(),
+    query:'Which companies provide '+service+' in '+m.location+' for customers who want to '+(m.intent || 'find a qualified local provider')+'?'}));
+  return {prompts:prompts(m.id),campaigns:rows('SELECT * FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC',m.id).map(c=>({...c,prompts:rows('SELECT v.* FROM campaign_prompts c JOIN prompt_versions v ON v.id=c.version_id WHERE c.campaign_id=?',c.id)})),templates,legacyPrompts:strings(m.prompts),responses:evidence(m.id),settings:settings(),
     prospects:rows('SELECT id,business_name FROM prospects WHERE market_id=? ORDER BY business_name',m.id)};
 });
+route('post','/markets/:marketId/campaigns',req=>db.transaction(()=>{
+  const m=market(req.params.marketId),b=z.object({name:short,versionIds:z.array(id).min(1).max(100)}).parse(req.body);
+  const versions=[...new Set(b.versionIds)].map(v=>current(m.id,v));
+  const run=Number(write('INSERT INTO measurement_campaigns(market_id,name) VALUES(?,?)',m.id,b.name).lastInsertRowid);
+  for(const v of versions) write('INSERT INTO campaign_prompts VALUES(?,?)',run,v.id);
+  refresh(m.id);
+  return {id:run};
+})());
+function campaign(marketId:number,value:unknown,versionId:number) {
+  const latest=one('SELECT id FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC LIMIT 1',marketId)?.id;
+  if(latest && value==null) throw new Error('Select a measurement campaign before recording or executing responses. Legacy observations are read-only.');
+  const cid=value==null ? latest??null : id.parse(value);
+  if(cid && !one('SELECT c.id FROM measurement_campaigns c JOIN campaign_prompts p ON p.campaign_id=c.id WHERE c.id=? AND c.market_id=? AND p.version_id=?',cid,marketId,versionId)) throw new Error('Prompt is not part of this campaign.');
+  return cid;
+}
+function measurement(marketId:number,value:unknown,cid?:unknown) {
+  if(cid!=null){
+    const v=one('SELECT v.* FROM campaign_prompts p JOIN prompt_versions v ON v.id=p.version_id JOIN measurement_campaigns c ON c.id=p.campaign_id WHERE c.id=? AND c.market_id=? AND v.id=?',id.parse(cid),marketId,id.parse(value));
+    if(!v) throw new Error('Prompt is not part of this campaign.');
+    checkBrand(marketId,v.query);return v;
+  }
+  return current(marketId,value);
+}
 route('post','/markets/:marketId/prompts',req=>db.transaction(()=>{
   const m=market(req.params.marketId),v=promptFields.parse(req.body);
+  const normalized=(s:string)=>s.trim().toLowerCase().replace(/\s+/g,' ');
+  if(normalized(v.location)!==normalized(m.location) || strings(m.categories).length&&!strings(m.categories).some(s=>normalized(s)===normalized(v.service))) throw new Error('Prompt service and location must match this market.');
   checkBrand(m.id,v.query);
   const previous=req.body.versionId ? current(m.id,req.body.versionId) : undefined;
   if (prompts(m.id).some(p=>p.id!==previous?.id && p.query.toLowerCase()===v.query.toLowerCase())) throw new Error('This prompt already exists.');
@@ -81,60 +106,80 @@ function links(run:number,urls:string[]) {
 function refresh(marketId:number) {
   for (const p of rows('SELECT id FROM prospects WHERE market_id=?',marketId)) visibilityFor(p.id);
 }
-route('post','/markets/:marketId/manual',req=>db.transaction(()=>{
-  const m=market(req.params.marketId),v=current(m.id,req.body.versionId);
+function recordManual(m:Record<string,any>,body:Record<string,any>) {
+  const v=measurement(m.id,body.versionId,body.campaignId),cid=campaign(m.id,body.campaignId,v.id);
   const b=z.object({provider:z.enum(consumers),model:short.optional(),observedAt:z.string().datetime(),answer:z.string().trim().min(1).max(100000),
-    confirmed:z.boolean(),citations:z.array(z.string().max(3000).refine(s=>!!publicUrl(s),'Invalid citation URL')).max(100)}).parse(req.body);
+    confirmed:z.boolean(),citations:z.array(z.string().max(3000).refine(s=>!!publicUrl(s),'Invalid citation URL')).max(100)}).parse(body);
   if (Date.parse(b.observedAt)>Date.now()+60000) throw new Error('Observation time is in the future.');
-  const cache=hash([m.id,v.id,b.provider,b.observedAt,b.answer,b.model]);
+  const cache=hash([m.id,cid,v.id,b.provider,b.observedAt,b.answer,b.model]);
   const existing=one('SELECT id FROM market_runs WHERE cache_key=?',cache);
   if(existing) return existing;
   const model=b.model || 'Undisclosed';
   const run=Number(write('INSERT INTO market_runs(market_id,version_id,provider,channel,requested_model,requested_at,cache_key) VALUES(?,?,?,?,?,?,?)',
     m.id,v.id,b.provider,'Consumer',model,b.observedAt,cache).lastInsertRowid);
   write('INSERT INTO provider_responses(id,model,status,answer) VALUES(?,?,?,?)',run,model,b.confirmed?'confirmed':'unconfirmed',b.answer);
-  links(run,b.citations.map(u=>publicUrl(u)!)); refresh(m.id);
+  write('UPDATE market_runs SET campaign_id=?,configuration=? WHERE id=?',cid,JSON.stringify([b.provider,model,'Consumer']),run);
+  links(run,b.citations.map(u=>publicUrl(u)!));
   return {id:run};
+}
+route('post','/markets/:marketId/manual',req=>db.transaction(()=>{const m=market(req.params.marketId);const r=recordManual(m,req.body);refresh(m.id);return r;})());
+route('post','/markets/:marketId/manual/bulk',req=>db.transaction(()=>{
+  const m=market(req.params.marketId),b=z.object({entries:z.array(z.record(z.unknown())).min(1).max(100)}).parse(req.body);
+  const results=b.entries.map(entry=>recordManual(m,entry));refresh(m.id);return {results};
 })());
-route('get','/prospects/:id',req=>visibilityFor(id.parse(req.params.id)));
+route('get','/prospects/:id',req=>visibilityFor(id.parse(req.params.id),req.query.campaignId===undefined?undefined:z.coerce.number().int().nonnegative().parse(req.query.campaignId)));
+route('get','/prospects/:id/comparison',req=>{
+  const pid=id.parse(req.params.id),before=visibilityFor(pid,id.parse(req.query.before)),after=visibilityFor(pid,id.parse(req.query.after));
+  if(before.campaignId===after.campaignId) throw new Error('Choose two different campaigns.');
+  const p=one('SELECT market_id FROM prospects WHERE id=?',pid)!;
+  const data=evidence(p.market_id);
+  const key=(o:{id:number})=>{const r=data.find(r=>r.id===o.id)!;return r.configuration&&r.model!=='Undisclosed'?JSON.stringify([r.query,r.service,r.location,r.intent,r.provider,r.channel,r.model,r.configuration]):'';};
+  const comparisons=[...new Set(before.observations.map(key).filter(Boolean))].flatMap(k=>{
+    const old=before.observations.filter(o=>key(o)===k),fresh=after.observations.filter(o=>key(o)===k&&old.every(prev=>data.find(r=>r.id===o.id)!.requested_at>data.find(r=>r.id===prev.id)!.requested_at));
+    const counts=(a:typeof old)=>({count:a.length,mentions:a.filter(o=>o.mentioned).length,recommendations:a.filter(o=>o.recommended).length,citations:a.filter(o=>o.cited).length});
+    return fresh.length?[{provider:old[0].provider,query:old[0].query,before:counts(old),after:counts(fresh)}]:[];
+  });
+  return {comparisons,limitation:'Only fresh observations with matching prompts, services, locations, intent, models, channels and recorded provider configurations are comparable. Undisclosed consumer models are excluded.'};
+});
 route('put','/responses/:id/classification',req=>db.transaction(()=>{
   const run=id.parse(req.params.id),b=z.object({prospectId:id,mentioned:z.boolean(),recommended:z.boolean(),excerpt:z.string().trim().max(2000)}).parse(req.body);
-  const metrics=visibilityFor(b.prospectId);
-  const response=one('SELECT answer FROM provider_responses WHERE id=?',run);
+  const response=one('SELECT s.answer,r.campaign_id FROM provider_responses s JOIN market_runs r ON r.id=s.id WHERE s.id=?',run);
+  const metrics=visibilityFor(b.prospectId,response?.campaign_id??0);
   if (!metrics.observations.some(o=>o.id===run) || !response) throw new Error('Response is ineligible.');
   if (b.recommended && !b.mentioned || b.mentioned && !b.excerpt || !response.answer.includes(b.excerpt)) throw new Error('Select a supporting excerpt from the response.');
   saveClassification(run,b.prospectId,+b.mentioned,+b.recommended,b.excerpt,1);
-  return visibilityFor(b.prospectId);
+  return visibilityFor(b.prospectId,response.campaign_id??0);
 })());
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-function quote(marketId:number,versionId:number,provider:Provider) {
-  const v=current(marketId,versionId);
+function quote(marketId:number,versionId:number,provider:Provider,campaignId?:number,retryOf?:number) {
+  const v=measurement(marketId,versionId,campaignId),cid=campaign(marketId,campaignId,v.id);
   const c=one('SELECT * FROM intelligence_providers WHERE provider=?',provider)!;
-  if (!c.enabled || !process.env[keyNames[provider]]) throw new Error('Provider is disabled or lacks a backend key.');
+  if (!c.enabled || !c.pricing_confirmed || !c.model || !(c.input_rate>0 && c.output_rate>0 && c.search_rate>0) || !process.env[keyNames[provider]]) throw new Error('Provider requires enabled, confirmed positive pricing and a backend key.');
+  if(retryOf && !one("SELECT r.id FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.id=? AND r.market_id=? AND r.version_id=? AND r.provider=? AND r.campaign_id IS ? AND s.status IN ('failed','interrupted','incomplete')",retryOf,marketId,versionId,provider,cid)) throw new Error('Only a failed or interrupted matching measurement can be retried.');
   const day=new Date().toISOString().slice(0,10);
   // Include a search-content allowance and extra calls for providers without a single-call limit.
   const searchAllowance=['openai','claude'].includes(provider)?1:8;
   const reserve=Math.ceil(1e6*((Buffer.byteLength(v.query)+512+16000*searchAllowance)*c.input_rate/1e6 +
     c.tokens*c.output_rate/1e6+searchAllowance*c.search_rate))/1e6;
-  const cache=hash([marketId,v.query,v.service,v.location,v.intent,provider,c.model,c.tokens,day]);
+  const cache=hash([marketId,cid,v.query,v.service,v.location,v.intent,provider,c.model,c.tokens,day,retryOf??null]);
   const cached=one('SELECT id FROM market_runs WHERE cache_key=?',cache)?.id ?? null;
   const limits=one('SELECT * FROM intelligence_limits WHERE id=1')!;
   const usage=settings().usage;
   const total=usage.reduce((s,p)=>s+p.committed,0);
   const allowed=!!cached || (reserve<=limits.per_run && total+reserve<=limits.daily && (usage.find(p=>p.provider===provider)?.committed??0)+reserve<=c.budget);
-  return {cache,cached,reserve,allowed,token:hash([cache,c,reserve,versionId,limits]),config:c,query:v.query,day};
+  return {cache,cached,reserve,allowed,token:hash([cache,c,reserve,versionId,limits]),config:c,query:v.query,day,campaignId:cid};
 }
-const runFields=z.object({provider:providerKey,versionId:id});
+const runFields=z.object({provider:providerKey,versionId:id,campaignId:id.optional(),retryOf:id.optional()});
 route('post','/markets/:marketId/estimate',req=>{
   const m=market(req.params.marketId),b=runFields.parse(req.body);
-  const {cached,reserve,allowed,token,day}=quote(m.id,b.versionId,b.provider);
+  const {cached,reserve,allowed,token,day}=quote(m.id,b.versionId,b.provider,b.campaignId,b.retryOf);
   return {cached,estimate:cached?0:reserve,allowed,token,day};
 });
 let busy=false;
-route('post','/markets/:marketId/runs',async req=>{
-  const m=market(req.params.marketId),b=runFields.extend({approved:z.literal(true),token:z.string().length(64)}).parse(req.body);
+const approvedRun=runFields.extend({approved:z.literal(true),token:z.string().length(64)});
+async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>) {
   const reservation=db.transaction(()=>{
-    const q=quote(m.id,b.versionId,b.provider);
+    const q=quote(m.id,b.versionId,b.provider,b.campaignId,b.retryOf);
     if(q.token!==b.token) throw new Error('Estimate expired. Review a fresh estimate.');
     if(q.cached) return {...q,run:q.cached};
     if(!q.allowed) throw new Error('Insufficient remaining budget.');
@@ -142,6 +187,7 @@ route('post','/markets/:marketId/runs',async req=>{
     const run=Number(write('INSERT INTO market_runs(market_id,version_id,provider,channel,requested_model,requested_at,cache_key) VALUES(?,?,?,?,?,?,?)',
       m.id,b.versionId,b.provider,'API',q.config.model,new Date().toISOString(),q.cache).lastInsertRowid);
     write('INSERT INTO provider_responses(id,model,status) VALUES(?,?,?)',run,q.config.model,'pending');
+    write('UPDATE market_runs SET campaign_id=?,configuration=? WHERE id=?',q.campaignId,JSON.stringify([b.provider,q.config.model,q.config.tokens,q.config.input_rate,q.config.output_rate,q.config.search_rate]),run);
     write('INSERT INTO provider_usage(run_id,reserved) VALUES(?,?)',run,q.reserve);
     return {...q,run};
   }).immediate();
@@ -162,4 +208,27 @@ route('post','/markets/:marketId/runs',async req=>{
   } finally {busy=false;}
   refresh(m.id);
   return {id:run,status:one('SELECT status FROM provider_responses WHERE id=?',run)?.status};
+}
+route('post','/markets/:marketId/runs',req=>execute(market(req.params.marketId),approvedRun.parse(req.body)));
+const batchFields=z.object({campaignId:id,versionIds:z.array(id).min(1).max(100),providers:z.array(providerKey).min(1).max(5)});
+function batchQuote(m:Record<string,any>,b:z.infer<typeof batchFields>) {
+  const quotes=[...new Set(b.versionIds)].flatMap(versionId=>[...new Set(b.providers)].map(provider=>({versionId,provider,...quote(m.id,versionId,provider,b.campaignId)})));
+  const estimate=quotes.reduce((s,q)=>s+(q.cached?0:q.reserve),0), usage=settings().usage;
+  const limits=one('SELECT * FROM intelligence_limits WHERE id=1')!;
+  const allowed=quotes.every(q=>q.allowed) && usage.reduce((s,p)=>s+p.committed,0)+estimate<=limits.daily && b.providers.every(p=>{
+    const sum=quotes.filter(q=>q.provider===p&&!q.cached).reduce((s,q)=>s+q.reserve,0);
+    return sum+(usage.find(u=>u.provider===p)?.committed??0)<=quotes.find(q=>q.provider===p)!.config.budget;
+  });
+  return {quotes,estimate,allowed,token:hash(quotes.map(q=>q.token))};
+}
+route('post','/markets/:marketId/campaign-estimate',req=>{
+  const q=batchQuote(market(req.params.marketId),batchFields.parse(req.body));
+  return {...q,quotes:q.quotes.map(({versionId,provider,cached,reserve})=>({versionId,provider,cached,estimate:cached?0:reserve}))};
+});
+route('post','/markets/:marketId/campaign-run',async req=>{
+  const m=market(req.params.marketId),b=batchFields.extend({approved:z.literal(true),token:z.string().length(64)}).parse(req.body),q=batchQuote(m,b);
+  if(q.token!==b.token || !q.allowed) throw new Error('Campaign estimate expired or exceeds budget. Review a fresh estimate.');
+  const results=[];
+  for(const entry of q.quotes) results.push(await execute(m,{provider:entry.provider,versionId:entry.versionId,campaignId:b.campaignId,approved:true,token:entry.token}));
+  return {results};
 });

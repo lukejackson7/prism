@@ -20,6 +20,15 @@ export function initIntelligence() {
       CREATE TABLE IF NOT EXISTS intelligence_providers(provider TEXT PRIMARY KEY,enabled INTEGER DEFAULT 0,model TEXT DEFAULT '',budget REAL DEFAULT 2,tokens INTEGER DEFAULT 1024,input_rate REAL DEFAULT 0,output_rate REAL DEFAULT 0,search_rate REAL DEFAULT 0);
     `);
     for (const provider of Object.keys(keyNames)) write('INSERT OR IGNORE INTO intelligence_providers(provider) VALUES(?)',provider);
+    db.exec(`CREATE TABLE IF NOT EXISTS measurement_campaigns(id INTEGER PRIMARY KEY,market_id INTEGER NOT NULL REFERENCES markets(id),name TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
+      CREATE TABLE IF NOT EXISTS campaign_prompts(campaign_id INTEGER REFERENCES measurement_campaigns(id),version_id INTEGER REFERENCES prompt_versions(id),PRIMARY KEY(campaign_id,version_id));`);
+    const add = (table:string,column:string,spec:string) => {
+      if (!rows('PRAGMA table_info('+table+')').some(c=>c.name===column)) db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+spec);
+    };
+    add('market_runs','campaign_id','INTEGER REFERENCES measurement_campaigns(id)');
+    add('market_runs','configuration',"TEXT NOT NULL DEFAULT ''");
+    add('intelligence_providers','pricing_confirmed','INTEGER NOT NULL DEFAULT 0');
+    write("UPDATE provider_responses SET status='interrupted',error='Server stopped before completion; uncertain charges remain reserved.' WHERE status='pending'");
   })();
 }
 export function strings(value:unknown): string[] {
@@ -54,30 +63,54 @@ function relevant(p:Record<string,any>,r:Record<string,any>) {
     ![p.business_name,...strings(p.aliases),domain(p.website)].some(n=>n && phrase(r.query,n)) &&
     strings(p.service_categories).some(s=>clean(s)===clean(r.service));
 }
+// Citation syntax is excluded from prose, but remains independent citation evidence.
+export function classifyAnswer(answer:string,names:string[],host='') {
+  const prose=answer.replace(/^\s*\[\d+\]:.*$/gm,'').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1')
+    .replace(/https?:\/\/[^\s)\]>]+/g,'');
+  const lines=prose.split(/\r?\n|(?<=[.!?])(?<!\d\.)\s+(?=[A-Z])/);
+  const matches:(string)[]=[];let recommendation='';let ambiguous=false;
+  const negative=/\b(avoid|not recommended|do not recommend|don['’]t recommend|cannot recommend|wouldn['’]t recommend|no longer recommend|not a good|poor choice|stay away|not suitable|not recommend|never recommend)\b/i;
+  const positive=/\b(recommend(?:ed|ation|ations)?|suggest(?:ed)?|consider|hire|choose|top pick|best (?:choice|option|for)|good (?:choice|option)|worth (?:considering|contacting)|also (?:a )?(?:strong|good) option)\b/i;
+  let context='';
+  for(let i=0;i<lines.length;i++) {
+    const line=lines[i];
+    const hit=names.some(n=>phrase(line,n)) || (!!host && line.toLowerCase().includes(host));
+    if(hit){
+      const next=lines[i+1]??'';
+      const structural=/^\s*(?:\d+[.)]|[-*+]\s|#{1,6}\s|\|)/.test(line);
+      const scope=line+( /^\s*#{1,6}\s/.test(line) ? ' '+next : '');
+      const citationOnly=/^\s*(?:\[\d+\]|sources?\s*:|references?\s*:)/i.test(line) || /\b(sources?|references?|citations?)\s*:?$/i.test(context);
+      if(!citationOnly) matches.push(line.trim());
+      const unrelated=/\b(not (?:a|an) (?:roofer|provider|contractor)|unrelated|historical example|example only|not affiliated)\b/i.test(scope);
+      const listed=/^\s*(?:\d+[.)]\s+|[-*+]\s+|#{1,6}\s+\d+[.)]\s+)/.test(line);
+      if(!citationOnly && !unrelated && !negative.test(scope) && (positive.test(scope) || structural && positive.test(context) || listed)) recommendation ||= line.trim();
+      else if(!citationOnly && !negative.test(scope) && !unrelated) ambiguous=true;
+    }
+    if(line.trim() && !hit && (!/^\s*(?:\d+[.)]|[-*+]\s|\|)/.test(line) || /^\s*\|/.test(line)&&positive.test(line))) context=line;
+  }
+  return {mentioned:Number(matches.length>0),recommended:Number(!!recommendation),excerpt:(recommendation||matches[0]||'').slice(0,2000),reviewRequired:ambiguous&&!recommendation};
+}
 function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,any>[]) {
   const host = domain(p.website);
   const cited = !!host && r.citations.some((url:string)=>domain(url)===host || domain(url).endsWith('.'+host));
   const existing = one(`SELECT m.mentioned,m.excerpt,c.recommended FROM business_mentions m JOIN recommendation_classifications c
     USING(response_id,prospect_id) WHERE m.response_id=? AND m.prospect_id=? AND c.corrected=1`,r.id,p.id);
-  if (existing) return {...existing,cited,corrected:true};
+  if (existing) return {...existing,cited,corrected:true,reviewRequired:false};
   const names = [p.business_name,...strings(p.aliases)].filter(n => {
     const words = clean(n).split(' ');
     const generic = new Set(clean([r.location,r.service,p.industry,'the company companies group services local best contractors inc llc'].join(' ')).split(' '));
     return words.some(w=>w.length>=3 && !generic.has(w)) &&
-      (words.length>=2 || cited) && !peers.some(q=>q.id!==p.id && [q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n)));
+      !peers.some(q=>q.id!==p.id && [q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n)));
   });
-  const sentences:string[] = r.answer.split(/(?<=[.!?])\s+|[\r\n]+/).filter((s:string)=>names.some(n=>phrase(s,n)));
-  const recommended = sentences.find(s => names.some(n=>['we recommend ','i recommend ','consider hiring ','we suggest '].some(prefix=>phrase(s,prefix+n))) && !/\b(not|never|avoid|cannot|don't|wouldn't|no longer)\b/i.test(s));
-  const excerpt = (recommended ?? sentences[0] ?? '').slice(0,2000);
-  const mentioned = Number(!!sentences.length);
-  saveClassification(r.id,p.id,mentioned,Number(!!recommended),excerpt,0);
-  return {mentioned,recommended:Number(!!recommended),excerpt,cited,corrected:false};
+  const result=classifyAnswer(r.answer,names,host);
+  saveClassification(r.id,p.id,result.mentioned,result.recommended,result.excerpt,0);
+  return {...result,cited,corrected:false};
 }
 export const saveClassification = db.transaction((response:number,prospect:number,mentioned:number,recommended:number,excerpt:string,corrected:number)=>{
   write('INSERT OR REPLACE INTO business_mentions VALUES(?,?,?,?)',response,prospect,mentioned,excerpt);
   write('INSERT OR REPLACE INTO recommendation_classifications VALUES(?,?,?,?)',response,prospect,recommended,corrected);
 });
-type Observation = {id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean};
+type Observation = {id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
 function summarize(obs:Observation[]) {
   const count = obs.length;
   const mentions = obs.filter(o=>o.mentioned).length, recommendations = obs.filter(o=>o.recommended).length, citations = obs.filter(o=>o.cited).length;
@@ -87,10 +120,13 @@ function summarize(obs:Observation[]) {
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[]):Observation[] {
   return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,provider:r.channel+' / '+r.provider,query:r.query,...classify(p,r,peers)}) as Observation);
 }
-export function visibilityFor(prospectId:number) {
+export function visibilityFor(prospectId:number,campaignId?:number) {
   const p = one('SELECT * FROM prospects WHERE id=?',prospectId);
   if (!p) throw new Error('Unknown prospect');
-  const data = p.market_id ? evidence(p.market_id) : [];
+  const latest=p.market_id?one('SELECT id FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC LIMIT 1',p.market_id)?.id:undefined;
+  const selected=campaignId ?? latest ?? 0;
+  if(selected && !one('SELECT id FROM measurement_campaigns WHERE id=? AND market_id=?',selected,p.market_id)) throw new Error('Campaign does not belong to this business market.');
+  const data = p.market_id ? evidence(p.market_id).filter(r=>(r.campaign_id??0)===selected) : [];
   const peers = rows('SELECT * FROM prospects WHERE market_id=?',p.market_id);
   const obs = observations(p,data,peers);
   const groups = (key:'provider'|'query') => [...new Set(obs.map(o=>o[key]))].map(label=>({label,...summarize(obs.filter(o=>o[key]===label))}));
@@ -103,7 +139,8 @@ export function visibilityFor(prospectId:number) {
     if (!businesses.some(b=>host===b || host.endsWith('.'+b))) sources.set(host,(sources.get(host)??0)+1);
   }
   const metrics = summarize(obs);
-  write('UPDATE prospects SET ai_visibility_score=? WHERE id=? AND ai_visibility_score IS NOT ?',metrics.score,p.id,metrics.score);
-  return {...metrics,observations:obs,byProvider:groups('provider'),byQuery:groups('query'),competitors,
+  if(campaignId===undefined) write('UPDATE prospects SET ai_visibility_score=? WHERE id=? AND ai_visibility_score IS NOT ?',metrics.score,p.id,metrics.score);
+  const channels=[...new Set(obs.map(o=>o.provider.split(' / ')[0]))].map(label=>({label,...summarize(obs.filter(o=>o.provider.startsWith(label+' / ')))}));
+  return {...metrics,campaignId:selected,mixedChannels:channels.length>1,byChannel:channels,reviewCount:obs.filter(o=>o.reviewRequired).length,observations:obs,byProvider:groups('provider'),byQuery:groups('query'),competitors,
     thirdPartySources:[...sources].sort((a,b)=>b[1]-a[1]).map(([host,count])=>({host,count}))};
 }

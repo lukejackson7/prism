@@ -15,7 +15,7 @@ const statuses=['Discovered','Screening','Qualified','Report ready','Contacted',
 const confidence=['Unassessed','Low','Medium','High'];
 const factorNames:Record<string,string>={deficiencies:'Confirmed actionable deficiencies',competitor_gap:'Measured competitor visibility gap',commercial_value:'Commercial value of acquisition',buying_relevance:'AI search relevance to buyers',qualification:'Business qualification'};
 const weights=[30,25,20,15,10];
-const columns:Record<string,string>={business_name:'Business',website:'Website',market_name:'Market',technical_score:'Technical',ai_visibility_score:'AI visibility',opportunity_score:'Opportunity',assessment_confidence:'Confidence',outreach_status:'Outreach'};
+const columns:Record<string,string>={business_name:'Business',website:'Website',market_name:'Market',technical_score:'Technical',ai_visibility_score:'AI visibility',opportunity_score:'Opportunity',assessment_confidence:'Confidence',outreach_status:'Outreach',actionable_deficiencies:'Actionable findings',opportunity_coverage:'Evidence coverage %',next_action:'Next action'};
 const labels:Record<string,string>={business_name:'Business name',website:'Website',industry:'Industry',service_categories:'Confirmed service categories (one per line)',aliases:'Verified aliases (one per line)',location:'Geographic service area',contact_email:'Public email',contact_phone:'Public phone',contact_name:'Contact name',contact_role:'Contact role',contact_source_url:'Contact source URL',estimated_contract_value:'Estimated contract value ($)',last_contacted_date:'Last contacted',next_follow_up_date:'Next follow-up',notes:'Notes'};
 const listKeys=['aliases','service_categories'];
 const scores=['technical_score','ai_visibility_score','opportunity_score'];
@@ -25,18 +25,20 @@ function priority(a:Row,b:Row){
   return rank(b)-rank(a)||(b.opportunity_score??-1)-(a.opportunity_score??-1)||confidence.indexOf(b.assessment_confidence)-confidence.indexOf(a.assessment_confidence)||b.id-a.id;
 }
 export function Prospects({compact=false}:{compact?:boolean}={}){
+  const [audits,setAudits]=useState<Row[]>([]);
   const [rows,setRows]=useState<Row[]>([]),[markets,setMarkets]=useState<Row[]>([]);
   const [selected,setSelected]=useState<number[]>([]),[filter,setFilter]=useState<Row>({}),[sort,setSort]=useState({key:'',asc:true});
   const [form,setForm]=useState<Row|null>(null),[factors,setFactors]=useState<Row>({});
   const [preview,setPreview]=useState<Row[]|null>(null),[merge,setMerge]=useState(false),[bulkMarket,setBulkMarket]=useState('');
   const [message,setMessage]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false);
-  const load=async()=>{const [p,m]=await Promise.all([crmRequest('/prospects'),crmRequest('/markets')]);setRows(p);setMarkets(m);};
+  const load=async()=>{const [p,m,a]=await Promise.all([crmRequest('/prospects'),crmRequest('/markets'),crmRequest('/audits')]);setRows(p);setMarkets(m);setAudits(a);};
   const act=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');setMessage('');try{await fn();}catch(e){setError(e instanceof Error?e.message:String(e));}finally{setBusy(false);}};
   useEffect(()=>{void act(async()=>{
     await load();
     const id=Number(new URLSearchParams(location.search).get('prospectId'));
     if(id) await open(id);
   });},[]);
+  useEffect(()=>{if(!audits.some(a=>a.status==='running'))return;const timer=setInterval(()=>{void load().catch(e=>setError(String(e)));},4000);return()=>clearInterval(timer);},[audits]);
   const open=async(id:number)=>{
     const detail=await crmRequest('/prospects/'+id);
     for(const key of listKeys) detail[key]=JSON.parse(detail[key]||'[]').join('\n');
@@ -52,7 +54,7 @@ export function Prospects({compact=false}:{compact?:boolean}={}){
   };
   const shown=rows.filter(p=>Object.entries(filter).every(([k,v])=>{
     if(!v)return true;
-    if(scores.includes(k)) return p[k]!=null&&p[k]>=Number(v);
+    if([...scores,'actionable_deficiencies','opportunity_coverage'].includes(k)) return p[k]!=null&&p[k]>=Number(v);
     if(k==='search') return [p.business_name,p.website,p.contact_name,p.notes].some(x=>String(x??'').toLowerCase().includes(v.toLowerCase()));
     if(k==='industry'||k==='location')return String(p[k]??'').toLowerCase().includes(v.toLowerCase());
     return String(p[k]??'')===v;
@@ -68,7 +70,7 @@ export function Prospects({compact=false}:{compact?:boolean}={}){
     let n=0;
     for(const p of items){try{await crmRequest('/audits','POST',{url:p.website,prospectId:p.id});n++;}
       catch(e){throw new Error(n+' queued before '+p.website+' failed: '+String(e));}}
-    setMessage(n+' assessment(s) queued. View progress in Auditor.');
+    await load();setMessage(n+' assessment(s) queued. Progress updates below.');
   };
   const feedback=error?<Alert severity="error">{error}</Alert>:message?<Alert severity="success">{message}</Alert>:null;
   return <Stack spacing={2}>
@@ -86,12 +88,13 @@ export function Prospects({compact=false}:{compact?:boolean}={}){
     <Stack direction="row" gap={1} flexWrap="wrap">
       {Object.entries({search:'Name or website',industry:'Industry',location:'Location'}).map(([k,l])=><TextField size="small" sx={{width:155}} key={k} label={l} value={filter[k]||''} onChange={e=>updateFilter(k,e.target.value)}/>)}
       {Object.entries({market_id:markets.map(m=>[String(m.id),m.name]),outreach_status:statuses.map(s=>[s,s]),assessment_confidence:confidence.map(s=>[s,s])}).map(([k,opts])=><TextField select size="small" key={k} label={k==='market_id'?'Market':columns[k]} sx={{minWidth:145}} value={filter[k]||''} onChange={e=>updateFilter(k,e.target.value)}><MenuItem value="">All</MenuItem>{opts.map(([v,l])=><MenuItem key={v} value={v}>{l}</MenuItem>)}</TextField>)}
-      {scores.map(k=><TextField size="small" key={k} type="number" label={'Min. '+columns[k]} sx={{width:140}} inputProps={{min:0,max:100}} value={filter[k]??''} onChange={e=>updateFilter(k,e.target.value)}/>)}
+      {[...scores,'actionable_deficiencies','opportunity_coverage'].map(k=><TextField size="small" key={k} type="number" label={'Min. '+columns[k]} sx={{width:140}} inputProps={{min:0,max:100}} value={filter[k]??''} onChange={e=>updateFilter(k,e.target.value)}/>)}
     </Stack>
     {!!selectedRows.length&&<Stack direction="row" alignItems="center" gap={1}><Typography>{selectedRows.length} selected</Typography>
       <TextField select label="Assign market" size="small" sx={{minWidth:150}} value={bulkMarket} onChange={e=>setBulkMarket(e.target.value)}><MenuItem value="">Unassigned</MenuItem>{markets.map(m=><MenuItem key={m.id} value={m.id}>{m.name}</MenuItem>)}</TextField>
       <Button disabled={busy} onClick={()=>void act(async()=>{await crmRequest('/prospects/bulk-market','POST',{ids:selectedRows.map(p=>p.id),market_id:bulkMarket});await load();setSelected([]);})}>Apply assignment</Button>
       <Button disabled={busy} onClick={()=>void act(()=>audit(selectedRows))}>Audit selected</Button></Stack>}
+    <Typography>Assessments: {audits.filter(a=>a.status==='running').length} queued or running / {audits.filter(a=>a.status==='complete').length} successful / {audits.filter(a=>a.status==='failed').length} failed</Typography>
     <TableContainer component={Paper}><Table size="small"><TableHead><TableRow><TableCell><Checkbox inputProps={{'aria-label':'Select visible prospects'}} checked={!!shown.length&&selectedRows.length===shown.length} onChange={e=>setSelected(e.target.checked?shown.map(p=>p.id):[])}/></TableCell>{Object.entries(columns).map(([k,l])=><TableCell key={k}><TableSortLabel active={sort.key===k} direction={sort.asc?'asc':'desc'} onClick={()=>setSort({key:k,asc:k!==sort.key||!sort.asc})}>{l}</TableSortLabel></TableCell>)}</TableRow></TableHead>
       <TableBody>{shown.map(p=><TableRow key={p.id}><TableCell><Checkbox inputProps={{'aria-label':'Select '+p.business_name}} checked={selected.includes(p.id)} onChange={e=>setSelected(e.target.checked?[...selected,p.id]:selected.filter(i=>i!==p.id))}/></TableCell>
       {Object.keys(columns).map(k=><TableCell key={k}>{k==='business_name'?<Button onClick={()=>void act(()=>open(p.id))}>{p.business_name}</Button>:p[k]??'—'}</TableCell>)}</TableRow>)}</TableBody></Table>
@@ -106,9 +109,17 @@ export function Prospects({compact=false}:{compact?:boolean}={}){
       <Box sx={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(240px,1fr))',gap:2}}>
       {Object.entries(labels).map(([k,l])=><TextField size="small" key={k} label={l} required={k==='website'} helperText={k==='business_name'&&!form.id?'Optional. Defaults to the website domain.':undefined} type={k.endsWith('_date')?'date':k==='estimated_contract_value'?'number':'text'} multiline={listKeys.includes(k)||k==='notes'} InputLabelProps={k.endsWith('_date')?{shrink:true}:undefined} value={form[k]??''} onChange={e=>setForm({...form,[k]:e.target.value})}/>)}
       {Object.entries({market_id:markets.map(m=>[m.id,m.name]),outreach_status:statuses.map(s=>[s,s]),assessment_confidence:confidence.map(s=>[s,s])}).map(([k,opts])=><TextField size="small" select key={k} label={k==='market_id'?'Market':columns[k]} value={form[k]??''} onChange={e=>setForm({...form,[k]:e.target.value})}>{k==='market_id'&&<MenuItem value="">Unassigned</MenuItem>}{opts.map(([v,l])=><MenuItem key={v} value={v}>{l}</MenuItem>)}</TextField>)}</Box>
-      {form.id&&<><Typography variant="h6">Sales opportunity assessment</Typography>
+      {form.id&&<><Typography variant="h6">Sales opportunity assessment</Typography><Typography>Prism proprietary methodology. Evidence suggestions require analyst review. Commercial value, buying relevance and viability require manual confirmation; incomplete scores remain provisional.</Typography>
       <Typography>{form.assessment.provisional?'Provisional · possible score '+form.assessment.possibleRange.join('–'):form.opportunity_score+'/100'} · {form.assessment.coverage}% of factor weight assessed</Typography>
       {Object.entries(factorNames).map(([k,l],i)=><Stack direction="row" gap={1} key={k}><TextField size="small" label={l+' ('+weights[i]+'%)'} type="number" inputProps={{min:0,max:100}} sx={{width:300}} value={factors[k]?.value??''} onChange={e=>setFactors({...factors,[k]:{...factors[k],value:e.target.value}})}/><TextField fullWidth size="small" label="Evidence or operator confirmation" value={factors[k]?.evidence||''} onChange={e=>setFactors({...factors,[k]:{...factors[k],evidence:e.target.value}})}/></Stack>)}
+      <Typography variant="h6">Supporting evidence</Typography>
+      <Typography>AI visibility: {form.visibility?.count??0} eligible observations in campaign {form.visibility?.campaignId??'legacy'}. <a href="/markets">Review shared search responses and classifications</a></Typography>
+      {form.audits.slice(0,3).map((a:Row)=>{const raw=JSON.parse(a.findings||'{}');return <details key={a.id}><summary>Audit #{a.id} / {a.status} / {raw.pages?.length??0} observed pages</summary>
+        {raw.error&&<Alert severity="error">{raw.error}</Alert>}
+        {raw.identity&&<><Typography>Extracted identity: {raw.identity.companyName} / {raw.identity.contactEmails?.join(', ')} / {raw.identity.phones?.join(', ')}</Typography><Button disabled={busy} onClick={()=>{if(window.confirm('Apply extracted identity and public contacts from this website? Existing saved values may be replaced.'))void act(async()=>{await crmRequest('/prospects/'+form.id+'/identity','POST',{confirmOverwrite:true});await open(form.id);await load();});}}>Review and apply latest extracted identity</Button></>}
+        {raw.pages?.map((p:Row)=><div key={p.url}><a href={p.url} target="_blank" rel="noreferrer">{p.url}</a>{p.signals&&<Typography variant="body2">Service passages: {p.signals.services?.join('; ')} / Location passages: {p.signals.locations?.join('; ')}</Typography>}</div>)}
+        {raw.findings?.filter((f:Row)=>f.status!=='Pass').map((f:Row,i:number)=><Typography key={i} variant="body2">{f.label} / {f.status}: {f.detail} {f.recommendation}</Typography>)}
+      </details>})}
       <Typography variant="h6">Assessment history</Typography>
       {form.audits.map((a:Row)=><Box key={a.id}><a href={'/api/audits/'+a.id} target="_blank" rel="noreferrer">{a.started_at} · {a.status} · {a.url}</a> · {a.score??'Unavailable'}</Box>)}
       <Stack direction="row"><Button disabled={busy} onClick={()=>void act(()=>audit([form]))}>Audit saved website</Button><Button href={'/reports?prospectId='+form.id}>Review reports</Button></Stack>

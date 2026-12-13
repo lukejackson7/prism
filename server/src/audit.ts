@@ -136,10 +136,16 @@ export async function crawl(raw: string, options: Options, transport: Transport,
   const scored = findings.filter(f => scoringKeys.has(f.key) && (f.status === 'Pass' || f.status === 'Confirmed issue'));
   const passed = scored.filter(f => f.status === 'Pass').length;
   const score = Math.round(100 * passed / scored.length);
-  return {url: root, score, pages, findings, robotsAvailable: robots.available, sitemapAvailable,
+  const consolidated=new Map<string,Finding>();
+  for(const f of findings){const key=f.key+' / '+f.status;const prior=consolidated.get(key);
+    if(prior){prior.urls=[...new Set([...prior.urls,...f.urls])];prior.evidence.push(...f.evidence);prior.detail=[...new Set([prior.detail,f.detail])].join('\n');}
+    else consolidated.set(key,{...f,evidence:[...f.evidence]});
+  }
+  return {url: root, score, pages, findings:[...consolidated.values()], robotsAvailable: robots.available, sitemapAvailable,
     scoring: {passed, evaluated: scored.length, method:'Percentage of conclusive technical checks passed across inspected pages.'},
     identity: {companyName: pages.find(p => p.companyName)?.companyName || '',
-      contactEmails: [...new Set(pages.flatMap(p => p.contactEmails))], phones: [...new Set(pages.flatMap(p => p.phones))]},
+      contactEmails: [...new Set(pages.flatMap(p => p.contactEmails))], phones: [...new Set(pages.flatMap(p => p.phones))],
+      evidence:pages.map(p=>({url:p.url,companyName:p.companyName,emails:p.contactEmails,phones:p.phones,services:p.signals.services,locations:p.signals.locations}))},
     limitations: ['Inspected ' + pages.length + ' HTML page(s), page cap ' + maxPages + ', request cap ' + requestLimit + '.',
       'Robots policies describe declared access. Index inclusion, AI rankings and actual bot responses were not measured.',
       'Content signals require manual verification. Browser rendering permits cached same-origin scripts only.',

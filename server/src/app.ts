@@ -85,6 +85,10 @@ export function createApp(runAudit:Runner=auditSite) {
       'Qualified opportunities':count("SELECT count(*) FROM prospects WHERE outreach_status='Qualified'"),
       'Reports ready':count("SELECT count(*) FROM reports WHERE lower(status)='approved'"),
       'Active outreach':count("SELECT count(*) FROM prospects WHERE outreach_status IN ('Contacted','Responded','Proposal sent')"),
+      'Prospects contacted':count("SELECT count(*) FROM prospects WHERE last_contacted_date IS NOT NULL AND last_contacted_date<>'' OR outreach_status IN ('Contacted','Responded','Meeting scheduled','Proposal sent','Won')"),
+      'Follow-ups due':count("SELECT count(*) FROM prospects WHERE next_follow_up_date<>'' AND next_follow_up_date<=date('now','localtime') AND outreach_status NOT IN ('Won','Lost','Disqualified','Do not contact') AND archived_at IS NULL"),
+      'Proposals sent':count("SELECT count(*) FROM prospects WHERE outreach_status='Proposal sent'"),
+      'API committed (USD)':count('SELECT coalesce(sum(coalesce(reported,reserved)),0) FROM provider_usage'),
       'Meetings scheduled':count("SELECT count(*) FROM prospects WHERE outreach_status='Meeting scheduled'"),
       'Customers acquired':count('SELECT count(*) FROM clients'),
       'Monthly recurring revenue ($)':count("SELECT coalesce(sum(monthly_fee),0) FROM clients WHERE lower(status)='active'")

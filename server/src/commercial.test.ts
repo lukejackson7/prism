@@ -33,6 +33,7 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   const id=await make();
   const path='/reports/'+id;
   const r=await call(path);assert.equal(r.snapshot.title,'Website Readiness Assessment');
+  assert.equal(r.snapshot.format,'executive');
   assert.equal((await fetch(base+path+'/pdf')).status,409);
   const copy={summary:'Assessment of the service page <script>alert(1)</script>',plan:'Update its page title.',revision:1};
   await call(path,'PUT',copy);await call(path,'PUT',copy,409);
@@ -40,6 +41,7 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   await call(path,'PUT',{...copy,revision:3},409);
   const html=await (await fetch(base+path+'/preview')).text();
   assert.ok(html.includes(u) && html.includes('&lt;script&gt;'));assert.doesNotMatch(html,/PRIVATE SALES NOTE|private@example.org|<script>/);
+  assert.match(html,/size:Letter/);assert.match(html,/AI search visibility has not been measured/);
   const pdf=await fetch(base+path+'/pdf');
   assert.equal(pdf.status,200);assert.match(pdf.headers.get('content-type')||'',/pdf/);
   const bytes=Buffer.from(await pdf.arrayBuffer());assert.equal(bytes.subarray(0,5).toString(),'%PDF-');assert.ok(bytes.length>5000);
@@ -76,5 +78,9 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   assert.equal(comparison.comparisons[0].before.recommendations,1);
   assert.deepEqual(comparison.comparisons[0].after,{total:1,mentions:0,recommendations:0,citations:0});
   assert.equal((await call(sales,'PUT',{...offer,opt_out:true})).blocked,true);await call(sales,'PUT',offer,409);
+  const full=await call('/reports','POST',{prospectId:1,format:'comprehensive',consultant:'Consultant / hello@consultant.example',periodStart:'2026-12-01',periodEnd:'2026-12-31'},201);
+  const fullDoc=(await call('/reports/'+full.id)).snapshot;
+  assert.equal(fullDoc.period,'2026-12-01 through 2026-12-31');assert.equal(fullDoc.consultant,'Consultant / hello@consultant.example');
+  const fullHtml=await (await fetch(base+'/reports/'+full.id+'/preview')).text();assert.match(fullHtml,/Customer-intent queries/);assert.match(fullHtml,/No AI|No rankings/);assert.doesNotMatch(fullHtml,/Private receipt|PRIVATE SALES NOTE/);
   assert.equal(db.prepare('SELECT count(*) FROM audits').pluck().get(),1);
 });

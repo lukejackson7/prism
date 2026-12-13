@@ -28,6 +28,11 @@ export function initCommercial() {
       kind TEXT NOT NULL, detail TEXT NOT NULL, date TEXT NOT NULL, amount REAL, payment_url TEXT,
       completed_at TEXT);
   `))();
+  db.transaction(()=>{
+    const columns=new Set((db.prepare('PRAGMA table_info(clients)').all() as any[]).map(c=>c.name));
+    for(const [name,spec] of Object.entries({next_monitoring_date:'TEXT',current_report_id:'INTEGER REFERENCES reports(id)',payment_status:"TEXT NOT NULL DEFAULT 'Not recorded'",external_payment_url:"TEXT NOT NULL DEFAULT ''"}))
+      if(!columns.has(name))db.exec('ALTER TABLE clients ADD COLUMN '+name+' '+spec);
+  })();
 }
 
 const key = z.coerce.number().int().positive();
@@ -37,7 +42,7 @@ const fee = z.number().finite().nonnegative().max(1e10).nullable();
 const optionalDate = date.nullable().default(null);
 const formClient = z.object({services:note.min(1), implementation_fee:fee, monthly_fee:fee,
   start_date:date, status:z.enum(['Active','Paused','Ended']).default('Active'),
-  next_reporting_date:optionalDate, notes:note.default(''), baseline_report_id:key.nullable().default(null)});
+  next_reporting_date:optionalDate,next_monitoring_date:optionalDate,current_report_id:key.nullable().default(null),payment_status:z.enum(['Not recorded','Pending','Paid','Overdue']).default('Not recorded'),external_payment_url:z.string().max(2000).default(''), notes:note.default(''), baseline_report_id:key.nullable().default(null)});
 const fail = (code:number, message:string):never => {throw Object.assign(new Error(message),{status:code});};
 function row(sql:string,...args:(string|number)[]):any {
   return db.prepare(sql).get(...args) ?? fail(404,'Record not found.');
@@ -65,21 +70,21 @@ function auditData(id:number,auditId?:number) {
   return {audit,raw,pages:rows(raw.pages).length};
 }
 function sampleDetails(v:ReturnType<typeof visibilityFor>):Sample[] {
-  const config=db.prepare(`SELECT r.provider,r.channel,r.version_id,r.market_id,r.requested_model,r.requested_at,s.model
+  const config=db.prepare(`SELECT r.provider,r.channel,r.version_id,r.market_id,r.requested_model,r.requested_at,r.configuration,s.model
     FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.id=?`);
   const links=db.prepare('SELECT url FROM response_citations WHERE response_id=?');
   return v.observations.map(o=>{
     const r=config.get(o.id) as Record<string,string>;
     return {provider:r.provider,model:r.model,source:r.channel,prompt:o.query,
-      configuration:JSON.stringify([r.market_id,r.version_id,r.requested_model]),date:r.requested_at,
+      configuration:JSON.stringify([r.market_id,r.version_id,r.configuration||r.requested_model]),date:r.requested_at,
       mentioned:Boolean(o.mentioned),recommended:Boolean(o.recommended),cited:Boolean(o.cited),
       excerpt:o.excerpt,urls:(links.pluck().all(o.id) as string[]).map(publicUrl).filter(Boolean)};
   });
 }
-function assessment(id:number,auditId?:number) {
+function assessment(id:number,auditId?:number,campaignId?:number) {
   const p = prospect(id);
   const {audit,raw,pages} = auditData(id,auditId);
-  const v = visibilityFor(id);
+  const v = visibilityFor(id,campaignId);
   if (!pages && !v.count) fail(422,'Complete a website audit or an eligible visibility test first.');
   const findings = pages ? observations(raw) : [];
   const actions = findings.filter(f=>f.recommendation);
@@ -106,14 +111,28 @@ router.get('/reports',(req,res)=>{
     FROM reports r WHERE (? IS NULL OR r.prospect_id=?) ORDER BY r.id DESC`).all(id,id));
 });
 router.post('/reports',(req,res)=>{
-  const body=z.object({prospectId:key,auditId:key.optional()}).parse(req.body);
+  const body=z.object({prospectId:key,auditId:key.optional(),campaignId:z.number().int().nonnegative().optional(),format:z.enum(['executive','comprehensive']).default('executive'),
+    consultant:note.max(500).default(''),periodStart:date.optional(),periodEnd:date.optional()}).parse(req.body);
+  if((body.periodStart||body.periodEnd) && (!body.periodStart||!body.periodEnd||body.periodStart>body.periodEnd)) fail(422,'Choose an ordered reporting period.');
   const id=db.transaction(()=>{
-    const data=assessment(body.prospectId,body.auditId);
+    const data=assessment(body.prospectId,body.auditId,body.campaignId);
+    data.doc.format=body.format;data.doc.consultant=body.consultant;
+    if(body.consultant) db.prepare("INSERT INTO settings(key,value) VALUES('consultant_contact',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(body.consultant);
+    if(body.periodStart && body.periodEnd){
+      data.doc.period=body.periodStart+' through '+body.periodEnd;
+      data.doc.delivered=data.doc.delivered.filter(d=>d.slice(0,10)>=body.periodStart! && d.slice(0,10)<=body.periodEnd!);
+      const c=db.prepare('SELECT baseline_report_id FROM clients WHERE prospect_id=?').get(body.prospectId) as any;
+      if(c?.baseline_report_id){const base:Assessment=JSON.parse(report(c.baseline_report_id).snapshot);
+        data.doc.history=compareSamples(base.samples,data.doc.samples).map(c=>c.provider+' / '+c.model+' / '+c.prompt+': recommendations '+c.before.recommendations+'/'+c.before.total+' to '+c.after.recommendations+'/'+c.after.total+'; mentions '+c.before.mentions+'/'+c.before.total+' to '+c.after.mentions+'/'+c.after.total+'; citations '+c.before.citations+'/'+c.before.total+' to '+c.after.citations+'/'+c.after.total);
+        data.doc.history.unshift('Technical readiness: '+(base.technical??'unavailable')+' ('+base.pages+' pages) to '+(data.doc.technical??'unavailable')+' ('+data.doc.pages+' pages). Crawl coverage may differ.');
+      }
+    }
     return db.prepare('INSERT INTO reports(prospect_id,audit_id,snapshot) VALUES(?,?,?)')
       .run(body.prospectId,data.auditId,JSON.stringify(data.doc)).lastInsertRowid;
   })();
   res.status(201).json({id});
 });
+router.get('/report-settings',(_req,res)=>res.json({consultant:(db.prepare("SELECT value FROM settings WHERE key='consultant_contact'").get() as any)?.value??''}));
 router.get('/reports/:id',(req,res)=>{
   const r=report(key.parse(req.params.id));
   res.json({...r,snapshot:JSON.parse(r.snapshot)});
@@ -146,7 +165,10 @@ function sales(id:number) {
   const saved=db.prepare('SELECT * FROM commercial_sales WHERE prospect_id=?').get(id) as any;
   const {raw,pages}=auditData(id);
   const points=pages ? observations(raw).filter(f=>f.recommendation && f.urls.length) : [];
-  const draft=`Hello ${p.contact_name || p.business_name+' team'},\n\n${points.length ? 'While reviewing '+points[0].urls[0]+', I observed the following: '+points[0].detail : 'I would like to discuss a website readiness assessment for '+p.business_name+'.'} Would you be open to a short conversation?\n\nIf you prefer no further contact, please let me know.`;
+  const v=visibilityFor(id);
+  const peer=v.competitors.find(c=>c.count===v.count && (c.recommendationRate??0)>(v.recommendationRate??0));
+  const gap=v.count&&v.byChannel.length===1&&peer ? ` In ${v.count} shared ${v.byChannel[0].label} search observations, ${p.business_name} was recommended ${v.recommendations} time(s), compared with ${peer.recommendations} for ${peer.name}. This sample is limited to the tested prompts and dates.`:'';
+  const draft=`Hello ${p.contact_name || p.business_name+' team'},\n\n${points.length ? 'While reviewing '+points[0].urls[0]+', I observed the following: '+points[0].detail : 'I would like to discuss a website readiness assessment for '+p.business_name+'.'}${gap} Would you be open to a short conversation?\n\nIf you prefer no further contact, please let me know.`;
   return {draft,implementation_fee:null,monthly_fee:null,follow_up:p.next_follow_up_date ?? null,...saved,
     followUpSource:p.next_follow_up_date, blocked:Boolean(saved?.opted_out || p.outreach_status==='Do not contact'),
     eligible:allowedStages.includes(p.outreach_status), stage:p.outreach_status,points,
@@ -177,23 +199,27 @@ function checkBaseline(id:number,r:number|null) {
   if(r && !db.prepare("SELECT id FROM reports WHERE id=? AND prospect_id=? AND status='Approved'").get(r,id))
     fail(422,'Select an approved assessment for this business.');
 }
+function checkClient(id:number,b:z.infer<typeof formClient>){
+  checkBaseline(id,b.baseline_report_id);checkBaseline(id,b.current_report_id);
+  if(b.external_payment_url&&!publicUrl(b.external_payment_url))fail(422,'Use a public HTTP(S) external payment link.');
+}
 router.post('/clients',(req,res)=>{
   const b=formClient.extend({prospectId:key}).parse(req.body);
   const id=db.transaction(()=>{
     if(prospect(b.prospectId).outreach_status!=='Won') fail(409,'Mark the prospect Won before conversion.');
     if(db.prepare('SELECT id FROM clients WHERE prospect_id=?').get(b.prospectId)) fail(409,'This prospect is already a client.');
-    checkBaseline(b.prospectId,b.baseline_report_id);
-    return db.prepare(`INSERT INTO clients(prospect_id,services,implementation_fee,monthly_fee,start_date,status,baseline_report_id,next_reporting_date,notes)
-      VALUES(@prospectId,@services,@implementation_fee,@monthly_fee,@start_date,@status,@baseline_report_id,@next_reporting_date,@notes)`).run(b).lastInsertRowid;
+    checkClient(b.prospectId,b);
+    return db.prepare(`INSERT INTO clients(prospect_id,services,implementation_fee,monthly_fee,start_date,status,baseline_report_id,next_reporting_date,next_monitoring_date,current_report_id,payment_status,external_payment_url,notes)
+      VALUES(@prospectId,@services,@implementation_fee,@monthly_fee,@start_date,@status,@baseline_report_id,@next_reporting_date,@next_monitoring_date,@current_report_id,@payment_status,@external_payment_url,@notes)`).run(b).lastInsertRowid;
   })();
   res.status(201).json({id});
 });
 router.put('/clients/:id',(req,res)=>{
   const id=key.parse(req.params.id), b=formClient.parse(req.body);
   const c=row('SELECT prospect_id FROM clients WHERE id=?',id);
-  checkBaseline(c.prospect_id,b.baseline_report_id);
+  checkClient(c.prospect_id,b);
   db.prepare(`UPDATE clients SET services=@services,implementation_fee=@implementation_fee,monthly_fee=@monthly_fee,
-    start_date=@start_date,status=@status,baseline_report_id=@baseline_report_id,next_reporting_date=@next_reporting_date,notes=@notes WHERE id=@id`).run({...b,id});
+    start_date=@start_date,status=@status,baseline_report_id=@baseline_report_id,next_reporting_date=@next_reporting_date,next_monitoring_date=@next_monitoring_date,current_report_id=@current_report_id,payment_status=@payment_status,external_payment_url=@external_payment_url,notes=@notes WHERE id=@id`).run({...b,id});
   res.json({id});
 });
 router.get('/clients/:id/activity',(req,res)=>res.json(db.prepare('SELECT * FROM commercial_activity WHERE client_id=? ORDER BY date DESC,id DESC').all(key.parse(req.params.id))));

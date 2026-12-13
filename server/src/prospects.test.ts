@@ -51,4 +51,12 @@ test('CRM migration, queue review, import merge, assignment, editing and archive
   await call('/prospects/'+id+'/archive',{});
   assert.equal((await (await call('/prospects')).json()).length,1);
   assert.equal((await (await call('/prospects/'+id)).json()).notes,'Interested');
+  const findings={pages:[{url:'https://example.org/'}],findings:[{key:'title',label:'Missing title',status:'Confirmed issue',recommendation:'Add title'}],identity:{companyName:'Verified on website',contactEmails:['public@example.org'],phones:['555-0100'],evidence:[{url:'https://example.org/',companyName:'Verified on website'}]}};
+  db.prepare("INSERT INTO audits(prospect_id,url,status,score,findings) VALUES(?,'https://example.org/','complete',50,?)").run(id,JSON.stringify(findings));
+  const detail=await (await call('/prospects/'+id)).json();
+  assert.equal(detail.assessment.factors.deficiencies.value,20);assert.equal(detail.assessment.provisional,true);assert.equal(detail.assessment.factors.commercial_value,undefined);
+  await call('/prospects/'+id,{business_name:'Operator verified name'},'PATCH');
+  assert.equal((await call('/prospects/'+id+'/identity',{})).status,409);
+  assert.equal((await call('/prospects/'+id+'/identity',{confirmOverwrite:true})).status,200);
+  assert.equal((await (await call('/prospects/'+id)).json()).contact_email,'public@example.org');
 });
