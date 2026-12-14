@@ -4,6 +4,7 @@ import {z} from 'zod';
 import {db} from './db.js';
 import {keyNames,consumers,publicUrl,requestSearch,type Provider} from './intelligenceProviders.js';
 import {rows,one,write,strings,checkBrand,evidence,visibilityFor,saveClassification} from './intelligenceStore.js';
+import {openaiPreset} from './openaiPreset.js';
 export {initIntelligence,visibilityFor} from './intelligenceStore.js';
 
 export const intelligenceRouter = Router();
@@ -39,6 +40,7 @@ function current(marketId:number,value:unknown) {
   return version;
 }
 export const intelligenceSettings = () => ({
+  preset:openaiPreset,
   limits:one('SELECT daily,per_run FROM intelligence_limits WHERE id=1'),
   providers:rows('SELECT * FROM intelligence_providers').map(p=>({...p,enabled:!!p.enabled,credential:keyNames[p.provider as Provider],configured:!!process.env[keyNames[p.provider as Provider]]})),
   usage:rows(`SELECT provider,count(*) requests,sum(input_tokens) input_tokens,sum(output_tokens) output_tokens,
@@ -47,6 +49,12 @@ export const intelligenceSettings = () => ({
 });
 const settings=intelligenceSettings;
 route('get','/settings',settings);
+route('post','/settings/openai/preset',()=>{
+  const p=openaiPreset;
+  write(`UPDATE intelligence_providers SET enabled=1,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,
+    pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider='openai'`,p.model,p.tokens,p.input_rate,p.output_rate,p.search_rate,p.pricing_source,p.verified_at);
+  return settings();
+});
 route('put','/settings',req=>{
   const limits=z.object({daily:money,per_run:money}).parse(req.body);
   write('UPDATE intelligence_limits SET daily=?,per_run=? WHERE id=1',limits.daily,limits.per_run);
@@ -58,6 +66,7 @@ route('put','/settings/:provider',req=>{
     throw new Error('Configure the backend credential, model and positive pricing estimates before enabling.');
   write('UPDATE intelligence_providers SET enabled=?,model=?,budget=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,pricing_confirmed=? WHERE provider=?',
     Number(c.enabled),c.model,c.budget,c.tokens,c.input_rate,c.output_rate,c.search_rate,+c.pricing_confirmed,p);
+  write("UPDATE intelligence_providers SET pricing_source='',verified_at='' WHERE provider=?",p);
   return settings();
 });
 route('get','/markets/:marketId',req=>{
@@ -152,7 +161,7 @@ route('put','/responses/:id/classification',req=>db.transaction(()=>{
   return visibilityFor(b.prospectId,response.campaign_id??0);
 })());
 const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
-function quote(marketId:number,versionId:number,provider:Provider,campaignId?:number,retryOf?:number) {
+export function quote(marketId:number,versionId:number,provider:Provider,campaignId?:number,retryOf?:number) {
   const v=measurement(marketId,versionId,campaignId),cid=campaign(marketId,campaignId,v.id);
   const c=one('SELECT * FROM intelligence_providers WHERE provider=?',provider)!;
   if (!c.enabled || !c.pricing_confirmed || !c.model || !(c.input_rate>0 && c.output_rate>0 && c.search_rate>0) || !process.env[keyNames[provider]]) throw new Error('Provider requires enabled, confirmed positive pricing and a backend key.');
@@ -178,7 +187,7 @@ route('post','/markets/:marketId/estimate',req=>{
 });
 let busy=false;
 const approvedRun=runFields.extend({approved:z.literal(true),token:z.string().length(64)});
-async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>) {
+export async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>) {
   const reservation=db.transaction(()=>{
     const q=quote(m.id,b.versionId,b.provider,b.campaignId,b.retryOf);
     if(q.token!==b.token) throw new Error('Estimate expired. Review a fresh estimate.');

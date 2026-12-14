@@ -18,7 +18,9 @@ export default function ApiSetup(){
       <TextField type="number" label="Maximum reservation per request (USD)" value={data.limits.per_run} onChange={e=>setData({...data,limits:{...data.limits,per_run:e.target.value}})}/>
       <Button disabled={busy} onClick={()=>void run(async()=>{await crmRequest('/intelligence/settings','PUT',{daily:Number(data.limits.daily),per_run:Number(data.limits.per_run)});})}>Save spending caps</Button>
     </>}
-    <details><summary>Advanced provider selection</summary><TextField select label="Provider" fullWidth value={provider} onChange={e=>setProvider(e.target.value)}>{['openai','gemini','perplexity','claude','grok'].map(p=><MenuItem key={p} value={p}>{p}</MenuItem>)}</TextField></details>
+    {data?.preset&&<Alert severity="info">Inexpensive preset: {data.preset.model}. Input ${data.preset.input_rate} / million tokens; output ${data.preset.output_rate} / million; web search ${data.preset.search_rate} / call, plus retrieved input tokens. <a href={data.preset.pricing_source} target="_blank" rel="noreferrer">Official pricing</a> · <a href={data.preset.model_source} target="_blank" rel="noreferrer">Model support</a> · verified {data.preset.verified_at}. Reservations are estimates, not guaranteed billing limits.</Alert>}
+    <Button disabled={busy} onClick={()=>void run(async()=>{await crmRequest('/intelligence/settings/openai/preset','POST',{});})}>Use verified inexpensive OpenAI preset</Button>
+    <details><summary>Advanced provider overrides</summary><Stack spacing={2} mt={2}><TextField select label="Provider" fullWidth value={provider} onChange={e=>setProvider(e.target.value)}>{['openai','gemini','perplexity','claude','grok'].map(p=><MenuItem key={p} value={p}>{p}</MenuItem>)}</TextField>
     <Typography>{provider}: {config.configured?'Backend key available':'Backend key required: '+(config.credential||'OPENAI_API_KEY')}</Typography>
     <TextField label="Selected API model" value={config.model||''} onChange={e=>change('model',e.target.value)}/>
     <Typography variant="body2">Use an account-supported Responses web search model. Verify current model availability and token / search prices in the <a href="https://developers.openai.com/api/docs/guides/tools-web-search" target="_blank" rel="noreferrer">official OpenAI documentation</a>. Prices are entered explicitly; paid execution remains blocked until confirmed.</Typography>
@@ -26,5 +28,6 @@ export default function ApiSetup(){
     <FormControlLabel label="I checked and confirmed model and search pricing" control={<Checkbox checked={!!config.pricing_confirmed} onChange={e=>change('pricing_confirmed',e.target.checked)}/>}/>
     <FormControlLabel label="Enable paid API requests" control={<Checkbox checked={!!config.enabled} onChange={e=>change('enabled',e.target.checked)}/>}/>
     <Button variant="contained" disabled={busy||!data} onClick={()=>void run(async()=>{const body:Row={...config,enabled:!!config.enabled,pricing_confirmed:!!config.pricing_confirmed};for(const k of ['budget','tokens','input_rate','output_rate','search_rate'])body[k]=Number(body[k]);await crmRequest('/intelligence/settings/'+provider,'PUT',body);})}>Save provider configuration</Button>
+    </Stack></details>
   </Stack></Paper>;
 }

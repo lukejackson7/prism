@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Alert, Box, Button, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 
 type Row = Record<string,any>;
 type Run = (fn:()=>Promise<void>)=>Promise<void>;
@@ -60,7 +60,7 @@ export function Reports() {
   },[aid,audits.rows,pid]);
   const {run,busy,error}=useAction();
   return <Stack spacing={2}><Typography variant="h4">Reports</Typography>{error}{problem(prospects.error||audits.error||reports.error)}
-    <Panel title="Prepare an assessment">
+    <details open={!rid}><summary>Prepare another assessment</summary><Panel title="Prepare an assessment">
       <Choice label="Report format" value={format} options={[['executive','Executive assessment (two pages)'],['comprehensive','Comprehensive assessment']]} onChange={setFormat}/>
       <Choice label="Measurement campaign" value={campaignId} empty="Latest campaign or legacy observations" options={[[0,'Legacy observations'],...campaigns.map(c=>[c.id,c.name] as [number,string])]} onChange={setCampaign}/>
       <Field label="Consultant contact (saved for future reports)" value={consultant} onChange={setConsultant}/>
@@ -68,7 +68,7 @@ export function Reports() {
       <Choice label="Business" value={pid} options={prospects.rows.map(p=>[p.id,p.business_name])} onChange={s=>{setPid(s);setAid('');select('');}}/>
       <Choice label="Source audit" value={aid} empty="Latest completed assessment" options={audits.rows.filter(a=>String(a.prospect_id)===pid && a.status==='complete').map(a=>[a.id,'#'+a.id+' · '+a.finished_at+' · '+a.url])} onChange={setAid}/>
       <Box><Button variant="contained" disabled={!pid || busy} onClick={()=>run(async()=>{const r=await api('/reports','POST',{prospectId:Number(pid),auditId:aid?Number(aid):undefined,campaignId:campaignId===''?undefined:Number(campaignId),format,consultant,periodStart:periodStart||undefined,periodEnd:periodEnd||undefined});select(String(r.id));refresh(n=>n+1);})}>Create report draft</Button></Box>
-    </Panel>
+    </Panel></details>
     {rid && <ReportEditor key={rid} id={rid} onSave={()=>refresh(n=>n+1)}/>}
     <Panel title="Report history">{reports.rows.length ? <Table size="small"><TableHead><TableRow>{['Assessment','Business','Created','Status','Actions'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
       <TableBody>{reports.rows.map(r=><TableRow key={r.id}><TableCell>{r.title}</TableCell><TableCell>{r.business_name}</TableCell><TableCell>{r.created_at}</TableCell><TableCell>{r.status}</TableCell>
@@ -77,16 +77,18 @@ export function Reports() {
 }
 function ReportEditor({id,onSave}:{id:string;onSave:()=>void}) {
   const [record,setRecord]=useState<Row>(),[summary,setSummary]=useState(''),[plan,setPlan]=useState('');
+  const [reviewedUncertain,setReviewed]=useState(false);
   const {run,busy,error}=useAction();
-  const load=async()=>{const r=await api('/reports/'+id);setRecord(r);setSummary(r.snapshot.summary);setPlan(r.snapshot.plan);};
+  const load=async()=>{const r=await api('/reports/'+id);setRecord(r);setSummary(r.snapshot.summary);setPlan(r.snapshot.plan);setReviewed(false);};
   useEffect(()=>{void run(load);},[id]);
-  const save=(approve:boolean)=>run(async()=>{await api('/reports/'+id,'PUT',{summary,plan,revision:record?.revision,approve});await load();onSave();});
+  const save=(approve:boolean)=>run(async()=>{await api('/reports/'+id,'PUT',{summary,plan,revision:record?.revision,approve,reviewedUncertain});await load();onSave();});
   return <Panel title={'Review assessment #'+id}>{error}{record && <>
     {record.audit_id && <a href={'/auditor?auditId='+record.audit_id}>Open source audit #{record.audit_id}</a>}
     <iframe title="Client-facing report preview" sandbox="" src={'/api/reports/'+id+'/preview?v='+record.revision} style={{border:'1px solid #cbd5e1',width:'100%',height:440}}/>
     {record.status==='Draft' ? <><Field multi label="Executive summary" value={summary} onChange={setSummary}/><Field multi label="Implementation plan" value={plan} onChange={setPlan}/>
+      {record.snapshot.uncertainReviewRequired&&<FormControlLabel label="I reviewed uncertain findings and sample limitations against the source evidence for this version" control={<Checkbox checked={reviewedUncertain} onChange={e=>setReviewed(e.target.checked)}/>}/>}<Typography variant="body2">Review the evidence and limitations before approving this client report. PDF export requires approval.</Typography>
       <Stack direction="row" spacing={1}><Button disabled={busy} onClick={()=>save(false)}>Save and preview</Button>
-      <Button variant="contained" disabled={busy || summary!==record.snapshot.summary || plan!==record.snapshot.plan} onClick={()=>save(true)}>Approve reviewed version</Button></Stack></>
+      <Button variant="contained" disabled={busy || record.snapshot.uncertainReviewRequired&&!reviewedUncertain || summary!==record.snapshot.summary || plan!==record.snapshot.plan} onClick={()=>save(true)}>Approve reviewed version</Button></Stack></>
       :<Button href={'/api/reports/'+id+'/pdf'} variant="outlined">Download approved PDF</Button>}</>}</Panel>;
 }
 

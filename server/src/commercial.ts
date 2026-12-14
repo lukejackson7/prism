@@ -100,7 +100,7 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
     competitors:v.competitors.map(c=>c.name+' · mentions '+c.mentions+'/'+c.count+' · recommendations '+c.recommendations+'/'+c.count+' · citations '+c.citations+'/'+c.count),
     limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : [])],
     delivered:delivered.map(d=>d.date+' · '+d.detail)};
-  return {doc,auditId:pages ? Number(audit.id) : null};
+  return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review')||v.reviewCount>0};
 }
 const router = Router();
 export const commercialRouter = router;
@@ -128,7 +128,7 @@ router.post('/reports',(req,res)=>{
       }
     }
     return db.prepare('INSERT INTO reports(prospect_id,audit_id,snapshot) VALUES(?,?,?)')
-      .run(body.prospectId,data.auditId,JSON.stringify(data.doc)).lastInsertRowid;
+      .run(body.prospectId,data.auditId,JSON.stringify({...data.doc,uncertainReviewRequired:data.uncertainReviewRequired})).lastInsertRowid;
   })();
   res.status(201).json({id});
 });
@@ -138,8 +138,10 @@ router.get('/reports/:id',(req,res)=>{
   res.json({...r,snapshot:JSON.parse(r.snapshot)});
 });
 router.put('/reports/:id',(req,res)=>{
-  const body=z.object({summary:note.min(1),plan:note.min(1),revision:key,approve:z.boolean().default(false)}).parse(req.body);
+  const body=z.object({summary:note.min(1),plan:note.min(1),revision:key,approve:z.boolean().default(false),reviewedUncertain:z.boolean().default(false)}).parse(req.body);
   const id=key.parse(req.params.id);
+  if(body.approve&&JSON.parse(report(id).snapshot).uncertainReviewRequired&&!body.reviewedUncertain)
+    fail(409,'Review uncertain findings and sample limitations before approving this client report.');
   const updated=db.prepare(`UPDATE reports SET snapshot=json_set(snapshot,'$.summary',?,'$.plan',?),
     revision=revision+1,status=?,approved_at=CASE WHEN ? THEN CURRENT_TIMESTAMP END
     WHERE id=? AND status='Draft' AND revision=?`).run(body.summary,body.plan,body.approve?'Approved':'Draft',Number(body.approve),id,body.revision);

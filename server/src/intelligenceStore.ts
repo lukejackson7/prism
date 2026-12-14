@@ -1,5 +1,6 @@
 import {db} from './db.js';
 import {keyNames, publicUrl} from './intelligenceProviders.js';
+import {openaiPreset} from './openaiPreset.js';
 export const rows = (sql:string,...args:unknown[]) => db.prepare(sql).all(...args) as Record<string,any>[];
 export const one = (sql:string,...args:unknown[]) => db.prepare(sql).get(...args) as Record<string,any> | undefined;
 export const write = (sql:string,...args:unknown[]) => db.prepare(sql).run(...args);
@@ -28,6 +29,13 @@ export function initIntelligence() {
     add('market_runs','campaign_id','INTEGER REFERENCES measurement_campaigns(id)');
     add('market_runs','configuration',"TEXT NOT NULL DEFAULT ''");
     add('intelligence_providers','pricing_confirmed','INTEGER NOT NULL DEFAULT 0');
+    add('intelligence_providers','pricing_source',"TEXT NOT NULL DEFAULT ''");
+    add('intelligence_providers','verified_at',"TEXT NOT NULL DEFAULT ''");
+    // Preserve advanced configurations, including disabled providers, across restarts.
+    write(`UPDATE intelligence_providers SET enabled=1,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,
+      pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider='openai' AND model='' AND pricing_confirmed=0
+      AND input_rate=0 AND output_rate=0 AND search_rate=0`,openaiPreset.model,openaiPreset.tokens,
+      openaiPreset.input_rate,openaiPreset.output_rate,openaiPreset.search_rate,openaiPreset.pricing_source,openaiPreset.verified_at);
     write("UPDATE provider_responses SET status='interrupted',error='Server stopped before completion; uncertain charges remain reserved.' WHERE status='pending'");
   })();
 }

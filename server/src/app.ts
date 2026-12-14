@@ -6,6 +6,8 @@ import {auditSite,normalizeWebsite} from './audit.js';
 import {initProspects,prospectsRouter} from './prospects.js';
 import {initIntelligence,intelligenceRouter} from './intelligence.js';
 import {initCommercial,commercialRouter} from './commercial.js';
+import {researchRouter} from './research.js';
+import {discoverBusinesses} from './discovery.js';
 
 const text=z.string().trim().min(1).max(500);
 const marketInput=z.object({name:text,industry:text,location:text,intent:z.string().trim().max(500).default(''),categories:z.array(text).max(100).default([]),prompts:z.array(text).max(100).default([])});
@@ -14,7 +16,7 @@ function settings(){
   return Object.fromEntries((db.prepare("SELECT key,value FROM settings WHERE key IN ('max_pages','timeout_ms','delay_ms')").all() as {key:string,value:string}[]).map(r=>[r.key,r.value]));
 }
 type Runner=typeof auditSite;
-export function createApp(runAudit:Runner=auditSite) {
+export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusinesses=discoverBusinesses) {
   db.transaction(()=>{migrateCore();initProspects();initIntelligence();initCommercial()})();
   db.prepare("UPDATE audits SET status='failed',score=NULL,finished_at=CURRENT_TIMESTAMP,findings=? WHERE status='running'").run(JSON.stringify({error:'The server stopped before the assessment completed.'}));
   const app=express();
@@ -39,15 +41,14 @@ export function createApp(runAudit:Runner=auditSite) {
     res.json(values);
   });
   let queue=Promise.resolve();
-  app.post('/api/audits',(req,res)=>{
-    const input=z.object({url:text,prospectId:z.coerce.number().int().positive().optional()}).parse(req.body);
+  function enqueueAudit(input:{url:string;prospectId?:number}):{id:number} {
     const url=normalizeWebsite(input.url);
     if(input.prospectId){
       const p=db.prepare('SELECT website FROM prospects WHERE id=?').get(input.prospectId) as {website:string}|undefined;
       if(!p || normalizeWebsite(p.website)!==url) throw new Error('Prospect and website must match.');
     }
     const pending=db.prepare("SELECT id FROM audits WHERE prospect_id IS ? AND url=? AND status='running'").get(input.prospectId??null,url);
-    if(pending){res.status(202).json(pending);return}
+    if(pending)return pending as {id:number};
     const cfg=limits.parse(settings());
     const id=db.prepare("INSERT INTO audits(prospect_id,url,status) VALUES(?,?,'running')").run(input.prospectId??null,url).lastInsertRowid;
     queue=queue.then(async()=>{
@@ -65,7 +66,11 @@ export function createApp(runAudit:Runner=auditSite) {
         })();
       }
     });
-    res.status(202).json({id});
+    return {id:Number(id)};
+  }
+  app.post('/api/audits',(req,res)=>{
+    const input=z.object({url:text,prospectId:z.coerce.number().int().positive().optional()}).parse(req.body);
+    res.status(202).json(enqueueAudit(input));
   });
   app.get('/api/audits',(_,res)=>res.json(db.prepare('SELECT id,prospect_id,url,status,score,started_at,finished_at FROM audits ORDER BY id DESC').all()));
   app.get('/api/audits/:id',(req,res)=>{
@@ -73,7 +78,7 @@ export function createApp(runAudit:Runner=auditSite) {
     if(!a){res.status(404).json({error:'Assessment not found'});return}
     res.json({...a,findings:parse(a.findings,{}),limitations:parse(a.limitations,[])});
   });
-  app.use('/api',prospectsRouter,intelligenceRouter,commercialRouter);
+  app.use('/api',researchRouter(enqueueAudit,discover),prospectsRouter,intelligenceRouter,commercialRouter);
   app.get('/api/overview',(_,res)=>{
     const count=(sql:string)=>db.prepare(sql).pluck().get() as number;
     res.json({

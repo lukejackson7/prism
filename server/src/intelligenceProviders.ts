@@ -78,6 +78,7 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
     headers.Authorization = 'Bearer ' + key;
     body = {model,input:prompt,tools:[{type:'web_search'}],max_output_tokens:tokens};
     if (provider === 'openai') Object.assign(body,{max_tool_calls:1,tool_choice:'required',store:false,...(discovery?{include:['web_search_call.action.sources']}: {})});
+    if (provider === 'openai' && model === 'gpt-6-luna') Object.assign(body,{reasoning:{effort:'none'},service_tier:'default'});
   }
   const res = await fetch(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(45000)});
   if (!res.ok) throw new Error('Provider returned HTTP ' + res.status);

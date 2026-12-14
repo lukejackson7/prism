@@ -16,7 +16,7 @@ export function prepareMarket(industry:string,location:string,service=industry){
   const categories=JSON.parse(m.categories||'[]');
   if(!categories.includes(service))write('UPDATE markets SET categories=? WHERE id=?',JSON.stringify([...categories,service]),m.id);
   let versions=rows('SELECT v.* FROM market_prompts p JOIN prompt_versions v ON v.id=(SELECT max(id) FROM prompt_versions WHERE prompt_id=p.id) WHERE p.market_id=?',m.id);
-  if(!versions.length){
+  if(!versions.some(v=>v.service.toLowerCase()===service.toLowerCase()&&v.location.toLowerCase()===location.toLowerCase())){
     for(const query of ['Which companies provide '+service+' in '+location+'?','Where can customers hire a '+service+' provider serving '+location+'?']){
       checkBrand(m.id,query);
       const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',m.id).lastInsertRowid;
@@ -68,7 +68,7 @@ export async function validateCandidates(answer:string,sources:string[],count:nu
   }
   return accepted;
 }
-export async function discoverBusinesses(raw:unknown,deps={search:requestSearch,transport:pinnedRequest}){
+export async function discoverBusinesses(raw:unknown,deps={search:requestSearch,transport:pinnedRequest},onReserved?:(run:number)=>void){
   const approval=z.object({approved:z.literal(true),token:z.string().length(64)}).parse(raw);
   const q=db.transaction(()=>{
     const q=discoveryQuote(raw);if(q.token!==approval.token)throw new Error('Estimate expired. Review a fresh estimate.');
@@ -80,6 +80,7 @@ export async function discoverBusinesses(raw:unknown,deps={search:requestSearch,
     write('INSERT INTO provider_usage(run_id,reserved) VALUES(?,?)',run,q.reserve);
     return {...q,run};
   }).immediate();
+  onReserved?.(q.run);
   if(q.cached)return discoveryResult(q.run,true);
   try{
     const r=await deps.search('openai',q.c.model,q.prompt,q.c.tokens,true);
@@ -96,6 +97,8 @@ export async function discoverBusinesses(raw:unknown,deps={search:requestSearch,
         const payload={...p,industry:q.b.industry,market_id:m.market_id,location:'',service_categories:[],assessment_confidence:'Unassessed',notes:'Discovery claims awaiting operator confirmation: '+JSON.stringify(p)};
         write("INSERT INTO discovery_queue(website,website_key,source_url,source,market_id,payload) VALUES(?,?,?,'OpenAI web search',?,?)",p.website,host,p.source_urls[0],m.market_id,JSON.stringify(payload));
       }
+      // Preserve this run's validated candidate set, including previously known businesses.
+      write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','discovery.candidates.'+q.run,JSON.stringify(candidates.map(p=>key(p.website))));
       write("UPDATE provider_responses SET status='discovered',answer=?,searches=? WHERE id=?",r.answer,r.searches,q.run);
       for(const url of r.citations)write('INSERT OR IGNORE INTO response_citations VALUES(?,?)',q.run,url);
     })();
