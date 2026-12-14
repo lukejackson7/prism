@@ -66,7 +66,7 @@ export function inspectPage(url: string, response: CrawlResponse, html: string, 
 }
 
 export type Page = ReturnType<typeof inspectPage>;
-export type Status = 'Pass' | 'Confirmed issue' | 'Needs review' | 'Not applicable' | 'Not tested';
+export type Status = 'Pass' | 'Confirmed issue' | 'Improvement opportunity' | 'Needs review' | 'Not applicable' | 'Not tested';
 export type Evidence = {url: string; excerpt: string; observedAt: string; confidence: 'high' | 'medium'};
 export type Finding = {key: string; label: string; status: Status; severity: 'medium'|'info'; detail: string;
   recommendation: string; urls: string[]; evidence: Evidence[]};
@@ -97,8 +97,20 @@ export function pageChecks(p: Page, observedAt: string) {
   for (const key of Object.keys(topics) as (keyof typeof topics)[]) {
     const signals = p.signals[key];
     add(key, {services:'Service offerings',locations:'Service locations',projects:'Project documentation',cases:'Case studies',
-      questions:'Customer questions',expertise:'Business expertise'}[key], 'Needs review',
-      signals[0] || 'No matching passage observed on this page.', 'Review source content to verify scope, relevance and supporting evidence.');
+      questions:'Customer questions',expertise:'Business expertise'}[key], signals.some(s=>s.length>=60) ? 'Pass' : 'Needs review',
+      signals[0] || 'No matching passage observed on this page. Absence on a sampled page does not establish a business deficiency.',
+      signals.some(s=>s.length>=60) ? '' : 'Analyze saved website content to assess relevance and usefulness. Optional content is not a requirement.');
   }
+  if(p.invalidJsonLd) add('invalid-schema','Invalid structured data','Confirmed issue',p.invalidJsonLd+' JSON-LD block(s) could not be parsed.','Correct the JSON syntax in the affected JSON-LD blocks and validate against the visible page.');
+  add('internal-links','Internal navigation',p.links.length?'Pass':'Needs review',p.links.length+' same-site links observed.','Review whether visitors can reach relevant service and contact pages.');
   return checks;
+}
+
+// Upgrade saved crawl evidence without refetching pages or losing robots/sitemap checks.
+export function refreshedFindings(raw:Record<string,any>,observedAt=new Date().toISOString()){
+  if(raw.analysis)return raw.findings??[];
+  const pages=(raw.pages??[]).filter((p:Page)=>p.signals&&p.h1&&p.structuredData&&p.links);
+  if(!pages.length)return raw.findings??[];
+  const checks=pages.flatMap((p:Page)=>pageChecks(p,observedAt)),keys=new Set(checks.map((f:Finding)=>f.key));
+  return [...(raw.findings??[]).filter((f:Finding)=>!keys.has(f.key)),...checks];
 }

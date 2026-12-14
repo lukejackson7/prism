@@ -13,6 +13,7 @@ export function initIntelligence(recover=true) {
       CREATE TABLE IF NOT EXISTS market_runs(id INTEGER PRIMARY KEY,market_id INTEGER NOT NULL REFERENCES markets(id),version_id INTEGER NOT NULL REFERENCES prompt_versions(id),provider TEXT NOT NULL,channel TEXT NOT NULL,requested_model TEXT NOT NULL,requested_at TEXT NOT NULL,cache_key TEXT UNIQUE);
       CREATE TABLE IF NOT EXISTS provider_responses(id INTEGER PRIMARY KEY REFERENCES market_runs(id),model TEXT NOT NULL,status TEXT NOT NULL,answer TEXT NOT NULL DEFAULT '',searches INTEGER,error TEXT);
       CREATE TABLE IF NOT EXISTS response_citations(response_id INTEGER NOT NULL REFERENCES provider_responses(id),url TEXT NOT NULL,PRIMARY KEY(response_id,url));
+      CREATE TABLE IF NOT EXISTS observed_competitors(response_id INTEGER NOT NULL REFERENCES provider_responses(id),name TEXT NOT NULL,url TEXT NOT NULL DEFAULT '',excerpt TEXT NOT NULL,PRIMARY KEY(response_id,name));
       CREATE TABLE IF NOT EXISTS business_mentions(response_id INTEGER REFERENCES provider_responses(id),prospect_id INTEGER REFERENCES prospects(id),mentioned INTEGER NOT NULL,excerpt TEXT NOT NULL,PRIMARY KEY(response_id,prospect_id));
       CREATE TABLE IF NOT EXISTS recommendation_classifications(response_id INTEGER REFERENCES provider_responses(id),prospect_id INTEGER REFERENCES prospects(id),recommended INTEGER NOT NULL,corrected INTEGER NOT NULL,PRIMARY KEY(response_id,prospect_id));
       CREATE TABLE IF NOT EXISTS provider_usage(run_id INTEGER PRIMARY KEY REFERENCES market_runs(id),reserved REAL NOT NULL,input_tokens INTEGER,output_tokens INTEGER,estimated REAL,reported REAL);
@@ -60,7 +61,7 @@ export function evidence(marketId:number) {
   const result = rows(`SELECT r.*,v.query,v.service,v.location,v.intent,s.status,s.model,s.answer,s.error,s.searches,
     u.reserved,u.estimated,u.reported,u.input_tokens,u.output_tokens FROM market_runs r
     JOIN provider_responses s ON s.id=r.id JOIN prompt_versions v ON v.id=r.version_id
-    LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.market_id=? AND r.channel<>'Discovery' ORDER BY r.id DESC`,marketId);
+    LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.market_id=? AND r.channel NOT IN ('Discovery','Analysis') ORDER BY r.id DESC`,marketId);
   const cited = rows('SELECT c.* FROM response_citations c JOIN market_runs r ON r.id=c.response_id WHERE r.market_id=?',marketId);
   const links = new Map<number,string[]>();
   for (const c of cited) { const list = links.get(c.response_id) ?? []; list.push(c.url); links.set(c.response_id,list); }
@@ -118,6 +119,18 @@ export const saveClassification = db.transaction((response:number,prospect:numbe
   write('INSERT OR REPLACE INTO business_mentions VALUES(?,?,?,?)',response,prospect,mentioned,excerpt);
   write('INSERT OR REPLACE INTO recommendation_classifications VALUES(?,?,?,?)',response,prospect,recommended,corrected);
 });
+export function observedCompetitors(answer:string,citations:string[]){
+  const found:{name:string;url:string;excerpt:string}[]=[];
+  for(const line of answer.split(/\r?\n/)){
+    if(!/^\s*(?:\d+[.)]|[-*+]\s|#{1,6}\s)/.test(line)&&!/\b(recommend|consider|suggest|hire)\b/i.test(line))continue;
+    const link=line.match(/\[([^\]]{3,150})\]\((https?:\/\/[^)]+)\)/),bold=line.match(/\*\*([^*\n]{3,150})\*\*/);
+    const name=(link?.[1]||bold?.[1]||'').replace(/^\d+[.)]\s*/,'').trim();
+    if(!name||/^(?:sources?|references?|best|recommended|top \d+|https?:)/i.test(name))continue;
+    const url=link&&publicUrl(link[2]);
+    found.push({name,url:url&&citations.includes(url)?url:'',excerpt:line.trim().slice(0,2000)});
+  }
+  return [...new Map(found.map(c=>[clean(c.name),c])).values()];
+}
 type Observation = {id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
 function summarize(obs:Observation[]) {
   const count = obs.length;
@@ -140,6 +153,10 @@ export function visibilityFor(prospectId:number,campaignId?:number) {
   const groups = (key:'provider'|'query') => [...new Set(obs.map(o=>o[key]))].map(label=>({label,...summarize(obs.filter(o=>o[key]===label))}));
   const ids = new Set(obs.map(o=>o.id));
   const comparable = data.filter(r=>ids.has(r.id));
+  for(const r of comparable)for(const c of observedCompetitors(r.answer,r.citations))
+    write('INSERT OR REPLACE INTO observed_competitors(response_id,name,url,excerpt) VALUES(?,?,?,?)',r.id,c.name,c.url,c.excerpt);
+  const observed=comparable.flatMap(r=>rows('SELECT name,url,excerpt,response_id responseId FROM observed_competitors WHERE response_id=?',r.id))
+    .filter(c=>![p.business_name,...strings(p.aliases)].some(n=>clean(n)===clean(c.name)));
   const competitors = peers.filter(q=>q.id!==p.id).map(q=>({id:q.id,name:q.business_name,...summarize(observations(q,comparable,peers))})).filter(c=>c.count);
   const sources = new Map<string,number>();
   const businesses = peers.map(q=>domain(q.website)).filter(Boolean);
@@ -150,5 +167,6 @@ export function visibilityFor(prospectId:number,campaignId?:number) {
   if(campaignId===undefined) write('UPDATE prospects SET ai_visibility_score=? WHERE id=? AND ai_visibility_score IS NOT ?',metrics.score,p.id,metrics.score);
   const channels=[...new Set(obs.map(o=>o.provider.split(' / ')[0]))].map(label=>({label,...summarize(obs.filter(o=>o.provider.startsWith(label+' / ')))}));
   return {...metrics,campaignId:selected,mixedChannels:channels.length>1,byChannel:channels,reviewCount:obs.filter(o=>o.reviewRequired).length,observations:obs,byProvider:groups('provider'),byQuery:groups('query'),competitors,
+    observedCompetitors:observed.map(c=>({...c,verifiedProspect:false})),
     thirdPartySources:[...sources].sort((a,b)=>b[1]-a[1]).map(([host,count])=>({host,count}))};
 }

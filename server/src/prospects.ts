@@ -5,6 +5,7 @@ import {db} from './db.js';
 import {normalizeWebsite} from './audit.js';
 import {visibilityFor} from './intelligenceStore.js';
 import {discoveryEstimate,discoverBusinesses,prepareMarket} from './discovery.js';
+import {refreshedFindings} from './crawlEvidence.js';
 
 export const prospectsRouter = express.Router();
 const router = prospectsRouter;
@@ -95,7 +96,7 @@ export function evidenceFactors(p:Data,campaignId?:number) {
   let deficiencies=0;
   if(audit?.status==='complete') {
     const raw=JSON.parse(audit.findings);
-    const issues=(raw.findings??[]).filter((f:Data)=>/^confirmed( issue)?$/i.test(f.status)&&f.recommendation);
+    const issues=refreshedFindings(raw,audit.finished_at).filter((f:Data)=>/^confirmed( issue)?$/i.test(f.status)&&f.recommendation);
     deficiencies=new Set(issues.map((f:Data)=>f.key||f.label)).size;
     if(!factors.deficiencies && raw.pages?.length) factors.deficiencies={value:Math.min(100,deficiencies*20),evidence:'Audit #'+audit.id+': '+deficiencies+' distinct confirmed actionable findings across '+raw.pages.length+' observed pages. '+issues.slice(0,3).map((f:Data)=>f.label).join('; ')};
   }

@@ -2,6 +2,8 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db, parse } from './db.js';
 import { visibilityFor } from './intelligence.js';
+import {optimizationPlan} from './optimization.js';
+import {refreshedFindings} from './crawlEvidence.js';
 import { publicUrl, renderPdf, reportHtml, priorityFindings, type Assessment, type Observation, type Sample } from './commercialReport.js';
 
 export function initCommercial() {
@@ -53,13 +55,13 @@ const strings = (a:unknown):string[] => Array.isArray(a) ? a.filter((v):v is str
 const rows = (a:unknown):Record<string,any>[] => Array.isArray(a) ? a.filter(v=>v && typeof v==='object') : [];
 function observations(raw:any):Observation[] {
   const priority = ['critical','high','medium','low','info'];
-  return rows(raw.findings).map(f=>{
+  return rows(refreshedFindings(raw)).map(f=>{
     const evidence = rows(f.evidence);
     return {label:String(f.label ?? f.title ?? f.key ?? ''), detail:String(f.detail ?? f.description ?? ''),
       severity:String(f.severity ?? 'info'), status:String(f.status ?? 'Needs review'),
       urls:[...new Set([...strings(f.urls),f.url,...evidence.map(e=>e.url)].map(publicUrl).filter(Boolean))],
       excerpts:[...new Set(strings([f.excerpt,...evidence.map(e=>e.excerpt)]))],
-      recommendation:/^(confirmed|confirmed issue|needs review|observation)$/i.test(f.status) ? String(f.recommendation ?? '') : ''};
+      recommendation:/^(confirmed|confirmed issue|improvement opportunity|needs review|observation)$/i.test(f.status) ? String(f.recommendation ?? '') : ''};
   }).sort((a,b)=>priority.indexOf(a.severity.toLowerCase())-priority.indexOf(b.severity.toLowerCase()));
 }
 function auditData(id:number,auditId?:number) {
@@ -93,14 +95,14 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
     ORDER BY date DESC,a.id DESC`).all(id) as {detail:string;date:string}[];
   const doc:Assessment = {business:p.business_name, website:p.website,date:new Date().toISOString(),
     title:v.count ? 'AI Search Visibility Assessment' : 'Website Readiness Assessment',
-    summary:v.count?`Across ${v.count} eligible customer search responses, ${p.business_name} was recommended ${v.recommendations} time(s) (${Math.round(100*(v.recommendationRate??0))}%). ${pages} website pages were assessed. ${actions.length} verified improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} verified improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
-    plan:actions.length ? 'Implement the verified priorities above, validate the affected pages and provide a change summary. Agree scope and access before work begins. Use a separately approved measurement to evaluate subsequent observations.' : 'Review the available evidence and agree on further verification before defining implementation scope.',
+    summary:v.count?`Across ${v.count} eligible customer search responses, ${p.business_name} was recommended ${v.recommendations} time(s) (${Math.round(100*(v.recommendationRate??0))}%). ${pages} website pages were assessed. ${actions.length} evidence-supported improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} evidence-supported improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
+    plan:actions.length ? 'Implement the supported priorities above, validate the affected pages and provide a change summary. Agree scope and access before work begins. Use a separately approved measurement to evaluate subsequent observations.' : 'Review the available evidence and agree on further verification before defining implementation scope.',
     auditDate:pages ? audit.finished_at ?? audit.started_at : '', technical:pages ? audit.score : null,
     pages,visibility:v.count ? v.score : null,count:v.count,samples:sampleDetails(v),findings,
     competitorMetrics:v.competitors.filter(c=>c.count===v.count).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations})),
     competitors:v.competitors.map(c=>c.name+' · mentions '+c.mentions+'/'+c.count+' · recommendations '+c.recommendations+'/'+c.count+' · citations '+c.citations+'/'+c.count),
     limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : [])],
-    delivered:delivered.map(d=>d.date+' · '+d.detail)};
+    delivered:delivered.map(d=>d.date+' · '+d.detail),optimizationPlan:optimizationPlan(raw,v)};
   return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review')||v.reviewCount>0};
 }
 const router = Router();

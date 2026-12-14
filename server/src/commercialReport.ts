@@ -10,6 +10,7 @@ export type Sample = {
   excerpt: string; urls: string[]; source: string; date: string;
 };
 export type Assessment = {
+  optimizationPlan?:{opportunities:Record<string,any>[]};
   format?:'executive'|'comprehensive'; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;
   plan: string; pages: number; technical: number | null; auditDate: string;
@@ -25,6 +26,9 @@ export function publicUrl(s: unknown) {
   } catch { return ''; }
 }
 const list = (items: string[]) => '<ul>' + items.map(s => '<li>'+esc(s)+'</li>').join('')+'</ul>';
+function implementationHtml(a:Assessment){
+  return (a.optimizationPlan?.opportunities??[]).slice(0,3).map(o=>`<article><h3>${esc(o.problem)}</h3><p>${esc(o.status)} | ${esc(o.priority)} priority | ${esc(o.confidence)} confidence | ${esc(o.difficulty)} difficulty</p><p>${esc(o.why)}</p><p><b>Exact work:</b> ${esc(o.work)}</p><p><b>Required:</b> ${esc((o.required??[]).join('; '))}</p><a href="${esc(publicUrl(o.page))}">${esc(o.page)}</a>${list((o.evidence??[]).map((e:Record<string,any>)=>e.excerpt))}${(o.materials??[]).map((m:Record<string,any>)=>'<p><b>Proposed '+esc(m.kind)+'</b></p><p>'+esc(m.content)+'</p>').join('')}</article>`).join('');
+}
 export function reportHtml(a: Assessment) {
   if(a.format==='executive') return executiveHtml(a);
   const groups = new Map<string, Sample[]>();
@@ -49,7 +53,7 @@ export function reportHtml(a: Assessment) {
     ${groups.size ? '<table><thead><tr><th>Provider / model / channel</th><th>Mentions</th><th>Recommendations</th><th>Citations</th></tr></thead><tbody>'+Array.from(groups,([k,g])=>'<tr><td>'+esc(k)+'</td>'+(['mentioned','recommended','cited'] as const).map(f=>'<td>'+g.filter(s=>s[f]).length+'/'+g.length+'</td>').join('')+'</tr>').join('')+'</tbody></table><h2>Customer-intent queries</h2>'+list([...new Set(a.samples.map(s=>s.prompt))]) : ''}
     ${a.count ? '<h2>Search evidence</h2>'+a.samples.map(s=>'<article><small>'+esc(s.source)+' · '+esc(s.provider)+' · '+esc(s.date)+'</small><h3>'+esc(s.prompt)+'</h3><p>'+esc(s.excerpt || 'No verified business mention recorded.')+'</p>'+s.urls.map(u=>'<div><a href="'+esc(publicUrl(u))+'">'+esc(u)+'</a></div>').join('')+'</article>').join('')+'<h2>Competitor observations</h2>'+(a.competitors.length ? list(a.competitors) : '<p>No eligible peer comparisons available.</p>') : ''}
     <h2>Website evidence and priorities</h2>${findings || '<p>No website findings available.</p>'}
-    <h2>Proposed implementation plan</h2><p>${esc(a.plan)}</p>
+    <h2>Proposed implementation plan</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}
     ${a.delivered.length ? '<h2>Recorded deliverables</h2>'+list(a.delivered) : ''}
     ${a.period?'<h2>Reporting period</h2><p>'+esc(a.period)+'</p><h2>Comparable baseline observations</h2>'+list(a.history??['No comparable historical observations available.']):''}
     <h2>Methodology and limitations</h2><p>Prism proprietary assessment indices summarize sampled observations; they are not rankings. Website accessibility alone cannot establish indexing. Search responses vary by query, provider, configuration and date. API measurements can differ from consumer product results. No rankings or recommendations are guaranteed.</p>${list(a.limitations)}<p>${esc(a.consultant)}</p></html>`;
@@ -57,7 +61,7 @@ export function reportHtml(a: Assessment) {
 export function priorityFindings(findings:Observation[]) {
   const severity:Record<string,number>={critical:5,high:4,medium:3,low:2,info:1};
   const practical=(f:Observation)=>/access|blocked|crawl|contact|service|title|heading/i.test(f.label)?2:/schema|structured|description/i.test(f.label)?1:0;
-  return findings.filter(f=>/^confirmed( issue)?$/i.test(f.status)&&f.recommendation&&f.urls.some(publicUrl))
+  return findings.filter(f=>/^(confirmed( issue)?|improvement opportunity)$/i.test(f.status)&&f.recommendation&&f.urls.some(publicUrl))
     .sort((a,b)=>(severity[b.severity.toLowerCase()]??0)-(severity[a.severity.toLowerCase()]??0)||Number(b.excerpts.length>0)-Number(a.excerpts.length>0)||practical(b)-practical(a)||a.label.localeCompare(b.label)).slice(0,3);
 }
 export function businessFinding(f:Observation){
@@ -75,7 +79,7 @@ function executiveHtml(a:Assessment) {
   const host=(()=>{try{return new URL(a.website).hostname.replace(/^www\./,'');}catch{return a.business;}})();
   const peers=(a.competitorMetrics??[]).filter(c=>c.count===n&&n>0).sort((x,y)=>y.recommendations-x.recommendations||x.name.localeCompare(y.name)).slice(0,3);
   const bars=[{name:a.business,count:n,recommendations:recommended},...peers];
-  const cards=(items:Observation[],offset=0)=>items.map((f,i)=>{const b=businessFinding(f);return '<article><h3>'+esc((i+offset+1)+'. '+b.title)+'</h3><p>'+esc(b.why)+'</p><p><b>Proposed work:</b> '+esc(b.work)+'</p><a class="caption" href="'+esc(publicUrl(f.urls[0]))+'">Verified website evidence | '+esc(f.severity)+' priority</a></article>';}).join('');
+  const cards=(items:Observation[],offset=0)=>items.map((f,i)=>{const o=a.optimizationPlan?.opportunities.find(o=>o.page===f.urls[0]&&o.problem.startsWith(f.label+':'));const b=o?{title:f.label,why:o.why,work:o.work}:businessFinding(f);return '<article><h3>'+esc((i+offset+1)+'. '+b.title)+'</h3><p>'+esc(b.why)+'</p><p><b>Proposed work:</b> '+esc(b.work)+'</p><a class="caption" href="'+esc(publicUrl(f.urls[0]))+'">Supported website evidence | '+esc(f.severity)+' priority</a></article>';}).join('');
   const leadPriority=!n&&priorities.length>1;
 
   return `<!doctype html><html lang="en"><meta charset="utf-8"><title>${esc(a.title)}</title><style>
@@ -85,11 +89,11 @@ function executiveHtml(a:Assessment) {
     <h2>Executive summary</h2><p>${esc(a.summary)}</p>
     <div class="metrics"><div class="metric"><span class="eyebrow">Website readiness</span><div class="value">${a.technical==null?'Unavailable':a.technical+'<span style="font-size:13pt"> / 100</span>'}</div><div class="caption">${a.pages} pages assessed${a.auditDate?' | '+esc(a.auditDate.slice(0,10)):''}</div></div><div class="metric"><span class="eyebrow">AI recommendation rate</span><div class="value">${n?pct(recommended,n)+'%':'Not measured'}</div><div class="caption">${n?recommended+' recommendations / '+n+' eligible responses'+(n<10?' | preliminary sample':''):'AI search visibility has not been measured.'}</div></div></div>
     ${n?`<h2>Comparable competitor observations</h2>${peers.length?bars.map(c=>`<div class="bar-row"><div class="bar-label"><span>${esc(c.name)}</span><b>${pct(c.recommendations,c.count)}% (${c.recommendations}/${c.count})</b></div><div class="track"><div class="fill" style="width:${pct(c.recommendations,c.count)}%"></div></div></div>`).join(''):'<p>No competitors with the same eligible response sample are available for comparison.</p>'}<p class="caption">Comparison uses the same customer questions and responses. ${n} eligible responses; ${new Set(a.samples.map(s=>s.prompt)).size} distinct questions. Visibility index ${a.visibility??'unavailable'}/100 is a secondary proprietary summary.</p>`:'<h2>Website assessment only</h2><p>This assessment covers the sampled website pages. Confirm services and location, then approve a search measurement to assess AI recommendations.</p>'}
-    <h2>Website assessment</h2><p>${priorities.length?priorities.length+' verified priorities follow. Address these before expanding the scope of work.':'No verified improvement priorities with supporting website sources were established. Review uncertain findings before proposing implementation.'}</p><p class="caption">The readiness index summarizes website checks; it does not establish search indexing or AI recommendations. Detailed evidence and uncertain findings remain in the comprehensive assessment.</p>
+    <h2>Website assessment</h2><p>${priorities.length?priorities.length+' evidence-supported priorities follow. Review scope before implementation.':'No verified improvement priorities with supporting website sources were established. Review uncertain findings before proposing implementation.'}</p><p class="caption">The readiness index summarizes website checks; it does not establish search indexing or AI recommendations. Detailed evidence and uncertain findings remain in the comprehensive assessment.</p>
     ${leadPriority?'<h2>First implementation priority</h2>'+cards(priorities.slice(0,1)):''}
-    <section class="${priorities.length?'second':'closing'}"><small>PRISM / Implementation priorities</small><h2>${leadPriority?'Further verified opportunities':'Highest-priority verified opportunities'}</h2>${priorities.length?cards(leadPriority?priorities.slice(1):priorities,leadPriority?1:0):'<p>Further verification is required before recommending implementation work.</p>'}
+    <section class="${priorities.length?'second':'closing'}"><small>PRISM / Implementation priorities</small><h2>${leadPriority?'Further supported opportunities':'Highest-priority supported opportunities'}</h2>${priorities.length?cards(leadPriority?priorities.slice(1):priorities,leadPriority?1:0):'<p>Further verification is required before recommending implementation work.</p>'}
 
-    <h2>Proposed implementation</h2><p>${esc(a.plan)}</p>
+    <h2>Proposed implementation</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}
     ${a.period?'<p class="caption">Reporting period: '+esc(a.period)+'</p>':''}
     <h2>Methodology and limitations</h2><p class="method">Website findings reflect sampled public pages. Only completed searches matching confirmed services and location contribute to recommendation rates; unsuccessful or ineligible requests are excluded. API responses can differ from consumer products and vary by question, model and date. Small samples are preliminary. No rankings, recommendations or revenue increases are guaranteed.</p><div class="contact"><b>Consultant contact</b><p>${esc(a.consultant||'Consultant contact not supplied. Add contact information before sharing this assessment.')}</p></div></section></html>`;
 }

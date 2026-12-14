@@ -45,6 +45,14 @@ Advanced workspace → Settings supports custom models, prices, spending limits 
 
 ## Verification
 
+### Evidence analysis and optimization plans
+
+Open an existing saved research operation on Home and choose **Estimate evidence analysis**, then approve the displayed reservation. This reuses completed website crawls and saved discovery context; it does not repeat discovery. The configured OpenAI model extracts source-supported business details and assesses eleven content categories. Unsupported quotations are removed, optional FAQs/case studies/markup are not automatic deficiencies, and uncertain findings stay uncertain. High-confidence identity, services and service areas populate the business record for **Confirm all supported businesses and prepare shared searches**. Other businesses remain available for individual review.
+
+Next estimate and approve shared visibility searches. Failed requests are excluded from rates; successful answers are reused for eligible businesses. **View optimization plan** shows supported problems, affected pages, source passages, exact proposed work, difficulty, priority, confidence, required client information/access and available implementation drafts. Observed competitors remain unverified and comparisons are hypotheses, not ranking explanations. Executive reports include the leading supported work and draft materials.
+
+Analysis is cached by saved website content and model configuration. It uses no web search tools, reserves a conservative input allowance and 6,144–8,192 output tokens (displayed in the estimate), and records every paid attempt in the existing provider spending ledger. Existing daily/provider/per-request and operation budgets apply. Failed/interrupted attempts retain uncertain charges and require a new estimate and approval to retry. Tests use fixture responses and never make paid API requests. The analysis request uses the [official Responses JSON format](https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=responses), followed by server-side schema and evidence validation.
+
 ```powershell
 npm.cmd test
 npm.cmd run build
