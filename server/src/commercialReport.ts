@@ -1,7 +1,8 @@
+import {consolidateFindings,findingGroups,statusRank} from '../../src/findings.js';
 import { chromium } from 'playwright';
 
 export type Observation = {
-  label: string; detail: string; status: string; severity: string;
+  key?:string; details?:Record<string,any>[]; label: string; detail: string; status: string; severity: string;
   recommendation: string; urls: string[]; excerpts: string[];
 };
 export type Sample = {
@@ -36,15 +37,16 @@ export function reportHtml(a: Assessment) {
     const key = [s.provider,s.model,s.source].filter(Boolean).join(' / ');
     groups.set(key,[...(groups.get(key) ?? []),s]);
   }
-  const findings = a.findings.map(f => `<article><small>${esc(f.severity)} · ${esc(f.status)}</small>
-    <h3>${esc(f.label)}</h3><p>${esc(f.detail)}</p>${f.excerpts.length ? list(f.excerpts) : ''}
-    ${f.urls.map(u=>`<div><a href="${esc(publicUrl(u))}">${esc(u)}</a></div>`).join('')}
-    ${f.recommendation ? '<p><b>Next step</b> '+esc(f.recommendation)+'</p>' : ''}</article>`).join('');
+  const consolidated=consolidateFindings(a.findings);
+  const findings=findingGroups.map((g,i)=>{
+    const items=consolidated.filter(f=>statusRank(f.status)===i);
+    return `<details ${g.expanded?'open':''}><summary style="color:${g.color}">${esc(g.label)} (${items.length})</summary>${items.map(f=>`<article><h3>${esc(f.label)}</h3><small style="color:${g.color}">${esc(f.status)} / ${f.pageCount} affected pages</small><p>${esc(f.detail)}</p><p>${esc(f.recommendation)}</p><details><summary>Evidence and page statuses</summary>${f.details.map((d:Record<string,any>)=>`<p>${esc(d.status)} / ${esc(d.detail)}</p>${(d.urls||[]).map((u:string)=>`<div><a href="${esc(publicUrl(u))}">${esc(u)}</a></div>`).join('')}${list(d.excerpts||(d.evidence||[]).map((e:Record<string,any>)=>e.url+' / '+e.excerpt))}`).join('')}</details></article>`).join('')}</details>`;
+  }).join('');
   return `<!doctype html><html lang="en"><meta charset="utf-8"><title>${esc(a.title)}</title>
     <style>@page{size:Letter;margin:19mm 18mm 21mm}*{box-sizing:border-box}body{font:10.5pt/1.48 Arial,sans-serif;color:#24384c;max-width:740px;margin:auto;overflow-wrap:anywhere}
     header{border-top:6px solid #163a56;border-bottom:1px solid #9aaabb;padding:16px 0}small{color:#46617a;font-weight:bold;text-transform:uppercase;letter-spacing:.07em}
     h1{font-size:27pt;line-height:1.12;margin:14px 0}h2{font-size:15pt;margin:22px 0 8px;color:#183750;break-after:avoid}h3{margin:3px 0;font-size:12pt}p{white-space:pre-line;margin:6px 0}
-    article,tr{break-inside:avoid}article{padding:12px 0;border-top:1px solid #d2dbe2}a{color:#215677;font-size:9pt}li{margin-bottom:4px}
+    @media print{details::details-content{display:block}details>*{display:block}}article,tr{break-inside:avoid}article{padding:12px 0;border-top:1px solid #d2dbe2}a{color:#215677;font-size:9pt}li{margin-bottom:4px}
     table{width:100%;border-collapse:collapse}th,td{padding:5px;text-align:left;border-bottom:1px solid #cad6de}th{background:#eef3f6}</style>
     <header><small>PRISM &nbsp; / &nbsp; ${esc(a.date.slice(0,10))}</small><h1>${esc(a.title)}</h1><b>${esc(a.business)}</b> · ${esc(a.website)}</header>
     <h2>Executive summary</h2><p>${esc(a.summary)}</p>
@@ -60,9 +62,9 @@ export function reportHtml(a: Assessment) {
 }
 export function priorityFindings(findings:Observation[]) {
   const severity:Record<string,number>={critical:5,high:4,medium:3,low:2,info:1};
-  const practical=(f:Observation)=>/access|blocked|crawl|contact|service|title|heading/i.test(f.label)?2:/schema|structured|description/i.test(f.label)?1:0;
-  return findings.filter(f=>/^(confirmed( issue)?|improvement opportunity)$/i.test(f.status)&&f.recommendation&&f.urls.some(publicUrl))
-    .sort((a,b)=>(severity[b.severity.toLowerCase()]??0)-(severity[a.severity.toLowerCase()]??0)||Number(b.excerpts.length>0)-Number(a.excerpts.length>0)||practical(b)-practical(a)||a.label.localeCompare(b.label)).slice(0,3);
+  const practical=(f:Record<string,any>)=>/access|blocked|crawl|contact|service|title|heading/i.test(f.label)?2:/schema|structured|description/i.test(f.label)?1:0;
+  return consolidateFindings(findings).filter(f=>/^(confirmed( issue)?|improvement opportunity)$/i.test(f.status)&&f.recommendation&&f.urls.some(publicUrl))
+    .sort((a,b)=>statusRank(a.status)-statusRank(b.status)||(severity[b.severity.toLowerCase()]??0)-(severity[a.severity.toLowerCase()]??0)||Number(b.excerpts.length>0)-Number(a.excerpts.length>0)||practical(b)-practical(a)||a.label.localeCompare(b.label)) as Observation[];
 }
 export function businessFinding(f:Observation){
   const label=f.label.toLowerCase();
@@ -73,7 +75,7 @@ export function businessFinding(f:Observation){
   return {title:f.label,why:f.detail,work:f.recommendation};
 }
 function executiveHtml(a:Assessment) {
-  const priorities=priorityFindings(a.findings), n=a.samples.length;
+  const distinct=priorityFindings(a.findings),priorities=distinct.slice(0,3), n=a.samples.length;
   const recommended=a.samples.filter(s=>s.recommended).length;
   const pct=(value:number,total:number)=>Math.round(100*value/total);
   const host=(()=>{try{return new URL(a.website).hostname.replace(/^www\./,'');}catch{return a.business;}})();
@@ -89,7 +91,7 @@ function executiveHtml(a:Assessment) {
     <h2>Executive summary</h2><p>${esc(a.summary)}</p>
     <div class="metrics"><div class="metric"><span class="eyebrow">Website readiness</span><div class="value">${a.technical==null?'Unavailable':a.technical+'<span style="font-size:13pt"> / 100</span>'}</div><div class="caption">${a.pages} pages assessed${a.auditDate?' | '+esc(a.auditDate.slice(0,10)):''}</div></div><div class="metric"><span class="eyebrow">AI recommendation rate</span><div class="value">${n?pct(recommended,n)+'%':'Not measured'}</div><div class="caption">${n?recommended+' recommendations / '+n+' eligible responses'+(n<10?' | preliminary sample':''):'AI search visibility has not been measured.'}</div></div></div>
     ${n?`<h2>Comparable competitor observations</h2>${peers.length?bars.map(c=>`<div class="bar-row"><div class="bar-label"><span>${esc(c.name)}</span><b>${pct(c.recommendations,c.count)}% (${c.recommendations}/${c.count})</b></div><div class="track"><div class="fill" style="width:${pct(c.recommendations,c.count)}%"></div></div></div>`).join(''):'<p>No competitors with the same eligible response sample are available for comparison.</p>'}<p class="caption">Comparison uses the same customer questions and responses. ${n} eligible responses; ${new Set(a.samples.map(s=>s.prompt)).size} distinct questions. Visibility index ${a.visibility??'unavailable'}/100 is a secondary proprietary summary.</p>`:'<h2>Website assessment only</h2><p>This assessment covers the sampled website pages. Confirm services and location, then approve a search measurement to assess AI recommendations.</p>'}
-    <h2>Website assessment</h2><p>${priorities.length?priorities.length+' evidence-supported priorities follow. Review scope before implementation.':'No verified improvement priorities with supporting website sources were established. Review uncertain findings before proposing implementation.'}</p><p class="caption">The readiness index summarizes website checks; it does not establish search indexing or AI recommendations. Detailed evidence and uncertain findings remain in the comprehensive assessment.</p>
+    <h2>Website assessment</h2><p>${priorities.length?'Top '+priorities.length+' of '+distinct.length+' evidence-supported priorities follow. Review scope before implementation.':'No verified improvement priorities with supporting website sources were established. Review uncertain findings before proposing implementation.'}</p><p class="caption">The readiness index summarizes website checks; it does not establish search indexing or AI recommendations. Detailed evidence and uncertain findings remain in the comprehensive assessment.</p>
     ${leadPriority?'<h2>First implementation priority</h2>'+cards(priorities.slice(0,1)):''}
     <section class="${priorities.length?'second':'closing'}"><small>PRISM / Implementation priorities</small><h2>${leadPriority?'Further supported opportunities':'Highest-priority supported opportunities'}</h2>${priorities.length?cards(leadPriority?priorities.slice(1):priorities,leadPriority?1:0):'<p>Further verification is required before recommending implementation work.</p>'}
 
@@ -101,7 +103,7 @@ export async function renderPdf(assessment: Assessment) {
   const browser = await chromium.launch({headless:true, executablePath:process.env.PRISM_CHROMIUM_PATH || undefined});
   try {
     const page = await browser.newPage({javaScriptEnabled:false, offline:true});
-    await page.setContent(reportHtml(assessment));
+    await page.setContent(reportHtml(assessment).replace(/<details(?: open)?>/g,'<details open>'));
     return await page.pdf({preferCSSPageSize:true, printBackground:true, displayHeaderFooter:true,
       headerTemplate:'<span></span>', footerTemplate:'<div style="font:9px Arial;width:100%;margin:0 18mm;color:#41546a">PRISM &nbsp; · &nbsp; Assessment &nbsp; | &nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>'});
   } finally { await browser.close(); }

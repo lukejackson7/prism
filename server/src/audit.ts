@@ -1,3 +1,4 @@
+import {consolidateFindings} from '../../src/findings.js';
 import * as cheerio from 'cheerio';
 import robotsParser from 'robots-parser';
 import { renderShell } from './crawlBrowser.js';
@@ -136,12 +137,7 @@ export async function crawl(raw: string, options: Options, transport: Transport,
   const scored = findings.filter(f => scoringKeys.has(f.key) && (f.status === 'Pass' || f.status === 'Confirmed issue'));
   const passed = scored.filter(f => f.status === 'Pass').length;
   const score = Math.round(100 * passed / scored.length);
-  const consolidated=new Map<string,Finding>();
-  for(const f of findings){const key=f.key+' / '+f.status;const prior=consolidated.get(key);
-    if(prior){prior.urls=[...new Set([...prior.urls,...f.urls])];prior.evidence.push(...f.evidence);prior.detail=[...new Set([prior.detail,f.detail])].join('\n');}
-    else consolidated.set(key,{...f,evidence:[...f.evidence]});
-  }
-  return {url: root, score, pages, findings:[...consolidated.values()], robotsAvailable: robots.available, sitemapAvailable,
+  return {url: root, score, pages, findings:consolidateFindings(findings), robotsAvailable: robots.available, sitemapAvailable,
     scoring: {passed, evaluated: scored.length, method:'Percentage of conclusive technical checks passed across inspected pages.'},
     identity: {companyName: pages.find(p => p.companyName)?.companyName || '',
       contactEmails: [...new Set(pages.flatMap(p => p.contactEmails))], phones: [...new Set(pages.flatMap(p => p.phones))],

@@ -1,3 +1,4 @@
+import {consolidateFindings} from '../../src/findings.js';
 import * as cheerio from 'cheerio';
 import { scopedUrl, type CrawlResponse } from './crawlNetwork.js';
 
@@ -108,9 +109,9 @@ export function pageChecks(p: Page, observedAt: string) {
 
 // Upgrade saved crawl evidence without refetching pages or losing robots/sitemap checks.
 export function refreshedFindings(raw:Record<string,any>,observedAt=new Date().toISOString()){
-  if(raw.analysis)return raw.findings??[];
+  if(raw.analysis)return consolidateFindings(raw.findings??[]);
   const pages=(raw.pages??[]).filter((p:Page)=>p.signals&&p.h1&&p.structuredData&&p.links);
-  if(!pages.length)return raw.findings??[];
+  if(!pages.length)return consolidateFindings(raw.findings??[]);
   const checks=pages.flatMap((p:Page)=>pageChecks(p,observedAt)),keys=new Set(checks.map((f:Finding)=>f.key));
-  return [...(raw.findings??[]).filter((f:Finding)=>!keys.has(f.key)),...checks];
+  return consolidateFindings([...(raw.findings??[]).filter((f:Finding)=>!keys.has(f.key)),...checks]);
 }

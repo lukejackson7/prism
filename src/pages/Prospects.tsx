@@ -1,3 +1,4 @@
+import {FindingSections} from '../components/FindingSections';
 import {useState,useEffect} from 'react';
 import {Alert,Box,Button,Checkbox,Dialog,DialogActions,DialogContent,DialogTitle,FormControlLabel,MenuItem,Paper,Stack,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,TableSortLabel,TextField,Typography} from '@mui/material';
 import {Sales} from './Commercial.js';
@@ -122,7 +123,7 @@ export function Prospects({compact=false}:{compact?:boolean}={}){
         {raw.error&&<Alert severity="error">{raw.error}</Alert>}
         {raw.identity&&<><Typography>Extracted identity: {raw.identity.companyName} / {raw.identity.contactEmails?.join(', ')} / {raw.identity.phones?.join(', ')}</Typography><Button disabled={busy} onClick={()=>{if(window.confirm('Apply extracted identity and public contacts from this website? Existing saved values may be replaced.'))void act(async()=>{await crmRequest('/prospects/'+form.id+'/identity','POST',{confirmOverwrite:true});await open(form.id);await load();});}}>Review and apply latest extracted identity</Button></>}
         {raw.pages?.map((p:Row)=><div key={p.url}><a href={p.url} target="_blank" rel="noreferrer">{p.url}</a>{p.signals&&<Typography variant="body2">Service passages: {p.signals.services?.join('; ')} / Location passages: {p.signals.locations?.join('; ')}</Typography>}</div>)}
-        {raw.findings?.filter((f:Row)=>f.status!=='Pass').map((f:Row,i:number)=><Typography key={i} variant="body2">{f.label} / {f.status}: {f.detail} {f.recommendation}</Typography>)}
+        <FindingSections findings={raw.findings||[]}/>
       </details>})}
       <Typography variant="h6">Assessment history</Typography>
       {form.audits.map((a:Row)=><Box key={a.id}><a href={'/api/audits/'+a.id} target="_blank" rel="noreferrer">{a.started_at} · {a.status} · {a.url}</a> · {a.score??'Unavailable'}</Box>)}

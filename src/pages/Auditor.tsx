@@ -1,3 +1,4 @@
+import {FindingSections} from '../components/FindingSections';
 import {useEffect,useState} from 'react';
 import {Alert,Button,Paper,Stack,TextField,Typography} from '@mui/material';
 import {request,useResource} from '../api';
@@ -24,7 +25,7 @@ export default function Auditor(){
     <Paper className="audit-box"><Stack component="form" direction="row" gap={2} onSubmit={run}><TextField label="Business website" placeholder="example.com" fullWidth required value={url} onChange={e=>setUrl(e.target.value)}/><Button type="submit" variant="contained">Audit</Button></Stack></Paper>
     {audit&&<Paper className="audit-box"><Typography variant="h5">{audit.url}</Typography><p>{audit.status} · Website readiness {audit.score??'Unavailable'}</p>
     {audit.findings.error&&<Alert severity="warning">{audit.findings.error}</Alert>}
-    {audit.findings.findings?.map((f,i)=><details key={i}><summary>{f.status} · {f.label}</summary><p>{f.detail}</p><p>{f.recommendation}</p>{f.urls?.map(u=><p key={u}>{u}</p>)}{f.evidence!=null&&<pre>{JSON.stringify(f.evidence,null,2)}</pre>}</details>)}
+    <FindingSections findings={audit.findings.findings||[]}/>
     {audit.findings.pages&&<details><summary>Page evidence ({audit.findings.pages.length})</summary><pre>{JSON.stringify(audit.findings.pages,null,2)}</pre></details>}
     <small>{audit.limitations.join(' ')}</small></Paper>}
     <Paper className="audit-box"><Typography variant="h6">Assessment history</Typography>{list.data.map(a=><div key={a.id}><Button onClick={()=>select(a.id)}>#{a.id} · {a.url}</Button> {a.status} · {a.score??'—'}</div>)}</Paper>

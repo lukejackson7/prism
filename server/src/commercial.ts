@@ -54,15 +54,14 @@ const report = (id:number) => row('SELECT * FROM reports WHERE id=?',id);
 const strings = (a:unknown):string[] => Array.isArray(a) ? a.filter((v):v is string=>typeof v==='string') : [];
 const rows = (a:unknown):Record<string,any>[] => Array.isArray(a) ? a.filter(v=>v && typeof v==='object') : [];
 function observations(raw:any):Observation[] {
-  const priority = ['critical','high','medium','low','info'];
   return rows(refreshedFindings(raw)).map(f=>{
     const evidence = rows(f.evidence);
-    return {label:String(f.label ?? f.title ?? f.key ?? ''), detail:String(f.detail ?? f.description ?? ''),
+    return {key:f.key,details:f.details,label:String(f.label ?? f.title ?? f.key ?? ''), detail:String(f.detail ?? f.description ?? ''),
       severity:String(f.severity ?? 'info'), status:String(f.status ?? 'Needs review'),
       urls:[...new Set([...strings(f.urls),f.url,...evidence.map(e=>e.url)].map(publicUrl).filter(Boolean))],
       excerpts:[...new Set(strings([f.excerpt,...evidence.map(e=>e.excerpt)]))],
       recommendation:/^(confirmed|confirmed issue|improvement opportunity|needs review|observation)$/i.test(f.status) ? String(f.recommendation ?? '') : ''};
-  }).sort((a,b)=>priority.indexOf(a.severity.toLowerCase())-priority.indexOf(b.severity.toLowerCase()));
+  });
 }
 function auditData(id:number,auditId?:number) {
   const audit = auditId ? row('SELECT * FROM audits WHERE prospect_id=? AND id=?',id,auditId)
@@ -103,7 +102,7 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
     competitors:v.competitors.map(c=>c.name+' · mentions '+c.mentions+'/'+c.count+' · recommendations '+c.recommendations+'/'+c.count+' · citations '+c.citations+'/'+c.count),
     limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : [])],
     delivered:delivered.map(d=>d.date+' · '+d.detail),optimizationPlan:optimizationPlan(raw,v)};
-  return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review')||v.reviewCount>0};
+  return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review'||f.details?.some((d:any)=>d.status==='Needs review'))||v.reviewCount>0};
 }
 const router = Router();
 export const commercialRouter = router;

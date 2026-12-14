@@ -1,3 +1,4 @@
+import {compareFindings,uniqueValues} from '../../src/findings.js';
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db,parse} from './db.js';
@@ -150,14 +151,14 @@ export function optimizationPlan(raw:Row,visibility:Row={}){
   const competitorEvidence=observed.map((c:Row)=>({name:c.name,url:c.url,excerpt:c.excerpt,responseId:c.responseId,
     hypothesis:'This competitor appeared in a measured response. Review its cited content for relevant differences; this does not establish why it appeared.'}));
   const opportunities=refreshedFindings(raw).filter((f:Row)=>['Confirmed issue','Improvement opportunity'].includes(f.status)&&f.recommendation&&f.evidence?.length&&f.urls?.length)
-    .map((f:Row)=>({problem:f.label+': '+f.detail,status:f.status,page:f.urls[0],evidence:f.evidence,
+    .map((f:Row)=>({key:f.key,label:f.label,detail:f.detail,urls:f.urls,affectedUrls:f.affectedUrls,pageCount:f.pageCount,details:f.details.map((d:Row)=>({...d,page:d.urls?.[0],work:d.recommendation,why:d.analysis?.why,required:['Confirmed issue','Improvement opportunity'].includes(d.status)?(d.analysis?.required||['Website CMS or template access','Owner approval of published information']):[],materials:['Confirmed issue','Improvement opportunity'].includes(d.status)?(d.analysis?.materials||technicalMaterial(d)):[]})),problem:f.label+': '+f.detail,status:f.status,page:f.urls[0],evidence:f.evidence,
       why:f.analysis?.why||'Correct the observed website issue so visitors and search systems can read accurate page information. No visibility increase is guaranteed.',
       work:f.recommendation,difficulty:f.analysis?.difficulty||'Low',priority:f.analysis?.priority||'High',confidence:f.analysis?.confidence||'high',
-      required:f.analysis?.required?.length?f.analysis.required:['Website CMS or template access','Owner approval of published information'],materials:f.analysis?.materials||technicalMaterial(f),
+      required:uniqueValues<string>(f.details.filter((d:Row)=>['Confirmed issue','Improvement opportunity'].includes(d.status)).flatMap((d:Row)=>d.analysis?.required?.length?d.analysis.required:['Website CMS or template access','Owner approval of published information'])),materials:uniqueValues<Row>(f.details.filter((d:Row)=>['Confirmed issue','Improvement opportunity'].includes(d.status)).flatMap((d:Row)=>d.analysis?.materials||technicalMaterial(d))),
       visibilityEvidence:visibility.count?{count:visibility.count,recommendationRate:visibility.recommendationRate,
         explanation:'Measured visibility describes this sample. It does not prove that this website finding caused a recommendation difference.'}:null,
       competitorEvidence:['services','locations','questions','projects','cases','expertise','clarity'].includes(f.key)?competitorEvidence:[]}));
-  opportunities.sort((a:Row,b:Row)=>['High','Medium','Low'].indexOf(a.priority)-['High','Medium','Low'].indexOf(b.priority));
+  opportunities.sort(compareFindings);
   return {opportunities,technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
     improvements:opportunities.filter((o:Row)=>o.status==='Improvement opportunity').length,
     confidence:opportunities.length?(opportunities.every((o:Row)=>o.confidence==='high')?'High':'Mixed'):'Insufficient evidence',
