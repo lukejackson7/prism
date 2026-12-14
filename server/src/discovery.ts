@@ -7,12 +7,13 @@ import {requestSearch,ProviderError,type ProviderFailureDetails} from './intelli
 import {keyProblem} from './environment.js';
 import {normalizeWebsite,pinnedRequest,type Transport} from './crawlNetwork.js';
 import {load} from 'cheerio';
+import {normalizeScope,sameArea} from './scope.js';
 
 const input=z.object({industry:z.string().trim().min(1).max(150),location:z.string().trim().min(1).max(150),service:z.string().trim().max(150).default(''),count:z.union([z.literal(10),z.literal(25),z.literal(50)]),retryOf:z.number().int().positive().optional()});
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const key=(url:string)=>new URL(url).hostname.replace(/^www\./,'').toLowerCase();
 export function prepareMarket(industry:string,location:string,service=industry){
-  let m=one('SELECT * FROM markets WHERE lower(industry)=lower(?) AND lower(location)=lower(?) ORDER BY id',industry,location);
+  let m=rows('SELECT * FROM markets ORDER BY id').find(m=>normalizeScope(m.industry)===normalizeScope(industry)&&sameArea(m.location,location));
   if(!m){const id=Number(write('INSERT INTO markets(name,industry,location,categories,intent) VALUES(?,?,?,?,?)',industry+' · '+location,industry,location,JSON.stringify([service]),'Find a local provider').lastInsertRowid);m=one('SELECT * FROM markets WHERE id=?',id)!;}
   const categories=JSON.parse(m.categories||'[]');
   if(!categories.includes(service))write('UPDATE markets SET categories=? WHERE id=?',JSON.stringify([...categories,service]),m.id);
@@ -92,7 +93,11 @@ export async function validateCandidates(answer:string,sources:string[],count:nu
   const known=new Map<string,string>();for(const url of sources)try{known.set(sourceKey(url),normalizeWebsite(url));}catch{}
   const seen=new Set<string>(),accepted=[];
   for(const raw of list){
-    const result=candidate.safeParse(raw),name=typeof (raw as any)?.business_name==='string'?(raw as any).business_name:'Unnamed candidate';
+    const record=raw&&typeof raw==='object'?raw as Record<string,any>:{};
+    const list=(v:unknown,max:number)=>Array.isArray(v)?v.filter((s:unknown)=>typeof s==='string'&&s.length<=max):[];
+    const result=candidate.safeParse({...record,industry:typeof record.industry==='string'&&record.industry.length<=200?record.industry:undefined,
+      geographic_service_area:typeof record.geographic_service_area==='string'&&record.geographic_service_area.length<=500?record.geographic_service_area:undefined,
+      observed_services:list(record.observed_services,200).slice(0,30),source_urls:list(record.source_urls,2000).slice(0,20)}),name=typeof record.business_name==='string'?record.business_name:'Unnamed candidate';
     const reject=(reason:string)=>{d.rejected++;d.details.push({name,status:'rejected',reason});};
     if(!result.success){reject(result.error.issues.map(i=>i.path.join('.')+': '+i.message).join('; '));continue;}
     d.parsed++;const p=result.data;

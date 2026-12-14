@@ -2,7 +2,7 @@ import {Router,type Request,type Response} from 'express';
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db} from './db.js';
-import {keyNames,consumers,publicUrl,requestSearch,type Provider} from './intelligenceProviders.js';
+import {keyNames,consumers,publicUrl,requestSearch,ProviderError,type Provider} from './intelligenceProviders.js';
 import {rows,one,write,strings,checkBrand,evidence,visibilityFor,saveClassification} from './intelligenceStore.js';
 import {openaiPreset} from './openaiPreset.js';
 import {configurationChecks} from './configuration.js';
@@ -220,6 +220,7 @@ export async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>
     })();
   } catch(e) {
     write('UPDATE provider_responses SET status=?,error=? WHERE id=?','failed',e instanceof Error?e.message:'Provider request failed',run);
+    if(e instanceof ProviderError)write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','provider.failure.'+run,JSON.stringify({category:e.category,...e.response}));
   } finally {busy=false;}
   refresh(m.id);
   return {id:run,status:one('SELECT status FROM provider_responses WHERE id=?',run)?.status};

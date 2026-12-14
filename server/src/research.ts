@@ -7,17 +7,22 @@ import {discoveryEstimate,discoverBusinesses,prepareMarket,readDiscoveryDiagnost
 import {quote,execute,intelligenceSettings} from './intelligence.js';
 import {saveProspect,evidenceFactors} from './prospects.js';
 import {normalizeWebsite} from './audit.js';
-import {analysisQuote,executeAnalysis,normalizeScope,optimizationPlan} from './optimization.js';
+import {analysisQuote,executeAnalysis,normalizeScope,optimizationPlan,groundAnalysis,sourcePages} from './optimization.js';
 import {refreshedFindings} from './crawlEvidence.js';
+import {ProviderError} from './intelligenceProviders.js';
+import {sameArea,relevantService} from './scope.js';
 
 type Row=Record<string,any>;
 type Item={id:number;auditId?:number;error?:string;confirmed?:boolean};
 type Group={marketId:number;campaignId:number;versionIds:number[];prospectIds?:number[]};
 type Operation={id:string;kind:'find'|'analyze';industry:string;location:string;website:string;maxBudget:number;
-  phase:string;items:Item[];groups:Group[];analysisRuns?:number[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;requestErrors?:Record<string,string>;retries?:Record<string,number>;createdAt:string};
+  phase:string;items:Item[];groups:Group[];analysisRuns?:number[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;requestErrors?:Record<string,string>;retries?:Record<string,number>;createdAt:string;authorization?:{at:string;scope:string;budget:number};coverage?:number;events?:{at:string;message:string}[]};
+const active=new Set<string>();
+const workerOwner=randomUUID();
 const prefix='research.operation.';
 const field=z.string().trim().min(1).max(150);
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
+const friendlyError=(value:string|undefined)=>value&&(/^[\s]*[\[{]/.test(value)||/ZodError|"code"\s*:\s*"(?:too_big|invalid_type)"/.test(value))?'A saved response contained invalid fields. Continue research to recover supported information. Original details remain in technical diagnostics.':value;
 const save=(op:Operation)=>write('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',prefix+op.id,JSON.stringify(op));
 function get(id:string){const row=one('SELECT value FROM settings WHERE key=?',prefix+id);if(!row)throw new Error('Research operation not found.');return JSON.parse(row.value) as Operation;}
 function committed(op:Operation){
@@ -49,7 +54,9 @@ function requestStates(op:Operation,g:Group):Row[]{
 function measurementState(op:Operation,item:Item,group:Group|undefined,count:number){
   const requests=group?requestStates(op,group):[],failed=requests.filter(r=>!['confirmed','pending','planned'].includes(r.status)).length;
   let label:string,explanation:string,action:string;
-  if(!item.confirmed){label='Awaiting business confirmation';explanation='Verify services and service area against website evidence before measuring.';action='Confirm business details';}
+  if(!item.confirmed){label='Awaiting business confirmation';explanation='Identity, relevant services or explicit service coverage remains unsupported. This business is retained for review while others continue.';action='Review grouped business exceptions';}
+  else if(op.phase==='paused'){label='Measurement paused';explanation=op.error||'Research needs attention before remaining searches can run.';action='Resolve the blocker and continue research';}
+  else if(op.authorization&&op.phase==='partially_complete'){label='Measurement partially complete';explanation=`${count} eligible responses retained. ${failed} unsuccessful requests excluded; ${requests.filter(r=>r.status==='planned').length} searches remain planned.`;action='Review research exceptions';}
   else if(op.phase==='measuring'){label='Measurement running';explanation='Approved customer questions are being searched. Answers are shared across eligible businesses.';action='View search progress';}
   else if(count){label='Measurement complete';explanation=`${count} eligible responses. ${requests.filter(r=>r.status==='planned').length} searches still planned. ${failed?failed+' unsuccessful requests excluded.':'A business absent from a successful response receives zero recommendations.'}`;action='Review findings';}
   else if(failed){label='Measurement unsuccessful';explanation='Requests failed or did not complete verified web search. They are excluded from visibility rates.';action='Review failures and retry estimate';}
@@ -68,11 +75,11 @@ function snapshot(op:Operation){
     const audit=item.auditId?one('SELECT * FROM audits WHERE id=?',item.auditId):undefined;
     const raw=parse<Row>(audit?.findings??'{}',{});
     const group=item.confirmed?op.groups.find(g=>g.prospectIds?g.prospectIds.includes(p.id):g.marketId===p.market_id):undefined;
-    const e=evidenceFactors(p,group&&group.marketId===p.market_id?group.campaignId:0);
-    const visibility=group&&group.marketId===p.market_id?visibilityFor(p.id,group.campaignId):{count:0,mentions:0,recommendations:0,citations:0,mentionRate:null,recommendationRate:null,citationRate:null,score:null,reviewCount:0,observations:[]};
-    return {...item,analysis:raw.analysis??null,optimizationPlan:optimizationPlan(raw,visibility),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
+    const e=evidenceFactors(p,group?.campaignId??0);
+    const visibility=group?visibilityFor(p.id,group.campaignId):{count:0,mentions:0,recommendations:0,citations:0,mentionRate:null,recommendationRate:null,citationRate:null,score:null,reviewCount:0,observations:[]};
+    return {...item,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan(raw,visibility),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
       services:strings(p.service_categories),auditStatus:audit?.status??'Not started',readiness:audit?.status==='complete'?audit.score:null,
-      error:item.error||(audit?.status==='failed'?raw.error:undefined),identity:raw.identity??{},findings:refreshedFindings(raw,audit?.finished_at),limitations:raw.limitations??[],
+      error:friendlyError(item.error||(audit?.status==='failed'?raw.error:undefined)),identity:raw.identity??{},findings:refreshedFindings(raw,audit?.finished_at),limitations:raw.limitations??[],
       visibility,measurement:measurementState(op,item,group,visibility.count),
       proposedServices:strings(p.service_categories).length?strings(p.service_categories):proposedServices(p,raw,op),assessment:e.assessment,deficiencies:e.deficiencies,
       // Rank only supported opportunity evidence. Commercial fit remains operator judgment.
@@ -81,7 +88,10 @@ function snapshot(op:Operation){
   const searches=op.groups.flatMap(g=>requestStates(op,g));
   const attempts=op.groups.flatMap(g=>rows(`SELECT r.id,r.campaign_id campaignId,r.version_id versionId,v.query,s.status,s.error FROM market_runs r JOIN provider_responses s ON s.id=r.id JOIN prompt_versions v ON v.id=r.version_id WHERE r.campaign_id=? ORDER BY r.id`,g.campaignId));
   const discoveryDiagnostics=op.discoveryRun?readDiscoveryDiagnostics(op.discoveryRun):null;
-  return {...op,error:op.error&&discoveryDiagnostics?.category==='unknown_429'&&!discoveryDiagnostics.providerError?discoveryDiagnostics.message:op.error,discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length,0),processed:searches.filter(s=>!['pending','planned'].includes(s.status)).length,successful:searches.filter(s=>s.status==='confirmed').length,failures:searches.filter(s=>!['pending','planned','confirmed'].includes(s.status)),requests:searches,attempts}};
+  const tasks=op.authorization?rows('SELECT task_key key,stage,business_id businessId,state,attempts,error,run_id runId FROM research_tasks WHERE operation_id=?',op.id):[];
+  const usageIds=[...(op.analysisRuns??[]),...(op.discoveryRuns??[]),...attempts.map(r=>r.id)];
+  const charges=usageIds.reduce((n,id)=>n+(one('SELECT reported FROM provider_usage WHERE run_id=?',id)?.reported??0),0);
+  return {...op,technicalError:op.error,tasks,reportedCharges:charges,remainingBudget:Math.max(0,op.maxBudget-committed(op)),exceptions:results.filter(r=>!r.confirmed||r.error).map(r=>({id:r.id,name:r.business_name,reason:r.error||r.analysis?.conflicts?.join('; ')||'Identity, services or explicit service coverage needs additional evidence.'})),error:friendlyError(op.error&&discoveryDiagnostics?.category==='unknown_429'&&!discoveryDiagnostics.providerError?discoveryDiagnostics.message:op.error),discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length,0),processed:searches.filter(s=>!['pending','planned'].includes(s.status)).length,successful:searches.filter(s=>s.status==='confirmed').length,failures:searches.filter(s=>!['pending','planned','confirmed'].includes(s.status)),requests:searches,attempts}};
 }
 function visibilityQuote(op:Operation){
   if(!['visibility_approval','complete'].includes(op.phase))throw new Error('Confirm business services and locations first.');
@@ -93,13 +103,229 @@ function visibilityQuote(op:Operation){
     (settings.usage.find(p=>p.provider==='openai')?.committed??0)+estimate<=provider.budget;
   return {quotes,estimate,allowed,token:hash([op.id,op.maxBudget,quotes.map(q=>q.token)]),committed:committed(op)};
 }
-export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:number})=>{id:number},discover=discoverBusinesses){
-  const router=Router(),active=new Set<string>();
+export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:number;verification?:boolean;sourcePage?:boolean})=>{id:number},discover=discoverBusinesses){
+  const router=Router();
+  db.exec(`CREATE TABLE IF NOT EXISTS research_tasks(operation_id TEXT NOT NULL,task_key TEXT NOT NULL,stage TEXT NOT NULL,business_id INTEGER,state TEXT NOT NULL DEFAULT 'planned',attempts INTEGER NOT NULL DEFAULT 0,error TEXT,run_id INTEGER,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,PRIMARY KEY(operation_id,task_key));
+    CREATE TABLE IF NOT EXISTS research_jobs(operation_id TEXT PRIMARY KEY,state TEXT NOT NULL DEFAULT 'queued',owner TEXT,updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);`);
   // A restart never grants fresh paid approval. Saved run IDs preserve uncertain charges.
   for(const row of rows("SELECT value FROM settings WHERE key LIKE 'research.operation.%'")){
     const op=JSON.parse(row.value) as Operation;
-    if(['discovering','measuring','analyzing'].includes(op.phase)){op.phase='interrupted';op.error='Server stopped. Resume saved work; remaining paid requests need a new approval.';save(op);}
+    if(!op.authorization&&['discovering','measuring','analyzing'].includes(op.phase)){op.phase='interrupted';op.error='Server stopped. Resume saved work; remaining paid requests need a new approval.';save(op);}
   }
+  const owner=workerOwner;
+  write("UPDATE research_jobs SET state='queued',owner=NULL WHERE state='running' AND owner IS NOT ?",owner);
+  function event(op:Operation,message:string){(op.events??=[]).push({at:new Date().toISOString(),message});save(op);}
+  function task(op:Operation,key:string,stage:string,businessId?:number){
+    write('INSERT OR IGNORE INTO research_tasks(operation_id,task_key,stage,business_id) VALUES(?,?,?,?)',op.id,key,stage,businessId??null);
+    return one('SELECT * FROM research_tasks WHERE operation_id=? AND task_key=?',op.id,key)!;
+  }
+  function taskState(op:Operation,key:string,state:string,error?:string,runId?:number){
+    write('UPDATE research_tasks SET state=?,error=?,run_id=coalesce(?,run_id),updated_at=CURRENT_TIMESTAMP WHERE operation_id=? AND task_key=?',state,error??null,runId??null,op.id,key);
+  }
+  function dispatched(op:Operation,key:string){write('UPDATE research_tasks SET attempts=attempts+1 WHERE operation_id=? AND task_key=?',op.id,key);}
+  function pause(op:Operation,message:string){op.phase='paused';op.error=message;event(op,message);}
+  function within(op:Operation,estimate:number,allowed:boolean){
+    if(committed(op)+estimate>op.maxBudget)throw new Error('Authorized budget is insufficient. Increase the research budget and continue saved work.');
+    if(!allowed)throw new Error('Provider configuration or application spending limit prevents progress. Review Settings, then continue saved research.');
+  }
+  const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
+  // One local worker, SQLite claims, and provider reservations before dispatch. GET/polling never dispatches work.
+  async function autonomous(op:Operation){
+    op.error=undefined;
+    if(op.kind==='find'&&!op.items.length){
+      const t=task(op,'discovery','discovery');
+      if(op.discoveryRun){
+        const status=one('SELECT status FROM provider_responses WHERE id=?',op.discoveryRun)?.status;
+        if(status==='discovered')importDiscovered(op);
+        else {pause(op,'Discovery did not complete. Its reservation is retained. Review discovery diagnostics before authorizing a replacement request.');return;}
+      }else{
+        const q=discoveryEstimate(discoveryInput(op));within(op,q.estimate,q.allowed);
+        op.phase='discovering';taskState(op,'discovery','running');save(op);
+        for(;;){try{
+          const fresh=discoveryEstimate(discoveryInput(op));within(op,fresh.estimate,fresh.allowed);dispatched(op,'discovery');
+          await discover({...discoveryInput(op),approved:true,token:fresh.token},undefined,id=>{op.discoveryRun=id;(op.discoveryRuns??=[]).push(id);taskState(op,'discovery','running',undefined,id);save(op);});break;
+        }catch(e){
+          const count=task(op,'discovery','discovery').attempts;
+          if(!(e instanceof ProviderError)||e.category!=='rate_limit'||count>=3)throw e;
+          const seconds=e.response?.providerError?.retryAfterSeconds??2**count;
+          event(op,`Discovery temporarily rate limited. Retry ${count+1} of 3 after ${seconds} seconds.`);
+          await delay(seconds*1000);op.retryOf=op.discoveryRun;save(op);
+        }}
+        importDiscovered(op);
+      }
+      taskState(op,'discovery','complete');event(op,`Discovered ${op.items.length} businesses.`);
+      if(!op.items.length){op.phase='partially_complete';save(op);return;}
+    }
+    screen(op);
+    for(const item of op.items){for(let verificationAttempt=0;verificationAttempt<2;verificationAttempt++){
+      const key='crawl:'+item.id;const crawlTask=task(op,key,'website validation and crawling',item.id);
+      // Free interrupted crawls may be restarted; completed evidence is always reused.
+      let audit=one('SELECT * FROM audits WHERE id=?',item.auditId??0);
+      if(audit?.status==='failed'&&crawlTask.attempts<2){
+        dispatched(op,key);item.error=undefined;
+        item.auditId=enqueueAudit({url:one('SELECT website FROM prospects WHERE id=?',item.id)!.website,prospectId:item.id}).id;save(op);
+      }
+      const deadline=Date.now()+10*60*1000;
+      while((audit=one('SELECT * FROM audits WHERE id=?',item.auditId??0))?.status==='running'){
+        taskState(op,key,'running');if(Date.now()>deadline){item.error='Website crawl exceeded its time limit. Continue research to retry this website.';break;}await delay(250);
+      }
+      if(item.error||audit?.status!=='complete'){item.error=item.error||'Website could not be assessed. Check website availability.';taskState(op,key,'failed',item.error);save(op);continue;}
+      taskState(op,key,'complete');task(op,'website-validation:'+item.id,'website validation',item.id);taskState(op,'website-validation:'+item.id,'complete');event(op,'Completed website analysis for '+one('SELECT business_name FROM prospects WHERE id=?',item.id)!.business_name+'.');
+      const akey='analysis:'+item.id,t=task(op,akey,'business extraction and evidence analysis',item.id);
+      let raw=parse<Row>(audit.findings,{});
+      if(raw.analysis){
+        const previousWarnings=strings(raw.analysis.warnings);
+        raw.analysis=groundAnalysis(raw.analysis,sourcePages(raw));
+        raw.analysis.warnings=[...new Set([...previousWarnings,...raw.analysis.warnings])];
+        write('UPDATE audits SET findings=? WHERE id=?',JSON.stringify(raw),item.auditId);
+      }
+      if(!raw.analysis){
+        // A reservation without a saved result is an uncertain request, never an automatic retry.
+        if(t.run_id&&['pending','interrupted'].includes(one('SELECT status FROM provider_responses WHERE id=?',t.run_id)?.status)){
+          pause(op,'A previous analysis has uncertain completion or billing. Review its saved request before authorizing a replacement.');return;
+        }
+        if(t.state==='failed'){item.error=t.error;continue;}
+        const q=analysisQuote(item.id,item.auditId!);within(op,q.estimate,q.allowed);
+        op.phase='analyzing';taskState(op,akey,'running');save(op);
+        try{for(;;){const fresh=analysisQuote(item.id,item.auditId!);within(op,fresh.estimate,fresh.allowed);dispatched(op,akey);
+          try{await executeAnalysis(item.id,item.auditId!,{approved:true,token:fresh.token},id=>{(op.analysisRuns??=[]).push(id);taskState(op,akey,'running',undefined,id);save(op);});break;}
+          catch(e){const attempts=task(op,akey,'analysis',item.id).attempts;
+            if(e instanceof ProviderError&&e.category==='rate_limit'&&attempts<3){const seconds=e.response?.providerError?.retryAfterSeconds??2**attempts;event(op,`Analysis temporarily rate limited; retrying after ${seconds} seconds.`);await delay(seconds*1000);continue;}
+            if((e as Error).message.startsWith('Analysis response could not be read')&&attempts<2){event(op,'Repairing malformed analysis once using saved source evidence; both requests remain cost-accounted.');continue;}
+            throw e;
+          }
+        }}
+        catch(e){const message=(e as Error).message;taskState(op,akey,'failed',message);item.error=message;save(op);
+          if(/budget|spending limit/i.test(message))throw e;
+          if(e instanceof ProviderError&&['invalid_credentials','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','rate_limit'].includes(e.category))throw e;
+          continue;
+        }
+        raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId)!.findings,{});
+      }
+      taskState(op,akey,raw.analysis?.warnings?.some((w:string)=>w.includes('Provider output was incomplete'))?'review':'complete');
+      task(op,'extraction:'+item.id,'business information extraction',item.id);taskState(op,'extraction:'+item.id,raw.analysis?.identity?'complete':'review');
+      const vkey='verification:'+item.id;task(op,vkey,'business eligibility assessment',item.id);
+      op.phase='verifying';save(op);
+      if(raw.analysis?.eligible&&!item.confirmed){
+        const a=raw.analysis;
+        // Explicit service claims are required. The requested market only chooses among supported areas.
+        const requested=normalizeScope(op.location),area=a.areas.find((c:Row)=>c.confidence==='high'&&sameArea(c.value,requested))||a.areas.find((c:Row)=>c.confidence==='high');
+        if(op.kind==='find'&&!sameArea(area.value,requested)){taskState(op,vkey,'review','Explicit service coverage does not match requested market.');continue;}
+        const services=a.services.filter((c:Row)=>c.confidence==='high'&&(op.kind!=='find'||relevantService(c.value,op.industry)));
+        if(!services.length){taskState(op,vkey,'review','Supported services could not be matched to the requested industry.');continue;}
+        op.phase='confirmation';confirmBusinesses(op,[{id:item.id,business_name:a.identity.value,industry:op.industry||a.services[0].value,location:area.value,services:services.map((c:Row)=>c.value)}]);
+        event(op,'Verified services and service coverage for '+a.identity.value+'.');
+      }
+      if(!item.confirmed){
+        const targetKey='targeted:'+item.id,previousTarget=task(op,targetKey,'targeted service, contact and about verification',item.id);
+        if(previousTarget.state==='planned'||previousTarget.state==='running'&&previousTarget.attempts<2){
+          dispatched(op,targetKey);
+          const p=one('SELECT * FROM prospects WHERE id=?',item.id)!;
+          const targetedId=enqueueAudit({url:p.website,prospectId:item.id,verification:true}).id;
+          taskState(op,targetKey,'running',undefined,targetedId);
+          let targeted:Row|undefined;const until=Date.now()+120000;
+          while((targeted=one('SELECT * FROM audits WHERE id=?',targetedId))?.status==='running'&&Date.now()<until)await delay(250);
+          const additional=parse<Row>(targeted?.findings??'{}',{});
+          // Reuse retrieved authority listings only; arbitrary discovery claims are never evidence.
+          let discoveryClaims:Row={};try{discoveryClaims=JSON.parse(String(p.notes||'').replace(/^Discovery claims awaiting operator confirmation: /,''));}catch{}
+          const externalSources=strings(discoveryClaims.source_urls).filter(url=>{try{const host=new URL(url).hostname;
+            return /\.gov$/.test(host)||['bbb.org','chamberofcommerce.com'].some(domain=>host===domain||host.endsWith('.'+domain));}catch{return false;}}).slice(0,2);
+          if(targeted?.status==='complete')for(const source of externalSources){
+            const skey='public-source:'+item.id+':'+hash(source);const sourceTask=task(op,skey,'targeted public-source verification',item.id);
+            const existing=one("SELECT id FROM audits WHERE url=? AND status='complete' AND finished_at>=datetime('now','-7 days') ORDER BY id DESC LIMIT 1",source);
+            const sourceId=existing?.id??sourceTask.run_id??enqueueAudit({url:source,sourcePage:true}).id;
+            taskState(op,skey,'running',undefined,sourceId);
+            let sourceAudit:Row|undefined;const deadline=Date.now()+120000;
+            while((sourceAudit=one('SELECT * FROM audits WHERE id=?',sourceId))?.status==='running'&&Date.now()<deadline)await delay(250);
+            const pages=parse<Row>(sourceAudit?.findings??'{}',{}).pages??[];
+            const normalize=(value:string)=>value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+            const host=new URL(p.website).hostname.replace(/^www\./,'');
+            const name=raw.analysis?.identity?.confidence==='high'?raw.analysis.identity.value:p.business_name;
+            const supported=pages.filter((page:Row)=>typeof page.text==='string'&&normalize(page.text).includes(normalize(name))&&
+              (page.text.includes(host)||(page.links??[]).some((link:string)=>{try{return new URL(link).hostname.replace(/^www\./,'')===host;}catch{return false;}})));
+            additional.pages=[...new Map([...(additional.pages??[]),...supported.map((page:Row)=>({...page,observedAt:sourceAudit?.finished_at,sourceType:'Retrieved public authority listing'}))].map((page:Row)=>[page.url,page])).values()];
+            taskState(op,skey,supported.length?'complete':'review',supported.length?undefined:'Public source did not corroborate both business identity and official website.');
+          }
+          if(targeted?.status==='complete'&&(additional.pages?.length??0)>(raw.pages?.length??0)){
+            write('UPDATE audits SET findings=? WHERE id=?',JSON.stringify(additional),targetedId);
+            item.auditId=targetedId;taskState(op,targetKey,'complete');save(op);continue;
+          }
+          taskState(op,targetKey,'review','Targeted website pages did not add sufficient evidence.');
+        }
+      }
+      taskState(op,vkey,item.confirmed?'complete':'review',item.confirmed?undefined:'Identity, services or explicit service coverage remains uncertain. Other businesses continue.');
+      break;
+    }}
+    task(op,'intent-preparation','shared customer-intent search preparation');taskState(op,'intent-preparation',op.groups.length?'complete':'review');
+    op.phase='measuring';save(op);
+    for(const g of op.groups)for(const versionId of g.versionIds){
+      const key='visibility:'+g.campaignId+':'+versionId,t=task(op,key,'AI visibility measurement');
+      let q=quote(g.marketId,versionId,'openai',g.campaignId,op.retries?.[g.campaignId+':'+versionId]);
+      if(q.cached){
+        const status=one('SELECT status FROM provider_responses WHERE id=?',q.cached)?.status;
+        taskState(op,key,status==='confirmed'?'complete':'failed',status==='confirmed'?undefined:'Saved request '+status+'. Review before replacing an uncertain or unsuccessful request.',q.cached);continue;
+      }
+      within(op,q.reserve,q.allowed);taskState(op,key,'running');
+      let r:Awaited<ReturnType<typeof execute>>;
+      for(;;){dispatched(op,key);r=await execute({id:g.marketId},{provider:'openai',versionId,campaignId:g.campaignId,retryOf:op.retries?.[g.campaignId+':'+versionId],approved:true,token:q.token});
+        const failure=parse<Row>(one('SELECT value FROM settings WHERE key=?','provider.failure.'+r.id)?.value??'{}',{});
+        const count=task(op,key,'visibility').attempts;
+        if(failure.category!=='rate_limit'||count>=3)break;
+        const seconds=failure.providerError?.retryAfterSeconds??2**count;
+        event(op,`Shared search temporarily rate limited; retry ${count+1} of 3 after ${seconds} seconds.`);
+        await delay(seconds*1000);(op.retries??={})[g.campaignId+':'+versionId]=r.id;save(op);
+        q=quote(g.marketId,versionId,'openai',g.campaignId,r.id);within(op,q.reserve,q.allowed);
+      }
+      taskState(op,key,r.status==='confirmed'?'complete':'failed',r.status==='confirmed'?undefined:'Search unsuccessful; excluded from visibility rates.',r.id);
+      event(op,`Completed ${op.groups.flatMap(group=>requestStates(op,group)).filter(r=>r.status==='confirmed').length} shared AI searches.`);
+      if(r.status!=='confirmed'){
+        const error=one('SELECT error FROM provider_responses WHERE id=?',r.id)?.error||'';
+        if(/credit|quota|credentials|billing|spending limit|configuration/i.test(error)){pause(op,'Provider billing or configuration prevents visibility research. Review Settings and provider billing, then continue.');return;}
+      }
+    }
+    for(const item of op.items){const key='optimization:'+item.id;task(op,key,'business-specific optimization planning',item.id);
+      task(op,'competition:'+item.id,'competitive analysis',item.id);
+      const group=op.groups.find(g=>g.prospectIds?.includes(item.id));
+      const visibility=group?visibilityFor(item.id,group.campaignId):undefined;
+      taskState(op,'competition:'+item.id,visibility?.count?'complete':'review',visibility?.count?undefined:'No eligible observations available for competitor comparison.');
+      const audit=one('SELECT status,findings FROM audits WHERE id=?',item.auditId??0);
+      if(audit?.status==='complete')write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(optimizationPlan(parse<Row>(audit.findings,{}),visibility)));
+      taskState(op,key,audit?.status==='complete'?'complete':'failed');}
+    const incomplete=rows("SELECT task_key FROM research_tasks WHERE operation_id=? AND state IN ('failed','review','running')",op.id).length;
+    op.phase=incomplete||op.items.some(i=>!i.confirmed)?'partially_complete':'complete';
+    event(op,op.phase==='complete'?'Research complete. Review supported optimization plans.':'Research partially complete. Available findings are retained; review grouped exceptions.');
+  }
+  let worker=false;
+  async function drain(){
+    if(worker||!db.open)return;worker=true;
+    try{for(;;){
+      const job=db.transaction(()=>{const row=one("SELECT operation_id FROM research_jobs WHERE state='queued' ORDER BY updated_at LIMIT 1");if(!row)return;
+        if(!write("UPDATE research_jobs SET state='running',owner=?,updated_at=CURRENT_TIMESTAMP WHERE operation_id=? AND state='queued'",owner,row.operation_id).changes)return;return row;}).immediate();
+      if(!job)break;
+      const op=get(job.operation_id);active.add(op.id);
+      try{await autonomous(op);}catch(e){pause(op,(e as Error).message);}finally{active.delete(op.id);write("UPDATE research_jobs SET state='idle',updated_at=CURRENT_TIMESTAMP WHERE operation_id=?",op.id);}
+    }}finally{worker=false;}
+  }
+  const wake=()=>{const timer=setTimeout(()=>void drain(),0);timer.unref();};
+  wake();
+  router.post('/research/:id/authorize',(req,res)=>{
+    const b=z.object({approved:z.literal(true),maxBudget:z.number().finite().positive().max(10000),coverage:z.number().int().min(4).max(10).default(10)}).parse(req.body);
+    const op=db.transaction(()=>{const op=get(req.params.id);if(active.has(op.id))return op;
+      if(b.maxBudget<Math.max(op.maxBudget,committed(op)))throw new Error('Authorization cannot reduce the existing budget or committed expenditure.');
+      for(const t of rows("SELECT * FROM research_tasks WHERE operation_id=? AND state='failed'",op.id)){
+        const failure=parse<Row>(one('SELECT value FROM settings WHERE key=?','provider.failure.'+t.run_id)?.value??'{}',{});
+        if(['invalid_credentials','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','rate_limit'].includes(failure.category)){
+          taskState(op,t.task_key,'planned');const item=op.items.find(i=>i.id===t.business_id);if(item)item.error=undefined;
+          if(t.stage==='AI visibility measurement'){
+            const parts=t.task_key.split(':');(op.retries??={})[parts[1]+':'+parts[2]]=t.run_id;
+          }
+        }
+      }
+      op.maxBudget=b.maxBudget;op.coverage=b.coverage;op.authorization={at:new Date().toISOString(),scope:op.kind==='find'?op.industry+' in '+op.location:op.website,budget:b.maxBudget};
+      op.phase='queued';op.error=undefined;save(op);
+      write("INSERT INTO research_jobs(operation_id,state) VALUES(?,'queued') ON CONFLICT(operation_id) DO UPDATE SET state='queued',updated_at=CURRENT_TIMESTAMP WHERE research_jobs.state<>'running'",op.id);return op;
+    }).immediate();wake();res.status(202).json(snapshot(op));
+  });
   function screen(op:Operation){
     op.phase='screening';
     for(const item of op.items){
@@ -199,7 +425,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     const businesses=op.items.filter(i=>!i.confirmed).flatMap(i=>{
       const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',i.auditId??0)?.findings??'{}',{});
       const a=raw.analysis;if(!a?.eligible)return [];
-      return [{id:i.id,business_name:a.identity.value,industry:normalizeScope(a.services.find((c:Row)=>c.confidence==='high').value),
+      return [{id:i.id,business_name:a.identity.value,industry:normalizeScope(op.industry||a.services.find((c:Row)=>c.confidence==='high').value),
         location:normalizeScope(a.areas.find((c:Row)=>c.confidence==='high').value),services:[...new Set(a.services.filter((c:Row)=>c.confidence==='high').map((c:Row)=>normalizeScope(c.value)))]}];
     });
     if(!businesses.length)throw new Error('No supported businesses ready for bulk confirmation. Analyze saved evidence or resolve uncertainty.');
@@ -266,9 +492,8 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     for(const g of op.groups)for(const r of requestStates(op,g))if(r.id&&['failed','interrupted','incomplete','unconfirmed'].includes(r.status))op.retries[g.campaignId+':'+r.versionId]=r.id;
     op.phase='visibility_approval';op.error=undefined;save(op);res.json(snapshot(op));
   });
-  router.post(['/research/:id/confirm','/research/:id/confirm-supported'],(req,res)=>{
-    const op=advance(get(String(req.params.id)));if(!['confirmation','complete','visibility_approval'].includes(op.phase))throw new Error('Wait for website screening to finish.');
-    const parsed=z.object({businesses:z.array(z.object({id:z.number().int().positive(),business_name:z.string().trim().min(1).max(200),industry:field,location:field,services:z.array(field).min(1).max(10)})).min(1).max(100)}).parse(req.body);
+  function confirmBusinesses(op:Operation,businesses:Row[]){
+    const parsed=z.object({businesses:z.array(z.object({id:z.number().int().positive(),business_name:z.string().trim().min(1).max(200),industry:field,location:field,services:z.array(field).min(1).max(100)})).min(1).max(100)}).parse({businesses});
     const b={businesses:parsed.businesses.map(p=>({...p,location:normalizeScope(p.location),services:[...new Set(p.services.map(normalizeScope))]}))};
     if(b.businesses.some(p=>op.items.find(i=>i.id===p.id)?.confirmed))throw new Error('These businesses are already confirmed. Resume their saved measurement instead.');
     if(new Set(b.businesses.map(p=>p.id)).size!==b.businesses.length||b.businesses.some(p=>!op.items.some(i=>i.id===p.id)))throw new Error('Choose businesses from this operation only.');
@@ -280,9 +505,11 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         saveProspect({business_name:p.business_name,industry:p.industry,location:p.location,service_categories:p.services,
           contact_email:previous.contact_email||identity.contactEmails?.[0]||'',contact_phone:previous.contact_phone||identity.phones?.[0]||'',
           contact_source_url:previous.contact_source_url||identity.evidence?.[0]?.url||''},'edit',p.id);
-        let mid=0;
-        for(const service of p.services)mid=prepareMarket(p.industry,p.location,service).marketId;
+        let mid=prepareMarket(normalizeScope(p.industry),p.location,p.services[0]).marketId;
+        for(const service of p.services)prepareMarket(normalizeScope(p.industry),p.location,service);
         write('UPDATE prospects SET market_id=? WHERE id=?',mid,p.id);
+        const savedScope=one('SELECT services FROM prospect_market_scopes WHERE prospect_id=? AND market_id=?',p.id,mid);
+        write('INSERT INTO prospect_market_scopes VALUES(?,?,?,?) ON CONFLICT(prospect_id,market_id) DO UPDATE SET location=excluded.location,services=excluded.services',p.id,mid,p.location,JSON.stringify([...new Set([...strings(savedScope?.services),...p.services])]));
         op.items.find(i=>i.id===p.id)!.confirmed=true;
       }
       for(const mid of new Set(b.businesses.map(p=>one('SELECT market_id FROM prospects WHERE id=?',p.id)!.market_id))){
@@ -299,6 +526,20 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
             write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,query,service,businesses[0].location,intent);
           }
         }
+        if(op.authorization)for(const service of services){
+          const intents=[['Project fit',`Which ${service} providers serving ${businesses[0].location} can explain their project process and suitability?`],
+            ['Compare scope',`Compare ${service} providers serving ${businesses[0].location}: what is included in their services?`],
+            ['Supplier shortlist',`Build a shortlist of ${service} providers in ${businesses[0].location} and cite evidence for each choice.`],
+            ['Request a proposal',`Who should a customer ask for a detailed ${service} proposal in ${businesses[0].location}?`],
+            ['Evaluate expertise',`Which ${service} companies serving ${businesses[0].location} show relevant expertise and documented work?`],
+            ['Contact options',`Find ${service} providers serving ${businesses[0].location} with public contact details for a project inquiry.`]];
+          for(const [intent,query] of intents.slice(0,Math.max(0,(op.coverage??10)-4))){
+            if(!one('SELECT v.id FROM prompt_versions v JOIN market_prompts p ON p.id=v.prompt_id WHERE p.market_id=? AND v.query=?',mid,query)){
+              const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid;
+              write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,query,service,businesses[0].location,intent);
+            }
+          }
+        }
         const versions=rows('SELECT v.* FROM market_prompts p JOIN prompt_versions v ON v.id=(SELECT max(id) FROM prompt_versions WHERE prompt_id=p.id) WHERE p.market_id=?',mid).filter(v=>services.has(v.service.toLowerCase()));
         for(const v of versions)checkBrand(mid,v.query);
         const existingGroup=op.groups.find(g=>g.marketId===mid);
@@ -311,6 +552,11 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       }
       op.phase='visibility_approval';save(op);
     })();
+  }
+  router.post(['/research/:id/confirm','/research/:id/confirm-supported'],(req,res)=>{
+    if(active.has(String(req.params.id)))throw new Error('The server is processing this research. Wait for it to finish or pause.');
+    const op=advance(get(String(req.params.id)));if(!['confirmation','complete','visibility_approval'].includes(op.phase))throw new Error('Wait for website screening to finish.');
+    confirmBusinesses(op,req.body.businesses);
     res.json(snapshot(op));
   });
   return router;

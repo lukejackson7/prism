@@ -6,7 +6,7 @@ import { inspectPage, pageChecks, finding, type Page, type Finding } from './cra
 import { normalizeWebsite, pinnedRequest, scopedUrl, agentName, type Transport } from './crawlNetwork.js';
 export { normalizeWebsite };
 
-type Options = {maxPages?: number; timeout?: number; delay?: number};
+type Options = {maxPages?: number; timeout?: number; delay?: number; verification?:boolean; cachedPages?:Page[]};
 const bounded = (n: unknown, fallback: number, min: number, max: number) =>
   Number.isFinite(Number(n)) ? Math.min(max, Math.max(min, Math.floor(Number(n)))) : fallback;
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -26,7 +26,8 @@ export async function crawl(raw: string, options: Options, transport: Transport,
   const requestLimit = 12 + maxPages * 4;
   const deadline = Date.now() + 90000;
   let requests = 0, lastRequest = 0, minDelay = delay, renders = 0;
-  const findings: Finding[] = [], pages: Page[] = [], failures: string[] = [];
+  const pages:Page[]=options.cachedPages?[...options.cachedPages]:[];
+  const findings: Finding[] = pages.flatMap(p=>pageChecks(p,new Date().toISOString())), failures: string[] = [];
   const observedAt = new Date().toISOString();
   const evidence = (url: string, excerpt: string) => ({url, excerpt, observedAt, confidence: 'high' as const});
   async function fetchOne(url: string) {
@@ -76,7 +77,8 @@ export async function crawl(raw: string, options: Options, transport: Transport,
     throw new Error('Redirect limit reached');
   }
 
-  const queue = new Set([root]), visited = new Set<string>();
+  const targets=options.verification?['/services','/service-areas','/locations','/contact','/about'].map(path=>new URL(path,root).href):[];
+  const queue = new Set([root,...targets,...pages.flatMap(p=>p.links).filter(url=>priority(url)===0)]), visited = new Set<string>(pages.map(p=>p.url));
   let candidates = 0;
   while (queue.size && pages.length < maxPages && candidates++ < maxPages * 4 && requests < requestLimit && Date.now() < deadline) {
     const url = [...queue].sort((a,b) => priority(a) - priority(b))[0];

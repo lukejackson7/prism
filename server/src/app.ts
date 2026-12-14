@@ -41,7 +41,7 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
     res.json(values);
   });
   let queue=Promise.resolve();
-  function enqueueAudit(input:{url:string;prospectId?:number}):{id:number} {
+  function enqueueAudit(input:{url:string;prospectId?:number;verification?:boolean;sourcePage?:boolean}):{id:number} {
     const url=normalizeWebsite(input.url);
     if(input.prospectId){
       const p=db.prepare('SELECT website FROM prospects WHERE id=?').get(input.prospectId) as {website:string}|undefined;
@@ -50,10 +50,12 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
     const pending=db.prepare("SELECT id FROM audits WHERE prospect_id IS ? AND url=? AND status='running'").get(input.prospectId??null,url);
     if(pending)return pending as {id:number};
     const cfg=limits.parse(settings());
+    const previous=input.verification?db.prepare("SELECT findings FROM audits WHERE prospect_id=? AND status='complete' ORDER BY id DESC LIMIT 1").get(input.prospectId) as {findings:string}|undefined:undefined;
+    const cachedPages=previous?parse<any>(previous.findings,{}).pages:undefined;
     const id=db.prepare("INSERT INTO audits(prospect_id,url,status) VALUES(?,?,'running')").run(input.prospectId??null,url).lastInsertRowid;
     queue=queue.then(async()=>{
       try {
-        const result=await runAudit(url,{maxPages:cfg.max_pages,timeout:cfg.timeout_ms,delay:cfg.delay_ms});
+        const result=await runAudit(url,{maxPages:input.sourcePage?1:input.verification?15:cfg.max_pages,timeout:cfg.timeout_ms,delay:cfg.delay_ms,...(input.verification?{verification:true,cachedPages}:{})});
         if(!result.pages.length || result.score==null) throw new Error('No pages could be assessed.');
         db.transaction(()=>{
           db.prepare("UPDATE audits SET status='complete',finished_at=CURRENT_TIMESTAMP,score=?,findings=?,limitations=? WHERE id=?").run(result.score,JSON.stringify(result),JSON.stringify(result.limitations),id);

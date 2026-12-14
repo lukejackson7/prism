@@ -1,6 +1,7 @@
 import {db} from './db.js';
 import {keyNames, publicUrl} from './intelligenceProviders.js';
 import {openaiPreset} from './openaiPreset.js';
+import {normalizeScope,sameArea} from './scope.js';
 export const rows = (sql:string,...args:unknown[]) => db.prepare(sql).all(...args) as Record<string,any>[];
 export const one = (sql:string,...args:unknown[]) => db.prepare(sql).get(...args) as Record<string,any> | undefined;
 export const write = (sql:string,...args:unknown[]) => db.prepare(sql).run(...args);
@@ -24,6 +25,8 @@ export function initIntelligence(recover=true) {
     for (const provider of Object.keys(keyNames)) write('INSERT OR IGNORE INTO intelligence_providers(provider) VALUES(?)',provider);
     db.exec(`CREATE TABLE IF NOT EXISTS measurement_campaigns(id INTEGER PRIMARY KEY,market_id INTEGER NOT NULL REFERENCES markets(id),name TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
       CREATE TABLE IF NOT EXISTS campaign_prompts(campaign_id INTEGER REFERENCES measurement_campaigns(id),version_id INTEGER REFERENCES prompt_versions(id),PRIMARY KEY(campaign_id,version_id));`);
+    db.exec(`CREATE TABLE IF NOT EXISTS prospect_market_scopes(prospect_id INTEGER REFERENCES prospects(id),market_id INTEGER REFERENCES markets(id),location TEXT NOT NULL,services TEXT NOT NULL,PRIMARY KEY(prospect_id,market_id));`);
+    if(rows('PRAGMA table_info(prospects)').some(c=>c.name==='service_categories'))db.exec("INSERT OR IGNORE INTO prospect_market_scopes SELECT id,market_id,coalesce(location,''),coalesce(service_categories,'[]') FROM prospects WHERE market_id IS NOT NULL");
     const add = (table:string,column:string,spec:string) => {
       if (!rows('PRAGMA table_info('+table+')').some(c=>c.name===column)) db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+spec);
     };
@@ -68,9 +71,9 @@ export function evidence(marketId:number) {
   return result.map(r => ({...r,citations:links.get(r.id) ?? []}) as Record<string,any>);
 }
 function relevant(p:Record<string,any>,r:Record<string,any>) {
-  return r.status==='confirmed' && clean(p.location)===clean(r.location) &&
+  return r.status==='confirmed' && sameArea(p.location||'',r.location) &&
     ![p.business_name,...strings(p.aliases),domain(p.website)].some(n=>n && phrase(r.query,n)) &&
-    strings(p.service_categories).some(s=>clean(s)===clean(r.service));
+    strings(p.service_categories).some(s=>normalizeScope(s)===normalizeScope(r.service));
 }
 // Citation syntax is excluded from prose, but remains independent citation evidence.
 export function classifyAnswer(answer:string,names:string[],host='') {
@@ -131,24 +134,31 @@ export function observedCompetitors(answer:string,citations:string[]){
   }
   return [...new Map(found.map(c=>[clean(c.name),c])).values()];
 }
-type Observation = {answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
+type Observation = {model?:string;channel?:string;answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
 function summarize(obs:Observation[]) {
   const count = obs.length;
+  const recommendationDenominator=obs.filter(o=>!o.reviewRequired).length;
   const mentions = obs.filter(o=>o.mentioned).length, recommendations = obs.filter(o=>o.recommended).length, citations = obs.filter(o=>o.cited).length;
-  return {count,mentions,recommendations,citations,mentionRate:count?mentions/count:null,recommendationRate:count?recommendations/count:null,
+  return {count,mentions,recommendations,citations,recommendationDenominator,mentionDenominator:count,citationDenominator:count,mentionRate:count?mentions/count:null,recommendationRate:recommendationDenominator?recommendations/recommendationDenominator:null,
     citationRate:count?citations/count:null,score:count?Math.round((50*recommendations+30*mentions+20*citations)/count):null,preliminary:count>0 && count<10};
 }
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[]):Observation[] {
-  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers)}) as Observation);
+  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers)}) as Observation);
 }
 export function visibilityFor(prospectId:number,campaignId?:number) {
-  const p = one('SELECT * FROM prospects WHERE id=?',prospectId);
+  let p = one('SELECT * FROM prospects WHERE id=?',prospectId);
   if (!p) throw new Error('Unknown prospect');
   const latest=p.market_id?one('SELECT id FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC LIMIT 1',p.market_id)?.id:undefined;
   const selected=campaignId ?? latest ?? 0;
-  if(selected && !one('SELECT id FROM measurement_campaigns WHERE id=? AND market_id=?',selected,p.market_id)) throw new Error('Campaign does not belong to this business market.');
+  if(selected){const campaign=one('SELECT market_id FROM measurement_campaigns WHERE id=?',selected);
+    if(campaign?.market_id!==p.market_id){const scope=one('SELECT * FROM prospect_market_scopes WHERE prospect_id=? AND market_id=?',prospectId,campaign?.market_id??0);
+      if(!scope)throw new Error('Campaign does not belong to this business market.');
+      p={...p,market_id:scope.market_id,location:scope.location,service_categories:scope.services};
+    }
+  }
   const data = p.market_id ? evidence(p.market_id).filter(r=>(r.campaign_id??0)===selected) : [];
-  const peers = rows('SELECT * FROM prospects WHERE market_id=?',p.market_id);
+  const peers = rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',p.market_id);
+  for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',p.market_id))if(!peers.some(q=>q.id===peer.id))peers.push(peer);
   const obs = observations(p,data,peers);
   const groups = (key:'provider'|'query') => [...new Set(obs.map(o=>o[key]))].map(label=>({label,...summarize(obs.filter(o=>o[key]===label))}));
   const ids = new Set(obs.map(o=>o.id));

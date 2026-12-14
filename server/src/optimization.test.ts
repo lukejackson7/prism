@@ -88,7 +88,7 @@ test('saved businesses support approved analysis, ledger/cache controls, bulk el
   process.env.OPENAI_API_KEY='fixture-never-live';
   t.mock.method(globalThis,'fetch',async(target:any,init?:RequestInit)=>{
     assert.equal(target,'https://api.openai.com/v1/responses');const b=JSON.parse(String(init?.body));
-    if(!b.tools){analyses++;assert.equal(b.store,false);assert.equal(b.text.format.type,'json_object');
+    if(!b.tools){analyses++;assert.equal(b.store,false);assert.equal(b.text.format.type,'json_schema');assert.equal(b.text.format.strict,true);
       const p=JSON.parse(b.input.split('Website sources: ')[1])[0];
       return Response.json({status:'completed',model:b.model,usage:{input_tokens:1000,output_tokens:2000},output:[{type:'message',content:[{type:'output_text',text:JSON.stringify(fixture(p.url,p.companyName))}]}]});
     }
