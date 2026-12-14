@@ -10,6 +10,7 @@ Use Node.js 22 LTS with npm. From the repository directory run:
 npm.cmd ci
 npx.cmd playwright install chromium
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
+npm.cmd run doctor
 npm.cmd run dev
 ```
 
@@ -38,7 +39,7 @@ Home, Reports and Clients are the primary navigation. Markets, campaigns, Discov
 
 ## Configuration
 
-The free website workflow needs no environment variables. The normal paid workflow needs only `OPENAI_API_KEY`. An untouched OpenAI configuration is initialized to `gpt-6-luna` using Responses `web_search`, Standard processing, no reasoning, one search tool call and a 4,096 output-token limit. Official prices verified **2026-12-14**: **$0.10 / million input tokens**, **$0.50 / million output tokens**, **$0.01 / web-search call**, plus search-content input tokens. Pricing source, verification date and model/tool documentation are stored with the preset in `server/src/openaiPreset.ts`; active preset provenance is stored in the existing provider table. Sources: [model and web-search support](https://developers.openai.com/api/docs/models/gpt-6-luna), [official pricing](https://developers.openai.com/api/docs/pricing), [web-search contract](https://developers.openai.com/api/docs/guides/tools-web-search). Rates describe Standard short-context processing in USD. Account availability still depends on OpenAI access.
+The free website workflow needs no environment variables. The normal paid workflow needs only `OPENAI_API_KEY`. An untouched OpenAI configuration is initialized to `gpt-6-luna` using Responses `web_search`, Standard processing, no reasoning, up to three search tool calls for discovery (one for visibility) and a 4,096 output-token limit. Official prices verified **2026-12-14**: **$0.10 / million input tokens**, **$0.50 / million output tokens**, **$0.01 / web-search call**, plus search-content input tokens. Pricing source, verification date and model/tool documentation are stored with the preset in `server/src/openaiPreset.ts`; active preset provenance is stored in the existing provider table. Sources: [model and web-search support](https://developers.openai.com/api/docs/models/gpt-6-luna), [official pricing](https://developers.openai.com/api/docs/pricing), [web-search contract](https://developers.openai.com/api/docs/guides/tools-web-search). Rates describe Standard short-context processing in USD. Account availability still depends on OpenAI access.
 
 Advanced workspace → Settings supports custom models, prices, spending limits and other providers. Advanced overrides require confirmed pricing and survive restarts. **Use verified inexpensive OpenAI preset** restores the supplied configuration without changing existing spending limits. `DATABASE_PATH` overrides the SQLite file; crawler limits are in Settings. Optional other credentials are `GEMINI_API_KEY`, `PERPLEXITY_API_KEY`, `ANTHROPIC_API_KEY` and `XAI_API_KEY`. `PRISM_CHROMIUM_PATH` selects a compatible Chromium executable for report export.
 
@@ -50,3 +51,15 @@ npm.cmd run build
 ```
 
 Tests use isolated databases, controlled website fixtures and mocked paid requests, including operation approval, budgets, shared searches, partial failures, restart recovery, preset migration and uncertain report review. The production build type-checks the server and client, and writes the client bundle to dist. Run npm start for the API only. The default development command starts both processes. Key availability means only that the backend environment variable is present; no paid connection test is performed.
+
+## Discovery diagnostics
+
+Run `npm.cmd run doctor` before starting research. It loads the project-root `.env` before database/provider initialization, checks key formatting without displaying the key, verifies the active SQLite model/prices/limits, initializes required migrations, and launches Playwright Chromium. Existing environment variables take precedence over `.env`; existing provider overrides and spending limits are preserved. A custom `PORT` is also used by the Vite API proxy. Run development commands from the repository root.
+
+`npm.cmd run doctor -- --live` optionally checks authentication with `GET /v1/models` and model metadata with `GET /v1/models/{model}`. These are non-generation requests. Key presence, authentication, model access and actual web-search execution are reported separately. Doctor never requests generation or web search. `npm.cmd run doctor -- --history` summarizes the five latest saved discovery outputs without displaying their contents. Exit code 1 means at least one failed check; warnings include untested live capabilities and custom configuration that needs verification.
+
+Home displays setup warnings and saved discovery diagnostics: API success, completed search calls, retrieved sources separately from inline citations, raw/parsed/rejected/retained candidates, individual validation reasons, queue insertions, duplicates and estimated usage. Paid answers and available raw Responses output are saved before validation, including failed or empty requests. Inspect them without repeating the API call. Old requests may lack source and rejection details; their saved answer remains available.
+
+Discovery compares normalized source page URLs and accepts directory sources. Public websites follow at most five redirects through the existing DNS-pinned, SSRF-safe transport. Incomplete source checks, missing name matches and unavailable websites retain plausible candidates as unverified for operator review. Unsafe URLs and private redirects remain blocked. No service, location or contact claims become confirmed merely through discovery. Actual services and locations still require confirmation before visibility research.
+
+Failed and empty requests are never retried automatically. Choose **Review a fresh estimate to retry discovery**, then estimate and explicitly approve the paid execution. Every earlier reservation stays in the operation's budget and shared ledger, including uncertain charges. Up to three search calls and an estimated search-content allowance are reserved for discovery; reservations are estimates, not guaranteed billing caps. A genuinely successful live discovery must be verified separately by an operator-approved paid request, such as roofing contractors in Austin, Texas.

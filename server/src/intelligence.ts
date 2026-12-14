@@ -5,6 +5,7 @@ import {db} from './db.js';
 import {keyNames,consumers,publicUrl,requestSearch,type Provider} from './intelligenceProviders.js';
 import {rows,one,write,strings,checkBrand,evidence,visibilityFor,saveClassification} from './intelligenceStore.js';
 import {openaiPreset} from './openaiPreset.js';
+import {configurationChecks} from './configuration.js';
 export {initIntelligence,visibilityFor} from './intelligenceStore.js';
 
 export const intelligenceRouter = Router();
@@ -41,6 +42,7 @@ function current(marketId:number,value:unknown) {
 }
 export const intelligenceSettings = () => ({
   preset:openaiPreset,
+  checks:configurationChecks(one("SELECT * FROM intelligence_providers WHERE provider='openai'"),one('SELECT * FROM intelligence_limits WHERE id=1')),
   limits:one('SELECT daily,per_run FROM intelligence_limits WHERE id=1'),
   providers:rows('SELECT * FROM intelligence_providers').map(p=>({...p,enabled:!!p.enabled,credential:keyNames[p.provider as Provider],configured:!!process.env[keyNames[p.provider as Provider]]})),
   usage:rows(`SELECT provider,count(*) requests,sum(input_tokens) input_tokens,sum(output_tokens) output_tokens,

@@ -37,7 +37,7 @@ test('Home research persists partial results, enforces approval and budgets, sha
   process.env.OPENAI_API_KEY='fixture-never-live';t.after(()=>delete process.env.OPENAI_API_KEY);
   t.mock.method(globalThis,'fetch',async(url:any,init?:RequestInit)=>{
     assert.equal(url,'https://api.openai.com/v1/responses');
-    const body=JSON.parse(String(init?.body));assert.equal(body.model,'gpt-6-luna');assert.deepEqual(body.reasoning,{effort:'none'});assert.equal(body.max_tool_calls,1);
+    const body=JSON.parse(String(init?.body));assert.equal(body.model,'gpt-6-luna');assert.deepEqual(body.reasoning,{effort:'none'});assert.equal(body.max_tool_calls,String(body.input).startsWith('Independent business discovery')?3:1);
     paid++;const isDiscovery=String(body.input).startsWith('Independent business discovery');
     if(isDiscovery)discovery++;
     if(!isDiscovery&&paid===3)return new Response('{}',{status:429});

@@ -4,7 +4,7 @@ import {openaiPreset} from './openaiPreset.js';
 export const rows = (sql:string,...args:unknown[]) => db.prepare(sql).all(...args) as Record<string,any>[];
 export const one = (sql:string,...args:unknown[]) => db.prepare(sql).get(...args) as Record<string,any> | undefined;
 export const write = (sql:string,...args:unknown[]) => db.prepare(sql).run(...args);
-export function initIntelligence() {
+export function initIntelligence(recover=true) {
   db.transaction(() => {
     db.exec(`
       CREATE TABLE IF NOT EXISTS market_prompts(id INTEGER PRIMARY KEY,market_id INTEGER NOT NULL REFERENCES markets(id));
@@ -36,7 +36,7 @@ export function initIntelligence() {
       pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider='openai' AND model='' AND pricing_confirmed=0
       AND input_rate=0 AND output_rate=0 AND search_rate=0`,openaiPreset.model,openaiPreset.tokens,
       openaiPreset.input_rate,openaiPreset.output_rate,openaiPreset.search_rate,openaiPreset.pricing_source,openaiPreset.verified_at);
-    write("UPDATE provider_responses SET status='interrupted',error='Server stopped before completion; uncertain charges remain reserved.' WHERE status='pending'");
+    if(recover)write("UPDATE provider_responses SET status='interrupted',error='Server stopped before completion; uncertain charges remain reserved.' WHERE status='pending'");
   })();
 }
 export function strings(value:unknown): string[] {

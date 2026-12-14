@@ -3,7 +3,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db,parse} from './db.js';
 import {one,rows,write,strings,checkBrand,visibilityFor} from './intelligenceStore.js';
-import {discoveryEstimate,discoverBusinesses,prepareMarket} from './discovery.js';
+import {discoveryEstimate,discoverBusinesses,prepareMarket,readDiscoveryDiagnostics,saveDiscoveryDiagnostics} from './discovery.js';
 import {quote,execute,intelligenceSettings} from './intelligence.js';
 import {saveProspect,evidenceFactors} from './prospects.js';
 import {normalizeWebsite} from './audit.js';
@@ -12,18 +12,18 @@ type Row=Record<string,any>;
 type Item={id:number;auditId?:number;error?:string;confirmed?:boolean};
 type Group={marketId:number;campaignId:number;versionIds:number[]};
 type Operation={id:string;kind:'find'|'analyze';industry:string;location:string;website:string;maxBudget:number;
-  phase:string;items:Item[];groups:Group[];discoveryRun?:number;marketId?:number;error?:string;createdAt:string};
+  phase:string;items:Item[];groups:Group[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;createdAt:string};
 const prefix='research.operation.';
 const field=z.string().trim().min(1).max(150);
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
 const save=(op:Operation)=>write('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',prefix+op.id,JSON.stringify(op));
 function get(id:string){const row=one('SELECT value FROM settings WHERE key=?',prefix+id);if(!row)throw new Error('Research operation not found.');return JSON.parse(row.value) as Operation;}
 function committed(op:Operation){
-  const ids=new Set<number>(op.discoveryRun?[op.discoveryRun]:[]);
+  const ids=new Set<number>([...(op.discoveryRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[])]);
   for(const g of op.groups)for(const r of rows('SELECT id FROM market_runs WHERE campaign_id=?',g.campaignId))ids.add(r.id);
   return [...ids].reduce((sum,id)=>sum+(one('SELECT coalesce(reported,reserved) cost FROM provider_usage WHERE run_id=?',id)?.cost??0),0);
 }
-function discoveryInput(op:Operation){return {industry:op.industry,location:op.location,count:10};}
+function discoveryInput(op:Operation){return {industry:op.industry,location:op.location,count:10,...(op.retryOf?{retryOf:op.retryOf}:{})};}
 function advance(op:Operation){
   if(op.phase==='screening'&&op.items.every(i=>i.error||i.auditId&&one('SELECT status FROM audits WHERE id=?',i.auditId)?.status!=='running')){
     op.phase='confirmation';save(op);
@@ -32,6 +32,9 @@ function advance(op:Operation){
 }
 function snapshot(op:Operation){
   advance(op);
+  if(op.kind==='find'&&op.discoveryRun&&op.phase==='confirmation'&&!op.items.length){
+    op.phase='discovery_empty';op.error='Previous discovery imported no businesses. Older requests did not retain rejection diagnostics. Review the saved response and request a fresh estimate to retry.';save(op);
+  }
   const results=op.items.map(item=>{
     const p=one('SELECT * FROM prospects WHERE id=?',item.id)!;
     const audit=item.auditId?one('SELECT * FROM audits WHERE id=?',item.auditId):undefined;
@@ -47,7 +50,8 @@ function snapshot(op:Operation){
       evidencePoints:e.assessment.possibleRange[0],outreach_status:p.outreach_status};
   }).sort((a,b)=>b.evidencePoints-a.evidencePoints||b.deficiencies-a.deficiencies||a.id-b.id);
   const searches=op.groups.flatMap(g=>rows('SELECT s.status FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.campaign_id=?',g.campaignId));
-  return {...op,committed:committed(op),results,searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length,0),processed:searches.filter(s=>s.status!=='pending').length,successful:searches.filter(s=>s.status==='confirmed').length}};
+  const discoveryDiagnostics=op.discoveryRun?readDiscoveryDiagnostics(op.discoveryRun):null;
+  return {...op,discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length,0),processed:searches.filter(s=>s.status!=='pending').length,successful:searches.filter(s=>s.status==='confirmed').length}};
 }
 function visibilityQuote(op:Operation){
   if(!['visibility_approval','complete'].includes(op.phase))throw new Error('Confirm business services and locations first.');
@@ -85,7 +89,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     // Reuse existing businesses; accept queue entries for screening, never for qualification.
     const recorded=one('SELECT value FROM settings WHERE key=?','discovery.candidates.'+op.discoveryRun);
     const hosts=recorded?parse<string[]>(recorded.value,[]):null;
-    const candidates=rows('SELECT * FROM discovery_queue WHERE market_id=? AND source=?',op.marketId,'OpenAI web search').filter(c=>hosts===null||hosts.includes(c.website_key));
+    const candidates=rows('SELECT * FROM discovery_queue WHERE source=?','OpenAI web search').filter(c=>hosts===null?c.market_id===op.marketId:hosts.includes(c.website_key));
     for(const c of candidates){
       if(c.status==='Dismissed')continue;
       try{const existing=one('SELECT id FROM prospects WHERE website_key=? AND archived_at IS NULL',c.website_key);
@@ -99,7 +103,12 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     // Discovery already deduplicates against prospects; include those matching this market too.
     const known=hosts===null?rows('SELECT id FROM prospects WHERE market_id=? AND archived_at IS NULL',op.marketId):hosts.flatMap(host=>rows('SELECT id FROM prospects WHERE website_key=? AND archived_at IS NULL',host));
     for(const p of known)if(!op.items.some(i=>i.id===p.id))op.items.push({id:p.id});
-    if(!op.items.length)op.error='No validated candidates found. Try a different industry or location.';
+    if(!op.items.length){
+      const d=readDiscoveryDiagnostics(op.discoveryRun!);
+      op.error=run.error||d?.message||'No importable businesses. Review saved discovery candidates for dismissed, archived or duplicate businesses before retrying.';
+      if(d?.accepted){op.error='Discovered businesses were already archived, dismissed, or failed import. Review these businesses in Advanced workspace before starting another search.';d.category='duplicate_businesses';d.message=op.error;saveDiscoveryDiagnostics(op.discoveryRun!,d);}
+      op.phase='discovery_empty';save(op);return;
+    }
     screen(op);
   }
   function launch(op:Operation,work:()=>Promise<void>){
@@ -126,6 +135,13 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     save(op);res.status(201).json(snapshot(op));
   });
   router.get('/research/:id',(req,res)=>res.json(snapshot(get(req.params.id))));
+  router.post('/research/:id/retry',(req,res)=>{
+    const op=get(req.params.id);if(active.has(op.id))throw new Error('Still running.');
+    if(!op.discoveryRun||op.items.length||op.groups.length||!['interrupted','discovery_empty'].includes(op.phase))throw new Error('Only failed or empty discovery requests can be retried.');
+    // Retain every previous reservation in this operation budget, including uncertain charges.
+    op.retryOf=op.discoveryRun;op.phase='discovery_approval';op.error=undefined;save(op);
+    res.json(snapshot(op));
+  });
   router.post('/research/:id/estimate',(req,res)=>{
     const op=get(req.params.id);
     if(op.phase==='discovery_approval'){
@@ -141,7 +157,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       const q=discoveryEstimate(discoveryInput(op));
       if(!q.allowed||q.token!==b.token||q.estimate+committed(op)>op.maxBudget)throw new Error('Estimate expired or exceeds your research budget. Request a fresh estimate.');
       op.phase='discovering';launch(op,async()=>{
-        await discover({...discoveryInput(op),...b},undefined,id=>{op.discoveryRun=id;save(op);});
+        await discover({...discoveryInput(op),...b},undefined,id=>{op.discoveryRuns=[...new Set([...(op.discoveryRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[]),id])];op.discoveryRun=id;save(op);});
         importDiscovered(op);
       });
     }else{
