@@ -152,10 +152,10 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   router.post('/research',(req,res)=>{
     const b=z.discriminatedUnion('kind',[
       z.object({kind:z.literal('find'),industry:field,location:field,maxBudget:z.number().finite().positive().max(10000)}),
-      z.object({kind:z.literal('analyze'),website:z.string().trim().min(1).max(2000)})
+      z.object({kind:z.literal('analyze'),website:z.string().trim().min(1).max(2000),maxBudget:z.number().finite().positive().max(10000).default(2)})
     ]).parse(req.body);
     const op:Operation={id:randomUUID(),kind:b.kind,industry:b.kind==='find'?b.industry:'',location:b.kind==='find'?b.location:'',
-      website:b.kind==='analyze'?normalizeWebsite(b.website):'',maxBudget:b.kind==='find'?b.maxBudget:2,phase:b.kind==='find'?'discovery_approval':'screening',items:[],groups:[],createdAt:new Date().toISOString()};
+      website:b.kind==='analyze'?normalizeWebsite(b.website):'',maxBudget:b.maxBudget,phase:b.kind==='find'?'discovery_approval':'screening',items:[],groups:[],createdAt:new Date().toISOString()};
     if(b.kind==='analyze'){
       const host=new URL(op.website).hostname.replace(/^www\./,'').replace(/\.$/,'');
       const existing=one('SELECT id FROM prospects WHERE website_key=?',host);

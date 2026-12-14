@@ -78,7 +78,7 @@ export function classifyAnswer(answer:string,names:string[],host='') {
     .replace(/https?:\/\/[^\s)\]>]+/g,'');
   const lines=prose.split(/\r?\n|(?<=[.!?])(?<!\d\.)\s+(?=[A-Z])/);
   const matches:(string)[]=[];let recommendation='';let ambiguous=false;
-  const negative=/\b(avoid|not recommended|do not recommend|don['’]t recommend|cannot recommend|wouldn['’]t recommend|no longer recommend|not a good|poor choice|stay away|not suitable|not recommend|never recommend)\b/i;
+  const negative=/\b(avoid|not recommended|do not recommend|don['â€™]t recommend|cannot recommend|wouldn['â€™]t recommend|no longer recommend|not a good|poor choice|stay away|not suitable|not recommend|never recommend)\b/i;
   const positive=/\b(recommend(?:ed|ation|ations)?|suggest(?:ed)?|consider|hire|choose|top pick|best (?:choice|option|for)|good (?:choice|option)|worth (?:considering|contacting)|also (?:a )?(?:strong|good) option)\b/i;
   let context='';
   for(let i=0;i<lines.length;i++) {
@@ -131,7 +131,7 @@ export function observedCompetitors(answer:string,citations:string[]){
   }
   return [...new Map(found.map(c=>[clean(c.name),c])).values()];
 }
-type Observation = {id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
+type Observation = {answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
 function summarize(obs:Observation[]) {
   const count = obs.length;
   const mentions = obs.filter(o=>o.mentioned).length, recommendations = obs.filter(o=>o.recommended).length, citations = obs.filter(o=>o.cited).length;
@@ -139,7 +139,7 @@ function summarize(obs:Observation[]) {
     citationRate:count?citations/count:null,score:count?Math.round((50*recommendations+30*mentions+20*citations)/count):null,preliminary:count>0 && count<10};
 }
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[]):Observation[] {
-  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,provider:r.channel+' / '+r.provider,query:r.query,...classify(p,r,peers)}) as Observation);
+  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers)}) as Observation);
 }
 export function visibilityFor(prospectId:number,campaignId?:number) {
   const p = one('SELECT * FROM prospects WHERE id=?',prospectId);

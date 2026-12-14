@@ -1,21 +1,15 @@
-import React,{lazy,Suspense} from 'react';
+import {lazy,Suspense} from 'react';
 import {createRoot} from 'react-dom/client';
 import {BrowserRouter,NavLink,Route,Routes} from 'react-router-dom';
-import {Alert,Box,Container,LinearProgress,Typography} from '@mui/material';
+import {Alert,Box,Container,CssBaseline,LinearProgress,ThemeProvider,Typography,createTheme} from '@mui/material';
+import Search from '@mui/icons-material/Search';
+import Business from '@mui/icons-material/Business';
+import Description from '@mui/icons-material/Description';
+import People from '@mui/icons-material/People';
 import './styles.css';
 import './workspace.css';
-const screens={
-  Overview:lazy(()=>import('./pages/OperatorHome')),
-  Markets:lazy(()=>import('./pages/Markets')),
-  Discover:lazy(()=>import('./pages/Discover')),
-  Prospects:lazy(()=>import('./pages/Prospects')),
-  Auditor:lazy(()=>import('./pages/Auditor')),
-  Reports:lazy(()=>import('./pages/Commercial').then(m=>({default:m.Reports}))),
-  Clients:lazy(()=>import('./pages/Commercial').then(m=>({default:m.Clients}))),
-  Settings:lazy(()=>import('./pages/Settings'))
-};
-function Workspace(){
-  return <><aside className="sidebar"><div className="brand"><span className="brand-mark">P</span><Typography variant="h6">PRISM</Typography></div><nav>{['Overview','Reports','Clients'].map(name=><NavLink end key={name} to={name==='Overview'?'/':'/'+name.toLowerCase()}>{name==='Overview'?'Home':name}</NavLink>)}<details><summary>Advanced workspace</summary>{['Markets','Discover','Prospects','Auditor','Settings'].map(name=><NavLink key={name} to={'/'+name.toLowerCase()}>{name}</NavLink>)}</details></nav></aside>
-  <Box component="main" className="main"><Container maxWidth="xl" className="content"><Suspense fallback={<LinearProgress/>}><Routes>{Object.entries(screens).map(([name,Screen])=><Route key={name} path={name==='Overview'?'/':'/'+name.toLowerCase()} element={<><Typography component="h1" variant="h3" mb={3}>{name==='Overview'?'Home':name}</Typography><Screen/></>}/>)}<Route path="*" element={<Alert severity="info">Section unavailable. Select a workspace section.</Alert>}/></Routes></Suspense></Container></Box></>
-}
-createRoot(document.getElementById('root')!).render(<BrowserRouter><Workspace/></BrowserRouter>);
+const Research=lazy(()=>import('./pages/OperatorHome'));
+const screens={Markets:lazy(()=>import('./pages/Markets')),Discover:lazy(()=>import('./pages/Discover')),Prospects:lazy(()=>import('./pages/Prospects')),Auditor:lazy(()=>import('./pages/Auditor')),Reports:lazy(()=>import('./pages/Commercial').then(m=>({default:m.Reports}))),Clients:lazy(()=>import('./pages/Commercial').then(m=>({default:m.Clients}))),Settings:lazy(()=>import('./pages/Settings')),'Research-diagnostics':lazy(()=>import('./pages/ResearchDiagnostics'))};
+const theme=createTheme({palette:{primary:{main:'#183b65'},background:{default:'#f5f7fa',paper:'#fff'},text:{primary:'#172b43',secondary:'#617185'}},typography:{fontFamily:'"Segoe UI", Arial, sans-serif',h3:{fontSize:28,fontWeight:650},h5:{fontSize:21,fontWeight:650},h6:{fontSize:17,fontWeight:650},button:{textTransform:'none',fontWeight:600}},shape:{borderRadius:6},components:{MuiPaper:{defaultProps:{elevation:0},styleOverrides:{root:{border:'1px solid #e0e6ed'}}},MuiTextField:{defaultProps:{size:'small'}},MuiButton:{defaultProps:{disableElevation:true}},MuiTab:{styleOverrides:{root:{textTransform:'none',minHeight:44}}}}});
+function Workspace(){return <><aside className="sidebar"><div className="brand"><span className="brand-mark">P</span><Typography variant="h6">PRISM</Typography></div><nav>{[['Research','/',Search],['Businesses','/businesses',Business],['Reports','/reports',Description],['Clients','/clients',People]].map(([label,path,Icon]:any)=><NavLink end key={path} to={path}><Icon fontSize="small"/>{label}</NavLink>)}<NavLink className="settings-link" to="/settings">Settings</NavLink><details><summary>Advanced tools</summary>{['Markets','Discover','Prospects','Auditor','Research-diagnostics'].map(name=><NavLink key={name} to={'/'+name.toLowerCase()}>{name.replace('-',' ')}</NavLink>)}</details></nav></aside><Box component="main" className="main"><Container maxWidth="xl" className="content"><Suspense fallback={<LinearProgress/>}><Routes><Route path="/" element={<><Typography component="h1" variant="h3" mb={2}>Research</Typography><Research/></>}/><Route path="/businesses" element={<><Typography component="h1" variant="h3" mb={2}>Businesses</Typography><Research businesses/></>}/>{Object.entries(screens).map(([name,Screen])=><Route key={name} path={'/'+name.toLowerCase()} element={<><Typography component="h1" variant="h3" mb={2}>{name.replace('-',' ')}</Typography><Screen/></>}/>)}<Route path="*" element={<Alert severity="info">Section unavailable. Select a workspace section.</Alert>}/></Routes></Suspense></Container></Box></>}
+createRoot(document.getElementById('root')!).render(<ThemeProvider theme={theme}><CssBaseline/><BrowserRouter><Workspace/></BrowserRouter></ThemeProvider>);
