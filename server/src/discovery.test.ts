@@ -143,7 +143,7 @@ test('empty and malformed discovery persist paid output and diagnostic reasons, 
 test('provider failures distinguish authentication, credits, rate limits, model access and configuration',()=>{
   assert.equal(providerFailure(401).category,'invalid_credentials');
   assert.equal(providerFailure(429,'insufficient_quota').category,'insufficient_credits');
-  assert.equal(providerFailure(429).category,'rate_limit');
+  assert.equal(providerFailure(429).category,'unknown_429');assert.equal(providerFailure(429,'rate_limit_exceeded').category,'rate_limit');
   assert.equal(providerFailure(404).category,'unsupported_model');
   assert.equal(providerFailure(400).category,'provider_configuration');
 });
@@ -155,5 +155,23 @@ test('malformed successful HTTP responses retain raw output separately from auth
     await assert.rejects(()=>requestSearch('openai','test-model','Fixture',1024,true),(e:any)=>{
       assert.equal(e.category,'invalid_format');assert.equal(e.response.apiSucceeded,true);assert.equal(e.response.rawOutput,'malformed provider response');return true;
     });
+  }finally{globalThis.fetch=original;}
+});
+
+test('discovery saves the precise sanitized 429 error and request ID without automatically repeating the paid request',async()=>{
+  setup();const original=globalThis.fetch;let calls=0;
+  const secret=process.env.OPENAI_API_KEY!;
+  globalThis.fetch=(async()=>{calls++;return Response.json({error:{code:'project_spend_limit_exceeded',type:'insufficient_quota',message:'Project spending limit reached; credential '+secret}},{status:429,headers:{'x-request-id':'req_saved_fixture','retry-after':'60'}});}) as typeof fetch;
+  try{
+    const fields={...request,location:'429 diagnostics fixture'};
+    const q=discoveryEstimate(fields);
+    const result=await discoverBusinesses({...fields,approved:true,token:q.token},{search:requestSearch,transport});
+    assert.equal(result.status,'failed');assert.equal(result.diagnostics.category,'spend_limit');assert.equal(result.diagnostics.apiSucceeded,false);assert.equal(result.diagnostics.webSearchExecuted,false);
+    const saved=readDiscoveryDiagnostics(result.id)!;assert.equal(saved.providerError?.code,'project_spend_limit_exceeded');assert.equal(saved.providerError?.requestId,'req_saved_fixture');assert.equal(saved.providerError?.retryAfterSeconds,60);
+    assert.equal(JSON.stringify(saved).includes(secret),false);assert.equal(result.error.includes(secret),false);assert.equal(calls,1);assert.equal(result.reserved,q.estimate);
+    const cached=discoveryEstimate(fields);await discoverBusinesses({...fields,approved:true,token:cached.token},{search:requestSearch,transport});assert.equal(calls,1);
+    const legacy={...saved,category:'rate_limit',providerError:undefined};
+    db.prepare('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)').run('discovery.diagnostics.99999',JSON.stringify(legacy));
+    assert.equal(readDiscoveryDiagnostics(99999)!.category,'unknown_429');assert.match(readDiscoveryDiagnostics(99999)!.message,/older saved request lacks/);
   }finally{globalThis.fetch=original;}
 });

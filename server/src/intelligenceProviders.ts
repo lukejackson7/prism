@@ -67,16 +67,42 @@ export function normalize(provider: Provider, model: string, data: Payload):Sear
 function itemsSources(data:Payload):string[]{
   return [...new Set<string>((data.output??[]).filter((i:Payload)=>i.type==='web_search_call').flatMap((i:Payload)=>(i.action?.sources??[]).map((s:Payload)=>publicUrl(s.url))).filter((u:unknown):u is string=>typeof u==='string'))];
 }
+export type ProviderFailureDetails={httpStatus:number;code:string|null;type:string|null;message:string|null;requestId:string|null;retryAfterSeconds:number|null;rateLimits:Record<string,string>};
 export class ProviderError extends Error {
-  constructor(public category:string,message:string,public response?:{apiSucceeded:boolean;rawOutput:string}){super(message);}
+  constructor(public category:string,message:string,public response?:{apiSucceeded:boolean;rawOutput?:string;providerError?:ProviderFailureDetails}){super(message);}
 }
-export function providerFailure(status:number,code?:string){
-  if(status===401)return new ProviderError('invalid_credentials','OpenAI rejected the API credentials. Replace the key in .env and restart Prism.');
-  if(status===402||code==='insufficient_quota')return new ProviderError('insufficient_credits','OpenAI API credits or quota are exhausted. Check API billing and project limits before approving a retry.');
-  if(status===429)return new ProviderError('rate_limit','OpenAI rate limit reached (HTTP 429). Wait, then explicitly approve a fresh estimate to retry.');
-  if(status===404||code==='model_not_found')return new ProviderError('unsupported_model','The configured model is unavailable to this API project. Run npm run doctor -- --live or restore the OpenAI preset in Settings.');
-  if(status===400)return new ProviderError('provider_configuration','OpenAI rejected the request configuration. Check model/tool support and restore the OpenAI preset in Settings.');
-  return new ProviderError('api_failure','Provider returned HTTP '+status+'. Check provider status, then review and approve a retry.');
+function safeErrorText(value:unknown,limit=1600):string|null{
+  if(typeof value!=='string')return null;
+  let text=value;
+  for(const name of Object.values(keyNames)){const secret=process.env[name];if(secret?.trim())text=text.split(secret).join('[redacted]').split(secret.trim()).join('[redacted]');}
+  return text.replace(/\bsk-[a-zA-Z0-9_-]+/g,'[redacted]').replace(/Bearer\s+[^\s,;]+/gi,'Bearer [redacted]').replace(/[\x00-\x08\x0b-\x1f\x7f]/g,'').slice(0,limit);
+}
+export function providerFailureDetails(response:Response,body:unknown,now=Date.now()):ProviderFailureDetails{
+  const error=body&&typeof body==='object'?'error' in body?(body as Payload).error:null:null;
+  const identifier=(v:unknown)=>typeof v==='string'&&/^[a-zA-Z0-9_.:-]{1,160}$/.test(v)?safeErrorText(v,160):null;
+  const retry=response.headers.get('retry-after');
+  const delay=retry===null?NaN:retry.trim()!==''&&Number.isFinite(Number(retry))?Number(retry):(Date.parse(retry)-now)/1000;
+  const rateLimits:Record<string,string>={};
+  for(const name of ['x-ratelimit-limit-requests','x-ratelimit-limit-tokens','x-ratelimit-remaining-requests','x-ratelimit-remaining-tokens','x-ratelimit-reset-requests','x-ratelimit-reset-tokens']){
+    const value=safeErrorText(response.headers.get(name),160);if(value!==null)rateLimits[name]=value;
+  }
+  return {httpStatus:response.status,code:identifier(error?.code),type:identifier(error?.type),message:safeErrorText(error?.message),requestId:safeErrorText(response.headers.get('x-request-id'),200),retryAfterSeconds:Number.isFinite(delay)&&delay>=0?Math.ceil(delay):null,rateLimits};
+}
+export function providerFailure(status:number,code?:string,details?:ProviderFailureDetails){
+  const fail=(category:string,message:string)=>new ProviderError(category,message+(details?.message?' OpenAI detail: '+details.message:''),{apiSucceeded:false,...(details?{providerError:details}:{})});
+  if(status===401)return fail('invalid_credentials','OpenAI rejected the API credentials. Replace the key in .env and restart Prism.');
+  if(code==='credit_balance_exhausted')return fail('insufficient_credits','OpenAI API prepaid credits are exhausted (HTTP '+status+'). Check API billing and add credits if appropriate; wait for the balance to become available before approving a retry.');
+  const spendScope:Record<string,string>={organization_spend_limit_exceeded:'organization',project_spend_limit_exceeded:'project',api_key_spend_limit_exceeded:'API key'};
+  if(code&&spendScope[code])return fail('spend_limit','OpenAI '+spendScope[code]+' spending limit reached (HTTP '+status+'). Review that limit in OpenAI Platform settings, or wait for its reset, before approving a retry. Changing Prism budgets will not change this OpenAI limit.');
+  if(code==='organization_usage_limit_exceeded')return fail('usage_limit','OpenAI organization usage limit reached (HTTP '+status+'). Request a higher approved usage limit in OpenAI Platform or contact OpenAI support before retrying.');
+  if(status===402||code==='insufficient_quota'||details?.type==='insufficient_quota')return fail('insufficient_credits','OpenAI API billing or quota restriction (HTTP '+status+'). Check API credit balance and organization, project and key limits before approving a retry. Waiting alone may not resolve this.');
+  if(status===429){
+    if(code==='rate_limit_exceeded'||code==='slow_down'||details?.type==='rate_limit_error')return fail('rate_limit','OpenAI request or token rate limit reached (HTTP 429). '+(details?.retryAfterSeconds!=null?'Wait at least '+details.retryAfterSeconds+' seconds. ':'Check the model request/token limits in OpenAI Platform and allow the rate window to reset. ')+'Then review a fresh estimate and explicitly approve a retry.');
+    return fail('unknown_429','OpenAI rejected the request with HTTP 429, but its specific cause is unknown. Check the saved provider details and OpenAI API billing and limits before approving a retry; waiting may not resolve it.');
+  }
+  if(status===404||code==='model_not_found')return fail('unsupported_model','The configured model is unavailable to this API project. Run npm run doctor -- --live or restore the OpenAI preset in Settings.');
+  if(status===400)return fail('provider_configuration','OpenAI rejected the request configuration. Check model/tool support and restore the OpenAI preset in Settings.');
+  return fail('api_failure','Provider returned HTTP '+status+'. Check provider status, then review and approve a retry.');
 }
 
 export async function requestSearch(provider: Provider, model: string, prompt: string, tokens: number, discovery=false) {
@@ -103,7 +129,8 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
   const res = await fetch(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(45000)});
   if (!res.ok) {
     const error=await res.json().catch(()=>({}));
-    throw providerFailure(res.status,error?.error?.code);
+    const details=providerFailureDetails(res,error);
+    throw providerFailure(res.status,details.code??undefined,details);
   }
   const raw=await res.text();
   try{return normalize(provider,model,JSON.parse(raw));}

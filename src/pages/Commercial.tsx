@@ -84,7 +84,7 @@ function ReportEditor({id,onSave}:{id:string;onSave:()=>void}) {
   const save=(approve:boolean)=>run(async()=>{await api('/reports/'+id,'PUT',{summary,plan,revision:record?.revision,approve,reviewedUncertain});await load();onSave();});
   return <Panel title={'Review assessment #'+id}>{error}{record && <>
     {record.audit_id && <a href={'/auditor?auditId='+record.audit_id}>Open source audit #{record.audit_id}</a>}
-    <iframe title="Client-facing report preview" sandbox="" src={'/api/reports/'+id+'/preview?v='+record.revision} style={{border:'1px solid #cbd5e1',width:'100%',height:440}}/>
+    <iframe title="Client-facing report preview" sandbox="" src={'/api/reports/'+id+'/preview?v='+record.revision} style={{border:'1px solid #cbd5e1',width:'100%',height:820,background:'#e8edf2',borderRadius:8}}/>
     {record.status==='Draft' ? <><Field multi label="Executive summary" value={summary} onChange={setSummary}/><Field multi label="Implementation plan" value={plan} onChange={setPlan}/>
       {record.snapshot.uncertainReviewRequired&&<FormControlLabel label="I reviewed uncertain findings and sample limitations against the source evidence for this version" control={<Checkbox checked={reviewedUncertain} onChange={e=>setReviewed(e.target.checked)}/>}/>}<Typography variant="body2">Review the evidence and limitations before approving this client report. PDF export requires approval.</Typography>
       <Stack direction="row" spacing={1}><Button disabled={busy} onClick={()=>save(false)}>Save and preview</Button>

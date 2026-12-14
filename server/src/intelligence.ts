@@ -167,14 +167,17 @@ export function quote(marketId:number,versionId:number,provider:Provider,campaig
   const v=measurement(marketId,versionId,campaignId),cid=campaign(marketId,campaignId,v.id);
   const c=one('SELECT * FROM intelligence_providers WHERE provider=?',provider)!;
   if (!c.enabled || !c.pricing_confirmed || !c.model || !(c.input_rate>0 && c.output_rate>0 && c.search_rate>0) || !process.env[keyNames[provider]]) throw new Error('Provider requires enabled, confirmed positive pricing and a backend key.');
-  if(retryOf && !one("SELECT r.id FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.id=? AND r.market_id=? AND r.version_id=? AND r.provider=? AND r.campaign_id IS ? AND s.status IN ('failed','interrupted','incomplete')",retryOf,marketId,versionId,provider,cid)) throw new Error('Only a failed or interrupted matching measurement can be retried.');
+  if(retryOf && !one("SELECT r.id FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.id=? AND r.market_id=? AND r.version_id=? AND r.provider=? AND r.campaign_id IS ? AND s.status IN ('failed','interrupted','incomplete','unconfirmed')",retryOf,marketId,versionId,provider,cid)) throw new Error('Only a failed or interrupted matching measurement can be retried.');
   const day=new Date().toISOString().slice(0,10);
   // Include a search-content allowance and extra calls for providers without a single-call limit.
   const searchAllowance=['openai','claude'].includes(provider)?1:8;
   const reserve=Math.ceil(1e6*((Buffer.byteLength(v.query)+512+16000*searchAllowance)*c.input_rate/1e6 +
     c.tokens*c.output_rate/1e6+searchAllowance*c.search_rate))/1e6;
   const cache=hash([marketId,cid,v.query,v.service,v.location,v.intent,provider,c.model,c.tokens,day,retryOf??null]);
-  const cached=one('SELECT id FROM market_runs WHERE cache_key=?',cache)?.id ?? null;
+  // Campaigns are fixed samples. Resuming on another day must reuse recorded attempts.
+  const latestAttempt=cid?one(`SELECT id FROM market_runs WHERE campaign_id=? AND version_id=? AND provider=? ORDER BY id DESC LIMIT 1`,cid,versionId,provider):undefined;
+  const previous=latestAttempt&&latestAttempt.id!==retryOf?latestAttempt:undefined;
+  const cached=previous?.id ?? one('SELECT id FROM market_runs WHERE cache_key=?',cache)?.id ?? null;
   const limits=one('SELECT * FROM intelligence_limits WHERE id=1')!;
   const usage=settings().usage;
   const total=usage.reduce((s,p)=>s+p.committed,0);
@@ -204,7 +207,7 @@ export async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>
     return {...q,run};
   }).immediate();
   const {run,cached,config,query}=reservation;
-  if(cached) return {id:run,cached:true};
+  if(cached) return {id:run,cached:true,status:one('SELECT status FROM provider_responses WHERE id=?',run)?.status};
   busy=true;
   try {
     const r=await requestSearch(b.provider,config.model,query,config.tokens);

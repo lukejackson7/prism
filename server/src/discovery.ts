@@ -3,7 +3,7 @@ import {z} from 'zod';
 import {db} from './db.js';
 import {one,rows,write,checkBrand} from './intelligenceStore.js';
 import {intelligenceSettings} from './intelligence.js';
-import {requestSearch,ProviderError} from './intelligenceProviders.js';
+import {requestSearch,ProviderError,type ProviderFailureDetails} from './intelligenceProviders.js';
 import {keyProblem} from './environment.js';
 import {normalizeWebsite,pinnedRequest,type Transport} from './crawlNetwork.js';
 import {load} from 'cheerio';
@@ -51,9 +51,15 @@ export function discoveryQuote(raw:unknown){
 export function discoveryEstimate(raw:unknown){const q=discoveryQuote(raw);return {estimate:q.estimate,allowed:q.allowed,token:q.token,cached:q.cached??null,day:q.day,maxSearchCalls:3,maxOutputTokens:q.c.tokens};}
 
 const candidate=z.object({business_name:z.string().trim().min(1).max(200),website:z.string().max(2000),industry:z.string().max(200).nullish(),geographic_service_area:z.string().max(500).nullish(),observed_services:z.array(z.string().max(200)).max(30).nullish(),source_urls:z.array(z.string().max(2000)).max(20).nullish()});
-export type DiscoveryDiagnostics={apiSucceeded:boolean;webSearchExecuted:boolean;searchCalls:number|null;sources:string[];citations:string[];rawCandidates:number;parsed:number;rejected:number;accepted:number;imported:number;duplicates:number;estimated:number|null;category:string;message:string;details:{name:string;status:string;reason:string}[];rawOutput?:string;finishedAt?:string};
+export type DiscoveryDiagnostics={apiSucceeded:boolean;webSearchExecuted:boolean;searchCalls:number|null;sources:string[];citations:string[];rawCandidates:number;parsed:number;rejected:number;accepted:number;imported:number;duplicates:number;estimated:number|null;category:string;message:string;details:{name:string;status:string;reason:string}[];rawOutput?:string;providerError?:ProviderFailureDetails;finishedAt?:string};
 export const newDiagnostics=():DiscoveryDiagnostics=>({apiSucceeded:false,webSearchExecuted:false,searchCalls:null,sources:[],citations:[],rawCandidates:0,parsed:0,rejected:0,accepted:0,imported:0,duplicates:0,estimated:null,category:'pending',message:'Request pending.',details:[]});
-export function readDiscoveryDiagnostics(run:number):DiscoveryDiagnostics|null{const row=one('SELECT value FROM settings WHERE key=?','discovery.diagnostics.'+run);return row?JSON.parse(row.value):null;}
+export function readDiscoveryDiagnostics(run:number):DiscoveryDiagnostics|null{
+  const row=one('SELECT value FROM settings WHERE key=?','discovery.diagnostics.'+run);if(!row)return null;
+  const d=JSON.parse(row.value) as DiscoveryDiagnostics;
+  // Older versions labelled every unknown 429 as a rate limit and discarded the provider details.
+  if(d.category==='rate_limit'&&!d.providerError)return {...d,category:'unknown_429',message:'OpenAI returned HTTP 429. This older saved request lacks the provider error details needed to distinguish a temporary rate limit from exhausted credits or an account limit. Check OpenAI API billing and limits before approving a retry.'};
+  return d;
+}
 export function saveDiscoveryDiagnostics(run:number,d:DiscoveryDiagnostics){write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','discovery.diagnostics.'+run,JSON.stringify(d));}
 // Compare complete page paths while ignoring scheme, www, fragments, trailing slash and tracking parameters.
 export function sourceKey(raw:string){const u=new URL(normalizeWebsite(raw));for(const name of [...u.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(name))u.searchParams.delete(name);u.searchParams.sort();return key(u.href)+u.pathname.replace(/\/+$/,'')+u.search;}

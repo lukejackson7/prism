@@ -2,7 +2,7 @@ import {envPath,projectRoot,databasePath,environmentResult} from './environment.
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright';
 import {configurationChecks,type Check} from './configuration.js';
-import {providerFailure,ProviderError} from './intelligenceProviders.js';
+import {providerFailure,providerFailureDetails,ProviderError} from './intelligenceProviders.js';
 
 const results:Check[]=[];
 const add=(name:string,status:Check['status'],detail:string)=>results.push({name,status,detail});
@@ -49,11 +49,11 @@ if(process.argv.includes('--live')&&!results.some(r=>r.name==='API key availabil
   try{
     const headers={Authorization:'Bearer '+process.env.OPENAI_API_KEY};
     const auth=await fetch('https://api.openai.com/v1/models',{headers,signal:AbortSignal.timeout(15000),redirect:'error'});
-    if(!auth.ok){const body=await auth.json().catch(()=>({}));throw providerFailure(auth.status,body?.error?.code);}
+    if(!auth.ok){const body=await auth.json().catch(()=>({})),details=providerFailureDetails(auth,body);throw providerFailure(auth.status,details.code??undefined,details);}
     add('OpenAI authentication','PASS','GET /v1/models accepted the credential; no generation or search requested.');
     if(provider?.model){
       const access=await fetch('https://api.openai.com/v1/models/'+encodeURIComponent(provider.model),{headers,signal:AbortSignal.timeout(15000),redirect:'error'});
-      add('OpenAI model access',access.ok?'PASS':'FAIL',access.ok?'Model metadata is accessible. This does not test Responses or web-search execution.':`Model metadata returned HTTP ${access.status}. Check project model access or restore the preset.`);
+      add('OpenAI model access',access.ok?'PASS':'FAIL',access.ok?'Model metadata is accessible. API credits, generation quota and web-search execution are not verified.':`Model metadata returned HTTP ${access.status}. Check project model access or restore the preset.`);
     }else add('OpenAI model access','FAIL','Configure an OpenAI model in Settings and rerun --live.');
   }catch(e){add('OpenAI authentication','FAIL',e instanceof ProviderError?e.message:'Authentication check did not complete. Check connectivity and retry npm run doctor -- --live.');add('OpenAI model access','WARNING','Not checked; resolve authentication/connectivity first.');}
 }else{

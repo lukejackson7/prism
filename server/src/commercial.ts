@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { db, parse } from './db.js';
 import { visibilityFor } from './intelligence.js';
-import { publicUrl, renderPdf, reportHtml, type Assessment, type Observation, type Sample } from './commercialReport.js';
+import { publicUrl, renderPdf, reportHtml, priorityFindings, type Assessment, type Observation, type Sample } from './commercialReport.js';
 
 export function initCommercial() {
   db.transaction(() => db.exec(`
@@ -87,16 +87,17 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
   const v = visibilityFor(id,campaignId);
   if (!pages && !v.count) fail(422,'Complete a website audit or an eligible visibility test first.');
   const findings = pages ? observations(raw) : [];
-  const actions = findings.filter(f=>f.recommendation);
+  const actions = priorityFindings(findings);
   const delivered = db.prepare(`SELECT a.detail,coalesce(a.completed_at,a.date) AS date FROM commercial_activity a
     JOIN clients c ON c.id=a.client_id WHERE c.prospect_id=? AND (a.kind='Deliverable' OR a.completed_at IS NOT NULL)
     ORDER BY date DESC,a.id DESC`).all(id) as {detail:string;date:string}[];
   const doc:Assessment = {business:p.business_name, website:p.website,date:new Date().toISOString(),
     title:v.count ? 'AI Search Visibility Assessment' : 'Website Readiness Assessment',
-    summary:`We assessed ${p.business_name} using ${pages} website page(s) and ${v.count} eligible search response(s).`,
-    plan:actions.length ? actions.map((f,i)=>`${i+1}. ${f.label} — ${f.recommendation}`).join('\n') : 'Review the available evidence and agree on the next measurement period.',
+    summary:v.count?`Across ${v.count} eligible customer search responses, ${p.business_name} was recommended ${v.recommendations} time(s) (${Math.round(100*(v.recommendationRate??0))}%). ${pages} website pages were assessed. ${actions.length} verified improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} verified improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
+    plan:actions.length ? 'Implement the verified priorities above, validate the affected pages and provide a change summary. Agree scope and access before work begins. Use a separately approved measurement to evaluate subsequent observations.' : 'Review the available evidence and agree on further verification before defining implementation scope.',
     auditDate:pages ? audit.finished_at ?? audit.started_at : '', technical:pages ? audit.score : null,
     pages,visibility:v.count ? v.score : null,count:v.count,samples:sampleDetails(v),findings,
+    competitorMetrics:v.competitors.filter(c=>c.count===v.count).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations})),
     competitors:v.competitors.map(c=>c.name+' · mentions '+c.mentions+'/'+c.count+' · recommendations '+c.recommendations+'/'+c.count+' · citations '+c.citations+'/'+c.count),
     limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : [])],
     delivered:delivered.map(d=>d.date+' · '+d.detail)};
@@ -116,7 +117,7 @@ router.post('/reports',(req,res)=>{
   if((body.periodStart||body.periodEnd) && (!body.periodStart||!body.periodEnd||body.periodStart>body.periodEnd)) fail(422,'Choose an ordered reporting period.');
   const id=db.transaction(()=>{
     const data=assessment(body.prospectId,body.auditId,body.campaignId);
-    data.doc.format=body.format;data.doc.consultant=body.consultant;
+    data.doc.format=body.format;data.doc.consultant=body.consultant||(db.prepare("SELECT value FROM settings WHERE key='consultant_contact'").get() as any)?.value||'';
     if(body.consultant) db.prepare("INSERT INTO settings(key,value) VALUES('consultant_contact',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(body.consultant);
     if(body.periodStart && body.periodEnd){
       data.doc.period=body.periodStart+' through '+body.periodEnd;

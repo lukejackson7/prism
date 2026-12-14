@@ -10,9 +10,9 @@ import {normalizeWebsite} from './audit.js';
 
 type Row=Record<string,any>;
 type Item={id:number;auditId?:number;error?:string;confirmed?:boolean};
-type Group={marketId:number;campaignId:number;versionIds:number[]};
+type Group={marketId:number;campaignId:number;versionIds:number[];prospectIds?:number[]};
 type Operation={id:string;kind:'find'|'analyze';industry:string;location:string;website:string;maxBudget:number;
-  phase:string;items:Item[];groups:Group[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;createdAt:string};
+  phase:string;items:Item[];groups:Group[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;requestErrors?:Record<string,string>;retries?:Record<string,number>;createdAt:string};
 const prefix='research.operation.';
 const field=z.string().trim().min(1).max(150);
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -30,6 +30,32 @@ function advance(op:Operation){
   }
   return op;
 }
+
+function proposedServices(p:Row,raw:Row,op:Operation):string[]{
+  // These are proposals only: no eligibility until the operator confirms them.
+  let claims:Row={};try{claims=JSON.parse(String(p.notes||'').replace(/^Discovery claims awaiting operator confirmation: /,''));}catch{}
+  const candidates=[...strings(claims.observed_services),...strings(raw.identity?.services),...((raw.identity?.evidence??[]).flatMap((e:Row)=>strings(e.services)))];
+  return [...new Set(candidates.map(s=>s.trim()).filter(s=>s.length>1&&s.length<=150))].slice(0,5).concat(candidates.length?[]:[p.industry||op.industry].filter(Boolean));
+}
+function requestStates(op:Operation,g:Group):Row[]{
+  return g.versionIds.map(versionId=>{
+    const r=one(`SELECT r.id,s.status,s.error,v.query FROM market_runs r JOIN provider_responses s ON s.id=r.id JOIN prompt_versions v ON v.id=r.version_id WHERE r.campaign_id=? AND r.version_id=? AND r.provider='openai' ORDER BY r.id DESC LIMIT 1`,g.campaignId,versionId);
+    const error=op.requestErrors?.[g.campaignId+':'+versionId];
+    return {...(r??{status:'planned',query:one('SELECT query FROM prompt_versions WHERE id=?',versionId)?.query}),campaignId:g.campaignId,versionId,...(error&&(!r||r.status==='pending')?{status:'failed',error}:{})};
+  });
+}
+function measurementState(op:Operation,item:Item,group:Group|undefined,count:number){
+  const requests=group?requestStates(op,group):[],failed=requests.filter(r=>!['confirmed','pending','planned'].includes(r.status)).length;
+  let label:string,explanation:string,action:string;
+  if(!item.confirmed){label='Awaiting business confirmation';explanation='Verify services and service area against website evidence before measuring.';action='Confirm business details';}
+  else if(op.phase==='measuring'){label='Measurement running';explanation='Approved customer questions are being searched. Answers are shared across eligible businesses.';action='View search progress';}
+  else if(count){label='Measurement complete';explanation=`${count} eligible responses. ${requests.filter(r=>r.status==='planned').length} searches still planned. ${failed?failed+' unsuccessful requests excluded.':'A business absent from a successful response receives zero recommendations.'}`;action='Review findings';}
+  else if(failed){label='Measurement unsuccessful';explanation='Requests failed or did not complete verified web search. They are excluded from visibility rates.';action='Review failures and retry estimate';}
+  else if(!requests.length||requests.every(r=>r.status==='confirmed')){label='No eligible observations';explanation='No successful responses match the confirmed service and location. Review business scope and saved questions.';action='Review eligibility';}
+  else{label='Ready to measure';explanation='Business details confirmed. Review the shared search estimate and explicitly approve cost.';action='Review measurement cost';}
+  return {label,explanation,action,planned:requests.length,completed:requests.filter(r=>r.status==='confirmed').length,failed};
+}
+
 function snapshot(op:Operation){
   advance(op);
   if(op.kind==='find'&&op.discoveryRun&&op.phase==='confirmation'&&!op.items.length){
@@ -39,23 +65,25 @@ function snapshot(op:Operation){
     const p=one('SELECT * FROM prospects WHERE id=?',item.id)!;
     const audit=item.auditId?one('SELECT * FROM audits WHERE id=?',item.auditId):undefined;
     const raw=parse<Row>(audit?.findings??'{}',{});
-    const group=item.confirmed?op.groups.find(g=>g.marketId===p.market_id):undefined;
-    const e=evidenceFactors(p,group?.campaignId??0);
-    const visibility=group?visibilityFor(p.id,group.campaignId):{count:0,score:null,reviewCount:0,observations:[]};
+    const group=item.confirmed?op.groups.find(g=>g.prospectIds?g.prospectIds.includes(p.id):g.marketId===p.market_id):undefined;
+    const e=evidenceFactors(p,group&&group.marketId===p.market_id?group.campaignId:0);
+    const visibility=group&&group.marketId===p.market_id?visibilityFor(p.id,group.campaignId):{count:0,mentions:0,recommendations:0,citations:0,mentionRate:null,recommendationRate:null,citationRate:null,score:null,reviewCount:0,observations:[]};
     return {...item,business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
       services:strings(p.service_categories),auditStatus:audit?.status??'Not started',readiness:audit?.status==='complete'?audit.score:null,
       error:item.error||(audit?.status==='failed'?raw.error:undefined),identity:raw.identity??{},findings:raw.findings??[],limitations:raw.limitations??[],
-      visibility,assessment:e.assessment,deficiencies:e.deficiencies,
+      visibility,measurement:measurementState(op,item,group,visibility.count),
+      proposedServices:strings(p.service_categories).length?strings(p.service_categories):proposedServices(p,raw,op),assessment:e.assessment,deficiencies:e.deficiencies,
       // Rank only supported opportunity evidence. Commercial fit remains operator judgment.
       evidencePoints:e.assessment.possibleRange[0],outreach_status:p.outreach_status};
   }).sort((a,b)=>b.evidencePoints-a.evidencePoints||b.deficiencies-a.deficiencies||a.id-b.id);
-  const searches=op.groups.flatMap(g=>rows('SELECT s.status FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.campaign_id=?',g.campaignId));
+  const searches=op.groups.flatMap(g=>requestStates(op,g));
+  const attempts=op.groups.flatMap(g=>rows(`SELECT r.id,r.campaign_id campaignId,r.version_id versionId,v.query,s.status,s.error FROM market_runs r JOIN provider_responses s ON s.id=r.id JOIN prompt_versions v ON v.id=r.version_id WHERE r.campaign_id=? ORDER BY r.id`,g.campaignId));
   const discoveryDiagnostics=op.discoveryRun?readDiscoveryDiagnostics(op.discoveryRun):null;
-  return {...op,discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length,0),processed:searches.filter(s=>s.status!=='pending').length,successful:searches.filter(s=>s.status==='confirmed').length}};
+  return {...op,error:op.error&&discoveryDiagnostics?.category==='unknown_429'&&!discoveryDiagnostics.providerError?discoveryDiagnostics.message:op.error,discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length,0),processed:searches.filter(s=>!['pending','planned'].includes(s.status)).length,successful:searches.filter(s=>s.status==='confirmed').length,failures:searches.filter(s=>!['pending','planned','confirmed'].includes(s.status)),requests:searches,attempts}};
 }
 function visibilityQuote(op:Operation){
   if(!['visibility_approval','complete'].includes(op.phase))throw new Error('Confirm business services and locations first.');
-  const quotes=op.groups.flatMap(g=>g.versionIds.map(versionId=>({marketId:g.marketId,versionId,...quote(g.marketId,versionId,'openai',g.campaignId),campaignId:g.campaignId})));
+  const quotes=op.groups.flatMap(g=>g.versionIds.map(versionId=>({marketId:g.marketId,versionId,...quote(g.marketId,versionId,'openai',g.campaignId,op.retries?.[g.campaignId+':'+versionId]),retryOf:op.retries?.[g.campaignId+':'+versionId],campaignId:g.campaignId})));
   const estimate=quotes.reduce((sum,q)=>sum+(q.cached?0:q.reserve),0);
   const settings=intelligenceSettings(),spent=settings.usage.reduce((s,u)=>s+u.committed,0);
   const provider=(settings.providers as Row[]).find(p=>p.provider==='openai')!;
@@ -166,12 +194,13 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       op.phase='measuring';op.error=undefined;
       launch(op,async()=>{
         for(const entry of q.quotes){
+          if(op.requestErrors)delete op.requestErrors[entry.campaignId+':'+entry.versionId];
           try{
-            const fresh=quote(entry.marketId,entry.versionId,'openai',entry.campaignId);
+            const fresh=quote(entry.marketId,entry.versionId,'openai',entry.campaignId,entry.retryOf);
             if(fresh.token!==entry.token||committed(op)+(fresh.cached?0:fresh.reserve)>op.maxBudget)throw new Error('Configuration changed or research budget exhausted. Remaining searches need a fresh approval.');
-            const r=await execute({id:entry.marketId},{provider:'openai',versionId:entry.versionId,campaignId:entry.campaignId,approved:true,token:entry.token});
+            const r=await execute({id:entry.marketId},{provider:'openai',versionId:entry.versionId,campaignId:entry.campaignId,retryOf:entry.retryOf,approved:true,token:entry.token});
             if(r.status&&r.status!=='confirmed')op.error='Some searches were unsuccessful. Successful evidence is retained; failed searches are not retried automatically.';
-          }catch(e){op.error=(e as Error).message;}
+          }catch(e){op.error=(e as Error).message;(op.requestErrors??={})[entry.campaignId+':'+entry.versionId]=op.error;}
           save(op);
         }
         op.phase='complete';save(op);
@@ -181,7 +210,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   });
   router.post('/research/:id/resume',(req,res)=>{
     const op=get(req.params.id);if(active.has(op.id))throw new Error('Still running.');
-    if(op.phase!=='interrupted')throw new Error('Only interrupted operations need resuming.');
+    if(!['interrupted','complete','visibility_approval','confirmation'].includes(op.phase))throw new Error('Wait for running work to finish.');
     op.error=undefined;
     if(op.groups.length){op.phase='visibility_approval';save(op);}
     else if(op.discoveryRun)importDiscovered(op);
@@ -189,9 +218,16 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     else{op.phase='discovery_approval';save(op);}
     res.json(snapshot(op));
   });
+  router.post('/research/:id/retry-measurement',(req,res)=>{
+    const op=get(req.params.id);if(active.has(op.id)||!['complete','interrupted','visibility_approval'].includes(op.phase))throw new Error('Wait for measurement to finish.');
+    op.retries={};op.requestErrors={};
+    for(const g of op.groups)for(const r of requestStates(op,g))if(r.id&&['failed','interrupted','incomplete','unconfirmed'].includes(r.status))op.retries[g.campaignId+':'+r.versionId]=r.id;
+    op.phase='visibility_approval';op.error=undefined;save(op);res.json(snapshot(op));
+  });
   router.post('/research/:id/confirm',(req,res)=>{
-    const op=advance(get(req.params.id));if(op.phase!=='confirmation')throw new Error('Wait for website screening to finish.');
+    const op=advance(get(req.params.id));if(!['confirmation','complete','visibility_approval'].includes(op.phase))throw new Error('Wait for website screening to finish.');
     const b=z.object({businesses:z.array(z.object({id:z.number().int().positive(),business_name:z.string().trim().min(1).max(200),industry:field,location:field,services:z.array(field).min(1).max(10)})).min(1).max(100)}).parse(req.body);
+    if(b.businesses.some(p=>op.items.find(i=>i.id===p.id)?.confirmed))throw new Error('These businesses are already confirmed. Resume their saved measurement instead.');
     if(new Set(b.businesses.map(p=>p.id)).size!==b.businesses.length||b.businesses.some(p=>!op.items.some(i=>i.id===p.id)))throw new Error('Choose businesses from this operation only.');
     db.transaction(()=>{
       for(const p of b.businesses){
@@ -209,11 +245,26 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       for(const mid of new Set(b.businesses.map(p=>one('SELECT market_id FROM prospects WHERE id=?',p.id)!.market_id))){
         const businesses=b.businesses.filter(p=>one('SELECT market_id FROM prospects WHERE id=?',p.id)!.market_id===mid);
         const services=new Set(businesses.flatMap(p=>p.services.map(s=>s.toLowerCase())));
+        // Vary commercial intent while sharing each answer across every eligible business.
+        for(const service of new Set(businesses.flatMap(p=>p.services)))for(const [intent,query] of [
+          ['Compare providers',`Which ${service} companies in ${businesses[0].location} should I compare before requesting quotes?`],
+          ['Choose a provider',`Who can I contact for a ${service} estimate in ${businesses[0].location}, and why consider them?`]
+        ]){
+          checkBrand(mid,query);
+          if(!one('SELECT v.id FROM prompt_versions v JOIN market_prompts p ON p.id=v.prompt_id WHERE p.market_id=? AND v.query=?',mid,query)){
+            const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid;
+            write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,query,service,businesses[0].location,intent);
+          }
+        }
         const versions=rows('SELECT v.* FROM market_prompts p JOIN prompt_versions v ON v.id=(SELECT max(id) FROM prompt_versions WHERE prompt_id=p.id) WHERE p.market_id=?',mid).filter(v=>services.has(v.service.toLowerCase()));
         for(const v of versions)checkBrand(mid,v.query);
-        const cid=Number(write('INSERT INTO measurement_campaigns(market_id,name) VALUES(?,?)',mid,'Guided research '+op.createdAt).lastInsertRowid);
-        for(const v of versions)write('INSERT INTO campaign_prompts VALUES(?,?)',cid,v.id);
-        op.groups.push({marketId:mid,campaignId:cid,versionIds:versions.map(v=>v.id)});
+        const existingGroup=op.groups.find(g=>g.marketId===mid);
+        const cid=existingGroup?.campaignId??Number(write('INSERT INTO measurement_campaigns(market_id,name) VALUES(?,?)',mid,'Guided research '+op.createdAt).lastInsertRowid);
+        for(const v of versions)write('INSERT OR IGNORE INTO campaign_prompts VALUES(?,?)',cid,v.id);
+        if(existingGroup){
+          existingGroup.versionIds=[...new Set([...existingGroup.versionIds,...versions.map(v=>v.id)])];
+          existingGroup.prospectIds=[...new Set([...(existingGroup.prospectIds??op.items.filter(i=>i.confirmed&&one('SELECT market_id FROM prospects WHERE id=?',i.id)?.market_id===mid).map(i=>i.id)),...businesses.map(p=>p.id)])];
+        }else op.groups.push({marketId:mid,campaignId:cid,versionIds:versions.map(v=>v.id),prospectIds:businesses.map(p=>p.id)});
       }
       op.phase='visibility_approval';save(op);
     })();
