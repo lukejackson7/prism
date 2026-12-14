@@ -22,7 +22,7 @@ export default function Auditor(){
   return <Stack spacing={2}>
     {(error||list.error)&&<Alert severity="error">{error||list.error}</Alert>}
     <Paper className="audit-box"><Stack component="form" direction="row" gap={2} onSubmit={run}><TextField label="Business website" placeholder="example.com" fullWidth required value={url} onChange={e=>setUrl(e.target.value)}/><Button type="submit" variant="contained">Audit</Button></Stack></Paper>
-    {audit&&<Paper className="audit-box"><Typography variant="h5">{audit.url}</Typography><p>{audit.status} · Technical readiness {audit.score??'Unavailable'}</p>
+    {audit&&<Paper className="audit-box"><Typography variant="h5">{audit.url}</Typography><p>{audit.status} · Website readiness {audit.score??'Unavailable'}</p>
     {audit.findings.error&&<Alert severity="warning">{audit.findings.error}</Alert>}
     {audit.findings.findings?.map((f,i)=><details key={i}><summary>{f.status} · {f.label}</summary><p>{f.detail}</p><p>{f.recommendation}</p>{f.urls?.map(u=><p key={u}>{u}</p>)}{f.evidence!=null&&<pre>{JSON.stringify(f.evidence,null,2)}</pre>}</details>)}
     {audit.findings.pages&&<details><summary>Page evidence ({audit.findings.pages.length})</summary><pre>{JSON.stringify(audit.findings.pages,null,2)}</pre></details>}

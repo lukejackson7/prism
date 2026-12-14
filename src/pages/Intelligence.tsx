@@ -64,13 +64,13 @@ function Workspace({marketId}:{marketId:number}) {
   return <Stack gap={2} mt={2} aria-label="Market intelligence">
     <Typography variant="h6">Shared market intelligence</Typography>
     {error&&<Alert severity="error">{error}</Alert>}{msg&&<Alert severity="info">{msg}</Alert>}
-    {section('Measurement campaigns',<>
-      <Typography>Campaigns preserve reviewed prompt versions and separate measurement periods. Confirm service and location for each business. Once campaigns exist, legacy observations are read-only.</Typography>
+    {section('Assessment periods',<>
+      <Typography>Assessment periods preserve reviewed search questions. Confirm service and location for each business. Once campaigns exist, legacy observations are read-only.</Typography>
       {select('Campaign',campaignId,[[0,'Legacy observations'],...data.campaigns.map((c:Row)=>[c.id,c.name] as [number,string])],s=>{const c=data.campaigns.find((c:Row)=>c.id===Number(s));setComparison(undefined);setCampaign(Number(s));setVersion(c?.prompts[0]?.id??data.prompts[0]?.id??0);setEstimate(undefined);setBatch(undefined);setRetry(undefined);})}
-      {field('New campaign name',campaignName,setCampaignName)}
-      {action('Create campaign from all reviewed prompts',async()=>{const c=await api(root+'/campaigns',{name:campaignName,versionIds:data.prompts.map((p:Row)=>p.id)});setCampaign(c.id);setCampaignName('');await load(c.id);},!campaignName.trim()||!data.prompts.length)}
+      {field('New assessment period name',campaignName,setCampaignName)}
+      {action('Create assessment period from reviewed questions',async()=>{const c=await api(root+'/campaigns',{name:campaignName,versionIds:data.prompts.map((p:Row)=>p.id)});setCampaign(c.id);setCampaignName('');await load(c.id);},!campaignName.trim()||!data.prompts.length)}
     </>,true)}
-    {section('Commercial prompts',<>
+    {section('Customer search questions',<>
       <Typography variant="body2">Select a template or write a non-branded query. Service and location must match the prospect’s confirmed fields.</Typography>
       <Stack direction="row" gap={1} flexWrap="wrap">{data.templates.map((t:Prompt)=><Button key={t.service} onClick={()=>template(t)}>Use {t.service} template</Button>)}
       {data.legacyPrompts.map((query:string,i:number)=><Button key={i} onClick={()=>template({...data.templates[0],query})}>Review {query}</Button>)}</Stack>
@@ -80,7 +80,7 @@ function Workspace({marketId}:{marketId:number}) {
       },Object.values(draft).some(v=>!v.trim()))}{editing>0&&<Button onClick={()=>{edit(0);setDraft(blank);}}>Cancel revision</Button>}</Stack>
     </>,!data.prompts.length)}
     {data.prompts.length>0&&<>
-      {select('Reviewed prompt',version,campaignPrompts.map((v:Row)=>[v.id,v.query]),s=>{setVersion(Number(s));setEstimate(undefined);setRetry(undefined);})}
+      {select('Search question',version,campaignPrompts.map((v:Row)=>[v.id,v.query]),s=>{setVersion(Number(s));setEstimate(undefined);setRetry(undefined);})}
       {selected&&<Stack direction="row" alignItems="center" gap={1}><Typography variant="body2">{[selected.service,selected.location,selected.intent].join(' · ')}</Typography><Button onClick={()=>template(selected as Prompt,data.prompts.find((p:Row)=>p.prompt_id===selected.prompt_id)?.id??version)}>Edit version</Button></Stack>}
     </>}
     {select('API provider',provider,configs.map(c=>[c.provider,c.provider]),s=>{providerSet(s);setEstimate(undefined);setRetry(undefined);})}
@@ -111,7 +111,7 @@ function Workspace({marketId}:{marketId:number}) {
       {batch&&<><Typography>{batch.quotes.length} measurements / reservation {dollars(batch.estimate)} / {batch.allowed?'Within budgets':'Exceeds budgets'}</Typography>
       {action('Approve selected paid campaign',async()=>{const r=await api(root+'/campaign-run',{campaignId,versionIds:runPrompts,providers:runProviders,approved:true,token:batch.token});setBatch(undefined);await load();setMsg(r.results.length+' measurements processed. Inspect statuses below.');},!batch.allowed)}</>}
     </>)}
-    {section('Record consumer-interface observation',<>
+    {section('Record manual search result',<>
       {select('Consumer product',consumer,consumers.map(v=>[v,v]),setConsumer)}
       {field('Displayed model (optional)',model,setModel)}
       <TextField type="datetime-local" size="small" label="Observation time (local)" InputLabelProps={{shrink:true}} value={at} onChange={e=>setAt(e.target.value)}/>

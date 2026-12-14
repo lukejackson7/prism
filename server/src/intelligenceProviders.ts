@@ -59,7 +59,7 @@ export function normalize(provider: Provider, model: string, data: Payload) {
   };
 }
 
-export async function requestSearch(provider: Provider, model: string, prompt: string, tokens: number) {
+export async function requestSearch(provider: Provider, model: string, prompt: string, tokens: number, discovery=false) {
   const key = process.env[keyNames[provider]];
   if (!key) throw new Error('Backend credential unavailable');
   let url: string, body: Payload;
@@ -77,9 +77,12 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
     url = {openai:'https://api.openai.com/v1/responses',perplexity:'https://api.perplexity.ai/v1/agent',grok:'https://api.x.ai/v1/responses'}[provider];
     headers.Authorization = 'Bearer ' + key;
     body = {model,input:prompt,tools:[{type:'web_search'}],max_output_tokens:tokens};
-    if (provider === 'openai') Object.assign(body,{max_tool_calls:1,tool_choice:'required',store:false});
+    if (provider === 'openai') Object.assign(body,{max_tool_calls:1,tool_choice:'required',store:false,...(discovery?{include:['web_search_call.action.sources']}: {})});
   }
   const res = await fetch(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(45000)});
   if (!res.ok) throw new Error('Provider returned HTTP ' + res.status);
-  return normalize(provider, model, await res.json());
+  const data=await res.json();
+  const result=normalize(provider, model, data);
+  if(discovery) result.citations=[...new Set([...result.citations,...(data.output??[]).flatMap((i:Payload)=>(i.action?.sources??[]).map((s:Payload)=>publicUrl(s.url))).filter((u:unknown):u is string=>typeof u==='string')])];
+  return result;
 }

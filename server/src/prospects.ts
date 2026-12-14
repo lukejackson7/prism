@@ -4,6 +4,7 @@ import {parse as parseCSV} from 'csv-parse/sync';
 import {db} from './db.js';
 import {normalizeWebsite} from './audit.js';
 import {visibilityFor} from './intelligenceStore.js';
+import {discoveryEstimate,discoverBusinesses,prepareMarket} from './discovery.js';
 
 export const prospectsRouter = express.Router();
 const router = prospectsRouter;
@@ -158,6 +159,19 @@ router.get('/prospects',(req,res)=>res.json((db.prepare(select+(req.query.archiv
     next_action:['Won','Lost','Disqualified','Do not contact'].includes(p.outreach_status)?p.outreach_status==='Won'?'Manage client delivery':'No outreach':p.next_follow_up_date&&p.next_follow_up_date<=new Date().toLocaleDateString('en-CA')?'Follow up':!p.last_audit_id?'Run free assessment':e.assessment.provisional?'Confirm commercial qualification':p.outreach_status==='Qualified'?'Prepare executive assessment':p.outreach_status==='Report ready'?'Prepare personalized outreach':'Review evidence and next contact'};
 })));
 router.post('/prospects',(req,res)=>res.status(201).json({id:save(req.body,req.body.merge===true?'merge':'insert')}));
+router.post('/assessment/start',(req,res)=>{
+  const url=website(req.body.website),existing=match(domain(url));
+  res.json({id:existing?.id??save({website:url}),website:existing?.website??url});
+});
+router.post('/prospects/:id/prepare',(req,res)=>{
+  const p=get(req.params.id);
+  if(!p.industry||!p.location||!strings(p.service_categories).length)fail('Save confirmed industry, services and geographic service area first.');
+  const result=db.transaction(()=>{const m=prepareMarket(p.industry,p.location,strings(p.service_categories)[0]);db.prepare('UPDATE prospects SET market_id=? WHERE id=?').run(m.marketId,p.id);return m;})();
+  res.json(result);
+});
+router.post('/discovery/estimate',(req,res)=>res.json(discoveryEstimate(req.body)));
+router.post('/discovery/run',async(req,res)=>res.json(await discoverBusinesses(req.body)));
+router.get('/discovery/runs',(_req,res)=>res.json(db.prepare("SELECT r.id,r.market_id,r.requested_at,s.status,s.error,u.reserved,u.estimated,u.reported FROM market_runs r JOIN provider_responses s ON s.id=r.id JOIN provider_usage u ON u.run_id=r.id WHERE r.channel='Discovery' ORDER BY r.id DESC LIMIT 20").all()));
 router.get('/prospects/export',(_req,res)=>{
   const keys=[...fields,'technical_score','ai_visibility_score','opportunity_score'];
   const escape=(v:unknown)=>'"'+String(v??'').replace(/^[=+@\-\t\r]/,c=>"'"+c).replace(/"/g,'""')+'"';

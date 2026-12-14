@@ -38,13 +38,14 @@ function current(marketId:number,value:unknown) {
   checkBrand(marketId,version.query);
   return version;
 }
-const settings = () => ({
+export const intelligenceSettings = () => ({
   limits:one('SELECT daily,per_run FROM intelligence_limits WHERE id=1'),
   providers:rows('SELECT * FROM intelligence_providers').map(p=>({...p,enabled:!!p.enabled,credential:keyNames[p.provider as Provider],configured:!!process.env[keyNames[p.provider as Provider]]})),
   usage:rows(`SELECT provider,count(*) requests,sum(input_tokens) input_tokens,sum(output_tokens) output_tokens,
     sum(estimated) estimated,sum(reported) reported,sum(COALESCE(reported,reserved)) committed
     FROM market_runs JOIN provider_usage ON run_id=id WHERE date(requested_at)=date('now') GROUP BY provider`)
 });
+const settings=intelligenceSettings;
 route('get','/settings',settings);
 route('put','/settings',req=>{
   const limits=z.object({daily:money,per_run:money}).parse(req.body);

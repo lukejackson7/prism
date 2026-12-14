@@ -52,7 +52,7 @@ export function evidence(marketId:number) {
   const result = rows(`SELECT r.*,v.query,v.service,v.location,v.intent,s.status,s.model,s.answer,s.error,s.searches,
     u.reserved,u.estimated,u.reported,u.input_tokens,u.output_tokens FROM market_runs r
     JOIN provider_responses s ON s.id=r.id JOIN prompt_versions v ON v.id=r.version_id
-    LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.market_id=? ORDER BY r.id DESC`,marketId);
+    LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.market_id=? AND r.channel<>'Discovery' ORDER BY r.id DESC`,marketId);
   const cited = rows('SELECT c.* FROM response_citations c JOIN market_runs r ON r.id=c.response_id WHERE r.market_id=?',marketId);
   const links = new Map<number,string[]>();
   for (const c of cited) { const list = links.get(c.response_id) ?? []; list.push(c.url); links.set(c.response_id,list); }

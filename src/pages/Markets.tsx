@@ -4,7 +4,7 @@ import {request,useResource} from '../api';
 import type {Market} from '../types';
 import Intelligence from './Intelligence';
 export default function Markets(){
-  const [revision,refresh]=useState(0),[selected,select]=useState(0),[adding,add]=useState(false),[error,setError]=useState('');
+  const [revision,refresh]=useState(0),[selected,select]=useState(()=>Number(new URLSearchParams(location.search).get('marketId'))||0),[adding,add]=useState(false),[error,setError]=useState('');
   const {data, error:loadError}=useResource<Market[]>('/markets',[],revision);
   const market=data.find(m=>m.id===selected)||data[0];
   async function save(e:React.FormEvent<HTMLFormElement>){
