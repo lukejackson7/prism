@@ -20,6 +20,8 @@ export function inspectPage(url: string, response: CrawlResponse, html: string, 
     .map((_, el) => $(el).attr('content') || '').get().join(', ');
   let base = url;
   try { base = new URL($('base[href]').first().attr('href') || url, url).href; } catch {}
+  $('[hidden],[aria-hidden="true"]').remove();
+  $('[style]').each((_,el)=>{if(/display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')??''))$(el).remove();});
   const links = new Set<string>();
   const mail: string[] = [], phone: string[] = [];
   $('a[href]').each((_, el) => {
@@ -48,7 +50,7 @@ export function inspectPage(url: string, response: CrawlResponse, html: string, 
     } catch { invalidJsonLd++; }
   });
   const scriptShell = $('script[src],script[type="module"],#root,#app,#__next').length > 0;
-  $('script,style,noscript,template,head > script,[hidden]').remove();
+  $('script,style,noscript,template,head > script,[hidden],[aria-hidden="true"]').remove();
   const text = clean($('body').text()).slice(0, 24000);
   const headings = $('h1,h2,h3,h4,h5,h6').map((_, el) => ({level: el.tagName, text: clean($(el).text()).slice(0,500)})).get();
   const excerpts = tags('h1,h2,h3,h4,h5,h6,p,dt,summary,address');

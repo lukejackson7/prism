@@ -144,8 +144,8 @@ test('provider failures distinguish authentication, credits, rate limits, model 
   assert.equal(providerFailure(401).category,'invalid_credentials');
   assert.equal(providerFailure(429,'insufficient_quota').category,'insufficient_credits');
   assert.equal(providerFailure(429).category,'unknown_429');assert.equal(providerFailure(429,'rate_limit_exceeded').category,'rate_limit');
-  assert.equal(providerFailure(404).category,'unsupported_model');
-  assert.equal(providerFailure(400).category,'provider_configuration');
+  assert.equal(providerFailure(404).category,'api_failure');
+  assert.equal(providerFailure(400).category,'malformed_request');
 });
 
 test('malformed successful HTTP responses retain raw output separately from authentication or search success',async()=>{

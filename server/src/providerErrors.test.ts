@@ -1,6 +1,34 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {providerFailure,providerFailureDetails} from './intelligenceProviders.js';
+import {providerFailure,providerFailureDetails,normalizeProviderFailure} from './intelligenceProviders.js';
+
+test('reported prompt rejection is a safety decision, with its original diagnostics and stage',()=>{
+  const message='Invalid prompt: your prompt was flagged as potentially violating our usage policy.';
+  for(const code of [null,'content_policy_violation']){
+    const details=providerFailureDetails(new Response('',{status:400,headers:{'x-request-id':'req_policy'}}),{error:{message,code,type:'invalid_request_error'}});
+    const error=providerFailure(400,details.code??undefined,details,'Business discovery');
+    assert.equal(error.category,'policy_rejection');assert.equal(error.response?.providerError?.message,message);
+    assert.equal(error.response?.providerError?.code,code);assert.equal(error.response?.providerError?.requestId,'req_policy');
+    assert.equal(error.response?.stage,'Business discovery');assert.match(error.message,/skip this task/);
+    assert.doesNotMatch(error.message,/preset|configuration|retry/i);
+    for(const record of [{category:'provider_configuration',providerError:details},{category:'provider_configuration',response:{apiSucceeded:false,providerError:details}}]){
+      const recovered=normalizeProviderFailure(record,'Business discovery') as Record<string,any>;
+      assert.equal(recovered.category,'policy_rejection');assert.equal(recovered.providerError.requestId,'req_policy');assert.match(recovered.message,/policy reasons/);
+    }
+  }
+});
+
+test('400 classification needs evidence of configuration problems; other HTTP failures stay distinct',()=>{
+  const classify=(status:number,code?:string,message?:string)=>providerFailure(status,code,providerFailureDetails(new Response('',{status}),{error:{code,message}})).category;
+  assert.equal(classify(400),'malformed_request');
+  assert.equal(classify(400,'invalid_json'),'malformed_request');
+  assert.equal(classify(400,'unsupported_tool'),'provider_configuration');
+  assert.equal(classify(400,undefined,'This model does not support the tool'),'provider_configuration');
+  assert.equal(classify(404,'model_not_found'),'unsupported_model');
+  assert.equal(classify(404),'api_failure');assert.equal(classify(500),'api_failure');
+  assert.equal(classify(401),'invalid_credentials');assert.equal(classify(402),'insufficient_credits');
+  assert.equal(classify(429,'rate_limit_exceeded'),'rate_limit');
+});
 
 function failure(code:string|null,type='insufficient_quota',message='Fixture provider error',headers:Record<string,string>={}){
   const response=new Response('',{status:429,headers});

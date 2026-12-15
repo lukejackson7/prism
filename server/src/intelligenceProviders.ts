@@ -70,7 +70,7 @@ function itemsSources(data:Payload):string[]{
 }
 export type ProviderFailureDetails={httpStatus:number;code:string|null;type:string|null;message:string|null;requestId:string|null;retryAfterSeconds:number|null;rateLimits:Record<string,string>};
 export class ProviderError extends Error {
-  constructor(public category:string,message:string,public response?:{apiSucceeded:boolean;rawOutput?:string;providerError?:ProviderFailureDetails}){super(message);}
+  constructor(public category:string,message:string,public response?:{apiSucceeded:boolean;stage?:string;rawOutput?:string;providerError?:ProviderFailureDetails}){super(message);}
 }
 function safeErrorText(value:unknown,limit=1600):string|null{
   if(typeof value!=='string')return null;
@@ -89,9 +89,14 @@ export function providerFailureDetails(response:Response,body:unknown,now=Date.n
   }
   return {httpStatus:response.status,code:identifier(error?.code),type:identifier(error?.type),message:safeErrorText(error?.message),requestId:safeErrorText(response.headers.get('x-request-id'),200),retryAfterSeconds:Number.isFinite(delay)&&delay>=0?Math.ceil(delay):null,rateLimits};
 }
-export function providerFailure(status:number,code?:string,details?:ProviderFailureDetails){
-  const fail=(category:string,message:string)=>new ProviderError(category,message+(details?.message?' OpenAI detail: '+details.message:''),{apiSucceeded:false,...(details?{providerError:details}:{})});
-  if(status===401)return fail('invalid_credentials','OpenAI rejected the API credentials. Replace the key in .env and restart Prism.');
+export function providerFailure(status:number,code?:string,details?:ProviderFailureDetails,stage?:string){
+  const fail=(category:string,message:string)=>new ProviderError(category,(stage?stage+': ':'')+message+(details?.message?' OpenAI detail: '+details.message:''),{apiSucceeded:false,...(stage?{stage}:{}),...(details?{providerError:details}:{})});
+  if(status===401||code==='invalid_api_key'||details?.type==='authentication_error')return fail('invalid_credentials','OpenAI rejected the API credentials. Replace the key in .env and restart Prism.');
+  // Policy errors can use generic invalid_request_error types and omit a code.
+  // Check the explicit decision before interpreting model/tool or request errors.
+  if(/content_policy|content_filter|policy_violation|policy_rejection|safety_violation|prompt_rejected|moderation_blocked/i.test([code,details?.type].join(' '))||
+    /(?:flagged|rejected|blocked).{0,100}(?:usage policy|content policy|safety)|violat(?:e|es|ing|ion).{0,40}(?:usage|content) policy/i.test(details?.message??''))
+    return fail('policy_rejection','OpenAI declined this prompt for policy reasons. Review the affected public business evidence or skip this task. The rejected request will not be resubmitted automatically.');
   if(code==='credit_balance_exhausted')return fail('insufficient_credits','OpenAI API prepaid credits are exhausted (HTTP '+status+'). Check API billing and add credits if appropriate; wait for the balance to become available before approving a retry.');
   const spendScope:Record<string,string>={organization_spend_limit_exceeded:'organization',project_spend_limit_exceeded:'project',api_key_spend_limit_exceeded:'API key'};
   if(code&&spendScope[code])return fail('spend_limit','OpenAI '+spendScope[code]+' spending limit reached (HTTP '+status+'). Review that limit in OpenAI Platform settings, or wait for its reset, before approving a retry. Changing Prism budgets will not change this OpenAI limit.');
@@ -101,9 +106,23 @@ export function providerFailure(status:number,code?:string,details?:ProviderFail
     if(code==='rate_limit_exceeded'||code==='slow_down'||details?.type==='rate_limit_error')return fail('rate_limit','OpenAI request or token rate limit reached (HTTP 429). '+(details?.retryAfterSeconds!=null?'Wait at least '+details.retryAfterSeconds+' seconds. ':'Check the model request/token limits in OpenAI Platform and allow the rate window to reset. ')+'Then review a fresh estimate and explicitly approve a retry.');
     return fail('unknown_429','OpenAI rejected the request with HTTP 429, but its specific cause is unknown. Check the saved provider details and OpenAI API billing and limits before approving a retry; waiting may not resolve it.');
   }
-  if(status===404||code==='model_not_found')return fail('unsupported_model','The configured model is unavailable to this API project. Run npm run doctor -- --live or restore the OpenAI preset in Settings.');
-  if(status===400)return fail('provider_configuration','OpenAI rejected the request configuration. Check model/tool support and restore the OpenAI preset in Settings.');
+  if(code==='model_not_found')return fail('unsupported_model','The configured model is unavailable to this API project. Check model access in Settings.');
+  if(['unsupported_model','unsupported_tool','tool_not_supported','invalid_model','invalid_tool'].includes(code??'')||
+    status===400&&/\b(?:model|tool)\b.{0,100}\b(?:not supported|does not support|unsupported|not available|does not exist)|\b(?:unsupported|invalid)\s+(?:model|tool)\b/i.test(details?.message??''))
+    return fail('provider_configuration','OpenAI rejected the model or tool configuration. Check model access and tool support in Settings.');
+  if(status===400||status===422)return fail('malformed_request','OpenAI rejected the API request format. Review saved diagnostics and correct the request before approving a replacement.');
+  if(status===403)return fail('access_denied','OpenAI denied access. Check API project permissions before retrying.');
   return fail('api_failure','Provider returned HTTP '+status+'. Check provider status, then review and approve a retry.');
+}
+
+// Read older failures without repeating the request that originally failed.
+// Older analysis records nested details under response and omitted Error.message.
+export function normalizeProviderFailure<T>(saved:T,stage?:string):T{
+  if(!saved||typeof saved!=='object')return saved;
+  const record=saved as Payload,details=record.providerError??record.response?.providerError;
+  if(record.category!=='provider_configuration'||!details)return saved;
+  const error=providerFailure(details.httpStatus,details.code??undefined,details,record.stage??stage);
+  return {...saved,category:error.category,message:error.message,...error.response};
 }
 
 export async function requestSearch(provider: Provider, model: string, prompt: string, tokens: number, discovery=false) {
@@ -131,7 +150,7 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
   if (!res.ok) {
     const error=await res.json().catch(()=>({}));
     const details=providerFailureDetails(res,error);
-    throw providerFailure(res.status,details.code??undefined,details);
+    throw providerFailure(res.status,details.code??undefined,details,discovery?'Business discovery':'AI visibility measurement');
   }
   const raw=await res.text();
   try{return normalize(provider,model,JSON.parse(raw));}
