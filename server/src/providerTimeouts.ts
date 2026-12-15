@@ -1,0 +1,30 @@
+import {ProviderError} from './intelligenceProviders.js';
+
+const stages={
+  discovery:{env:'PRISM_DISCOVERY_TIMEOUT_MS',ms:300000,label:'Business discovery'},
+  visibility:{env:'PRISM_VISIBILITY_TIMEOUT_MS',ms:120000,label:'AI visibility measurement'},
+  analysis:{env:'PRISM_ANALYSIS_TIMEOUT_MS',ms:180000,label:'Website evidence analysis'}
+} as const;
+export type ProviderStage=keyof typeof stages;
+export function providerTimeoutMs(stage:ProviderStage){
+  const config=stages[stage],raw=process.env[config.env];
+  if(raw===undefined||raw.trim()==='')return config.ms;
+  const value=Number(raw);
+  if(!Number.isInteger(value)||value<1000||value>1800000)throw new Error(config.env+' must be an integer between 1000 and 1800000 milliseconds.');
+  return value;
+}
+export function isProviderTimeout(error:unknown):boolean{
+  if(!error||typeof error!=='object')return false;
+  const e=error as {name?:string;code?:string;message?:string;cause?:unknown};
+  return e.name==='TimeoutError'||['ETIMEDOUT','UND_ERR_CONNECT_TIMEOUT','UND_ERR_HEADERS_TIMEOUT','UND_ERR_BODY_TIMEOUT'].includes(e.code??'')||
+    /(?:operation was aborted due to timeout|request timed out)/i.test(e.message??'')||!!e.cause&&isProviderTimeout(e.cause);
+}
+export function providerTimeoutError(stage:string,ms?:number){
+  return new ProviderError('provider_timeout',stage+': the provider request timed out'+(ms?' after '+ms/1000+' seconds':'')+'. Completion and billing are uncertain; its reservation is retained. Use Continue research to explicitly authorize a replacement request.',{apiSucceeded:false,stage,completionUncertain:true});
+}
+// The deadline covers response headers AND consumption of the response body.
+export async function withProviderTimeout<T>(stage:ProviderStage,request:(signal:AbortSignal)=>Promise<T>):Promise<T>{
+  const ms=providerTimeoutMs(stage),signal=AbortSignal.timeout(ms);
+  try{return await request(signal);}
+  catch(e){if(!(e instanceof ProviderError)&&(signal.aborted||isProviderTimeout(e)))throw providerTimeoutError(stages[stage].label,signal.aborted?ms:undefined);throw e;}
+}

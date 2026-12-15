@@ -1,5 +1,6 @@
 import './environment.js';
 import {responseFormat,discoveryResponseSchema} from './aiResponse.js';
+import {withProviderTimeout,isProviderTimeout} from './providerTimeouts.js';
 // Provider contracts: developers.openai.com/api/docs/guides/tools-web-search,
 // ai.google.dev/api/generate-content, docs.perplexity.ai/docs/agent-api/migrate-from-sonar/how-to,
 // platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool, docs.x.ai/developers/tools/web-search.
@@ -70,7 +71,7 @@ function itemsSources(data:Payload):string[]{
 }
 export type ProviderFailureDetails={httpStatus:number;code:string|null;type:string|null;message:string|null;requestId:string|null;retryAfterSeconds:number|null;rateLimits:Record<string,string>};
 export class ProviderError extends Error {
-  constructor(public category:string,message:string,public response?:{apiSucceeded:boolean;stage?:string;rawOutput?:string;providerError?:ProviderFailureDetails}){super(message);}
+  constructor(public category:string,message:string,public response?:{apiSucceeded:boolean;stage?:string;completionUncertain?:boolean;rawOutput?:string;providerError?:ProviderFailureDetails}){super(message);}
 }
 function safeErrorText(value:unknown,limit=1600):string|null{
   if(typeof value!=='string')return null;
@@ -112,6 +113,7 @@ export function providerFailure(status:number,code?:string,details?:ProviderFail
     return fail('provider_configuration','OpenAI rejected the model or tool configuration. Check model access and tool support in Settings.');
   if(status===400||status===422)return fail('malformed_request','OpenAI rejected the API request format. Review saved diagnostics and correct the request before approving a replacement.');
   if(status===403)return fail('access_denied','OpenAI denied access. Check API project permissions before retrying.');
+  if(status===408||status===504){const error=fail('provider_timeout','The provider request timed out. Completion and billing are uncertain; its reservation is retained. Use Continue research to explicitly authorize a replacement request.');error.response!.completionUncertain=true;return error;}
   return fail('api_failure','Provider returned HTTP '+status+'. Check provider status, then review and approve a retry.');
 }
 
@@ -146,13 +148,15 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
     if (provider === 'openai') Object.assign(body,{max_tool_calls:discovery?3:1,tool_choice:'required',store:false,...(discovery?{include:['web_search_call.action.sources'],text:{format:responseFormat(model,discoveryResponseSchema,'business_discovery')}}: {})});
     if (provider === 'openai' && model === 'gpt-6-luna') Object.assign(body,{reasoning:{effort:'none'},service_tier:'default'});
   }
-  const res = await fetch(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal:AbortSignal.timeout(45000)});
+  return withProviderTimeout(discovery?'discovery':'visibility',async signal=>{
+  const res = await fetch(url,{method:'POST',headers,body:JSON.stringify(body),redirect:'error',signal});
   if (!res.ok) {
-    const error=await res.json().catch(()=>({}));
+    const error=await res.json().catch(e=>{if(signal.aborted||isProviderTimeout(e))throw e;return {};});
     const details=providerFailureDetails(res,error);
     throw providerFailure(res.status,details.code??undefined,details,discovery?'Business discovery':'AI visibility measurement');
   }
   const raw=await res.text();
   try{return normalize(provider,model,JSON.parse(raw));}
   catch{throw new ProviderError('invalid_format','Provider returned an invalid response structure. Inspect the saved response and approve a retry.',{apiSucceeded:true,rawOutput:raw});}
+  });
 }

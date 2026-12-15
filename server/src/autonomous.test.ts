@@ -61,7 +61,9 @@ test('authorized lifecycle survives absent browsers, concurrent sessions, shared
     return Response.json({status:'completed',model:b.model,usage:{input_tokens:100,output_tokens:100},output:[...(b.tools?[{type:'web_search_call',status:'completed'}]:[]),{type:'message',content:[{type:'output_text',text:answer,annotations:[]}]}]});
   });
   const root='http://127.0.0.1:'+(server.address() as AddressInfo).port+'/api';
-  const call=async(path:string,body?:unknown)=>{const r=await original(root+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const data=await r.json();assert.ok(r.ok,JSON.stringify(data));return data;};
+  // Poll with fresh local connections, including when CPU-heavy fixtures outlast
+  // the test server's keep-alive window. Provider requests remain fully mocked.
+  const call=async(path:string,body?:unknown)=>{const r=await original(root+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','Connection':'close'},body:JSON.stringify(body)});const data=await r.json();assert.ok(r.ok,JSON.stringify(data));return data;};
   const wait=async(id:string)=>{for(let n=0;n<600;n++){const op=await call('/research/'+id);if(['complete','partially_complete','paused'].includes(op.phase))return op;await new Promise(r=>setTimeout(r,10));}throw Error('Research stuck');};
   const start=await call('/research',{kind:'find',industry:'Roofing',location:'Austin',maxBudget:1});
   await Promise.all([call('/research/'+start.id+'/authorize',{approved:true,maxBudget:1}),call('/research/'+start.id+'/authorize',{approved:true,maxBudget:1})]);

@@ -28,6 +28,10 @@ Discovery uses independent OpenAI Responses web search, up to three search tool 
 
 Research, Businesses, Reports and Clients are the primary navigation. Markets, campaigns, Discover, Prospects, Auditor, Settings, provider overrides, raw responses, manual entry and CSV imports remain available under **Advanced workspace**. Guided research uses the existing tables, endpoints and services; operation checkpoints and validated discovery candidate sets use the existing settings table, with SQLite research_jobs and research_tasks tables recording execution claims and per-business stages. Website transport protections and local-origin checks remain in place.
 
+Provider request deadlines default to **300 seconds for discovery**, **120 seconds for AI visibility**, and **180 seconds for website evidence analysis**. Override `PRISM_DISCOVERY_TIMEOUT_MS`, `PRISM_VISIBILITY_TIMEOUT_MS`, or `PRISM_ANALYSIS_TIMEOUT_MS` in `.env` (integer milliseconds, 1000?1800000), then restart. These cover response headers and body consumption; an earlier transport timeout is also recorded as `provider_timeout`. Website crawling retains its separate 90-second crawl deadline and per-resource limits. Research starts asynchronously and polling returns immediately, so the API's inbound HTTP and frontend proxy timeouts do not shorten paid provider requests.
+
+Autonomous discovery requests at most ten businesses per batch, deduplicates against saved businesses, and retains successful batches. It uses at most `ceil(target / 10) + 2` batches, within the existing spending controls. Timeouts are never automatically resubmitted: **Continue research** explicitly authorizes a replacement for a saved timed-out discovery, analysis or visibility task. Aborted requests may still have completed or been billed, so their reservations and any saved output remain in the ledger. Successful requests and policy rejections are not repeated. The existing progress panel shows the current provider activity and elapsed seconds.
+
 ## Advanced workflow
 
 1. Create a market with its location, services and customer intent. Review its generated prompts and save versions.
