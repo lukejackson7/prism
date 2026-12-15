@@ -32,7 +32,7 @@ test('Home research persists partial results, enforces approval and budgets, sha
   const waitFor=async(id:string,phase:string)=>{for(let n=0;n<100;n++){const op=await call('/research/'+id);if(op.phase===phase||phase==='complete'&&op.phase==='partially_complete')return op;await new Promise(r=>setTimeout(r,10));}throw new Error('Research did not reach '+phase);};
   const cfg=(await call('/intelligence/settings')).providers.find((p:any)=>p.provider==='openai');
   assert.equal(cfg.model,'gpt-6-luna');assert.equal(cfg.input_rate,.1);assert.equal(cfg.output_rate,.5);assert.equal(cfg.search_rate,.01);assert.equal(cfg.verified_at,'2026-12-14');assert.match(cfg.pricing_source,/developers.openai.com/);
-  assert.equal((await call('/intelligence/settings')).limits.daily,2);
+  assert.equal((await call('/intelligence/settings')).limits,undefined);
   const free=await call('/research',{kind:'analyze',website:'https://single.example'});
   assert.equal(free.status,201);assert.equal((await waitFor(free.id,'confirmation')).results[0].readiness,75);assert.equal(paid,0);
   const duplicate=await call('/research',{kind:'analyze',website:'https://www.single.example'});
@@ -62,7 +62,7 @@ test('Home research persists partial results, enforces approval and budgets, sha
   assert.equal(op.results.find((r:any)=>r.id===first).readiness,75);assert.match(op.results.find((r:any)=>r.id===failed).error,/unavailable/);
   assert.equal(op.results[0].visibility.count,0);assert.equal(op.results[0].visibility.score,null);assert.equal(op.results[0].visibility.recommendationRate,null);
   assert.equal(op.results[0].measurement.label,'Awaiting business confirmation');assert.ok(op.results[0].proposedServices.length);
-  const tight=await call('/research',{kind:'find',industry:'Roofing',location:'Austin',maxBudget:.02});
+  const tight=await call('/research',{kind:'find',industry:'Roofing',location:'Austin',maxBudget:.001});
   const tightDiscovery=await call('/research/'+tight.id+'/estimate',{});
   await call('/research/'+tight.id+'/approve',{approved:true,token:tightDiscovery.token});await waitFor(tight.id,'confirmation');
   const confirmed=[{id:first,business_name:'Copper Ridge',industry:'Roofing',location:'Austin',services:['Roof repair']},{id:failed,business_name:'Failed Business',industry:'Roofing',location:'Austin',services:['Roof repair']}];
@@ -76,7 +76,7 @@ test('Home research persists partial results, enforces approval and budgets, sha
   q=await call('/research/'+op.id+'/estimate',{});assert.equal(q.quotes.length,4);assert.equal(q.allowed,true);
   assert.ok(q.quotes.every((r:any)=>!r.query.includes('Copper Ridge')));
   await call('/intelligence/settings',{daily:.001,per_run:1},'PUT');
-  assert.equal((await call('/research/'+op.id+'/approve',{approved:true,token:q.token})).status,400);assert.equal(paid,1);
+  assert.equal((await call('/research/'+op.id+'/estimate',{})).allowed,true);assert.equal(paid,1);
   await call('/intelligence/settings',{daily:2,per_run:1},'PUT');q=await call('/research/'+op.id+'/estimate',{});
   await call('/research/'+op.id+'/approve',{approved:true,token:q.token});op=await waitFor(op.id,'complete');
   assert.equal(paid,5,'Two businesses share four search calls, not eight');assert.equal(op.searches.successful,3);

@@ -1,10 +1,10 @@
+import {reserveResearchRequest} from './researchBudget.js';
 import {limiter,providerReady,backoffProvider} from './concurrency.js';
 import {compareFindings,uniqueValues} from '../../src/findings.js';
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db,parse} from './db.js';
 import {one,rows,write} from './intelligenceStore.js';
-import {intelligenceSettings} from './intelligence.js';
 import {normalize,providerFailure,providerFailureDetails,ProviderError,normalizeProviderFailure,type SearchResult} from './intelligenceProviders.js';
 import {businessText,businessData,promptPages} from './researchEvidence.js';
 import {withDiagnosticRun,recordDiagnostic,currentResearchId} from './runtimeDiagnostics.js';
@@ -144,16 +144,15 @@ export function analysisQuote(prospectId:number,auditId:number,retryOf?:number){
   const stored=one('SELECT value FROM settings WHERE key=?','analysis.cache.'+cache);
   const cached=stored?JSON.parse(stored.value) as Analysis:undefined;
   const reserve=Math.ceil(Buffer.byteLength(input)*c.input_rate+c.tokens*c.output_rate)/1e6;
-  const s=intelligenceSettings(),spent=s.usage.reduce((n,u)=>n+u.committed,0);
-  const latest=one("SELECT id FROM market_runs WHERE channel='Analysis' AND configuration=? ORDER BY id DESC LIMIT 1",cache);
+  const operationId=currentResearchId();
+  const latest=operationId?one("SELECT r.id FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id WHERE r.channel='Analysis' AND r.configuration=? AND b.operation_id=? ORDER BY r.id DESC LIMIT 1",cache,operationId):one("SELECT id FROM market_runs WHERE channel='Analysis' AND configuration=? ORDER BY id DESC LIMIT 1",cache);
   const previous=latest?one('SELECT status,answer FROM provider_responses WHERE id=?',latest.id):undefined;
   const failure=latest?normalizeProviderFailure(parse<Row>(one('SELECT value FROM settings WHERE key=?','provider.failure.'+latest.id)?.value??'{}',{})):{};
   if(retryOf&&!(latest?.id===retryOf&&previous?.status==='failed'&&failure.category==='provider_timeout'))throw new Error('Analysis replacement must match the saved timed-out request.');
   const rejected=['invalid_credentials','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','rate_limit'].includes(failure.category)||!!retryOf;
   const pending=previous&&(['pending','interrupted'].includes(previous.status)||previous.status==='failed'&&!previous.answer&&!rejected);
-  const allowed=!!cached||!!(!pending&&c.enabled&&c.pricing_confirmed&&c.model&&c.input_rate>0&&c.output_rate>0&&process.env.OPENAI_API_KEY&&
-    reserve<=s.limits!.per_run&&spent+reserve<=s.limits!.daily&&(s.usage.find(u=>u.provider==='openai')?.committed??0)+reserve<=c.budget);
-  return {...ctx,c,input,inputBytes:Buffer.byteLength(input),originalInputBytes:Buffer.byteLength(prompt(ctx.pages,ctx.p.industry||'')),cache,cached,reserve,estimate:cached?0:reserve,allowed,blockedReason:failure.category==='policy_rejection'?failure.message:undefined,token:hash([cache,reserve,s.limits,c.budget,latest?.id??null])};
+  const allowed=!!cached||!!(!pending&&c.enabled&&c.pricing_confirmed&&c.model&&c.input_rate>0&&c.output_rate>0&&process.env.OPENAI_API_KEY);
+  return {...ctx,c,input,inputBytes:Buffer.byteLength(input),originalInputBytes:Buffer.byteLength(prompt(ctx.pages,ctx.p.industry||'')),cache,cached,reserve,estimate:cached?0:reserve,allowed,blockedReason:failure.category==='policy_rejection'?failure.message:pending?'A previous website analysis has uncertain completion or billing. Continue research to authorize a replacement; the previous reservation is retained.':!allowed?'OpenAI website analysis requires an enabled provider, backend API key, model and confirmed positive token prices. Review API setup.':undefined,token:hash([cache,reserve,latest?.id??null])};
 }
 export async function requestAnalysis(model:string,input:string,tokens:number):Promise<SearchResult>{
   return withProviderTimeout('analysis',async signal=>{
@@ -194,18 +193,18 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
   return analysisSlot(async()=>{
   await providerReady();
   const q=analysisQuote(prospectId,auditId,approval.retryOf);
-  if(!q.cached&&q.blockedReason)throw new ProviderError('policy_rejection',q.blockedReason);
-  if(approval.approved!==true||approval.token!==q.token||!q.allowed)throw new Error('Analysis estimate expired or exceeds budget. Review and approve a fresh estimate.');
+  if(!q.cached&&q.blockedReason){if(/policy reasons|policy rejection/i.test(q.blockedReason))throw new ProviderError('policy_rejection',q.blockedReason);throw new Error(q.blockedReason);}
+  if(approval.approved!==true||approval.token!==q.token||!q.allowed)throw new Error('Website analysis approval is missing or its estimate expired. Review and approve a fresh estimate.');
   if(q.cached){recordDiagnostic(currentResearchId(),'cache_hit',{stage:'Website evidence analysis',businessId:prospectId,cached:true});attach(q,q.cached);return q.cached;}
   const run=db.transaction(()=>{
-    const fresh=analysisQuote(prospectId,auditId,approval.retryOf);if(!fresh.allowed||fresh.token!==approval.token)throw new Error('Analysis budget or configuration changed.');
+    const fresh=analysisQuote(prospectId,auditId,approval.retryOf);if(!fresh.allowed||fresh.token!==approval.token)throw new Error('Website analysis configuration or saved request state changed. Review its diagnostics and a fresh estimate.');
     authorize(fresh.reserve);
     const mid=q.p.market_id??Number(write("INSERT INTO markets(name,industry,location) VALUES('Website evidence analysis','Unconfirmed','Unconfirmed')").lastInsertRowid);
     const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid;
     const vid=write("INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,'Unconfirmed','Unconfirmed','Website analysis')",pid,'Analyze saved website evidence for '+q.p.website).lastInsertRowid;
     const id=Number(write("INSERT INTO market_runs(market_id,version_id,provider,channel,requested_model,requested_at,configuration) VALUES(?,?,'openai','Analysis',?,?,?)",mid,vid,q.c.model,new Date().toISOString(),q.cache).lastInsertRowid);
     write("INSERT INTO provider_responses(id,model,status) VALUES(?,?,'pending')",id,q.c.model);
-    write('INSERT INTO provider_usage(run_id,reserved) VALUES(?,?)',id,q.reserve);return id;
+    write('INSERT INTO provider_usage(run_id,reserved) VALUES(?,?)',id,q.reserve);reserveResearchRequest(id,q.reserve,'analysis:'+prospectId);return id;
   }).immediate();
   onReserved(run);
   recordDiagnostic(currentResearchId(),'request_configuration',{runId:run,businessId:prospectId,provider:'openai',model:q.c.model,tokens:q.c.tokens,inputRate:q.c.input_rate,outputRate:q.c.output_rate,reservation:q.reserve});

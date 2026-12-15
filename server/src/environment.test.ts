@@ -25,7 +25,8 @@ test('configuration reports missing and malformed keys, disabled providers, inva
   for(const key of [undefined,'','  ','placeholder','sk-your-key','your_key','sk-test-example',' fixture ','fixture\nvalue'])assert.ok(keyProblem(key));
   assert.equal(keyProblem('fixture-never-used-live'),null);
   const checks=configurationChecks({...openaiPreset,enabled:0,pricing_confirmed:0,budget:0},{daily:0,per_run:0},'');
-  for(const name of ['API key availability','Provider enablement','Pricing configuration','Spending limits'])assert.equal(checks.find(c=>c.name===name)?.status,'FAIL');
+  for(const name of ['API key availability','Provider enablement','Pricing configuration'])assert.equal(checks.find(c=>c.name===name)?.status,'FAIL');
+  assert.equal(checks.find(c=>c.name==='Output tokens')?.status,'PASS');
   assert.equal(configurationChecks(openaiPreset,{daily:2,per_run:1},'fixture-key').every(c=>c.status==='PASS'),true);
 });
 test('SQLite advanced settings survive initialization and diagnostics identify overrides without resetting limits',()=>{

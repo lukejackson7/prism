@@ -24,7 +24,6 @@ export async function fixture(){
    calls.discovery.push(raw);
    return discoverBusinesses(raw,{search:requestSearch,transport:async url=>({status:200,headers:{},body:`<body>${evidence(url).name}</body>`})},onReserved);
  });
- write('UPDATE intelligence_limits SET daily=100,per_run=5');write("UPDATE intelligence_providers SET budget=100 WHERE provider='openai'");
  globalThis.fetch=async(url:any,init?:RequestInit)=>{
   assert.equal(url,'https://api.openai.com/v1/responses','Fixture blocks every non-mocked provider destination');
   const b=JSON.parse(String(init?.body));let answer:string;

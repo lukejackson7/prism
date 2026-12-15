@@ -36,10 +36,10 @@ function Workspace({marketId}:{marketId:number}) {
   const [campaignId,setCampaign]=useState(-1),[campaignName,setCampaignName]=useState(''),[batch,setBatch]=useState<Row>(),[runProviders,setRunProviders]=useState<string[]>([]),[runPrompts,setRunPrompts]=useState<number[]>([]);
   const [compareTo,setCompareTo]=useState(0),[comparison,setComparison]=useState<Row>();
   const [bulk,setBulk]=useState<Row[]>([]),[retryOf,setRetry]=useState<number>();
-  const [limits,setLimits]=useState<Row>({}),[configs,setConfigs]=useState<Row[]>([]);
+  const [configs,setConfigs]=useState<Row[]>([]);
   async function load(preferredCampaign?:number) {
     const next=await api(root);
-    setCampaign(c=>preferredCampaign??(c<0?next.campaigns[0]?.id||0:c));setData(next);setLimits(next.settings.limits);setConfigs(next.settings.providers);
+    setCampaign(c=>preferredCampaign??(c<0?next.campaigns[0]?.id||0:c));setData(next);setConfigs(next.settings.providers);
     const cid=preferredCampaign??(campaignId<0?next.campaigns[0]?.id||0:campaignId);const available=cid?next.campaigns.find((c:Row)=>c.id===cid)?.prompts??[]:next.prompts;
     setVersion(v=>v&&available.some((p:Row)=>p.id===v)?v:available[0]?.id??0);
   }
@@ -84,17 +84,14 @@ function Workspace({marketId}:{marketId:number}) {
       {selected&&<Stack direction="row" alignItems="center" gap={1}><Typography variant="body2">{[selected.service,selected.location,selected.intent].join(' · ')}</Typography><Button onClick={()=>template(selected as Prompt,data.prompts.find((p:Row)=>p.prompt_id===selected.prompt_id)?.id??version)}>Edit version</Button></Stack>}
     </>}
     {select('API provider',provider,configs.map(c=>[c.provider,c.provider]),s=>{providerSet(s);setEstimate(undefined);setRetry(undefined);})}
-    {section('Provider and spending settings',<>
-      <Typography variant="body2">Daily budgets reset at midnight UTC. Reservations include search calls, retrieved text and output tokens. Provider invoices determine final charges.</Typography>
-      {field('Global daily cap (USD)',limits.daily,s=>setLimits({...limits,daily:s}))}
-      {field('Per-run cap (USD)',limits.per_run,s=>setLimits({...limits,per_run:s}))}
-      {action('Save spending caps',async()=>{await api('/settings',{daily:Number(limits.daily),per_run:Number(limits.per_run)},'PUT');setEstimate(undefined);await load();})}
+    {section('Provider settings',<>
+      <Typography variant="body2">Each research operation uses its own authorized budget. Reservations include search calls, retrieved text and output tokens. Provider invoices determine final charges.</Typography>
       <Typography variant="subtitle2">{provider} · {conf.configured?'Backend key available':'Set '+conf.credential+' on the backend'}</Typography>
       <FormControlLabel label="I confirmed these model and search prices" control={<Checkbox checked={!!conf.pricing_confirmed} onChange={e=>changeConfig('pricing_confirmed',e.target.checked)}/>}/>
       {field('Exact API model',conf.model,s=>changeConfig('model',s))}
-      {Object.entries({budget:'Provider daily cap (USD)',tokens:'Maximum output tokens',input_rate:'Input USD per million tokens',output_rate:'Output USD per million tokens',search_rate:'Estimated USD per search'}).map(([k,label])=>field(label,conf[k],s=>changeConfig(k,s)))}
+      {Object.entries({tokens:'Maximum output tokens',input_rate:'Input USD per million tokens',output_rate:'Output USD per million tokens',search_rate:'Estimated USD per search'}).map(([k,label])=>field(label,conf[k],s=>changeConfig(k,s)))}
       <FormControlLabel label="Enable paid search for this provider" control={<Checkbox checked={conf.enabled} onChange={e=>changeConfig('enabled',e.target.checked)}/>}/>
-      {action('Save provider settings',async()=>{const body:Row={...conf,pricing_confirmed:!!conf.pricing_confirmed};for(const k of ['budget','tokens','input_rate','output_rate','search_rate'])body[k]=Number(body[k]);await api('/settings/'+provider,body,'PUT');setEstimate(undefined);await load();})}
+      {action('Save provider settings',async()=>{const body:Row={...conf,pricing_confirmed:!!conf.pricing_confirmed};for(const k of ['tokens','input_rate','output_rate','search_rate'])body[k]=Number(body[k]);await api('/settings/'+provider,body,'PUT');setEstimate(undefined);await load();})}
       <Typography variant="subtitle2">Today’s provider usage</Typography>
       {data.settings.usage.length===0?'No API requests today.':data.settings.usage.map((u:Row)=><Typography key={u.provider} variant="body2">{u.provider} · {u.requests} requests · committed {dollars(u.committed)} · estimated {dollars(u.estimated)} · provider reported {dollars(u.reported)}</Typography>)}
     </>)}
@@ -108,7 +105,7 @@ function Workspace({marketId}:{marketId:number}) {
       {campaignPrompts.map((p:Row)=><FormControlLabel key={p.id} label={p.query} control={<Checkbox checked={runPrompts.includes(p.id)} onChange={e=>{setRunPrompts(e.target.checked?[...runPrompts,p.id]:runPrompts.filter(id=>id!==p.id));setBatch(undefined);}}/>}/>)}
       {configs.filter(c=>c.enabled).map(c=><FormControlLabel key={c.provider} label={c.provider} control={<Checkbox checked={runProviders.includes(c.provider)} onChange={e=>{setRunProviders(e.target.checked?[...runProviders,c.provider]:runProviders.filter(p=>p!==c.provider));setBatch(undefined);}}/>}/>)}
       {action('Estimate selected campaign',async()=>setBatch(await api(root+'/campaign-estimate',{campaignId,versionIds:runPrompts,providers:runProviders})),!runPrompts.length||!runProviders.length)}
-      {batch&&<><Typography>{batch.quotes.length} measurements / reservation {dollars(batch.estimate)} / {batch.allowed?'Within budgets':'Exceeds budgets'}</Typography>
+      {batch&&<><Typography>{batch.quotes.length} measurements / reservation {dollars(batch.estimate)} / {batch.partial?'Some measurements fit; remaining work will be deferred':batch.allowed?'Ready for approval':'Exceeds the research budget'}</Typography>
       {action('Approve selected paid campaign',async()=>{const r=await api(root+'/campaign-run',{campaignId,versionIds:runPrompts,providers:runProviders,approved:true,token:batch.token});setBatch(undefined);await load();setMsg(r.results.length+' measurements processed. Inspect statuses below.');},!batch.allowed)}</>}
     </>)}
     {section('Record manual search result',<>

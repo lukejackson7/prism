@@ -98,7 +98,7 @@ test('saved businesses support approved analysis, ledger/cache controls, bulk el
   });
   q=await call('/research/'+first.id+'/analysis-estimate',{});assert.equal(q.allowed,true);assert.equal(q.quotes.length,2);
   assert.equal((await call('/research/'+first.id+'/analyze',{token:q.token})).status,400);assert.equal(analyses,0);
-  db.prepare('UPDATE intelligence_limits SET daily=0.000001').run();assert.equal((await call('/research/'+first.id+'/analyze',{approved:true,token:q.token})).status,400);
+  db.prepare('UPDATE intelligence_limits SET daily=0.000001').run();assert.equal((await call('/research/'+first.id+'/analysis-estimate',{})).allowed,true);
   db.prepare('UPDATE intelligence_limits SET daily=2').run();
   q=await call('/research/'+first.id+'/analysis-estimate',{});assert.equal((await call('/research/'+first.id+'/analyze',{approved:true,token:q.token})).status,202);
   let op=await wait(first.id,'confirmation');assert.equal(analyses,2);assert.ok(op.results.every((r:any)=>r.analysis.eligible));assert.equal(crawls,2);

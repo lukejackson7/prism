@@ -1,3 +1,4 @@
+import {reserveResearchRequest,researchRequestFits} from './researchBudget.js';
 import {limiter,providerReady,backoffProvider} from './concurrency.js';
 import {Router,type Request,type Response} from 'express';
 import {createHash} from 'node:crypto';
@@ -17,7 +18,7 @@ const id = z.coerce.number().int().positive();
 const short = z.string().trim().min(1).max(200);
 const money = z.number().finite().nonnegative().max(10000);
 const promptFields = z.object({query:z.string().trim().min(5).max(1500),service:short,location:short,intent:short});
-const configFields = z.object({enabled:z.boolean(),model:z.string().trim().max(160).regex(/^[a-zA-Z0-9./:_-]*$/),budget:money,tokens:z.number().int().min(128).max(8192),
+const configFields = z.object({enabled:z.boolean(),model:z.string().trim().max(160).regex(/^[a-zA-Z0-9./:_-]*$/),tokens:z.number().int().min(128).max(8192),
   input_rate:money,output_rate:money,search_rate:money,pricing_confirmed:z.boolean().default(false)});
 function route(method:'get'|'post'|'put',path:string,fn:(req:Request)=>unknown) {
   intelligenceRouter[method](base+path,async(req:Request,res:Response)=>{
@@ -44,9 +45,9 @@ function current(marketId:number,value:unknown) {
 }
 export const intelligenceSettings = () => ({
   preset:openaiPreset,
-  checks:configurationChecks(one("SELECT * FROM intelligence_providers WHERE provider='openai'"),one('SELECT * FROM intelligence_limits WHERE id=1')),
-  limits:one('SELECT daily,per_run FROM intelligence_limits WHERE id=1'),
-  providers:rows('SELECT * FROM intelligence_providers').map(p=>({...p,enabled:!!p.enabled,credential:keyNames[p.provider as Provider],configured:!!process.env[keyNames[p.provider as Provider]]})),
+  checks:configurationChecks(one("SELECT * FROM intelligence_providers WHERE provider='openai'"),undefined),
+  authorization:'research_budget',
+  providers:rows('SELECT * FROM intelligence_providers').map(({budget,...p})=>({...p,enabled:!!p.enabled,credential:keyNames[p.provider as Provider],configured:!!process.env[keyNames[p.provider as Provider]]})),
   usage:rows(`SELECT provider,count(*) requests,sum(input_tokens) input_tokens,sum(output_tokens) output_tokens,
     sum(estimated) estimated,sum(reported) reported,sum(COALESCE(reported,reserved)) committed
     FROM market_runs JOIN provider_usage ON run_id=id WHERE date(requested_at)=date('now') GROUP BY provider`)
@@ -60,16 +61,15 @@ route('post','/settings/openai/preset',()=>{
   return settings();
 });
 route('put','/settings',req=>{
-  const limits=z.object({daily:money,per_run:money}).parse(req.body);
-  write('UPDATE intelligence_limits SET daily=?,per_run=? WHERE id=1',limits.daily,limits.per_run);
+  // Legacy clients may still submit caps. They no longer affect authorization.
   return settings();
 });
 route('put','/settings/:provider',req=>{
   const p=providerKey.parse(req.params.provider), c=configFields.parse(req.body);
   if (c.enabled && !(c.pricing_confirmed && c.model && c.input_rate && c.output_rate && c.search_rate && process.env[keyNames[p]]))
     throw new Error('Configure the backend credential, model and positive pricing estimates before enabling.');
-  write('UPDATE intelligence_providers SET enabled=?,model=?,budget=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,pricing_confirmed=? WHERE provider=?',
-    Number(c.enabled),c.model,c.budget,c.tokens,c.input_rate,c.output_rate,c.search_rate,+c.pricing_confirmed,p);
+  write('UPDATE intelligence_providers SET enabled=?,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,pricing_confirmed=? WHERE provider=?',
+    Number(c.enabled),c.model,c.tokens,c.input_rate,c.output_rate,c.search_rate,+c.pricing_confirmed,p);
   write("UPDATE intelligence_providers SET pricing_source='',verified_at='' WHERE provider=?",p);
   return settings();
 });
@@ -169,7 +169,10 @@ const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).d
 export function quote(marketId:number,versionId:number,provider:Provider,campaignId?:number,retryOf?:number) {
   const v=measurement(marketId,versionId,campaignId),cid=campaign(marketId,campaignId,v.id);
   const c=one('SELECT * FROM intelligence_providers WHERE provider=?',provider)!;
-  if (!c.enabled || !c.pricing_confirmed || !c.model || !(c.input_rate>0 && c.output_rate>0 && c.search_rate>0) || !process.env[keyNames[provider]]) throw new Error('Provider requires enabled, confirmed positive pricing and a backend key.');
+  if(!process.env[keyNames[provider]])throw new Error('Missing '+keyNames[provider]+'. Add the provider API key to the backend environment and restart Prism.');
+  if(!c.enabled)throw new Error(provider+' is disabled. Enable it in API setup before authorizing research.');
+  if(!c.model)throw new Error('No '+provider+' model is configured. Select an account-supported model in API setup.');
+  if(!c.pricing_confirmed||!(c.input_rate>0&&c.output_rate>0&&c.search_rate>0))throw new Error('Confirm positive token and search prices for '+provider+' in API setup before authorizing research.');
   if(retryOf && !one("SELECT r.id FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.id=? AND r.market_id=? AND r.version_id=? AND r.provider=? AND r.campaign_id IS ? AND s.status IN ('failed','interrupted','incomplete','unconfirmed')",retryOf,marketId,versionId,provider,cid)) throw new Error('Only a failed or interrupted matching measurement can be retried.');
   if(retryOf){const failure=normalizeProviderFailure(parse<Record<string,any>>(one('SELECT value FROM settings WHERE key=?','provider.failure.'+retryOf)?.value??'{}',{}));
     if(failure.category==='policy_rejection')throw new ProviderError('policy_rejection','AI visibility measurement: this request was declined for policy reasons. Review the affected search scope or skip this task; the rejected request cannot be resubmitted.');}
@@ -183,11 +186,9 @@ export function quote(marketId:number,versionId:number,provider:Provider,campaig
   const latestAttempt=cid?one(`SELECT id FROM market_runs WHERE campaign_id=? AND version_id=? AND provider=? ORDER BY id DESC LIMIT 1`,cid,versionId,provider):undefined;
   const previous=latestAttempt&&latestAttempt.id!==retryOf?latestAttempt:undefined;
   const cached=previous?.id ?? one('SELECT id FROM market_runs WHERE cache_key=?',cache)?.id ?? null;
-  const limits=one('SELECT * FROM intelligence_limits WHERE id=1')!;
-  const usage=settings().usage;
-  const total=usage.reduce((s,p)=>s+p.committed,0);
-  const allowed=!!cached || (reserve<=limits.per_run && total+reserve<=limits.daily && (usage.find(p=>p.provider===provider)?.committed??0)+reserve<=c.budget);
-  return {cache,cached,reserve,allowed,token:hash([cache,c,reserve,versionId,limits]),config:c,query:v.query,day,campaignId:cid};
+  const allowed=!!cached||researchRequestFits(reserve,cid);
+  const {budget,...requestConfig}=c;
+  return {cache,cached,reserve,allowed,token:hash([cache,requestConfig,reserve,versionId]),config:requestConfig,query:v.query,day,campaignId:cid};
 }
 const runFields=z.object({provider:providerKey,versionId:id,campaignId:id.optional(),retryOf:id.optional()});
 route('post','/markets/:marketId/estimate',req=>{
@@ -204,13 +205,13 @@ export async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>
     const q=quote(m.id,b.versionId,b.provider,b.campaignId,b.retryOf);
     if(q.token!==b.token) throw new Error('Estimate expired. Review a fresh estimate.');
     if(q.cached) return {...q,run:q.cached};
-    if(!q.allowed) throw new Error('Insufficient remaining budget.');
     authorize(q.reserve);
     const run=Number(write('INSERT INTO market_runs(market_id,version_id,provider,channel,requested_model,requested_at,cache_key) VALUES(?,?,?,?,?,?,?)',
       m.id,b.versionId,b.provider,'API',q.config.model,new Date().toISOString(),q.cache).lastInsertRowid);
     write('INSERT INTO provider_responses(id,model,status) VALUES(?,?,?)',run,q.config.model,'pending');
     write('UPDATE market_runs SET campaign_id=?,configuration=? WHERE id=?',q.campaignId,JSON.stringify([b.provider,q.config.model,q.config.tokens,q.config.input_rate,q.config.output_rate,q.config.search_rate]),run);
     write('INSERT INTO provider_usage(run_id,reserved) VALUES(?,?)',run,q.reserve);
+    reserveResearchRequest(run,q.reserve);
     return {...q,run};
   }).immediate();
   const {run,cached,config,query}=reservation;
@@ -238,13 +239,10 @@ route('post','/markets/:marketId/runs',req=>execute(market(req.params.marketId),
 const batchFields=z.object({campaignId:id,versionIds:z.array(id).min(1).max(100),providers:z.array(providerKey).min(1).max(5)});
 function batchQuote(m:Record<string,any>,b:z.infer<typeof batchFields>) {
   const quotes=[...new Set(b.versionIds)].flatMap(versionId=>[...new Set(b.providers)].map(provider=>({versionId,provider,...quote(m.id,versionId,provider,b.campaignId)})));
-  const estimate=quotes.reduce((s,q)=>s+(q.cached?0:q.reserve),0), usage=settings().usage;
-  const limits=one('SELECT * FROM intelligence_limits WHERE id=1')!;
-  const allowed=quotes.every(q=>q.allowed) && usage.reduce((s,p)=>s+p.committed,0)+estimate<=limits.daily && b.providers.every(p=>{
-    const sum=quotes.filter(q=>q.provider===p&&!q.cached).reduce((s,q)=>s+q.reserve,0);
-    return sum+(usage.find(u=>u.provider===p)?.committed??0)<=quotes.find(q=>q.provider===p)!.config.budget;
-  });
-  return {quotes,estimate,allowed,token:hash(quotes.map(q=>q.token))};
+  const estimate=quotes.reduce((s,q)=>s+(q.cached?0:q.reserve),0);
+  const allowed=quotes.some(q=>q.allowed);
+  const partial=!researchRequestFits(estimate,b.campaignId);
+  return {quotes,estimate,allowed,partial,token:hash(quotes.map(q=>q.token))};
 }
 route('post','/markets/:marketId/campaign-estimate',req=>{
   const q=batchQuote(market(req.params.marketId),batchFields.parse(req.body));
@@ -254,6 +252,6 @@ route('post','/markets/:marketId/campaign-run',async req=>{
   const m=market(req.params.marketId),b=batchFields.extend({approved:z.literal(true),token:z.string().length(64)}).parse(req.body),q=batchQuote(m,b);
   if(q.token!==b.token || !q.allowed) throw new Error('Campaign estimate expired or exceeds budget. Review a fresh estimate.');
   const results=[];
-  for(const entry of q.quotes) results.push(await execute(m,{provider:entry.provider,versionId:entry.versionId,campaignId:b.campaignId,approved:true,token:entry.token}));
+  for(const entry of q.quotes){try{results.push(await execute(m,{provider:entry.provider,versionId:entry.versionId,campaignId:b.campaignId,approved:true,token:entry.token}));}catch(e){if(!/research budget/i.test((e as Error).message))throw e;results.push({versionId:entry.versionId,provider:entry.provider,status:'deferred',error:(e as Error).message});}}
   return {results};
 });

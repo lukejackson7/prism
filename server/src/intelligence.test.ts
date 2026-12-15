@@ -46,7 +46,7 @@ test('Reviewed market prompt, approved API run, reusable observations, budget li
       {type:'web_search_call',status:'completed'},{type:'message',content:[{type:'output_text',text:'We recommend Copper Ridge. Silver Peak is also listed.',
         annotations:[{url:'https://www.ridge.test/projects'},{url:'https://trade.test/about'}]}]}]});
   });
-  const settings=await call('/settings');assert.equal(settings.limits.daily,2);assert.ok(settings.providers.filter((p:{provider:string})=>p.provider!=='openai').every((p:{enabled:boolean})=>!p.enabled));
+  const settings=await call('/settings');assert.equal(settings.limits,undefined);assert.ok(settings.providers.filter((p:{provider:string})=>p.provider!=='openai').every((p:{enabled:boolean})=>!p.enabled));
   assert.equal(settings.providers.find((p:{provider:string})=>p.provider==='openai').model,'gpt-6-luna');
   const fields={query:'Who installs metal roofs in Austin?',service:'metal roofs',location:'Austin',intent:'Hire'};
   assert.equal((await call('/markets/1/prompts',{...fields,query:'Who competes with Copper Ridge?'})).status,400);
@@ -62,9 +62,9 @@ test('Reviewed market prompt, approved API run, reusable observations, budget li
   const quote=()=>call('/markets/1/estimate',input);
   const execute=(token:string)=>call('/markets/1/runs',{...input,approved:true,token});
   await call('/settings',{daily:.02,per_run:1},'PUT');
-  let q=await quote();assert.equal(q.allowed,false);assert.equal((await execute(q.token)).status,400);assert.equal(calls,0);
-  await call('/settings',{daily:2,per_run:.01},'PUT');assert.equal((await quote()).allowed,false);
-  await call('/settings',{daily:2,per_run:1},'PUT');await call('/settings/openai',{...config,budget:.01},'PUT');assert.equal((await quote()).allowed,false);
+  let q=await quote();assert.equal(q.allowed,true);assert.equal(calls,0);
+  await call('/settings',{daily:2,per_run:.01},'PUT');assert.equal((await quote()).allowed,true);
+  await call('/settings',{daily:2,per_run:1},'PUT');await call('/settings/openai',{...config,budget:.01},'PUT');assert.equal((await quote()).allowed,true);
   await call('/settings/openai',config,'PUT');q=await quote();assert.equal(q.allowed,true);
   assert.equal((await call('/markets/1/runs',{...input,token:q.token})).status,400);
   const run=await execute(q.token);assert.equal(run.status,'confirmed');assert.equal(calls,1);

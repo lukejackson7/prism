@@ -24,7 +24,7 @@ test('discovery rejects missing key, unconfirmed pricing, missing approval and s
   db.prepare("UPDATE intelligence_providers SET pricing_confirmed=0 WHERE provider='openai'").run();assert.throws(()=>discoveryEstimate(request),/pricing/);setup();
   await assert.rejects(()=>discoverBusinesses(request),/true/);
   const quote=discoveryEstimate(request);
-  db.prepare('UPDATE intelligence_limits SET daily=3 WHERE id=1').run();
+  db.prepare("UPDATE intelligence_providers SET input_rate=3 WHERE provider='openai'").run();
   await assert.rejects(()=>discoverBusinesses({...request,approved:true,token:quote.token}),/expired/);
   assert.equal(row('SELECT count(*) n FROM provider_usage').n,0);
   db.prepare('UPDATE intelligence_limits SET daily=2 WHERE id=1').run();
@@ -45,8 +45,7 @@ test('safe sourced discovery, persistent deduplication, shared budgets, caching 
   const second={...request,count:25};const next=discoveryEstimate(second);
   await discoverBusinesses({...second,approved:true,token:next.token},deps);assert.equal(calls,2);assert.equal(row('SELECT count(*) n FROM discovery_queue').n,1);
   db.prepare('UPDATE intelligence_limits SET daily=.001 WHERE id=1').run();
-  const blocked=discoveryEstimate({...request,count:50});assert.equal(blocked.allowed,false);
-  await assert.rejects(()=>discoverBusinesses({...request,count:50,approved:true,token:blocked.token},deps),/budget/);assert.equal(calls,2);
+  const unblocked=discoveryEstimate({...request,count:50});assert.equal(unblocked.allowed,true);
   db.prepare('UPDATE intelligence_limits SET daily=2 WHERE id=1').run();
   const a=prepareMarket('Roofing','Austin','Roof repair'),b=prepareMarket('Roofing','Austin','Roof repair');assert.deepEqual(a,b);
 });
@@ -129,8 +128,7 @@ test('empty and malformed discovery persist paid output and diagnostic reasons, 
   await assert.rejects(()=>discoverBusinesses({...retry,approved:true,token:q.token},deps),/expired/);
   await assert.rejects(()=>discoverBusinesses({...retry,token:fresh.token},deps),/true/);assert.equal(calls,1);
   db.prepare('UPDATE intelligence_limits SET daily=.001 WHERE id=1').run();
-  assert.equal(discoveryEstimate(retry).allowed,false);
-  await assert.rejects(()=>discoverBusinesses({...retry,approved:true,token:discoveryEstimate(retry).token},deps),/budget/);assert.equal(calls,1);
+  assert.equal(discoveryEstimate(retry).allowed,true);assert.equal(calls,1);
   db.prepare('UPDATE intelligence_limits SET daily=2 WHERE id=1').run();
   const next=discoveryEstimate(retry);
   const failed=await discoverBusinesses({...retry,approved:true,token:next.token},{transport,search:async()=>{calls++;return {...await deps.search(),answer:'{"businesses":['};}});

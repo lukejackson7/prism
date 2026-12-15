@@ -20,7 +20,7 @@ try{
   const foreign=db.pragma('foreign_key_check') as unknown[];
   if(integrity!=='ok'||foreign.length)throw new Error('Database integrity check failed');
   provider=one("SELECT * FROM intelligence_providers WHERE provider='openai'");
-  results.push(...configurationChecks(provider,one('SELECT * FROM intelligence_limits WHERE id=1')));
+  results.push(...configurationChecks(provider,undefined));
   add('Database connectivity','PASS',databasePath+'; core schema version '+db.pragma('user_version',{simple:true})+', prospect and intelligence migrations completed.');
   if(process.argv.includes('--history')){
     const history=db.prepare("SELECT r.id,s.status,s.searches,s.answer FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.channel='Discovery' ORDER BY r.id DESC LIMIT 5").all() as Record<string,any>[];
