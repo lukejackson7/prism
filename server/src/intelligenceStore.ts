@@ -1,6 +1,8 @@
+import {createHash} from 'node:crypto';
 import {db} from './db.js';
 import {keyNames, publicUrl} from './intelligenceProviders.js';
 import {openaiPreset} from './openaiPreset.js';
+import {timedDiagnostic,recordDiagnostic,currentResearchId} from './runtimeDiagnostics.js';
 import {normalizeScope,sameArea} from './scope.js';
 export const rows = (sql:string,...args:unknown[]) => db.prepare(sql).all(...args) as Record<string,any>[];
 export const one = (sql:string,...args:unknown[]) => db.prepare(sql).get(...args) as Record<string,any> | undefined;
@@ -35,6 +37,18 @@ export function initIntelligence(recover=true) {
     add('intelligence_providers','pricing_confirmed','INTEGER NOT NULL DEFAULT 0');
     add('intelligence_providers','pricing_source',"TEXT NOT NULL DEFAULT ''");
     add('intelligence_providers','verified_at',"TEXT NOT NULL DEFAULT ''");
+    db.exec(`CREATE INDEX IF NOT EXISTS runs_campaign_version_provider ON market_runs(campaign_id,version_id,provider,id);
+      CREATE INDEX IF NOT EXISTS runs_market_campaign ON market_runs(market_id,campaign_id,id);
+      CREATE INDEX IF NOT EXISTS scopes_market ON prospect_market_scopes(market_id,prospect_id);
+      CREATE TABLE IF NOT EXISTS visibility_revision(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL);
+      INSERT OR IGNORE INTO visibility_revision VALUES(1,0);`);
+    for(const table of ['market_runs','provider_responses','response_citations','prompt_versions','prospect_market_scopes','measurement_campaigns'])
+      for(const action of ['INSERT','UPDATE','DELETE'])db.exec(`CREATE TRIGGER IF NOT EXISTS visibility_${table}_${action} AFTER ${action} ON ${table} BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;`);
+    for(const action of ['INSERT','DELETE'])db.exec(`CREATE TRIGGER IF NOT EXISTS visibility_prospects_${action} AFTER ${action} ON prospects BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;`);
+    db.exec(`CREATE TRIGGER IF NOT EXISTS visibility_prospect_identity AFTER UPDATE OF business_name,aliases,website,location,industry,service_categories,market_id ON prospects BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS visibility_correction_insert AFTER INSERT ON recommendation_classifications WHEN NEW.corrected=1 BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS visibility_correction_delete AFTER DELETE ON recommendation_classifications WHEN OLD.corrected=1 BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;
+      CREATE TRIGGER IF NOT EXISTS visibility_correction_update AFTER UPDATE ON recommendation_classifications WHEN NEW.corrected=1 OR OLD.corrected=1 BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;`);
     // Preserve advanced configurations, including disabled providers, across restarts.
     write(`UPDATE intelligence_providers SET enabled=1,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,
       pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider='openai' AND model='' AND pricing_confirmed=0
@@ -103,12 +117,14 @@ export function classifyAnswer(answer:string,names:string[],host='') {
   return {mentioned:Number(matches.length>0),recommended:Number(!!recommendation),excerpt:(recommendation||matches[0]||'').slice(0,2000),reviewRequired:ambiguous&&!recommendation};
 }
 function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,any>[],cache?:Map<string,any>) {
-  const cacheKey=r.id+':'+p.id;const saved=cache?.get(cacheKey);if(saved)return saved;
+  const cacheKey=r.id+':'+p.id;
+  const existing=r.correctedClassifications?.get(p.id);
+  const fingerprint=createHash('sha256').update(JSON.stringify([r.answer,r.citations,p.business_name,p.aliases,p.website,p.industry,r.location,r.service,peers.map(q=>[q.id,q.business_name,q.aliases]),existing])).digest('hex');
+  const saved=cache?.get(cacheKey);if(saved?.fingerprint===fingerprint)return saved.result;
+  visibilityWork.classifications++;
   const host = domain(p.website);
   const cited = !!host && r.citations.some((url:string)=>domain(url)===host || domain(url).endsWith('.'+host));
-  const existing = one(`SELECT m.mentioned,m.excerpt,c.recommended FROM business_mentions m JOIN recommendation_classifications c
-    USING(response_id,prospect_id) WHERE m.response_id=? AND m.prospect_id=? AND c.corrected=1`,r.id,p.id);
-  if (existing) return {...existing,cited,corrected:true,reviewRequired:false};
+  if(existing){const result={...existing,cited,corrected:true,reviewRequired:false};cache?.set(cacheKey,{fingerprint,result});return result;}
   const names = [p.business_name,...strings(p.aliases)].filter(n => {
     const words = clean(n).split(' ');
     const generic = new Set(clean([r.location,r.service,p.industry,'the company companies group services local best contractors inc llc'].join(' ')).split(' '));
@@ -117,7 +133,7 @@ function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,
   });
   const result=classifyAnswer(r.answer,names,host);
   saveClassification(r.id,p.id,result.mentioned,result.recommended,result.excerpt,0);
-  const classified={...result,cited,corrected:false};cache?.set(cacheKey,classified);return classified;
+  const classified={...result,cited,corrected:false};cache?.set(cacheKey,{fingerprint,result:classified});return classified;
 }
 export const saveClassification = db.transaction((response:number,prospect:number,mentioned:number,recommended:number,excerpt:string,corrected:number)=>{
   write('INSERT OR REPLACE INTO business_mentions VALUES(?,?,?,?)',response,prospect,mentioned,excerpt);
@@ -136,48 +152,70 @@ export function observedCompetitors(answer:string,citations:string[]){
   return [...new Map(found.map(c=>[clean(c.name),c])).values()];
 }
 type Observation = {model?:string;channel?:string;answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
-function summarize(obs:Observation[]) {
+export function summarize(obs:Observation[]) {
   const count = obs.length;
   const recommendationDenominator=obs.filter(o=>!o.reviewRequired).length;
-  const mentions = obs.filter(o=>o.mentioned).length, recommendations = obs.filter(o=>o.recommended).length, citations = obs.filter(o=>o.cited).length;
-  return {count,mentions,recommendations,citations,recommendationDenominator,mentionDenominator:count,citationDenominator:count,mentionRate:count?mentions/count:null,recommendationRate:recommendationDenominator?recommendations/recommendationDenominator:null,
+  const mentions = obs.filter(o=>o.mentioned).length, recommendations = obs.filter(o=>o.recommended&&!o.reviewRequired).length, citations = obs.filter(o=>o.cited).length;
+  return {count,mentions,recommendations,citations,uncertainRecommendations:count-recommendationDenominator,recommendationDenominator,mentionDenominator:count,citationDenominator:count,mentionRate:count?mentions/count:null,recommendationRate:recommendationDenominator?recommendations/recommendationDenominator:null,
     citationRate:count?citations/count:null,score:count?Math.round((50*recommendations+30*mentions+20*citations)/count):null,preliminary:count>0 && count<10};
 }
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[],cache?:Map<string,any>):Observation[] {
   return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
 }
-export function visibilityFor(prospectId:number,campaignId?:number,cache?:Map<string,any>) {
-  let p = one('SELECT * FROM prospects WHERE id=?',prospectId);
-  if (!p) throw new Error('Unknown prospect');
-  const latest=p.market_id?one('SELECT id FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC LIMIT 1',p.market_id)?.id:undefined;
-  const selected=campaignId ?? latest ?? 0;
+export type Visibility=ReturnType<typeof summarize>&{campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
+export function emptyVisibility():Visibility{return {...summarize([]),campaignId:0,mixedChannels:false,byChannel:[],reviewCount:0,observations:[],byProvider:[],byQuery:[],competitors:[],observedCompetitors:[],thirdPartySources:[]};}
+export const visibilityWork={classifications:0,cohorts:0,aggregations:0,cacheHits:0};
+export function visibilityRevision(){return one('SELECT revision FROM visibility_revision WHERE id=1')?.revision??0;}
+type Cohort={revision:number;data:Record<string,any>[];peers:Record<string,any>[];cache:Map<string,any>;observations:Map<number,Observation[]>;results:Map<number,any>;competitors:Map<number,Record<string,any>[]>};
+const cohorts=new Map<string,Cohort>();
+function cohort(marketId:number,selected:number):Cohort{
+  const key=marketId+':'+selected,revision=visibilityRevision(),saved=cohorts.get(key);
+  if(saved&&saved.revision===revision)return saved;
+  return timedDiagnostic(currentResearchId(),'database_processing',()=>{
+    visibilityWork.cohorts++;
+    const data=marketId?evidence(marketId).filter(r=>(r.campaign_id??0)===selected):[];
+    const corrected=rows(`SELECT c.response_id,c.prospect_id,c.recommended,m.mentioned,m.excerpt FROM recommendation_classifications c JOIN business_mentions m USING(response_id,prospect_id) JOIN market_runs r ON r.id=c.response_id WHERE c.corrected=1 AND r.market_id=? AND coalesce(r.campaign_id,0)=?`,marketId,selected);
+    for(const r of data)r.correctedClassifications=new Map(corrected.filter(c=>c.response_id===r.id).map(c=>[c.prospect_id,{mentioned:c.mentioned,recommended:c.recommended,excerpt:c.excerpt}]));
+    const peers=rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',marketId);
+    for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',marketId))if(!peers.some(q=>q.id===peer.id))peers.push(peer);
+    const competitors=new Map<number,Record<string,any>[]>();
+    for(const r of data.filter(r=>r.status==='confirmed')){
+      const found=observedCompetitors(r.answer,r.citations).map(c=>({...c,responseId:r.id}));competitors.set(r.id,found);
+      for(const c of found)write('INSERT OR REPLACE INTO observed_competitors(response_id,name,url,excerpt) VALUES(?,?,?,?)',r.id,c.name,c.url,c.excerpt);
+    }
+    const result:Cohort={revision,data,peers,cache:saved?.cache??new Map(),observations:new Map(),results:new Map(),competitors};
+    if(cohorts.size>=24)cohorts.delete(cohorts.keys().next().value!);cohorts.set(key,result);return result;
+  },{campaignId:selected,marketId});
+}
+export function visibilityFor(prospectId:number,campaignId?:number,_cache?:Map<string,any>):Visibility {
+  let p=one('SELECT * FROM prospects WHERE id=?',prospectId);if(!p)throw new Error('Unknown prospect');
+  const selected=campaignId??(p.market_id?one('SELECT id FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC LIMIT 1',p.market_id)?.id:0)??0;
   if(selected){const campaign=one('SELECT market_id FROM measurement_campaigns WHERE id=?',selected);
     if(campaign?.market_id!==p.market_id){const scope=one('SELECT * FROM prospect_market_scopes WHERE prospect_id=? AND market_id=?',prospectId,campaign?.market_id??0);
-      if(!scope)throw new Error('Campaign does not belong to this business market.');
-      p={...p,market_id:scope.market_id,location:scope.location,service_categories:scope.services};
-    }
+      if(!scope)throw new Error('Campaign does not belong to this business market.');p={...p,market_id:scope.market_id,location:scope.location,service_categories:scope.services};}
   }
-  const data = p.market_id ? evidence(p.market_id).filter(r=>(r.campaign_id??0)===selected) : [];
-  const peers = rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',p.market_id);
-  for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',p.market_id))if(!peers.some(q=>q.id===peer.id))peers.push(peer);
-  const obs = observations(p,data,peers,cache);
-  const groups = (key:'provider'|'query') => [...new Set(obs.map(o=>o[key]))].map(label=>({label,...summarize(obs.filter(o=>o[key]===label))}));
-  const ids = new Set(obs.map(o=>o.id));
-  const comparable = data.filter(r=>ids.has(r.id));
-  for(const r of comparable)for(const c of observedCompetitors(r.answer,r.citations))
-    write('INSERT OR REPLACE INTO observed_competitors(response_id,name,url,excerpt) VALUES(?,?,?,?)',r.id,c.name,c.url,c.excerpt);
-  const observed=comparable.flatMap(r=>rows('SELECT name,url,excerpt,response_id responseId FROM observed_competitors WHERE response_id=?',r.id))
-    .filter(c=>![p.business_name,...strings(p.aliases)].some(n=>clean(n)===clean(c.name)));
-  const competitors = peers.filter(q=>q.id!==p.id).map(q=>({id:q.id,name:q.business_name,...summarize(observations(q,comparable,peers,cache))})).filter(c=>c.count);
-  const sources = new Map<string,number>();
-  const businesses = peers.map(q=>domain(q.website)).filter(Boolean);
-  for (const r of comparable) for (const host of new Set<string>(r.citations.map(domain))) {
-    if (!businesses.some(b=>host===b || host.endsWith('.'+b))) sources.set(host,(sources.get(host)??0)+1);
-  }
-  const metrics = summarize(obs);
-  if(campaignId===undefined) write('UPDATE prospects SET ai_visibility_score=? WHERE id=? AND ai_visibility_score IS NOT ?',metrics.score,p.id,metrics.score);
-  const channels=[...new Set(obs.map(o=>o.provider.split(' / ')[0]))].map(label=>({label,...summarize(obs.filter(o=>o.provider.startsWith(label+' / ')))}));
-  return {...metrics,campaignId:selected,mixedChannels:channels.length>1,byChannel:channels,reviewCount:obs.filter(o=>o.reviewRequired).length,observations:obs,byProvider:groups('provider'),byQuery:groups('query'),competitors,
-    observedCompetitors:observed.map(c=>({...c,verifiedProspect:false})),
-    thirdPartySources:[...sources].sort((a,b)=>b[1]-a[1]).map(([host,count])=>({host,count}))};
+  const ctx=cohort(p.market_id??0,selected),saved=ctx.results.get(prospectId);
+  if(saved){if(campaignId===undefined)write('UPDATE prospects SET ai_visibility_score=? WHERE id=? AND ai_visibility_score IS NOT ?',saved.score,p.id,saved.score);visibilityWork.cacheHits++;recordDiagnostic(currentResearchId(),'cache_hit',{stage:'visibility_aggregation',businessId:prospectId,campaignId:selected,cached:true});return saved;}
+  return timedDiagnostic(currentResearchId(),'visibility_aggregation',()=>{
+    visibilityWork.aggregations++;
+    const getObs=(business:Record<string,any>)=>{
+      const cached=ctx.observations.get(business.id);if(cached)return cached;
+      const value=timedDiagnostic(currentResearchId(),'response_classification',()=>observations(business,ctx.data,ctx.peers,ctx.cache),{businessId:business.id,campaignId:selected});
+      ctx.observations.set(business.id,value);return value;
+    };
+    const obs=getObs(p!),ids=new Set(obs.map(o=>o.id)),comparable=ctx.data.filter(r=>ids.has(r.id));
+    const groups=(key:'provider'|'query')=>[...new Set(obs.map(o=>o[key]))].map(label=>({label,...summarize(obs.filter(o=>o[key]===label))}));
+    const competitors=ctx.peers.filter(q=>q.id!==p!.id).flatMap(q=>{
+      try{const peerObs=getObs(q).filter(o=>ids.has(o.id));return peerObs.length?[{id:q.id,name:q.business_name,observationIds:peerObs.map(o=>o.id),comparableRecommendations:JSON.stringify(peerObs.filter(o=>!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b))===JSON.stringify(obs.filter(o=>!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b)),...summarize(peerObs)}]:[];}
+      catch{recordDiagnostic(currentResearchId(),'business_failure',{businessId:q.id,campaignId:selected,category:'classification_failure'});return [];}
+    });
+    const observed=comparable.flatMap(r=>ctx.competitors.get(r.id)??[]).filter(c=>![p!.business_name,...strings(p!.aliases)].some(n=>clean(n)===clean(c.name)));
+    const sources=new Map<string,number>(),businesses=ctx.peers.map(q=>domain(q.website)).filter(Boolean);
+    for(const r of comparable)for(const host of new Set<string>(r.citations.map(domain)))if(!businesses.some(b=>host===b||host.endsWith('.'+b)))sources.set(host,(sources.get(host)??0)+1);
+    const metrics=summarize(obs),channels=[...new Set(obs.map(o=>o.provider.split(' / ')[0]))].map(label=>({label,...summarize(obs.filter(o=>o.provider.startsWith(label+' / ')))}));
+    if(campaignId===undefined)write('UPDATE prospects SET ai_visibility_score=? WHERE id=? AND ai_visibility_score IS NOT ?',metrics.score,p!.id,metrics.score);
+    const result={...metrics,campaignId:selected,mixedChannels:channels.length>1,byChannel:channels,reviewCount:metrics.uncertainRecommendations,observations:obs,byProvider:groups('provider'),byQuery:groups('query'),competitors,
+      observedCompetitors:observed.map(c=>({...c,verifiedProspect:false})),thirdPartySources:[...sources].sort((a,b)=>b[1]-a[1]).map(([host,count])=>({host,count}))};
+    ctx.results.set(prospectId,result);return result;
+  },{businessId:prospectId,campaignId:selected});
 }

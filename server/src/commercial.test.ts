@@ -76,7 +76,7 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   const later=await make();await approve(later);
   const comparison=await call('/clients/'+cid+'/comparison?reportId='+later);
   assert.equal(comparison.comparisons[0].before.recommendations,1);
-  assert.deepEqual(comparison.comparisons[0].after,{total:1,mentions:0,recommendations:0,citations:0});
+  assert.deepEqual(comparison.comparisons[0].after,{total:1,mentions:0,recommendations:0,recommendationDenominator:1,citations:0});
   assert.equal((await call(sales,'PUT',{...offer,opt_out:true})).blocked,true);await call(sales,'PUT',offer,409);
   const full=await call('/reports','POST',{prospectId:1,format:'comprehensive',consultant:'Consultant / hello@consultant.example',periodStart:'2026-12-01',periodEnd:'2026-12-31'},201);
   const fullDoc=(await call('/reports/'+full.id)).snapshot;

@@ -7,6 +7,7 @@ import {requestSearch,ProviderError,normalizeProviderFailure,type ProviderFailur
 import {keyProblem} from './environment.js';
 import {normalizeWebsite,pinnedRequest,type Transport} from './crawlNetwork.js';
 import {load} from 'cheerio';
+import {withDiagnosticRun,recordDiagnostic,currentResearchId} from './runtimeDiagnostics.js';
 import {isProviderTimeout,providerTimeoutError} from './providerTimeouts.js';
 import {normalizeScope,sameArea} from './scope.js';
 
@@ -153,10 +154,11 @@ export async function discoverBusinesses(raw:unknown,deps={search:requestSearch,
     return {...q,run};
   }).immediate();
   onReserved?.(q.run);
-  if(q.cached)return discoveryResult(q.run,true);
+  if(q.cached){recordDiagnostic(currentResearchId(),'cache_hit',{runId:q.run,stage:'Business discovery',cached:true});return discoveryResult(q.run,true);}
+  recordDiagnostic(currentResearchId(),'request_configuration',{runId:q.run,provider:'openai',model:q.c.model,tokens:q.c.tokens,inputRate:q.c.input_rate,outputRate:q.c.output_rate,searchRate:q.c.search_rate,reservation:q.reserve});
   const diagnostics=newDiagnostics();saveDiscoveryDiagnostics(q.run,diagnostics);
   try{
-    const r=await deps.search('openai',q.c.model,q.prompt,q.c.tokens,true);
+    const r=await withDiagnosticRun(q.run,()=>deps.search('openai',q.c.model,q.prompt,q.c.tokens,true));
     Object.assign(diagnostics,{apiSucceeded:true,webSearchExecuted:!!r.searches,searchCalls:r.searches,sources:r.sources??[],citations:r.citations,rawOutput:r.rawOutput});
     // Save paid output before parsing or website requests so failures remain inspectable.
     write('UPDATE provider_responses SET answer=?,searches=?,model=? WHERE id=?',r.answer,r.searches,r.model,q.run);

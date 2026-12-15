@@ -18,7 +18,7 @@ export function publicUrl(value: unknown): string | null {
   } catch { return null; }
 }
 type Payload = Record<string, any>;
-export type SearchResult={model:string;answer:string;complete:boolean;searches:number|null;citations:string[];sources?:string[];rawOutput?:string;input:number|null;output:number|null;reported:number|null};
+export type SearchResult={requestId?:string;httpStatus?:number;model:string;answer:string;complete:boolean;searches:number|null;citations:string[];sources?:string[];rawOutput?:string;input:number|null;output:number|null;reported:number|null};
 export function normalize(provider: Provider, model: string, data: Payload):SearchResult {
   const usage = data.usage ?? data.usageMetadata ?? {};
   let answer = '', complete = false, searches: number | null = null;
@@ -127,7 +127,7 @@ export function normalizeProviderFailure<T>(saved:T,stage?:string):T{
   return {...saved,category:error.category,message:error.message,...error.response};
 }
 
-export async function requestSearch(provider: Provider, model: string, prompt: string, tokens: number, discovery=false) {
+export async function requestSearch(provider: Provider, model: string, prompt: string, tokens: number, discovery=false):Promise<SearchResult> {
   const key = process.env[keyNames[provider]];
   if (!key) throw new Error('Backend credential unavailable');
   let url: string, body: Payload;
@@ -156,7 +156,7 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
     throw providerFailure(res.status,details.code??undefined,details,discovery?'Business discovery':'AI visibility measurement');
   }
   const raw=await res.text();
-  try{return normalize(provider,model,JSON.parse(raw));}
+  try{return {...normalize(provider,model,JSON.parse(raw)),requestId:res.headers.get('x-request-id')??undefined,httpStatus:res.status};}
   catch{throw new ProviderError('invalid_format','Provider returned an invalid response structure. Inspect the saved response and approve a retry.',{apiSucceeded:true,rawOutput:raw});}
-  });
+  },{provider,model});
 }

@@ -1,0 +1,95 @@
+import {Router} from 'express';
+import {createHash,randomUUID} from 'node:crypto';
+import {z} from 'zod';
+import {db,parse} from './db.js';
+import {buildIdentity,eventNames,recordDiagnostic,sanitizeDiagnostic,sourceRepository} from './runtimeDiagnostics.js';
+import {providerTimeoutMs} from './providerTimeouts.js';
+
+type Data=Record<string,any>;
+const query=(sql:string,...args:unknown[])=>db.prepare(sql).all(...args) as Data[];
+const key='diagnostics.github';
+const configSchema=z.object({enabled:z.boolean(),repository:z.string().regex(/^(?:[a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+)?$/),authorizeScope:z.boolean().default(false)}).strict();
+function config(){const result=configSchema.safeParse(parse((db.prepare('SELECT value FROM settings WHERE key=?').get(key) as Data)?.value??'{}',{}));return result.success?result.data:{enabled:false,repository:'',authorizeScope:false};}
+function scopeToken(c:ReturnType<typeof config>){return createHash('sha256').update(JSON.stringify([c,'sanitized_runtime_only'])).digest('hex');}
+export function diagnosticPublicationSettings(){const c=config();return {...c,credentialConfigured:!!process.env.PRISM_DIAGNOSTICS_GITHUB_TOKEN,scopeToken:scopeToken(c)};}
+function operation(id:string){const row=db.prepare('SELECT value FROM settings WHERE key=?').get('research.operation.'+id) as Data|undefined;if(!row)throw new Error('Research operation not found.');return parse<Data>(row.value,{});}
+const safeId=(value:unknown)=>typeof value==='string'&&/^[a-f0-9-]{36}$/.test(value)?value:'unavailable';
+const date=(value:unknown)=>typeof value==='string'&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():undefined;
+export function diagnosticBundle(id:string){
+  const op=operation(id),ids=new Set<number>([...(op.discoveryRuns??[]),...(op.analysisRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[])]);
+  const timings=new Map<number,Data>(),configurations=new Map<number,Data>();
+  for(const e of query("SELECT at,event,data FROM research_diagnostics WHERE operation_id=? AND event IN ('provider_finished','request_configuration') ORDER BY id",id)){
+    const data=sanitizeDiagnostic(parse(e.data,{}));if(typeof data.runId==='number')(e.event==='provider_finished'?timings:configurations).set(data.runId,{...data,finishedAt:e.event==='provider_finished'?date(e.at):undefined});
+  }
+  for(const g of op.groups??[])for(const r of query('SELECT id FROM market_runs WHERE campaign_id=?',g.campaignId))ids.add(r.id);
+  const requests=[...ids].map(runId=>{
+    const r=db.prepare('SELECT r.provider,r.requested_model,r.requested_at,s.status,u.input_tokens,u.output_tokens,u.reserved,u.estimated,u.reported FROM market_runs r JOIN provider_responses s ON s.id=r.id LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.id=?').get(runId) as Data|undefined;
+    if(!r)return null;
+    const saved=db.prepare("SELECT value FROM settings WHERE key IN (?,?) ORDER BY key DESC LIMIT 1").get('provider.failure.'+runId,'discovery.diagnostics.'+runId) as Data|undefined;
+    const failure=parse<Data>(saved?.value??'{}',{}),detail=failure.providerError??failure.response?.providerError??{};
+    return sanitizeDiagnostic({...configurations.get(runId),...timings.get(runId),runId,provider:r.provider,model:r.requested_model,startedAt:r.requested_at,state:r.status,inputTokens:r.input_tokens,outputTokens:r.output_tokens,reservation:r.reserved,estimated:r.estimated,reported:r.reported,...(failure.category?{category:failure.category}:{}),...(detail.httpStatus?{httpStatus:detail.httpStatus}:{}),...(detail.requestId?{requestId:detail.requestId}:{}),...(detail.code?{code:detail.code}:{}),completionUncertain:failure.completionUncertain??failure.response?.completionUncertain??timings.get(runId)?.completionUncertain});
+  }).filter(Boolean);
+  const tasks=query('SELECT * FROM research_tasks WHERE operation_id=? ORDER BY task_key',id).map(t=>sanitizeDiagnostic({taskKey:t.task_key,stage:t.stage,businessId:t.business_id,state:t.state,attempts:t.attempts,runId:t.run_id,startedAt:t.started_at,finishedAt:t.finished_at}));
+  const raw=query('SELECT at,event,data FROM research_diagnostics WHERE operation_id=? ORDER BY id DESC LIMIT 1200',id).reverse();
+  const events:Data[]=raw.filter(e=>eventNames.has(e.event)).map(e=>({at:date(e.at),event:e.event,...sanitizeDiagnostic(parse(e.data,{}))}));
+  const businesses=(op.items??[]).map((item:Data)=>{
+    const audit=db.prepare('SELECT findings FROM audits WHERE id=?').get(item.auditId??0) as Data|undefined;
+    const analysis=parse<Data>(audit?.findings??'{}',{}).analysis;
+    const savedPlan=db.prepare('SELECT value FROM settings WHERE key=?').get('research.plan.'+id+'.'+item.id) as Data|undefined;
+    const plan=parse<Data>(savedPlan?.value??'{}',{});
+    return sanitizeDiagnostic({businessId:item.id,eligible:!!item.confirmed,reason:item.error?'individual_task_failure':item.confirmed?'supported_scope':'identity_or_scope_uncertain',opportunities:Array.isArray(plan.opportunities)?plan.opportunities.length:analysis?.assessments?.filter((a:Data)=>a.status==='Improvement opportunity').length??0});
+  });
+  const cohorts=(op.groups??[]).map((g:Data)=>({marketId:Number(g.marketId),campaignId:Number(g.campaignId),businessIds:(g.prospectIds??[]).filter((n:unknown)=>Number.isInteger(n)),versionIds:(g.versionIds??[]).filter((n:unknown)=>Number.isInteger(n))}));
+  const providers=query('SELECT provider,model,tokens,input_rate,output_rate,search_rate FROM intelligence_providers').map(p=>sanitizeDiagnostic({provider:p.provider,model:p.model,tokens:p.tokens,inputRate:p.input_rate,outputRate:p.output_rate,searchRate:p.search_rate}));
+  const runtime=db.prepare('SELECT version,commit_id FROM research_runtime_build WHERE operation_id=?').get(id) as Data|undefined;
+  const identity=runtime?{version:/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(runtime.version)?runtime.version:'unknown',commit:/^[a-f0-9]{40}$/.test(runtime.commit_id)?runtime.commit_id:undefined}:buildIdentity();
+  return {schemaVersion:1,researchId:safeId(id),exportedAt:new Date().toISOString(),application:identity,
+    configuration:{...sanitizeDiagnostic({stage:op.phase,requested:op.count??10,budget:op.maxBudget,coverage:op.coverage}),kind:op.kind==='analyze'?'analyze':'find',providers,timeouts:{discoveryMs:providerTimeoutMs('discovery'),visibilityMs:providerTimeoutMs('visibility'),analysisMs:providerTimeoutMs('analysis')}} as Data,
+    tasks,requests,businesses,cohorts,events,eventsTruncated:raw.length===1200,
+    privacy:'Allowlisted operational metrics only. Raw responses, website evidence, queries, business names, contacts, credentials and private client data are excluded.'};
+}
+export function diagnosticSummary(bundle:ReturnType<typeof diagnosticBundle>){
+  return ['PRISM research diagnostics',`Research: ${bundle.researchId}`,`Exported: ${bundle.exportedAt}`,`Application: ${bundle.application.version} / ${bundle.application.commit??'commit unavailable'}`,
+    `Stage: ${bundle.configuration.stage??'unknown'}; ${bundle.businesses.length} businesses; ${bundle.requests.length} requests`,
+    ...bundle.tasks.map(t=>`${t.taskKey??'task'}: ${t.state??'unknown'}; attempts ${t.attempts??0}`),
+    ...bundle.events.filter(e=>e.durationMs!==undefined||e.category).map(e=>`${e.at} ${e.event}: ${e.stage??''}${e.durationMs!==undefined?' '+Math.round(e.durationMs)+'ms':''}${e.category?' '+e.category:''}`),bundle.privacy].join('\n');
+}
+export async function publishDiagnostics(id:string,approval:{approved:true;scopeToken:string},transport:typeof fetch=fetch){
+  const c=config();
+  if(!c.enabled||!c.authorizeScope||!c.repository||approval.approved!==true||approval.scopeToken!==scopeToken(c))throw new Error('Enable private diagnostics publication in Settings and authorize this repository scope before publishing.');
+  if([sourceRepository(),'lukejackson7/prism'].includes(c.repository.toLowerCase()))throw new Error('Use a dedicated private diagnostics repository, not the Prism source repository.');
+  const credential=process.env.PRISM_DIAGNOSTICS_GITHUB_TOKEN;
+  if(!credential?.startsWith('github_pat_'))throw new Error('Configure a fine-grained, server-side diagnostics token restricted to the dedicated repository with Contents write permission.');
+  const headers={Accept:'application/vnd.github+json',Authorization:'Bearer '+credential,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'};
+  const base='https://api.github.com/repos/'+c.repository;
+  try{
+    const repository=await transport(base,{headers,redirect:'error',signal:AbortSignal.timeout(15000)});
+    if(!repository.ok)throw Error();
+    const metadata=await repository.json();
+    if(metadata.private!==true||metadata.archived===true||metadata.full_name?.toLowerCase()!==c.repository.toLowerCase())throw new Error('Publication requires the configured repository to be private, active and dedicated to diagnostics.');
+    const bundle=diagnosticBundle(id),path='research/'+bundle.researchId+'/'+bundle.exportedAt.replace(/[:.]/g,'-')+'-'+randomUUID()+'.json';
+    const response=await transport(base+'/contents/'+path,{method:'PUT',headers,redirect:'error',signal:AbortSignal.timeout(20000),body:JSON.stringify({message:'Add sanitized research diagnostics '+bundle.researchId,content:Buffer.from(JSON.stringify(bundle,null,2)).toString('base64')})});
+    if(!response.ok)throw Error();
+    const result=await response.json(),url=new URL(result.content?.html_url);
+    if(url.origin!=='https://github.com'||url.username||url.password||!url.pathname.toLowerCase().startsWith('/'+c.repository.toLowerCase()+'/blob/'))throw Error();
+    recordDiagnostic(id,'publication',{enabled:true});return {url:url.origin+url.pathname};
+  }catch(e){if(e instanceof Error&&e.message.startsWith('Publication requires'))throw e;throw new Error('GitHub diagnostics publication failed. Research is unaffected. Check the dedicated repository and scoped credential; raw service errors remain excluded.');}
+}
+export function diagnosticRouter(){
+  const router=Router();
+  router.get('/diagnostics/settings',(_req,res)=>res.json(diagnosticPublicationSettings()));
+  router.put('/diagnostics/settings',(req,res)=>{
+    const c=configSchema.parse(req.body);if(c.enabled&&(!c.repository||!c.authorizeScope))throw new Error('Explicitly authorize sanitized diagnostics publication to the selected private repository.');
+    if([sourceRepository(),'lukejackson7/prism'].includes(c.repository.toLowerCase()))throw new Error('Choose a dedicated diagnostics repository.');
+    db.prepare('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)').run(key,JSON.stringify(c));res.json(diagnosticPublicationSettings());
+  });
+  router.get('/research/:id/diagnostics',(req,res)=>{
+    try{
+    const bundle=diagnosticBundle(String(req.params.id)),summary=req.query.format==='text';
+    res.setHeader('Cache-Control','no-store');res.setHeader('Content-Disposition',`attachment; filename="prism-${bundle.researchId}-${bundle.exportedAt.replace(/[:.]/g,'-')}.${summary?'txt':'json'}"`);
+    if(summary)res.type('text/plain').send(diagnosticSummary(bundle));else res.json(bundle);
+    }catch{res.status(503).json({error:'Diagnostic export is unavailable. Research is unaffected; sensitive technical details remain local.'});}
+  });
+  router.post('/research/:id/diagnostics/publish',async(req,res)=>res.json(await publishDiagnostics(String(req.params.id),z.object({approved:z.literal(true),scopeToken:z.string().length(64)}).strict().parse(req.body))));
+  return router;
+}

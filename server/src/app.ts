@@ -6,6 +6,7 @@ import {auditSite,normalizeWebsite} from './audit.js';
 import {initProspects,prospectsRouter} from './prospects.js';
 import {initIntelligence,intelligenceRouter} from './intelligence.js';
 import {initCommercial,commercialRouter} from './commercial.js';
+import {diagnosticRouter} from './diagnosticExport.js';
 import {researchRouter} from './research.js';
 import {discoverBusinesses} from './discovery.js';
 
@@ -80,7 +81,7 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
     if(!a){res.status(404).json({error:'Assessment not found'});return}
     res.json({...a,findings:parse(a.findings,{}),limitations:parse(a.limitations,[])});
   });
-  app.use('/api',researchRouter(enqueueAudit,discover),prospectsRouter,intelligenceRouter,commercialRouter);
+  app.use('/api',researchRouter(enqueueAudit,discover),diagnosticRouter(),prospectsRouter,intelligenceRouter,commercialRouter);
   app.get('/api/overview',(_,res)=>{
     const count=(sql:string)=>db.prepare(sql).pluck().get() as number;
     res.json({

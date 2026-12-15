@@ -1,0 +1,93 @@
+import {AsyncLocalStorage} from 'node:async_hooks';
+import {execFileSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {db} from './db.js';
+import {projectRoot} from './environment.js';
+
+type Data=Record<string,any>;
+const context=new AsyncLocalStorage<string>();
+const runContext=new AsyncLocalStorage<number>();
+export const currentDiagnosticRun=()=>runContext.getStore();
+export const withDiagnosticRun=<T>(id:number,fn:()=>T)=>runContext.run(id,fn);
+export const currentResearchId=()=>context.getStore();
+export const withResearchDiagnostics=<T>(id:string,fn:()=>T)=>context.run(id,fn);
+let initialized=false;
+export function initRuntimeDiagnostics(){
+  if(initialized)return;
+  db.exec(`CREATE TABLE IF NOT EXISTS research_diagnostics(id INTEGER PRIMARY KEY,operation_id TEXT NOT NULL,at TEXT NOT NULL,event TEXT NOT NULL,data TEXT NOT NULL);
+    CREATE INDEX IF NOT EXISTS diagnostics_operation ON research_diagnostics(operation_id,id);
+    CREATE TABLE IF NOT EXISTS research_runtime_build(operation_id TEXT PRIMARY KEY,version TEXT NOT NULL,commit_id TEXT,configuration TEXT NOT NULL,started_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS research_revision(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL);
+    INSERT OR IGNORE INTO research_revision VALUES(1,0);`);
+  for(const table of ['audits','provider_usage','research_tasks'])if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
+    for(const action of ['INSERT','UPDATE','DELETE'])db.exec(`CREATE TRIGGER IF NOT EXISTS research_revision_${table}_${action} AFTER ${action} ON ${table} BEGIN UPDATE research_revision SET revision=revision+1 WHERE id=1; END;`);
+  const fields=(db.prepare('PRAGMA table_info(prospects)').all() as Data[]).map(c=>c.name).filter(name=>!['ai_visibility_score','opportunity_score'].includes(name));
+  db.exec(`CREATE TRIGGER IF NOT EXISTS research_prospect_revision AFTER UPDATE OF ${fields.join(',')} ON prospects BEGIN UPDATE research_revision SET revision=revision+1 WHERE id=1; END;`);
+  initialized=true;
+}
+export function researchRevision(){try{return (db.prepare('SELECT revision FROM research_revision WHERE id=1').get() as Data)?.revision??0;}catch{return 0;}}
+const numeric=new Set('businessId marketId campaignId runId versionId durationMs elapsedMs timeoutMs attempts inputTokens outputTokens reservation estimated reported budget count requested completed failed recommendations mentions citations recommendationDenominator mentionDenominator citationDenominator uncertainRecommendations opportunities eligibleBusinesses cacheHits classifications aggregations cohorts coverage tokens inputRate outputRate searchRate httpStatus'.split(' '));
+const flags=new Set(['cached','eligible','completionUncertain','enabled','apiSucceeded']);
+const categories=new Set(['provider_timeout','policy_rejection','invalid_credentials','access_denied','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','malformed_request','rate_limit','unknown_429','api_failure','invalid_format','request_failure','classification_failure','aggregation_failure','snapshot_failure','planning_failure','diagnostic_failure']);
+const stages=new Set(['queued','discovering','screening','confirmation','analyzing','verifying','measuring','paused','failed','partially_complete','complete','interrupted','discovery_empty','discovery_approval','visibility_approval','provider_execution','database_processing','response_classification','visibility_aggregation','snapshot_generation','optimization_planning','local_processing','discovery','additional discovery','website validation and crawling','website validation','business extraction and evidence analysis','business information extraction','business eligibility assessment','AI visibility measurement','shared customer-intent search preparation','business-specific optimization planning','competitive analysis','targeted public-source verification','Business discovery','AI visibility measurement','Website evidence analysis']);
+export const safeDiagnosticMessage=(category:string)=>({provider_timeout:'Provider request timed out; completion and billing are uncertain.',policy_rejection:'Provider declined the prompt for policy reasons.',invalid_credentials:'Provider credentials were rejected.',insufficient_credits:'Provider billing or quota restriction.',rate_limit:'Provider rate limit reached.'}[category]??'The affected task requires review; sensitive technical details remain local.');
+function safeIdentifier(value:unknown,kind:string){
+  if(typeof value!=='string'||!/^[a-zA-Z0-9_.:-]{1,160}$/.test(value))return undefined;
+  for(const key of ['OPENAI_API_KEY','GEMINI_API_KEY','PERPLEXITY_API_KEY','ANTHROPIC_API_KEY','XAI_API_KEY','PRISM_DIAGNOSTICS_GITHUB_TOKEN'])if(process.env[key]&&value.includes(process.env[key]!.trim()))return undefined;
+  if(/sk-|github_pat|gh[pousr]_|bearer|password|secret/i.test(value))return undefined;
+  if(kind==='model'&&!/^(gpt-|o[134]|gemini|claude|grok|sonar|fixture|test)/i.test(value))return 'custom';
+  if(kind==='requestId'&&!/^(req_[a-zA-Z0-9_-]+|[a-fA-F0-9-]{16,})$/.test(value))return undefined;
+  return value;
+}
+// No arbitrary strings, nested objects, response text, queries, business names,
+// websites, headers or environment records can cross this allowlist.
+export function sanitizeDiagnostic(input:unknown):Data{
+  const result:Data={};if(!input||typeof input!=='object')return result;
+  for(const [key,value] of Object.entries(input)){
+    if(numeric.has(key)&&typeof value==='number'&&Number.isFinite(value))result[key]=value;
+    else if(flags.has(key)&&typeof value==='boolean')result[key]=value;
+    else if(key==='stage'&&typeof value==='string'&&stages.has(value))result.stage=value;
+    else if(key==='state'&&['planned','running','complete','failed','review','pending','interrupted','confirmed','discovered','analyzed','incomplete','unconfirmed'].includes(String(value)))result.state=value;
+    else if(key==='category'&&typeof value==='string'&&categories.has(value)){result.category=value;result.message=safeDiagnosticMessage(value);}
+    else if(key==='provider'&&['openai','gemini','perplexity','claude','grok'].includes(String(value)))result.provider=value;
+    else if(['model','requestId'].includes(key)){const safe=safeIdentifier(value,key);if(safe)result[key]=safe;}
+    else if(key==='code'&&typeof value==='string'&&['model_not_found','rate_limit_exceeded','insufficient_quota','credit_balance_exhausted','content_policy_violation','invalid_prompt','invalid_api_key','unsupported_tool','invalid_request_error','organization_spend_limit_exceeded','project_spend_limit_exceeded','api_key_spend_limit_exceeded'].includes(value))result.code=value;
+    else if(key==='taskKey'&&typeof value==='string'&&/^[a-z-]+(?::\d+){0,3}$/.test(value))result.taskKey=value;
+    else if(['startedAt','finishedAt'].includes(key)&&typeof value==='string'&&!Number.isNaN(Date.parse(value)))result[key]=new Date(value).toISOString();
+    else if(key==='reason'&&['supported_scope','identity_or_scope_uncertain','individual_task_failure','no_completed_observations','matching_saved_observations'].includes(String(value)))result.reason=value;
+  }
+  return result;
+}
+export const eventNames=new Set(['stage_transition','operation_event','task_state','task_dispatched','request_configuration','provider_started','provider_finished','calculation_started','calculation_finished','cache_hit','business_failure','verification','cohort_membership','visibility_inputs','optimization_counts','publication']);
+export function recordDiagnostic(id:string|undefined,event:string,data:Data={}){
+  if(!id||!eventNames.has(event))return;
+  try{initRuntimeDiagnostics();const identity=buildIdentity();
+    db.prepare('INSERT OR IGNORE INTO research_runtime_build VALUES(?,?,?,?,?)').run(id,identity.version,identity.commit??null,JSON.stringify(sanitizeDiagnostic(data)),new Date().toISOString());
+    db.prepare('INSERT INTO research_diagnostics(operation_id,at,event,data) VALUES(?,?,?,?)').run(id,new Date().toISOString(),event,JSON.stringify(sanitizeDiagnostic(data)));}catch{/* Diagnostics must never stop research. */}
+}
+const activities=new Map<string,{stage:string;startedAt:string}>();
+export const diagnosticActivity=(id:string)=>activities.get(id);
+export function timedDiagnostic<T>(id:string|undefined,stage:string,fn:()=>T,data:Data={}):T{
+  const started=performance.now(),previous=id?activities.get(id):undefined;
+  if(id)activities.set(id,{stage,startedAt:new Date().toISOString()});
+  recordDiagnostic(id,'calculation_started',{stage,...data});
+  try{return fn();}
+  finally{
+    recordDiagnostic(id,'calculation_finished',{stage,...data,durationMs:performance.now()-started});
+    if(id){if(previous)activities.set(id,previous);else activities.delete(id);}
+  }
+}
+let build:Data|undefined;
+let sourceRepo:string|undefined;
+export function sourceRepository(){
+  if(sourceRepo)return sourceRepo;
+  try{const remote=execFileSync('git',['config','--get','remote.origin.url'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();const match=remote.match(/github\.com[:/]([a-zA-Z0-9-]+\/[a-zA-Z0-9_.-]+?)(?:\.git)?$/);if(match)return sourceRepo=match[1].toLowerCase();}catch{}
+  return 'lukejackson7/prism';
+}
+export function buildIdentity(){
+  if(build)return build;
+  let version='unknown',commit:string|undefined;
+  try{const value=JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8')).version;if(/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(value))version=value;}catch{}
+  try{const result=execFileSync('git',['rev-parse','HEAD'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();if(/^[a-f0-9]{40}$/.test(result))commit=result;}catch{}
+  return build={version,commit};
+}

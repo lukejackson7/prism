@@ -23,7 +23,7 @@ function select(label:string,value:string|number,items:[string|number,string][],
 function dollars(v:number|null) { return v==null?'Unavailable':'$'+Number(v).toFixed(4); }
 function Snapshot({rows}:{rows:Row[]}) {
   return <div style={{overflowX:'auto'}}><table cellPadding={6}><thead><tr>{['Sample','Mentioned','Recommended','Cited','Prism index'].map(h=><th key={h}>{h}</th>)}</tr></thead>
-    <tbody>{rows.map((r,i)=><tr key={i}><td>{r.label}</td>{['mentions','recommendations','citations'].map(k=><td key={k}>{r[k]} / {r.count}</td>)}<td>{r.score??'Unavailable'} {r.preliminary?'· preliminary':''}</td></tr>)}</tbody></table></div>;
+    <tbody>{rows.map((r,i)=><tr key={i}><td>{r.label}</td>{['mentions','recommendations','citations'].map(k=><td key={k}>{r[k]} / {k==='recommendations'?r.recommendationDenominator??r.count:r.count}</td>)}<td>{r.score??'Unavailable'} {r.preliminary?'· preliminary':''}</td></tr>)}</tbody></table></div>;
 }
 function Workspace({marketId}:{marketId:number}) {
   const root='/markets/'+marketId;
@@ -129,7 +129,7 @@ function Workspace({marketId}:{marketId:number}) {
       {campaignId>0&&prospect>0&&<>
         {select('Compare to earlier campaign',compareTo,[[0,'Select campaign'],...data.campaigns.filter((c:Row)=>c.id!==campaignId).map((c:Row)=>[c.id,c.name] as [number,string])],s=>{setCompareTo(Number(s));setComparison(undefined);})}
         {action('Compare matching observations',async()=>setComparison(await api('/prospects/'+prospect+'/comparison?before='+compareTo+'&after='+campaignId)),!compareTo)}
-        {comparison&&<><Typography>{comparison.limitation}</Typography>{!comparison.comparisons.length&&<Typography>No comparable fresh observations.</Typography>}{comparison.comparisons.map((c:Row,i:number)=><Typography key={i}>{c.provider} / {c.query} / recommendations {c.before.recommendations}/{c.before.count} to {c.after.recommendations}/{c.after.count}; mentions {c.before.mentions}/{c.before.count} to {c.after.mentions}/{c.after.count}; citations {c.before.citations}/{c.before.count} to {c.after.citations}/{c.after.count}</Typography>)}</>}
+        {comparison&&<><Typography>{comparison.limitation}</Typography>{!comparison.comparisons.length&&<Typography>No comparable fresh observations.</Typography>}{comparison.comparisons.map((c:Row,i:number)=><Typography key={i}>{c.provider} / {c.query} / recommendations {c.before.recommendations}/{c.before.recommendationDenominator??c.before.count} to {c.after.recommendations}/{c.after.recommendationDenominator??c.after.count}; mentions {c.before.mentions}/{c.before.count} to {c.after.mentions}/{c.after.count}; citations {c.before.citations}/{c.before.count} to {c.after.citations}/{c.after.count}</Typography>)}</>}
       </>}
       {metrics&&<><Typography variant="body2">Prism assessment index · recommendation 50%, mention 30%, citation 20%. Samples below ten responses are preliminary.</Typography>
       <Typography>{metrics.reviewCount} ambiguous classifications require review. Consumer and API measurements are shown separately.</Typography><Snapshot rows={metrics.byChannel}/>

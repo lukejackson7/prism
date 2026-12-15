@@ -1,10 +1,10 @@
 type Row = Record<string, any>;
 export const findingGroups = [
-  {status:'Confirmed issue', label:'Confirmed issues', color:'#b42318', icon:'!', expanded:true},
-  {status:'Improvement opportunity', label:'Supported improvements', color:'#175cd3', icon:'↑', expanded:true},
-  {status:'Needs review', label:'Needs review', color:'#946200', icon:'?', expanded:false},
-  {status:'Pass', label:'Passed checks', color:'#237444', icon:'✓', expanded:false},
-  {status:'Not tested', label:'Not tested / not applicable', color:'#596574', icon:'–', expanded:false}
+  {status:'Confirmed issue', label:'Confirmed issues', color:'#b42318', expanded:false},
+  {status:'Improvement opportunity', label:'Supported improvements', color:'#175cd3', expanded:false},
+  {status:'Needs review', label:'Needs review', color:'#946200', expanded:false},
+  {status:'Pass', label:'Passed checks', color:'#237444', expanded:false},
+  {status:'Not tested', label:'Not tested / not applicable', color:'#596574', expanded:false}
 ];
 export const normalizedStatus = (s:string) => ({Confirmed:'Confirmed issue','Existing strength':'Pass','Insufficient evidence':'Needs review'}[s] || s);
 export const statusRank = (s:string) => {const i=findingGroups.findIndex(g=>g.status===normalizedStatus(s));return i<0?4:i};

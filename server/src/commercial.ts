@@ -1,3 +1,4 @@
+import {metricText,observationText} from '../../src/visibilityMetrics.js';
 import { Router } from 'express';
 import { z } from 'zod';
 import { db, parse } from './db.js';
@@ -78,7 +79,7 @@ function sampleDetails(v:ReturnType<typeof visibilityFor>):Sample[] {
     const r=config.get(o.id) as Record<string,string>;
     return {provider:r.provider,model:r.model,source:r.channel,prompt:o.query,
       configuration:JSON.stringify([r.market_id,r.version_id,r.configuration||r.requested_model]),date:r.requested_at,
-      mentioned:Boolean(o.mentioned),recommended:Boolean(o.recommended),cited:Boolean(o.cited),
+      mentioned:Boolean(o.mentioned),recommended:Boolean(o.recommended),cited:Boolean(o.cited),reviewRequired:Boolean(o.reviewRequired),
       excerpt:o.excerpt,urls:(links.pluck().all(o.id) as string[]).map(publicUrl).filter(Boolean)};
   });
 }
@@ -94,12 +95,12 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
     ORDER BY date DESC,a.id DESC`).all(id) as {detail:string;date:string}[];
   const doc:Assessment = {business:p.business_name, website:p.website,date:new Date().toISOString(),
     title:v.count ? 'AI Search Visibility Assessment' : 'Website Readiness Assessment',
-    summary:v.count?`Across ${v.count} eligible customer search responses, ${p.business_name} was recommended ${v.recommendations} time(s) (${Math.round(100*(v.recommendationRate??0))}%). ${pages} website pages were assessed. ${actions.length} evidence-supported improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} evidence-supported improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
+    summary:v.count?`${p.business_name}: ${metricText(v)}. ${observationText(v)} ${metricText(v,'mention')}. ${metricText(v,'citation')}. ${pages} website pages were assessed. ${actions.length} evidence-supported improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} evidence-supported improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
     plan:actions.length ? 'Implement the supported priorities above, validate the affected pages and provide a change summary. Agree scope and access before work begins. Use a separately approved measurement to evaluate subsequent observations.' : 'Review the available evidence and agree on further verification before defining implementation scope.',
     auditDate:pages ? audit.finished_at ?? audit.started_at : '', technical:pages ? audit.score : null,
     pages,visibility:v.count ? v.score : null,count:v.count,samples:sampleDetails(v),findings,
-    competitorMetrics:v.competitors.filter(c=>c.count===v.count).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations})),
-    competitors:v.competitors.map(c=>c.name+' · mentions '+c.mentions+'/'+c.count+' · recommendations '+c.recommendations+'/'+c.count+' · citations '+c.citations+'/'+c.count),
+    competitorMetrics:v.competitors.filter(c=>c.count===v.count&&c.comparableRecommendations).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations,recommendationDenominator:c.recommendationDenominator,comparableRecommendations:c.comparableRecommendations})),
+    competitors:v.competitors.map(c=>c.name+' / '+metricText(c)+' / '+observationText(c)+' / '+metricText(c,'mention')+' / '+metricText(c,'citation')),
     limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : [])],
     delivered:delivered.map(d=>d.date+' · '+d.detail),optimizationPlan:optimizationPlan(raw,v)};
   return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review'||f.details?.some((d:any)=>d.status==='Needs review'))||v.reviewCount>0};
@@ -170,8 +171,8 @@ function sales(id:number) {
   const {raw,pages}=auditData(id);
   const points=pages ? observations(raw).filter(f=>f.recommendation && f.urls.length) : [];
   const v=visibilityFor(id);
-  const peer=v.competitors.find(c=>c.count===v.count && (c.recommendationRate??0)>(v.recommendationRate??0));
-  const gap=v.count&&v.byChannel.length===1&&peer ? ` In ${v.count} shared ${v.byChannel[0].label} search observations, ${p.business_name} was recommended ${v.recommendations} time(s), compared with ${peer.recommendations} for ${peer.name}. This sample is limited to the tested prompts and dates.`:'';
+  const peer=v.competitors.find(c=>c.count===v.count && c.comparableRecommendations && c.recommendationDenominator===v.recommendationDenominator && (c.recommendationRate??0)>(v.recommendationRate??0));
+  const gap=v.count&&v.byChannel.length===1&&peer ? ` In the shared ${v.byChannel[0].label} sample: ${p.business_name}: ${metricText(v)}. ${peer.name}: ${metricText(peer)}. ${observationText(v)} This comparison uses matching classifiable questions and is limited to the tested prompts and dates.`:'';
   const draft=`Hello ${p.contact_name || p.business_name+' team'},\n\n${points.length ? 'While reviewing '+points[0].urls[0]+', I observed the following: '+points[0].detail : 'I would like to discuss a website readiness assessment for '+p.business_name+'.'}${gap} Would you be open to a short conversation?\n\nIf you prefer no further contact, please let me know.`;
   return {draft,implementation_fee:null,monthly_fee:null,follow_up:p.next_follow_up_date ?? null,...saved,
     followUpSource:p.next_follow_up_date, blocked:Boolean(saved?.opted_out || p.outreach_status==='Do not contact'),
@@ -258,7 +259,7 @@ export function compareSamples(base:Sample[],current:Sample[]) {
   return [...new Set(base.filter(s=>s.configuration && s.model && s.prompt).map(group))].flatMap(k=>{
     const old=base.filter(s=>group(s)===k);
     const latest=current.filter(s=>group(s)===k && s.date && old.every(p=>p.date && p.date<s.date));
-    const counts=(a:Sample[])=>({total:a.length,mentions:a.filter(s=>s.mentioned).length,recommendations:a.filter(s=>s.recommended).length,citations:a.filter(s=>s.cited).length});
+    const counts=(a:Sample[])=>({total:a.length,mentions:a.filter(s=>s.mentioned).length,recommendations:a.filter(s=>s.recommended&&!s.reviewRequired).length,recommendationDenominator:a.filter(s=>!s.reviewRequired).length,citations:a.filter(s=>s.cited).length});
     return latest.length ? [{provider:old[0].provider,model:old[0].model,prompt:old[0].prompt,before:counts(old),after:counts(latest)}] : [];
   });
 }

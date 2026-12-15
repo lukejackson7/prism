@@ -3,7 +3,7 @@ import multer from 'multer';
 import {parse as parseCSV} from 'csv-parse/sync';
 import {db} from './db.js';
 import {normalizeWebsite} from './audit.js';
-import {visibilityFor} from './intelligenceStore.js';
+import {visibilityFor,emptyVisibility} from './intelligenceStore.js';
 import {discoveryEstimate,discoverBusinesses,prepareMarket} from './discovery.js';
 import {refreshedFindings} from './crawlEvidence.js';
 
@@ -100,11 +100,11 @@ export function evidenceFactors(p:Data,campaignId?:number,cache?:Map<string,any>
     deficiencies=new Set(issues.map((f:Data)=>f.key||f.label)).size;
     if(!factors.deficiencies && raw.pages?.length) factors.deficiencies={value:Math.min(100,deficiencies*20),evidence:'Audit #'+audit.id+': '+deficiencies+' distinct confirmed actionable findings across '+raw.pages.length+' observed pages. '+issues.slice(0,3).map((f:Data)=>f.label).join('; ')};
   }
-  const visibility=db.prepare("SELECT name FROM sqlite_master WHERE name='market_runs'").get()?visibilityFor(p.id,campaignId,cache):{score:null,byProvider:[],observations:[],competitors:[],count:0,campaignId:0};
+  const visibility=db.prepare("SELECT name FROM sqlite_master WHERE name='market_runs'").get()?visibilityFor(p.id,campaignId,cache):emptyVisibility();
   // Compare within one channel and identical eligible observations; never infer qualification from low visibility.
   const gaps=visibility.byProvider.flatMap(g=>{
     const obs=visibility.observations.filter(o=>o.provider===g.label);
-    const peers=visibility.competitors.filter(c=>c.count===visibility.count);
+    const peers=visibility.competitors.filter(c=>c.count===visibility.count&&c.comparableRecommendations!==false);
     return peers.length&&obs.length===visibility.count?peers.map(c=>({name:c.name,gap:Math.max(0,(c.recommendationRate??0)-(g.recommendationRate??0))})):[];
   }).sort((a,b)=>b.gap-a.gap);
   if(!factors.competitor_gap && gaps.length) factors.competitor_gap={value:Math.round(gaps[0].gap*100),evidence:'Campaign '+visibility.campaignId+': '+gaps[0].name+' recommendation gap '+Math.round(gaps[0].gap*100)+' percentage points across '+visibility.count+' matching observations. Preliminary if fewer than 10.'};

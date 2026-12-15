@@ -15,7 +15,7 @@ test('executive website-only assessment excludes charts, unverified priorities a
 test('executive measured assessment reports zero recommendations with sample and compares only equal eligible samples',()=>{
   const samples=Array.from({length:4},()=>({provider:'openai',model:'fixture',prompt:'Who provides repairs locally?',configuration:'fixture',mentioned:false,recommended:false,cited:false,excerpt:'',urls:[],source:'API',date:'2026-12-14'}));
   const html=reportHtml({...assessment,samples,count:4,visibility:0,competitorMetrics:[{name:'Comparable Peer',count:4,recommendations:2},{name:'Incomparable Peer',count:2,recommendations:2}]});
-  assert.match(html,/0 recommendations \/ 4 eligible responses/);
+  assert.match(html,/0 recommendations \/ 4 classifiable searches/);
   assert.match(html,/0%/);assert.match(html,/50% \(2\/4\)/);assert.match(html,/Comparable Peer/);
   assert.doesNotMatch(html,/Incomparable Peer|visibility not measured|AI search visibility has not been measured/);
 });

@@ -37,7 +37,7 @@ export async function fixture(){
  };
  const server=app.listen(Number(process.env.PORT),'127.0.0.1');await once(server,'listening');
  const root='http://127.0.0.1:'+(server.address() as AddressInfo).port;
- const call=async(path:string,body?:unknown)=>{const r=await original(root+'/api'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','Connection':'close'},body:JSON.stringify(body)});const value=await r.json();assert.ok(r.ok,JSON.stringify(value));return value;};
+ const call=async(path:string,body?:unknown,method=body===undefined?'GET':'POST')=>{const r=await original(root+'/api'+path,{method,headers:{'Content-Type':'application/json','Connection':'close'},body:JSON.stringify(body)});const value=await r.json();assert.ok(r.ok,JSON.stringify(value));return value;};
  const wait=async(id:string)=>{for(let n=0;n<150;n++){const op=await call('/research/'+id);if(['complete','partially_complete','paused'].includes(op.phase))return op;await new Promise(r=>setTimeout(r,100));}throw Error('Research did not finish');};
  return {app,root,call,wait,calls,setPartial:()=>{partial=true;},timeoutDiscovery:(round:number)=>discoveryTimeouts.add(round),timeoutAnalysis:()=>{analysisTimeout=true;},timeoutVisibility:()=>{visibilityTimeout=true;},holdDiscovery:()=>{discoveryGate=new Promise<void>(resolve=>{releaseDiscovery=resolve;});return ()=>releaseDiscovery?.();},close:()=>{globalThis.fetch=original;server.close();server.closeAllConnections();db.close();delete process.env.OPENAI_API_KEY;}};
 }

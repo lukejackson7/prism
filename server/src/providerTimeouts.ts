@@ -1,3 +1,4 @@
+import {currentResearchId,currentDiagnosticRun,recordDiagnostic} from './runtimeDiagnostics.js';
 import {ProviderError} from './intelligenceProviders.js';
 
 const stages={
@@ -23,8 +24,15 @@ export function providerTimeoutError(stage:string,ms?:number){
   return new ProviderError('provider_timeout',stage+': the provider request timed out'+(ms?' after '+ms/1000+' seconds':'')+'. Completion and billing are uncertain; its reservation is retained. Use Continue research to explicitly authorize a replacement request.',{apiSucceeded:false,stage,completionUncertain:true});
 }
 // The deadline covers response headers AND consumption of the response body.
-export async function withProviderTimeout<T>(stage:ProviderStage,request:(signal:AbortSignal)=>Promise<T>):Promise<T>{
+export async function withProviderTimeout<T>(stage:ProviderStage,request:(signal:AbortSignal)=>Promise<T>,metadata:{provider?:string;model?:string}={}):Promise<T>{
   const ms=providerTimeoutMs(stage),signal=AbortSignal.timeout(ms);
-  try{return await request(signal);}
-  catch(e){if(!(e instanceof ProviderError)&&(signal.aborted||isProviderTimeout(e)))throw providerTimeoutError(stages[stage].label,signal.aborted?ms:undefined);throw e;}
+  const researchId=currentResearchId(),runId=currentDiagnosticRun(),started=performance.now();
+  const info={stage:'provider_execution',...metadata,runId,timeoutMs:ms};
+  recordDiagnostic(researchId,'provider_started',info);
+  try{const result=await request(signal),r=result as Record<string,any>;
+    recordDiagnostic(researchId,'provider_finished',{...info,durationMs:performance.now()-started,httpStatus:r?.httpStatus,requestId:r?.requestId,inputTokens:r?.input,outputTokens:r?.output,reported:r?.reported,apiSucceeded:true});return result;
+  }catch(e){const error=!(e instanceof ProviderError)&&(signal.aborted||isProviderTimeout(e))?providerTimeoutError(stages[stage].label,signal.aborted?ms:undefined):e;
+    const failure=error instanceof ProviderError?error:undefined;
+    recordDiagnostic(researchId,'provider_finished',{...info,durationMs:performance.now()-started,category:failure?.category??'request_failure',httpStatus:failure?.response?.providerError?.httpStatus,requestId:failure?.response?.providerError?.requestId,code:failure?.response?.providerError?.code,completionUncertain:failure?.response?.completionUncertain??false,apiSucceeded:false});throw error;
+  }
 }
