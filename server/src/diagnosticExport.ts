@@ -1,3 +1,4 @@
+import {assessVerification,reevaluateSaved} from './verification.js';
 import {Router} from 'express';
 import {createHash,randomUUID} from 'node:crypto';
 import {z} from 'zod';
@@ -34,10 +35,12 @@ export function diagnosticBundle(id:string){
   const events:Data[]=raw.filter(e=>eventNames.has(e.event)).map(e=>({at:date(e.at),event:e.event,...sanitizeDiagnostic(parse(e.data,{}))}));
   const businesses=(op.items??[]).map((item:Data)=>{
     const audit=db.prepare('SELECT findings FROM audits WHERE id=?').get(item.auditId??0) as Data|undefined;
-    const analysis=parse<Data>(audit?.findings??'{}',{}).analysis;
+    const raw=reevaluateSaved(parse<Data>(audit?.findings??'{}',{}));const analysis=raw.analysis;
+    const prospect=db.prepare('SELECT * FROM prospects WHERE id=?').get(item.id) as Data??{};
+    const verification=assessVerification(raw,prospect,op.industry,op.location);
     const savedPlan=db.prepare('SELECT value FROM settings WHERE key=?').get('research.plan.'+id+'.'+item.id) as Data|undefined;
     const plan=parse<Data>(savedPlan?.value??'{}',{});
-    return sanitizeDiagnostic({businessId:item.id,eligible:!!item.confirmed,reason:item.error?'individual_task_failure':item.confirmed?'supported_scope':'identity_or_scope_uncertain',opportunities:Array.isArray(plan.opportunities)?plan.opportunities.length:analysis?.assessments?.filter((a:Data)=>a.status==='Improvement opportunity').length??0});
+    return sanitizeDiagnostic({businessId:item.id,eligible:!!item.confirmed,exploratoryEligible:verification.exploratoryEligible,commercialEligible:verification.commercialEligible,reasons:verification.reasons,...verification.counts,reason:item.error?'individual_task_failure':item.confirmed?'supported_scope':'identity_or_scope_uncertain',opportunities:Array.isArray(plan.opportunities)?plan.opportunities.length:analysis?.assessments?.filter((a:Data)=>a.status==='Improvement opportunity').length??0});
   });
   const cohorts=(op.groups??[]).map((g:Data)=>({marketId:Number(g.marketId),campaignId:Number(g.campaignId),businessIds:(g.prospectIds??[]).filter((n:unknown)=>Number.isInteger(n)),versionIds:(g.versionIds??[]).filter((n:unknown)=>Number.isInteger(n))}));
   const providers=query('SELECT provider,model,tokens,input_rate,output_rate,search_rate FROM intelligence_providers').map(p=>sanitizeDiagnostic({provider:p.provider,model:p.model,tokens:p.tokens,inputRate:p.input_rate,outputRate:p.output_rate,searchRate:p.search_rate}));

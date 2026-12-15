@@ -164,6 +164,19 @@ function observations(p:Record<string,any>,data:Record<string,any>[],peers:Recor
 }
 export type Visibility=ReturnType<typeof summarize>&{campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
 export function emptyVisibility():Visibility{return {...summarize([]),campaignId:0,mixedChannels:false,byChannel:[],reviewCount:0,observations:[],byProvider:[],byQuery:[],competitors:[],observedCompetitors:[],thirdPartySources:[]};}
+// Positive exploratory matches have no eligibility denominator and never enter rankings.
+export function exploratoryFor(p:Record<string,any>,marketId:number,campaignId:number,eligible:boolean){
+  const data=evidence(marketId).filter(r=>r.campaign_id===campaignId&&r.status==='confirmed');
+  const peers=rows('SELECT * FROM prospects WHERE archived_at IS NULL');
+  const observations=data.flatMap(r=>{
+    const names=[p.business_name,...strings(p.aliases)].filter(n=>!peers.some(q=>q.id!==p.id&&[q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n))));
+    const matched=classifyAnswer(r.answer,names,domain(p.website));
+    const cited=r.citations.some((u:string)=>domain(u)===domain(p.website));
+    if(!matched.mentioned&&!cited)return [];
+    return [{id:r.id,query:r.query,answer:r.answer,citations:r.citations,...matched,cited,observationClass:eligible?'exploratory':'ineligible',identityMatch:names.length||cited?'supported':'ambiguous'}];
+  });
+  return {observations,completedSearches:data.length,recommendationRate:null,limitation:'Market relevance remains unresolved. Positive matches are exploratory; absence does not establish poor visibility.'};
+}
 export const visibilityWork={classifications:0,cohorts:0,aggregations:0,cacheHits:0};
 export function visibilityRevision(){return one('SELECT revision FROM visibility_revision WHERE id=1')?.revision??0;}
 type Cohort={revision:number;data:Record<string,any>[];peers:Record<string,any>[];cache:Map<string,any>;observations:Map<number,Observation[]>;results:Map<number,any>;competitors:Map<number,Record<string,any>[]>};
@@ -177,7 +190,7 @@ function cohort(marketId:number,selected:number):Cohort{
     const corrected=rows(`SELECT c.response_id,c.prospect_id,c.recommended,m.mentioned,m.excerpt FROM recommendation_classifications c JOIN business_mentions m USING(response_id,prospect_id) JOIN market_runs r ON r.id=c.response_id WHERE c.corrected=1 AND r.market_id=? AND coalesce(r.campaign_id,0)=?`,marketId,selected);
     for(const r of data)r.correctedClassifications=new Map(corrected.filter(c=>c.response_id===r.id).map(c=>[c.prospect_id,{mentioned:c.mentioned,recommended:c.recommended,excerpt:c.excerpt}]));
     const peers=rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',marketId);
-    for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',marketId))if(!peers.some(q=>q.id===peer.id))peers.push(peer);
+    if(!one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected))for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',marketId))if(!peers.some(q=>q.id===peer.id))peers.push(peer);
     const competitors=new Map<number,Record<string,any>[]>();
     for(const r of data.filter(r=>r.status==='confirmed')){
       const found=observedCompetitors(r.answer,r.citations).map(c=>({...c,responseId:r.id}));competitors.set(r.id,found);
@@ -191,8 +204,10 @@ export function visibilityFor(prospectId:number,campaignId?:number,_cache?:Map<s
   let p=one('SELECT * FROM prospects WHERE id=?',prospectId);if(!p)throw new Error('Unknown prospect');
   const selected=campaignId??(p.market_id?one('SELECT id FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC LIMIT 1',p.market_id)?.id:0)??0;
   if(selected){const campaign=one('SELECT market_id FROM measurement_campaigns WHERE id=?',selected);
-    if(campaign?.market_id!==p.market_id){const scope=one('SELECT * FROM prospect_market_scopes WHERE prospect_id=? AND market_id=?',prospectId,campaign?.market_id??0);
-      if(!scope)throw new Error('Campaign does not belong to this business market.');p={...p,market_id:scope.market_id,location:scope.location,service_categories:scope.services};}
+    const scope=one('SELECT * FROM prospect_market_scopes WHERE prospect_id=? AND market_id=?',prospectId,campaign?.market_id??0);
+    if(one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected)&&!scope)return emptyVisibility();
+    if(scope&&(campaign?.market_id!==p.market_id||one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected)))p={...p,market_id:scope.market_id,location:scope.location,service_categories:scope.services};
+    else if(campaign?.market_id!==p.market_id)throw new Error('Campaign does not belong to this business market.');
   }
   const ctx=cohort(p.market_id??0,selected),saved=ctx.results.get(prospectId);
   if(saved){if(campaignId===undefined)write('UPDATE prospects SET ai_visibility_score=? WHERE id=? AND ai_visibility_score IS NOT ?',saved.score,p.id,saved.score);visibilityWork.cacheHits++;recordDiagnostic(currentResearchId(),'cache_hit',{stage:'visibility_aggregation',businessId:prospectId,campaignId:selected,cached:true});return saved;}

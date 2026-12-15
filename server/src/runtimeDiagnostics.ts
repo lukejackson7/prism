@@ -1,3 +1,4 @@
+import {verificationReasons} from './verificationCodes.js';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {execFileSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -27,7 +28,7 @@ export function initRuntimeDiagnostics(){
 }
 export function researchRevision(){try{return (db.prepare('SELECT revision FROM research_revision WHERE id=1').get() as Data)?.revision??0;}catch{return 0;}}
 const numeric=new Set('businessId marketId campaignId runId versionId durationMs elapsedMs timeoutMs attempts inputTokens outputTokens reservation estimated reported budget count requested completed failed recommendations mentions citations recommendationDenominator mentionDenominator citationDenominator uncertainRecommendations opportunities eligibleBusinesses cacheHits classifications aggregations cohorts coverage tokens inputRate outputRate searchRate httpStatus'.split(' '));
-const flags=new Set(['cached','eligible','completionUncertain','enabled','apiSucceeded']);
+const flags=new Set(['exploratoryEligible','commercialEligible','cached','eligible','completionUncertain','enabled','apiSucceeded']);
 const categories=new Set(['provider_timeout','policy_rejection','invalid_credentials','access_denied','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','malformed_request','rate_limit','unknown_429','api_failure','invalid_format','request_failure','classification_failure','aggregation_failure','snapshot_failure','planning_failure','diagnostic_failure']);
 const stages=new Set(['queued','discovering','screening','confirmation','analyzing','verifying','measuring','paused','failed','partially_complete','complete','interrupted','discovery_empty','discovery_approval','visibility_approval','provider_execution','database_processing','response_classification','visibility_aggregation','snapshot_generation','optimization_planning','local_processing','discovery','additional discovery','website validation and crawling','website validation','business extraction and evidence analysis','business information extraction','business eligibility assessment','AI visibility measurement','shared customer-intent search preparation','business-specific optimization planning','competitive analysis','targeted public-source verification','Business discovery','AI visibility measurement','Website evidence analysis']);
 export const safeDiagnosticMessage=(category:string)=>({provider_timeout:'Provider request timed out; completion and billing are uncertain.',policy_rejection:'Provider declined the prompt for policy reasons.',invalid_credentials:'Provider credentials were rejected.',insufficient_credits:'Provider billing or quota restriction.',rate_limit:'Provider rate limit reached.'}[category]??'The affected task requires review; sensitive technical details remain local.');
@@ -44,8 +45,9 @@ function safeIdentifier(value:unknown,kind:string){
 export function sanitizeDiagnostic(input:unknown):Data{
   const result:Data={};if(!input||typeof input!=='object')return result;
   for(const [key,value] of Object.entries(input)){
-    if(numeric.has(key)&&typeof value==='number'&&Number.isFinite(value))result[key]=value;
+    if((numeric.has(key)||/^(?:identity|services|areas)(?:Before|After|HighBefore|MediumBefore|HighAfter|MediumAfter)$/.test(key))&&typeof value==='number'&&Number.isFinite(value))result[key]=value;
     else if(flags.has(key)&&typeof value==='boolean')result[key]=value;
+    else if(key==='reasons'&&Array.isArray(value))result.reasons=value.filter(v=>verificationReasons.includes(v));
     else if(key==='stage'&&typeof value==='string'&&stages.has(value))result.stage=value;
     else if(key==='state'&&['planned','running','complete','failed','review','pending','interrupted','confirmed','discovered','analyzed','incomplete','unconfirmed'].includes(String(value)))result.state=value;
     else if(key==='category'&&typeof value==='string'&&categories.has(value)){result.category=value;result.message=safeDiagnosticMessage(value);}

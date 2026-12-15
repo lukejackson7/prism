@@ -8,13 +8,49 @@ export function normalizeScope(value:string){
     .replace(/\b(?:live |audiovisual )event production(?: services)?\b/g,'event production')
     .replace(/\bsaint\b/g,'st').replace(/\btexas\b/g,'tx').replace(/\billinois\b/g,'il').replace(/ services$/,'');
 }
+// Geographic descriptors identify the named market, not every surrounding municipality.
+export function areaParts(value:string){
+  const normalized=normalizeScope(value).replace(/\b(?:greater|metropolitan area|metro area|metropolitan|metro|and (?:its )?surrounding (?:areas|communities)|area|region)\b/g,' ').replace(/\s+/g,' ').trim();
+  const state=normalized.match(stateSuffix)?.[0].trim();
+  return {city:normalized.replace(stateSuffix,''),state};
+}
 export function sameArea(a:string,b:string){
-  const x=normalizeScope(a),y=normalizeScope(b);
-  if(stateSuffix.test(x)&&stateSuffix.test(y))return x===y;
-  return x===y||x.replace(stateSuffix,'')===y.replace(stateSuffix,'');
+  const x=areaParts(a),y=areaParts(b);
+  return !!x.city&&x.city===y.city&&(!x.state||!y.state||x.state===y.state);
 }
-export function relevantService(service:string,industry:string){
-  const tokens=(value:string)=>normalizeScope(value).replace(/\broofing\b/g,'roof').replace(/\bav\b|\baudio visual\b|\baudiovisual\b/g,'event production').split(' ').filter(v=>!['and','services','service','company','companies','local','industry'].includes(v));
-  const requested=tokens(industry),observed=tokens(service);
-  return requested.some(word=>observed.includes(word));
+// Resolve only the explicitly named place and its optional state qualifier.
+export function placeMention(value:string,excerpt:string){
+  const place=areaParts(value),source=clean(excerpt).replace(/\bsaint\b/g,'st');
+  const escaped=place.city.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  if(!escaped)return undefined;
+  const match=source.match(new RegExp('(?:^| )('+escaped+')(?: ('+[...Object.keys(states).sort((a,b)=>b.length-a.length),...Object.values(states)].join('|')+'))?(?= |$)'));
+  if(!match)return undefined;return {city:place.city,state:match[2]?(states[match[2]]??match[2]):undefined};
 }
+export function supportedPlaceLabel(value:string,excerpt:string){const place=areaParts(value),mention=placeMention(value,excerpt);return !!mention&&(!place.state||!mention.state||place.state===mention.state);}
+export function geographicRelation(area:string,market:string,excerpt:string){
+  if(sameArea(area,market))return 'equivalent';
+  const requested=areaParts(market),region=normalizeScope(area);
+  if(requested.state&&region===requested.state&&/\b(?:statewide|all of|entire state|throughout|across)\b/i.test(excerpt))return 'explicit_statewide_coverage';
+  return 'unresolved';
+}
+// Explicit taxonomies map specialties to industries. Unknown categories stay unresolved.
+const families:Record<string,RegExp>={
+  'pool care':/\b(?:pool (?:care|cleaning|maintenance|service|equipment|filter|water|brushing|chemical|repair|pump|heater|drain|renovat|construction|building|supplies|school)\w*|swimming pool|saltwater pool|green pool recovery)\b/,
+  'roofing':/\b(?:roof(?:ing)?|shingle|re roofing)\b/,
+  'heating and cooling':/\b(?:heating|cooling|air conditioning|furnace|heat pump|hvac)\b/,
+  'event production':/\b(?:event production|audio visual|audiovisual|av rental|stage lighting|sound reinforcement|live sound)\b/,
+  'dentistry':/\b(?:dentist|dentistry|dental|orthodontic|endodontic|periodontic)\b/,
+  'plumbing':/\b(?:plumbing|plumber|drain cleaning|water heater|sewer repair)\b/
+};
+export function serviceCategory(value:string){const n=normalizeScope(value);return Object.keys(families).find(k=>families[k].test(n));}
+export function serviceRelevance(service:string,industry:string):'primary'|'specialized'|'adjacent'|'unrelated'|'unresolved'{
+  const a=normalizeScope(service),b=normalizeScope(industry);if(!a||!b)return 'unresolved';
+  if(a===b)return 'primary';
+  const x=serviceCategory(a),y=serviceCategory(b);
+  if(x&&y&&x!==y)return 'unrelated';
+  if(x&&x===y){if(/\b(?:construction|building|supplies|distributor|remodel|training|school)\b/.test(a)&&y==='pool care')return 'adjacent';return 'specialized';}
+  // Whole multiword category inclusion is acceptable; a shared generic word is not.
+  if(b.split(' ').length>1&&(' '+a+' ').includes(' '+b+' '))return 'specialized';
+  return 'unresolved';
+}
+export function relevantService(service:string,industry:string){return ['primary','specialized'].includes(serviceRelevance(service,industry));}

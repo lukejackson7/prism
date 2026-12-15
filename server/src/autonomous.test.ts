@@ -42,7 +42,7 @@ test('authorized lifecycle survives absent browsers, concurrent sessions, shared
   process.env.OPENAI_API_KEY='fixture-never-live';
   let paid=0,analysisCalls=0,searches=0,crawls=0,mode='normal',malformed=0;
   const original=globalThis.fetch;
-  const app=createApp(async(url)=>{crawls++;const {page}=fixture(url,url.includes('north')?'North Peak':url.includes('uncertain')?'Uncertain':'Copper Ridge');if(url.includes('authority.gov'))page.links.push('https://public-proof.example/');return {url,score:85,pages:[page],findings:[],identity:{companyName:page.companyName},limitations:[]} as any;},
+  const app=createApp(async(url)=>{crawls++;const {page}=fixture(url,url.includes('north')?'North Peak':url.includes('uncertain')?'Uncertain':'Copper Ridge');if(url.includes('uncertain')||url.includes('public-proof'))page.text=page.text.replace('Serving Austin, Texas homeowners.','Office: Austin, Texas.');if(url.includes('authority.gov'))page.links.push('https://public-proof.example/');return {url,score:85,pages:[page],findings:[],identity:{companyName:page.companyName},limitations:[]} as any;},
     (raw,_deps,onReserved)=>discoverBusinesses(raw,{search:requestSearch,transport:async()=>({status:200,headers:{},body:'<body>Copper Ridge North Peak Uncertain</body>'})},onReserved));
   const server=app.listen(0,'127.0.0.1');await once(server,'listening');
   t.after(()=>{globalThis.fetch=original;server.close();server.closeAllConnections();db.close();delete process.env.OPENAI_API_KEY;});
@@ -50,7 +50,7 @@ test('authorized lifecycle survives absent browsers, concurrent sessions, shared
     assert.equal(url,'https://api.openai.com/v1/responses','Development must never call live providers');paid++;
     const b=JSON.parse(String(init?.body));
     let answer:string;
-    if(!b.tools){analysisCalls++;const pages=JSON.parse(b.input.split('Website sources: ')[1]),page=pages[0];answer=mode==='malformed'&&malformed++===0?'malformed provider JSON':JSON.stringify(fixture(page.url,page.title,!page.url.includes('uncertain')&&(!page.url.includes('public-proof')||pages.length>1)).analysis);}
+    if(!b.tools){analysisCalls++;const pages=JSON.parse(b.input.split('Website sources: ')[1]),page=pages[0];answer=mode==='malformed'&&malformed++===0?'malformed provider JSON':JSON.stringify(fixture(page.url,page.title,!page.url.includes('uncertain')&&(!page.url.includes('public-proof')||pages.length>1)).analysis);if(page.url.includes('uncertain')||page.url.includes('public-proof'))answer=answer.replaceAll('Serving Austin, Texas homeowners.','Office: Austin, Texas.');}
     else if(String(b.input).startsWith('Independent business discovery'))answer=JSON.stringify({businesses:[['Copper Ridge','copper'],['North Peak','north'],['Uncertain','uncertain']].map(([business_name,host])=>({business_name,website:`https://${host}.example/`,source_urls:[`https://${host}.example/`]}))});
     else {searches++;
       if(mode==='credits')return Response.json({error:{code:'insufficient_quota'}},{status:429});
@@ -70,9 +70,9 @@ test('authorized lifecycle survives absent browsers, concurrent sessions, shared
   // Nothing polls or advances the workflow while the server performs work.
   await new Promise(r=>setTimeout(r,350));let op=await wait(start.id);
   assert.equal(op.phase,'partially_complete');assert.equal(op.results.length,3);assert.equal(op.results.filter((r:any)=>r.confirmed).length,2);
-  assert.equal(searches,20,'two services share 10 diverse questions each across both verified businesses');assert.equal(analysisCalls,3);assert.equal(crawls,4);
-  assert.equal(op.groups.length,1);assert.equal(op.groups[0].versionIds.length,20);
-  for(const business of op.results.filter((r:any)=>r.confirmed)){assert.equal(business.visibility.count,20);assert.equal(business.visibility.recommendationRate,0);assert.equal(business.visibility.mentionRate,0);assert.equal(business.optimizationPlan.opportunities.length,1);}
+  assert.equal(searches,10,'verified businesses share the requested market questions');assert.equal(analysisCalls,3);assert.equal(crawls,4);
+  assert.equal(op.groups.length,1);assert.equal(op.groups[0].versionIds.length,10);
+  for(const business of op.results.filter((r:any)=>r.confirmed)){assert.equal(business.visibility.count,10);assert.equal(business.visibility.recommendationRate,0);assert.equal(business.visibility.mentionRate,0);assert.equal(business.optimizationPlan.opportunities.length,1);}
   assert.ok(op.exceptions.some((e:any)=>e.name==='Uncertain'));assert.ok(op.tasks.some((t:any)=>t.state==='review'));assert.ok(op.events.some((e:any)=>/shared AI searches/.test(e.message)));
   const before=paid;await call('/research/'+op.id);await call('/research/'+op.id+'/authorize',{approved:true,maxBudget:1});await wait(op.id);assert.equal(paid,before,'Continue reuses completed results');
   const tiny=await call('/research',{kind:'analyze',website:'https://budget.example/',maxBudget:.001});

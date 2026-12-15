@@ -7,6 +7,7 @@ export function VisibilityDetails({business:r}:{business:Row}){
   const sourceMatches=(host:string)=>obs.flatMap(o=>(o.citations??[]).flatMap((url:string)=>{try{return new URL(url).hostname.replace(/^www\./,'')===host?[{id:o.id,query:o.query,url}]:[];}catch{return [];}}));
   return <Stack spacing={2} sx={{overflowWrap:'anywhere'}}>
     <Typography variant="h6">Observed AI visibility</Typography>
+    {r.exploratory&&<details open><summary>Exploratory market observations ({r.exploratory.observations.length})</summary><Typography>{r.exploratory.limitation}</Typography>{r.exploratory.observations.map((o:Row)=><Box key={o.id} sx={{my:2}}><Typography>{o.query}</Typography><Typography>{o.observationClass} / {o.identityMatch} identity match</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>{o.excerpt}</Typography>{o.citations.map((url:string)=><Typography key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></Typography>)}</Box>)}</details>}
     <details><summary>Visibility summary</summary>
       <Typography>{metricText(v)}</Typography><Typography>{observationText(v)}</Typography>
       <Typography>{metricText(v,'mention')}</Typography><Typography>{metricText(v,'citation')}</Typography>
