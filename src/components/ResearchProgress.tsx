@@ -17,7 +17,8 @@ export function ResearchProgress({operation:op,status,running,children}:{operati
       <div className="research-summary-counts">
         <span><strong>{op.results.length}</strong> discovered</span>
         <span><strong>{op.results.filter((r:Row)=>r.auditStatus==='complete').length}</strong> websites assessed</span>
-        <span><strong>{op.searches.successful}/{op.searches.planned}</strong> AI searches</span>
+        <span><strong>{op.searches.successful}/{op.searches.planned}</strong> shared searches</span>
+        <span><strong>{op.results.filter((r:Row)=>r.visibility?.count>0).length}</strong> businesses measured</span>
         <span><strong>${Number(op.estimatedExpenditure??op.reportedCharges??0).toFixed(4)}</strong> estimated expenditure</span>
       </div>
       <button type="button" aria-expanded={expanded} aria-controls="research-details" onClick={()=>setExpanded(v=>!v)}>{expanded?'Collapse details':'Expand details'}</button>

@@ -1,3 +1,4 @@
+import {crawlFailure} from './crawlFailures.js';
 import {currentVerification} from './verification.js';
 import {verificationReasonText} from '../../src/businessSummary.js';
 import {visibilityFor} from './intelligenceStore.js';
@@ -34,21 +35,21 @@ export function diagnosticBundle(id:string){
     return sanitizeDiagnostic({...configurations.get(runId),...timings.get(runId),runId,provider:r.provider,model:r.requested_model,startedAt:r.requested_at,state:r.status,inputTokens:r.input_tokens,outputTokens:r.output_tokens,reservation:r.reserved,estimated:r.estimated,reported:r.reported,...(failure.category?{category:failure.category}:{}),...(detail.httpStatus?{httpStatus:detail.httpStatus}:{}),...(detail.requestId?{requestId:detail.requestId}:{}),...(detail.code?{code:detail.code}:{}),completionUncertain:failure.completionUncertain??failure.response?.completionUncertain??timings.get(runId)?.completionUncertain});
   }).filter(Boolean);
   const tasks=query('SELECT * FROM research_tasks WHERE operation_id=? ORDER BY task_key',id).map(t=>sanitizeDiagnostic({taskKey:t.task_key,stage:t.stage,businessId:t.business_id,state:t.state,attempts:t.attempts,runId:t.run_id,startedAt:t.started_at,finishedAt:t.finished_at}));
-  const raw=query('SELECT at,event,data FROM research_diagnostics WHERE operation_id=? ORDER BY id DESC LIMIT 1200',id).reverse();
+  const raw=query("SELECT at,event,data FROM research_diagnostics WHERE operation_id=? AND event NOT IN ('calculation_started','calculation_finished') ORDER BY id DESC LIMIT 1200",id).reverse();
   const events:Data[]=raw.filter(e=>eventNames.has(e.event)).map(e=>({at:date(e.at),event:e.event,...sanitizeDiagnostic(parse(e.data,{}))}));
   const businesses:Data[]=(op.items??[]).map((item:Data)=>{
     const audit=db.prepare('SELECT findings FROM audits WHERE id=?').get(item.auditId??0) as Data|undefined;
     const raw=parse<Data>(audit?.findings??'{}',{});const previous=raw.verification;
     const prospect=db.prepare('SELECT * FROM prospects WHERE id=?').get(item.id) as Data??{};
-    const verification=currentVerification(raw,prospect,op.industry||prospect.industry||'',op.location||prospect.location||'');
+    const verification=currentVerification(raw,prospect,op.verificationIndustry||op.industry||prospect.industry||'',op.location||prospect.location||'');
     const group=(op.groups??[]).find((g:Data)=>g.prospectIds?.includes(item.id));
     const visibility=verification.commercialEligible&&item.confirmed&&group?visibilityFor(item.id,group.campaignId):undefined;
     const plan=optimizationPlan(raw,visibility);
     return sanitizeDiagnostic({businessId:item.id,eligible:!!item.confirmed&&verification.commercialEligible,exploratoryEligible:verification.exploratoryEligible,commercialEligible:verification.commercialEligible,reasons:verification.reasons,...verification.counts,
       previouslyConfirmed:!!item.confirmed||!!item.verificationReconciled,
       inconsistentEligibility:!!item.verificationReconciled||!!item.confirmed&&!verification.commercialEligible||!!group&&!verification.commercialEligible||previous?.commercialEligible!==undefined&&previous.commercialEligible!==verification.commercialEligible,
-      reason:item.error?'individual_task_failure':verification.commercialEligible?'supported_scope':'identity_or_scope_uncertain',
-      count:visibility?.count??0,recommendations:visibility?.recommendations??0,recommendationDenominator:visibility?.recommendationDenominator??0,mentions:visibility?.mentions??0,mentionDenominator:visibility?.mentionDenominator??0,citations:visibility?.citations??0,citationDenominator:visibility?.citationDenominator??0,uncertainRecommendations:visibility?.reviewCount??0,
+      ...(raw.failure??(raw.error?crawlFailure(raw.error):{})),reason:item.error?'individual_task_failure':verification.commercialEligible?'supported_scope':'identity_or_scope_uncertain',
+      measurementAvailable:!!visibility?.count,count:visibility?.count??0,recommendations:visibility?.recommendations??0,recommendationDenominator:visibility?.recommendationDenominator??0,mentions:visibility?.mentions??0,mentionDenominator:visibility?.mentionDenominator??0,citations:visibility?.citations??0,citationDenominator:visibility?.citationDenominator??0,uncertainRecommendations:visibility?.reviewCount??0,
       opportunities:plan.opportunities.length});
   });
   const cohorts=(op.groups??[]).map((g:Data)=>({marketId:Number(g.marketId),campaignId:Number(g.campaignId),businessIds:(g.prospectIds??[]).filter((n:unknown)=>Number.isInteger(n)&&businesses.some(b=>b.businessId===n&&b.eligible)),versionIds:(g.versionIds??[]).filter((n:unknown)=>Number.isInteger(n))}));
@@ -62,28 +63,33 @@ export function diagnosticBundle(id:string){
     requested:op.kind==='analyze'?1:op.count??10,discovered:businesses.length,analyzed:(op.items??[]).filter((i:Data)=>db.prepare("SELECT 1 FROM audits WHERE id=? AND json_extract(findings,'$.analysis') IS NOT NULL").get(i.auditId??0)).length,
     verified:businesses.filter(b=>b.eligible).length,exploratory:businesses.filter(b=>!b.eligible&&b.exploratoryEligible).length,unresolved:businesses.filter(b=>!b.eligible&&!b.exploratoryEligible).length,
     searchesPlanned:(op.groups??[]).reduce((n:number,g:Data)=>n+g.versionIds.length,0),searchesCompleted:query("SELECT DISTINCT r.version_id FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE s.status='confirmed' AND r.campaign_id IN (SELECT value FROM json_each(?))",JSON.stringify((op.groups??[]).map((g:Data)=>g.campaignId))).length,
+    businessesMeasured:businesses.filter(b=>b.count>0).length,
     opportunities:businesses.reduce((n,b)=>n+(b.opportunities??0),0),estimatedExpenditure:requests.reduce((n,r)=>n+(r?.reported??r?.estimated??0),0),reservations:requests.reduce((n,r)=>n+(r?.reservation??0),0),committed:requests.reduce((n,r)=>n+(r?.reported??r?.reservation??0),0)};
   const stageTotals=new Map<string,number>();for(const row of query("SELECT data FROM research_diagnostics WHERE operation_id=? AND event IN ('provider_finished','calculation_finished')",id)){const e=sanitizeDiagnostic(parse(row.data,{}));if(e.durationMs!==undefined&&e.stage)stageTotals.set(e.stage,(stageTotals.get(e.stage)??0)+e.durationMs);}
+  const calculationTotals=query('SELECT stage,count,duration_ms durationMs FROM research_calculation_totals WHERE operation_id=?',id);
+  for(const row of calculationTotals)stageTotals.set(row.stage,(stageTotals.get(row.stage)??0)+row.durationMs);
   const slowestStages=[...stageTotals].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([stage,durationMs])=>({stage,durationMs}));
-  return {schemaVersion:1,researchId:safeId(id),exportedAt:new Date().toISOString(),application:{...identity,creation:identity,executions},totals,slowestStages,
-    configuration:{...sanitizeDiagnostic({stage:op.phase,requested:op.count??10,budget:op.maxBudget,coverage:op.coverage}),kind:op.kind==='analyze'?'analyze':'find',providers,timeouts:{discoveryMs:providerTimeoutMs('discovery'),visibilityMs:providerTimeoutMs('visibility'),analysisMs:providerTimeoutMs('analysis')}} as Data,
-    tasks,requests,businesses,cohorts,events,eventsTruncated:raw.length===1200,
+  return {schemaVersion:1,researchId:safeId(id),exportedAt:new Date().toISOString(),application:{...buildIdentity(),creation:identity,executions,export:buildIdentity()},totals,slowestStages,
+    configuration:{...sanitizeDiagnostic({stage:op.phase,requested:op.count??10,budget:op.maxBudget,coverage:op.coverage}),kind:op.kind==='analyze'?'analyze':'find',scopeCorrected:!!op.verificationIndustry&&op.verificationIndustry!==op.industry,providers,timeouts:{discoveryMs:providerTimeoutMs('discovery'),visibilityMs:providerTimeoutMs('visibility'),analysisMs:providerTimeoutMs('analysis')}} as Data,
+    calculationTotals,tasks,requests,businesses,cohorts,events,eventsTruncated:raw.length===1200,
     privacy:'Allowlisted operational metrics only. Raw responses, website evidence, queries, business names, contacts, credentials and private client data are excluded.'};
 }
 export function diagnosticSummary(bundle:ReturnType<typeof diagnosticBundle>){
   const t=bundle.totals;
   const duration=t.durationMs===null?'Unavailable: completion time not recorded':`${Math.floor(t.durationMs/60000)}m ${Math.round(t.durationMs%60000/1000)}s`;
   return ['PRISM research diagnostics',`Research: ${bundle.researchId}`,`Exported: ${bundle.exportedAt}`,
+    `Application exporting: ${bundle.application.export.version} / ${bundle.application.export.commit??'commit unavailable'}${bundle.application.export.modified?' (workspace changes at startup)':''}`,
     `Application at creation: ${bundle.application.creation.version} / ${bundle.application.creation.commit??'commit unavailable'}`,
     ...bundle.application.executions.map(e=>`Execution/recovery: ${e.startedAt} / ${e.version} / ${e.commit??'commit unavailable'}`),
     `Stage: ${bundle.configuration.stage??'unknown'}; total duration: ${duration}`,
     `Businesses requested/discovered/analyzed: ${t.requested}/${t.discovered}/${t.analyzed}`,
     `Verified: ${t.verified}; exploratory: ${t.exploratory}; unresolved: ${t.unresolved}`,
-    `Shared searches completed: ${t.searchesCompleted} of ${t.searchesPlanned}`,
+    `Shared searches completed: ${t.searchesCompleted} of ${t.searchesPlanned}; businesses measured: ${t.businessesMeasured}`,
+    ...(bundle.configuration.scopeCorrected?['Verification scope was corrected by the operator; saved searches retain the original wording and must be interpreted with that limitation.']:[]),
     `Supported opportunities: ${t.opportunities}`,
     `Estimated expenditure: $${t.estimatedExpenditure.toFixed(6)}; total reservations: $${t.reservations.toFixed(6)}; committed including reservations: $${t.committed.toFixed(6)}`,
     'Per-business results (IDs only):',
-    ...bundle.businesses.map(b=>`Business ${b.businessId}: ${b.eligible?'verified':b.exploratoryEligible?'exploratory':'unresolved'}; recommended ${b.recommendations}/${b.recommendationDenominator}; mentioned ${b.mentions}/${b.mentionDenominator}; website cited ${b.citations}/${b.citationDenominator}; uncertain ${b.uncertainRecommendations}; supported opportunities ${b.opportunities}${!b.commercialEligible?'; verification: '+b.reasons.map((reason:string)=>verificationReasonText(reason)+' ('+reason+')').join('; '):''}${b.inconsistentEligibility?'; WARNING: inconsistent saved eligibility or prior confirmation reconciled':''}`),
+    ...bundle.businesses.map(b=>`Business ${b.businessId}: ${b.eligible?'verified':b.exploratoryEligible?'exploratory':'unresolved'}; ${b.measurementAvailable?'measured':'not measured; visibility unavailable'}; recommended ${b.recommendations}/${b.recommendationDenominator}; mentioned ${b.mentions}/${b.mentionDenominator}; website cited ${b.citations}/${b.citationDenominator}; uncertain ${b.uncertainRecommendations}; supported opportunities ${b.opportunities}${!b.commercialEligible?'; verification: '+b.reasons.map((reason:string)=>verificationReasonText(reason)+' ('+reason+')').join('; '):''}${b.code?'; '+b.code+': '+(b.action||'Review the affected website.'):''}${b.inconsistentEligibility?'; WARNING: inconsistent saved eligibility or prior confirmation reconciled':''}`),
     'Slowest recorded stages (cumulative; nested timings may overlap):',...bundle.slowestStages.map(s=>`${s.stage}: ${(s.durationMs/1000).toFixed(2)}s`),
     'Technical event traces are available separately in the sanitized JSON export.',bundle.privacy].join('\n');
 }
@@ -117,6 +123,7 @@ export function diagnosticRouter(){
     if([sourceRepository(),'lukejackson7/prism'].includes(c.repository.toLowerCase()))throw new Error('Choose a dedicated diagnostics repository.');
     db.prepare('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)').run(key,JSON.stringify(c));res.json(diagnosticPublicationSettings());
   });
+  router.get('/diagnostics/runtime',(_req,res)=>res.json(buildIdentity()));
   router.get('/research/:id/diagnostics',(req,res)=>{
     try{
     const bundle=diagnosticBundle(String(req.params.id)),summary=req.query.format==='text';

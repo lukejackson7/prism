@@ -1,3 +1,4 @@
+import {crawlActions} from './crawlFailures.js';
 import {verificationReasons} from './verificationCodes.js';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {execFileSync} from 'node:child_process';
@@ -19,6 +20,7 @@ export function initRuntimeDiagnostics(){
     CREATE INDEX IF NOT EXISTS diagnostics_operation ON research_diagnostics(operation_id,id);
     CREATE TABLE IF NOT EXISTS research_runtime_build(operation_id TEXT PRIMARY KEY,version TEXT NOT NULL,commit_id TEXT,configuration TEXT NOT NULL,started_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS research_execution_build(id INTEGER PRIMARY KEY,operation_id TEXT NOT NULL,version TEXT NOT NULL,commit_id TEXT,started_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS research_calculation_totals(operation_id TEXT NOT NULL,stage TEXT NOT NULL,count INTEGER NOT NULL,duration_ms REAL NOT NULL,PRIMARY KEY(operation_id,stage));
     CREATE TABLE IF NOT EXISTS research_revision(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL);
     INSERT OR IGNORE INTO research_revision VALUES(1,0);`);
   for(const table of ['audits','provider_usage','research_tasks'])if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
@@ -29,9 +31,9 @@ export function initRuntimeDiagnostics(){
 }
 export function researchRevision(){try{return (db.prepare('SELECT revision FROM research_revision WHERE id=1').get() as Data)?.revision??0;}catch{return 0;}}
 const numeric=new Set('businessId marketId campaignId runId versionId durationMs elapsedMs timeoutMs attempts inputTokens outputTokens reservation estimated reported budget count requested completed failed recommendations mentions citations recommendationDenominator mentionDenominator citationDenominator uncertainRecommendations opportunities eligibleBusinesses cacheHits classifications aggregations cohorts coverage tokens inputRate outputRate searchRate httpStatus'.split(' '));
-const flags=new Set(['exploratoryEligible','commercialEligible','cached','eligible','completionUncertain','enabled','apiSucceeded','inconsistentEligibility','previouslyConfirmed']);
+const flags=new Set(['exploratoryEligible','commercialEligible','cached','eligible','completionUncertain','enabled','apiSucceeded','inconsistentEligibility','previouslyConfirmed','measurementAvailable','scopeCorrected']);
 const categories=new Set(['provider_timeout','policy_rejection','invalid_credentials','access_denied','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','malformed_request','rate_limit','unknown_429','api_failure','invalid_format','request_failure','classification_failure','aggregation_failure','snapshot_failure','planning_failure','diagnostic_failure']);
-const stages=new Set(['queued','discovering','screening','confirmation','analyzing','verifying','measuring','paused','failed','partially_complete','complete','interrupted','discovery_empty','discovery_approval','visibility_approval','provider_execution','database_processing','response_classification','visibility_aggregation','snapshot_generation','optimization_planning','local_processing','discovery','additional discovery','website validation and crawling','website validation','business extraction and evidence analysis','business information extraction','business eligibility assessment','AI visibility measurement','shared customer-intent search preparation','business-specific optimization planning','competitive analysis','targeted public-source verification','Business discovery','AI visibility measurement','Website evidence analysis']);
+const stages=new Set(['queued','discovering','screening','confirmation','analyzing','verifying','measuring','paused','failed','partially_complete','complete','interrupted','discovery_empty','discovery_approval','visibility_approval','provider_execution','database_processing','response_classification','visibility_aggregation','snapshot_generation','optimization_planning','local_processing','discovery','additional discovery','website validation and crawling','website validation','business extraction and evidence analysis','business information extraction','business eligibility assessment','AI visibility measurement','shared customer-intent search preparation','business-specific optimization planning','competitive analysis','targeted service, contact and about verification','targeted public-source verification','Business discovery','AI visibility measurement','Website evidence analysis']);
 export const safeDiagnosticMessage=(category:string)=>({provider_timeout:'Provider request timed out; completion and billing are uncertain.',policy_rejection:'Provider declined the prompt for policy reasons.',invalid_credentials:'Provider credentials were rejected.',insufficient_credits:'Provider billing or quota restriction.',rate_limit:'Provider rate limit reached.'}[category]??'The affected task requires review; sensitive technical details remain local.');
 function safeIdentifier(value:unknown,kind:string){
   if(typeof value!=='string'||!/^[a-zA-Z0-9_.:-]{1,160}$/.test(value))return undefined;
@@ -48,13 +50,14 @@ export function sanitizeDiagnostic(input:unknown):Data{
   for(const [key,value] of Object.entries(input)){
     if((numeric.has(key)||/^(?:identity|services|areas)(?:Before|After|HighBefore|MediumBefore|HighAfter|MediumAfter)$/.test(key))&&typeof value==='number'&&Number.isFinite(value))result[key]=value;
     else if(flags.has(key)&&typeof value==='boolean')result[key]=value;
+    else if(key==='action'&&typeof value==='string'&&Object.values(crawlActions).includes(value))result.action=value;
     else if(key==='reasons'&&Array.isArray(value))result.reasons=value.filter(v=>verificationReasons.includes(v));
     else if(key==='stage'&&typeof value==='string'&&stages.has(value))result.stage=value;
     else if(key==='state'&&['planned','running','complete','failed','review','pending','interrupted','confirmed','discovered','analyzed','incomplete','unconfirmed'].includes(String(value)))result.state=value;
     else if(key==='category'&&typeof value==='string'&&categories.has(value)){result.category=value;result.message=safeDiagnosticMessage(value);}
     else if(key==='provider'&&['openai','gemini','perplexity','claude','grok'].includes(String(value)))result.provider=value;
     else if(['model','requestId'].includes(key)){const safe=safeIdentifier(value,key);if(safe)result[key]=safe;}
-    else if(key==='code'&&typeof value==='string'&&['model_not_found','rate_limit_exceeded','insufficient_quota','credit_balance_exhausted','content_policy_violation','invalid_prompt','invalid_api_key','unsupported_tool','invalid_request_error','organization_spend_limit_exceeded','project_spend_limit_exceeded','api_key_spend_limit_exceeded'].includes(value))result.code=value;
+    else if(key==='code'&&typeof value==='string'&&['model_not_found','rate_limit_exceeded','insufficient_quota','credit_balance_exhausted','content_policy_violation','invalid_prompt','invalid_api_key','unsupported_tool','invalid_request_error','organization_spend_limit_exceeded','project_spend_limit_exceeded','api_key_spend_limit_exceeded','crawl_dns','crawl_timeout','crawl_access','crawl_robots','crawl_content','crawl_address','crawl_network'].includes(value))result.code=value;
     else if(key==='taskKey'&&typeof value==='string'&&/^[a-z-]+(?::\d+){0,3}$/.test(value))result.taskKey=value;
     else if(['startedAt','finishedAt'].includes(key)&&typeof value==='string'&&!Number.isNaN(Date.parse(value)))result[key]=new Date(value).toISOString();
     else if(key==='reason'&&['supported_scope','identity_or_scope_uncertain','individual_task_failure','no_completed_observations','matching_saved_observations'].includes(String(value)))result.reason=value;
@@ -64,7 +67,13 @@ export function sanitizeDiagnostic(input:unknown):Data{
 export const eventNames=new Set(['stage_transition','operation_event','task_state','task_dispatched','request_configuration','provider_started','provider_finished','calculation_started','calculation_finished','cache_hit','business_failure','verification','cohort_membership','visibility_inputs','optimization_counts','publication']);
 export function recordDiagnostic(id:string|undefined,event:string,data:Data={}){
   if(!id||!eventNames.has(event))return;
-  try{initRuntimeDiagnostics();const identity=buildIdentity();
+  try{initRuntimeDiagnostics();
+    if(event==='calculation_started')return;
+    if(event==='calculation_finished'){
+      const safe=sanitizeDiagnostic(data);if(safe.stage)db.prepare('INSERT INTO research_calculation_totals VALUES(?,?,1,?) ON CONFLICT(operation_id,stage) DO UPDATE SET count=count+1,duration_ms=duration_ms+excluded.duration_ms').run(id,safe.stage,safe.durationMs??0);
+      return;
+    }
+    const identity=buildIdentity();
     db.prepare('INSERT OR IGNORE INTO research_runtime_build VALUES(?,?,?,?,?)').run(id,identity.version,identity.commit??null,JSON.stringify(sanitizeDiagnostic(data)),new Date().toISOString());
     db.prepare('INSERT INTO research_diagnostics(operation_id,at,event,data) VALUES(?,?,?,?)').run(id,new Date().toISOString(),event,JSON.stringify(sanitizeDiagnostic(data)));}catch{/* Diagnostics must never stop research. */}
 }
@@ -83,7 +92,7 @@ export function timedDiagnostic<T>(id:string|undefined,stage:string,fn:()=>T,dat
     if(id){if(previous)activities.set(id,previous);else activities.delete(id);}
   }
 }
-let build:Data|undefined;
+let build:{version:string;commit?:string;modified:boolean}|undefined;
 let sourceRepo:string|undefined;
 export function sourceRepository(){
   if(sourceRepo)return sourceRepo;
@@ -92,8 +101,12 @@ export function sourceRepository(){
 }
 export function buildIdentity(){
   if(build)return build;
-  let version='unknown',commit:string|undefined;
+  let version='unknown',commit:string|undefined,modified=false;
   try{const value=JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8')).version;if(/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(value))version=value;}catch{}
   try{const result=execFileSync('git',['rev-parse','HEAD'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();if(/^[a-f0-9]{40}$/.test(result))commit=result;}catch{}
-  return build={version,commit};
+  try{modified=!!execFileSync('git',['status','--porcelain','--untracked-files=no'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();}catch{}
+  return build={version,commit,modified};
 }
+
+// Capture at module load: changing the checkout cannot relabel a running process.
+buildIdentity();

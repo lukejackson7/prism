@@ -3,6 +3,7 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 
+if(process.env.NODE_TEST_CONTEXT&&(!process.env.DATABASE_PATH||process.env.NODE_ENV!=='test'))throw new Error('Tests require an explicit isolated DATABASE_PATH and NODE_ENV=test. Use npm test.');
 const file = databasePath;
 fs.mkdirSync(path.dirname(file), { recursive: true });
 export const db = new Database(file);

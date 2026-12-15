@@ -1,19 +1,19 @@
 import {createHash} from 'node:crypto';
-import {groundAnalysis,sourcePages,materialConflicts} from './optimization.js';
+import {groundAnalysis,sourcePages,materialConflicts,optimizationPlan} from './optimization.js';
 import {sameArea,areaParts,placeMention,geographicRelation,serviceCategory,serviceRelevance,normalizeScope} from './scope.js';
 import {parseAnalysis} from './aiResponse.js';
-import {one,write} from './intelligenceStore.js';
+import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
 type Row=Record<string,any>;
-export const verificationVersion=4;
+export const verificationVersion=5;
 export {verificationReasons} from './verificationCodes.js';
 
 export function reevaluateSaved(raw:Row,runId?:number){
-  if(!raw.analysis)return raw;
+  if(!raw.analysis&&!raw.analysisSource)return raw;
   let source=raw.analysisSource;
   if(!source){const run=runId?one('SELECT answer FROM provider_responses WHERE id=?',runId):raw.analysisFingerprint?one("SELECT s.answer FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.channel='Analysis' AND r.configuration=? AND s.status='analyzed' ORDER BY r.id DESC LIMIT 1",raw.analysisFingerprint):undefined;
     if(run?.answer)try{source=parseAnalysis(run.answer);}catch{} }
-  source??=raw.analysis;const incomplete=raw.analysis.warnings?.some((w:string)=>/incomplete/i.test(w));
+  source??=raw.analysis;const incomplete=raw.analysis?.warnings?.some((w:string)=>/incomplete/i.test(w));
   raw.analysisSource=source;raw.analysis=groundAnalysis(source,sourcePages(raw));
   if(incomplete)raw.analysis.warnings.push('Provider output was incomplete; supported dimensions retained.');
   return raw;
@@ -21,10 +21,26 @@ export function reevaluateSaved(raw:Row,runId?:number){
 const host=(url:string)=>{try{return new URL(url).hostname.replace(/^www\./,'');}catch{return '';}};
 export function supplementMarketEvidence(raw:Row,industry:string,location:string){
   const a=raw.analysis;if(!a)return raw;
+  const pages=sourcePages(raw);
+  const identityWasRejected=!a.identity;
+  const candidateIdentity=raw.analysisSource?.identity;
+  if(!a.identity&&candidateIdentity){
+    const value=String(candidateIdentity.value).replace(/,?\s+(?:LLC|Inc\.?|Ltd\.?)$/i,'');
+    if(value!==candidateIdentity.value&&normalizeScope(candidateIdentity.excerpt).includes(normalizeScope(value))&&pages.some((p:Row)=>p.url===candidateIdentity.url&&normalizeScope(p.text).includes(normalizeScope(candidateIdentity.excerpt))))a.identity={...candidateIdentity,value};
+  }
+  // A rejected label can be recovered from a different, explicit passage on its
+  // cited page. Preserve the provider's original claim separately.
+  for(const c of raw.analysisSource?.services??[]){
+    if(a.services.some((v:Row)=>normalizeScope(v.value)===normalizeScope(c.value)))continue;
+    for(const page of pages.filter((p:Row)=>p.url===c.url)){
+      const passage=(page.text.match(/[^.!?]{1,1200}(?:[.!?]|$)/g)??[]).find((part:string)=>normalizeScope(part).includes(normalizeScope(c.value))&&/\b(?:we|our|offers?|provides?|services include)\b/i.test(part)&&!/\b(?:not|no longer|sister company|another company)\b/i.test(part));
+      if(passage)a.services.push({...c,excerpt:passage.trim()});
+    }
+  }
   const city=areaParts(location).city;
   const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const coverage=new RegExp('\\b(?:serving|servicing|serves?|service for|throughout|across|provid(?:e|es|ing)[^.!?]{0,65} (?:in|for))[^.!?]{0,100}\\b'+escape(city)+'\\b','i');
-  for(const page of sourcePages(raw)){
+  for(const page of pages){
     const passages=page.text.match(/[^.!?]{1,1200}(?:[.!?]|$)/g)??[];
     for(const excerpt of passages){
       if(!city&&!a.areas.length){
@@ -37,14 +53,29 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
       }
     }
   }
-  // Recover verbatim specialties from already extracted service evidence; composite AI labels
-  // remain in analysisSource, separate from these literal supported terms.
-  for(const c of raw.analysisSource?.services??[]){
-    if(typeof c.excerpt!=='string'||!sourcePages(raw).some((p:Row)=>p.url===c.url&&normalizeScope(p.text).includes(normalizeScope(c.excerpt))))continue;
+  // Recover the shortest literal relevant specialty from attributed passages.
+  // Do not multiply confirmed service categories with overlapping n-grams.
+  const candidates=[...(raw.analysisSource?.services??[]),...(identityWasRejected&&a.identity?[a.identity]:[])];
+  for(const c of candidates){
+    if(a.services.some((v:Row)=>['primary','specialized'].includes(serviceRelevance(v.value,industry))))break;
+    if(typeof c.excerpt!=='string'||!pages.some((p:Row)=>p.url===c.url&&normalizeScope(p.text).includes(normalizeScope(c.excerpt))))continue;
     if(/\b(?:not|no longer|sister company|another company)\b/i.test(c.excerpt))continue;
-    for(const m of c.excerpt.matchAll(/\b(?:pool cleaning|pool maintenance|pool equipment repair|weekly pool service|swimming pool service|roof repair|roof replacement|air conditioning|drain cleaning|dental implants|stage lighting|sound reinforcement)\b/gi))
-      if(!a.services.some((v:Row)=>normalizeScope(v.value)===normalizeScope(m[0])))a.services.push({value:m[0],url:c.url,excerpt:c.excerpt,confidence:c.confidence==='high'?'high':'medium'});
+    const words=c.excerpt.match(/[\p{L}\p{N}-]+/gu)??[];
+    let found=false;
+    for(let n=2;n<=5&&!found;n++)for(let i=0;i+n<=words.length;i++){
+      const value=words.slice(i,i+n).join(' ');
+      if(['primary','specialized'].includes(serviceRelevance(value,industry))&&/\b(?:cleaning|maintenance|repair|service|conditioning|implants|lighting|reinforcement)\b/i.test(value)){
+        a.services.push({value,url:c.url,excerpt:c.excerpt,confidence:c.confidence});found=true;break;
+      }
+    }
   }
+  for(const k of ['identity','services','areas']){
+    const values=k==='identity'?(a.identity?[a.identity]:[]):a[k];
+    a.grounding[k+'After']=values.length;
+    a.grounding[k+'HighAfter']=values.filter((c:Row)=>c.confidence==='high').length;
+    a.grounding[k+'MediumAfter']=values.filter((c:Row)=>c.confidence==='medium').length;
+  }
+
   return raw;
 }
 export function assessVerification(raw:Row,p:Row,industry:string,location:string){
@@ -56,7 +87,15 @@ export function assessVerification(raw:Row,p:Row,industry:string,location:string
   const conflicts=materialConflicts(a?.conflicts??[]);
   if(conflicts.some((s:string)=>/identit|website|affiliated/i.test(s)))reasons.push('material_identity_conflict');
   if(conflicts.some((s:string)=>!/identit|website|affiliated/i.test(s)))reasons.push('material_scope_conflict');
-  const services=(a?.services??[]).map((c:Row)=>({...c,category:serviceCategory(c.value)??null,relevance:industry?serviceRelevance(c.value,industry):'primary'}));
+  const services=(a?.services??[]).map((c:Row)=>{
+    const semantic=(a?.industryMatches??[]).find((m:Row)=>normalizeScope(m.industry)===normalizeScope(industry)&&normalizeScope(m.service.value)===normalizeScope(c.value)&&m.service.url===c.url&&m.service.confidence==='high');
+    const lexical=industry?serviceRelevance(c.value,industry):'primary';
+    const relation=semantic?.relation;
+    // A grounded semantic judgment can resolve unknown vocabulary; explicit role
+    // exclusions and unrelated specialties cannot be overridden by a judgment.
+    const relevance=relation&&['supplier','adjacent','unrelated'].includes(relation)?(relation==='supplier'?'adjacent':relation):lexical==='unresolved'&&relation==='provider'?'specialized':lexical;
+    return {...c,category:serviceCategory(c.value)??null,relevance,semanticEvidence:semantic??null};
+  });
   const relevant=services.filter((c:Row)=>['primary','specialized'].includes(c.relevance));
   if(!services.length)reasons.push(counts.servicesBefore?'service_evidence_rejected':'service_missing');
   else if(!relevant.length)reasons.push('industry_relevance_unresolved');
@@ -114,10 +153,10 @@ export function researchVerification(prospectId:number,campaignId:number){
   const p=one('SELECT * FROM prospects WHERE id=?',prospectId)??{};
   const measurementEligible=!!item.confirmed&&op.groups.some((g:Row)=>g.campaignId===campaignId&&(g.prospectIds?g.prospectIds.includes(prospectId):p.market_id===g.marketId));
   const findings=one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}';
-  const signature=JSON.stringify([findings,p.website,op.industry||p.industry||'',op.location||p.location||'']);
+  const signature=JSON.stringify([findings,p.website,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||'']);
   const key=prospectId+':'+campaignId,cached=campaignVerificationCache.get(key);
   if(cached?.signature===signature)return {...cached.verification,measurementEligible:measurementEligible&&cached.verification.commercialEligible};
-  const verification=currentVerification(parse<Row>(findings,{}),p,op.industry||p.industry||'',op.location||p.location||'');
+  const verification=currentVerification(parse<Row>(findings,{}),p,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||'');
   if(campaignVerificationCache.size>=300)campaignVerificationCache.delete(campaignVerificationCache.keys().next().value!);
   campaignVerificationCache.set(key,{signature,verification});return {...verification,measurementEligible:measurementEligible&&verification.commercialEligible};
 }
@@ -128,7 +167,14 @@ export function reconcileVerification(op:Row){
     const p=one('SELECT * FROM prospects WHERE id=?',item.id)??{};
     const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
     const raw=parse<Row>(audit?.findings??'{}',{});
-    const v=audit?persistVerification(item.auditId,raw,p,op.industry||p.industry||'',op.location||p.location||''):currentVerification(raw,p,op.industry,op.location);
+    const v=audit?persistVerification(item.auditId,raw,p,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||''):currentVerification(raw,p,op.verificationIndustry||op.industry,op.location);
+    if(!item.confirmed&&v.commercialEligible&&op.kind==='find'&&op.authorization&&op.groups.length){
+      item.confirmed=true;item.error=undefined;changed=true;
+      for(const g of op.groups){
+        g.prospectIds??=[];if(!g.prospectIds.includes(item.id))g.prospectIds.push(item.id);
+        write('INSERT INTO prospect_market_scopes VALUES(?,?,?,?) ON CONFLICT(prospect_id,market_id) DO UPDATE SET location=excluded.location,services=excluded.services',item.id,g.marketId,op.location,JSON.stringify([op.industry]));
+      }
+    }
     if(item.confirmed&&!v.commercialEligible){item.verificationReconciled={at:new Date().toISOString(),reasons:v.reasons};item.confirmed=false;changed=true;}
   }
   for(const g of op.groups){
@@ -138,6 +184,14 @@ export function reconcileVerification(op:Row){
   if(changed){
     if(op.phase==='complete')op.phase='partially_complete';
     write('UPDATE settings SET value=? WHERE key=?',JSON.stringify(op),'research.operation.'+op.id);
+    const cache=new Map<string,any>();
+    for(const item of op.items){
+      const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
+      if(!audit)continue;
+      const group=op.groups.find((g:Row)=>g.prospectIds?.includes(item.id));
+      const visibility=item.confirmed&&group?visibilityFor(item.id,group.campaignId,cache):undefined;
+      write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(optimizationPlan(parse<Row>(audit.findings,{}),visibility)));
+    }
   }
   return changed;
 }

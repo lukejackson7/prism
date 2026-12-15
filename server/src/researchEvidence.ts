@@ -25,3 +25,22 @@ export function businessData(value:unknown,depth=0):unknown{
   }));
   return undefined;
 }
+
+// Exact repeated spans within a page are sent once. Source text and URL remain
+// untouched in saved audits; grounding always checks the original projection.
+export function compactText(text:string){
+  const words=text.split(/\s+/),seen=new Map<string,number>(),out:string[]=[];
+  for(let i=0;i<words.length;){
+    const key=words.slice(i,i+8).join(' '),previous=seen.get(key);
+    if(previous!==undefined&&i+8<=words.length){
+      let n=8;while(i+n<words.length&&previous+n<i&&words[previous+n]===words[i+n])n++;
+      i+=n;continue;
+    }
+    if(i+8<=words.length)seen.set(key,i);out.push(words[i++]);
+  }
+  return out.join(' ');
+}
+export function promptPages(pages:Record<string,any>[]){
+  const relevant=pages.filter(p=>!/(?:^|\/)(?:privacy|terms|cart|.*login)(?:[-/]|$)/i.test(new URL(p.url).pathname));
+  return (relevant.length?relevant:pages).map(p=>({...p,text:compactText(p.text),links:p.links?.filter((u:string)=>/service|location|about|contact|project/i.test(u)).slice(0,25)}));
+}

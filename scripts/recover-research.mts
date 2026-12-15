@@ -1,0 +1,60 @@
+// No workers, network, crawlers, or paid requests. A snapshot is retained before apply.
+import assert from 'node:assert/strict';
+import Database from 'better-sqlite3';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import path from 'node:path';
+const id=process.argv.find(v=>/^[a-f0-9-]{36}$/.test(v))??'0f1a15af-d1cb-4dbb-810b-c948ed5d8156';
+const apply=process.argv.includes('--apply');
+const industryIndex=process.argv.indexOf('--industry');
+const industry=industryIndex<0?undefined:process.argv[industryIndex+1];
+mkdirSync('tmp/architecture',{recursive:true});
+const source=new Database('data/aeo.db',{readonly:true});
+assert.ok(!source.prepare("SELECT 1 FROM research_jobs WHERE operation_id=? AND state IN ('queued','running')").get(id),'Research must be idle before offline recovery');
+const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+const backup=path.resolve('tmp/architecture/'+id+'-'+stamp+'.db');
+await source.backup(backup);source.close();
+process.env.NODE_ENV='test';process.env.DATABASE_PATH=apply?path.resolve('data/aeo.db'):backup;
+for(const key of Object.keys(process.env))if(/API_KEY$|PRISM_DIAGNOSTICS_GITHUB_TOKEN/.test(key))delete process.env[key];
+globalThis.fetch=async()=>{throw Error('Offline recovery prohibits network requests');};
+const {db}=await import('../server/src/db.js');
+const {recoverSavedOperation}=await import('../server/src/recovery.js');
+const {diagnosticBundle,diagnosticSummary}=await import('../server/src/diagnosticExport.js');
+const {initRuntimeDiagnostics}=await import('../server/src/runtimeDiagnostics.js');
+const {visibilityFor}=await import('../server/src/intelligenceStore.js');
+const {currentVerification}=await import('../server/src/verification.js');
+const {optimizationPlan,analysisQuote}=await import('../server/src/optimization.js');
+initRuntimeDiagnostics();
+const get=(sql:string,...args:any[])=>db.prepare(sql).get(...args) as any;
+const op=JSON.parse(get('SELECT value FROM settings WHERE key=?','research.operation.'+id).value);
+const protectedData=()=>JSON.stringify({responses:db.prepare('SELECT * FROM provider_responses ORDER BY id').all(),usage:db.prepare('SELECT * FROM provider_usage ORDER BY run_id').all(),reports:db.prepare('SELECT * FROM reports ORDER BY id').all(),prompts:db.prepare('SELECT * FROM prompt_versions ORDER BY id').all()});
+const before=protectedData(),history=JSON.stringify(op.events),originalIndustry=op.industry;
+const originalSources=op.items.map((item:any)=>{const raw=JSON.parse(get('SELECT findings FROM audits WHERE id=?',item.auditId)?.findings??'{}');return {id:item.id,pages:raw.pages,analysisSource:raw.analysisSource};});
+const beforeBundle=diagnosticBundle(id);
+if(industry){op.verificationIndustry=industry;op.scopeCorrection={original:op.industry,verification:industry,at:new Date().toISOString(),source:'operator-approved'};}
+const started=performance.now();
+db.transaction(()=>recoverSavedOperation(op))();
+const recoveryMs=performance.now()-started;
+const bundle=diagnosticBundle(id),details:any[]=[];let originalBytes=0,inputBytes=0;
+for(const item of op.items){
+ const p=get('SELECT * FROM prospects WHERE id=?',item.id),raw=JSON.parse(get('SELECT findings FROM audits WHERE id=?',item.auditId)?.findings??'{}');
+ const verification=currentVerification(raw,p,op.verificationIndustry||op.industry,op.location);
+ const membership=op.groups.some((g:any)=>g.prospectIds?.includes(item.id));
+ assert.equal(membership,!!item.confirmed);assert.equal(!!item.confirmed,verification.commercialEligible);
+ const group=op.groups.find((g:any)=>g.prospectIds?.includes(item.id));
+ const visibility=group?visibilityFor(item.id,group.campaignId):undefined;
+ const plan=optimizationPlan(raw,visibility),savedPlan=JSON.parse(get('SELECT value FROM settings WHERE key=?','research.plan.'+id+'.'+item.id).value);
+ assert.deepEqual(savedPlan,plan);assert.equal(bundle.businesses.find(b=>b.businessId===item.id)?.count,visibility?.count??0);
+ if(!item.confirmed)assert.equal(visibility?.recommendationRate??null,null);
+ const original=originalSources.find((s:any)=>s.id===item.id)!;
+ for(const page of original.pages??[])assert.ok(raw.pages.some((p:any)=>p.url===page.url&&p.text.includes(page.text)),'Original evidence must survive');
+ if(original.analysisSource)assert.deepEqual(raw.analysisSource,original.analysisSource);
+ if(raw.pages?.length){const q=analysisQuote(item.id,item.auditId);originalBytes+=q.originalInputBytes;inputBytes+=q.inputBytes;}
+ details.push({id:item.id,name:p.business_name,eligible:verification.commercialEligible,reasons:verification.reasons,failure:raw.failure??raw.error,services:verification.services.filter((s:any)=>['primary','specialized'].includes(s.relevance)),coverage:verification.explicitCoverage,observations:visibility?.count??0,recommendations:visibility?.recommendations??null,denominator:visibility?.recommendationDenominator??0,opportunities:plan.opportunities.length});
+}
+assert.equal(protectedData(),before,'Paid responses, accounting, historical reports and queries must be unchanged');
+assert.equal(JSON.stringify(op.events),history);assert.equal(op.industry,originalIndustry);
+assert.equal(bundle.totals.searchesCompleted,beforeBundle.totals.searchesCompleted);
+const result={id,applied:apply,backup,industry:op.industry,verificationIndustry:op.verificationIndustry,before:beforeBundle.totals,after:bundle.totals,recoveryMs,promptBytes:{before:originalBytes,after:inputBytes,reductionPercent:100*(originalBytes-inputBytes)/originalBytes},protectedDataUnchanged:true,details};
+writeFileSync('tmp/architecture/regression-'+(apply?'applied':'copy')+'.json',JSON.stringify(result,null,2));
+writeFileSync('tmp/architecture/regression-summary.txt',diagnosticSummary(bundle));
+console.log(JSON.stringify({...result,details:details.map(({services,coverage,...rest})=>rest)},null,2));db.close();

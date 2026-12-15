@@ -94,10 +94,10 @@ function relevant(p:Record<string,any>,r:Record<string,any>) {
 export function classifyAnswer(answer:string,names:string[],host='') {
   const prose=answer.replace(/^\s*\[\d+\]:.*$/gm,'').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1')
     .replace(/https?:\/\/[^\s)\]>]+/g,'');
-  const lines=prose.split(/\r?\n|(?<=[.!?])(?<!\d\.)\s+(?=[A-Z])/);
+  const lines=prose.split(/\r?\n/).flatMap(line=>/^\s*(?:\||\d+[.)]\s|[-*+]\s|#{1,6}\s)/.test(line)?[line]:line.split(/(?<=[.!?])(?<!\d\.)\s+(?=[A-Z])/));
   const matches:(string)[]=[];let recommendation='';let ambiguous=false;
-  const negative=/\b(avoid|not recommended|do not recommend|don['â€™]t recommend|cannot recommend|wouldn['â€™]t recommend|no longer recommend|not a good|poor choice|stay away|not suitable|not recommend|never recommend)\b/i;
-  const positive=/\b(recommend(?:ed|ation|ations)?|suggest(?:ed)?|consider|hire|choose|top pick|best (?:choice|option|for)|good (?:choice|option)|worth (?:considering|contacting)|also (?:a )?(?:strong|good) option)\b/i;
+  const negative=/\b(avoid|not recommendations?|not recommended|do not recommend|don['â€™]t recommend|cannot recommend|wouldn['â€™]t recommend|no longer recommend|not a good|poor choice|stay away|not suitable|not recommend|never recommend)\b/i;
+  const positive=/\b(recommend(?:ed|ation|ations)?|suggest(?:ed)?|consider|hire|choose|top pick|useful shortlist|shortlist to compare|best (?:choice|option|for)|good (?:choice|option)|worth (?:considering|contacting)|also (?:a )?(?:strong|good) option)\b/i;
   let context='';
   for(let i=0;i<lines.length;i++) {
     const line=lines[i];
@@ -110,7 +110,7 @@ export function classifyAnswer(answer:string,names:string[],host='') {
       if(!citationOnly) matches.push(line.trim());
       const unrelated=/\b(not (?:a|an) (?:roofer|provider|contractor)|unrelated|historical example|example only|not affiliated)\b/i.test(scope);
       const listed=/^\s*(?:\d+[.)]\s+|[-*+]\s+|#{1,6}\s+\d+[.)]\s+)/.test(line);
-      if(!citationOnly && !unrelated && !negative.test(scope) && (positive.test(scope) || structural && positive.test(context) || listed)) recommendation ||= line.trim();
+      if(!citationOnly && !unrelated && !negative.test(scope) && (positive.test(scope) || structural && positive.test(context) && !negative.test(context) || listed)) recommendation ||= line.trim();
       else if(!citationOnly && !negative.test(scope) && !unrelated) ambiguous=true;
     }
     if(line.trim() && !hit && (!/^\s*(?:\d+[.)]|[-*+]\s|\|)/.test(line) || /^\s*\|/.test(line)&&positive.test(line))) context=line;
@@ -143,10 +143,12 @@ export const saveClassification = db.transaction((response:number,prospect:numbe
 export function observedCompetitors(answer:string,citations:string[]){
   const found:{name:string;url:string;excerpt:string}[]=[];
   for(const line of answer.split(/\r?\n/)){
-    if(!/^\s*(?:\d+[.)]|[-*+]\s|#{1,6}\s)/.test(line)&&!/\b(recommend|consider|suggest|hire)\b/i.test(line))continue;
+    if(!/^\s*(?:\||\d+[.)]|[-*+]\s|#{1,6}\s)/.test(line)&&!/\b(recommend|consider|suggest|hire)\b/i.test(line))continue;
     const link=line.match(/\[([^\]]{3,150})\]\((https?:\/\/[^)]+)\)/),bold=line.match(/\*\*([^*\n]{3,150})\*\*/);
-    const name=(link?.[1]||bold?.[1]||'').replace(/^\d+[.)]\s*/,'').trim();
+    const table=/^\s*\|/.test(line);
+    const name=(link?.[1]||bold?.[1]||(table?line.split('|')[1]?.trim():'')||'').replace(/^\d+[.)]\s*/,'').trim();
     if(!name||/^(?:sources?|references?|best|recommended|top \d+|https?:)/i.test(name))continue;
+    if(table&&(/^(?:providers?|business(?:es)?|company|companies|name|[-: ]+)$/i.test(name)||!classifyAnswer(answer,[name]).recommended))continue;
     const url=link&&publicUrl(link[2]);
     found.push({name,url:url&&citations.includes(url)?url:'',excerpt:line.trim().slice(0,2000)});
   }

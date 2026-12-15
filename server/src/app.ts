@@ -1,3 +1,5 @@
+import {limiter} from './concurrency.js';
+import {crawlFailure} from './crawlFailures.js';
 import express, { type ErrorRequestHandler } from 'express';
 import cors from 'cors';
 import {z,ZodError} from 'zod';
@@ -41,7 +43,8 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
     db.transaction(()=>{for (const [key,value] of Object.entries(values)) db.prepare('UPDATE settings SET value=? WHERE key=?').run(String(value),key)})();
     res.json(values);
   });
-  let queue=Promise.resolve();
+  const crawlSlot=limiter(3);
+  const crawlHosts=new Map<string,Promise<void>>();
   function enqueueAudit(input:{url:string;prospectId?:number;verification?:boolean;sourcePage?:boolean}):{id:number} {
     const url=normalizeWebsite(input.url);
     if(input.prospectId){
@@ -54,7 +57,9 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
     const previous=input.verification?db.prepare("SELECT findings FROM audits WHERE prospect_id=? AND status='complete' ORDER BY id DESC LIMIT 1").get(input.prospectId) as {findings:string}|undefined:undefined;
     const cachedPages=previous?parse<any>(previous.findings,{}).pages:undefined;
     const id=db.prepare("INSERT INTO audits(prospect_id,url,status) VALUES(?,?,'running')").run(input.prospectId??null,url).lastInsertRowid;
-    queue=queue.then(async()=>{
+    const host=new URL(url).hostname.replace(/^www\./,'');
+    const previousCrawl=crawlHosts.get(host)??Promise.resolve();
+    const job=previousCrawl.catch(()=>{}).then(()=>crawlSlot(async()=>{
       try {
         const result=await runAudit(url,{maxPages:input.sourcePage?1:input.verification?15:cfg.max_pages,timeout:cfg.timeout_ms,delay:cfg.delay_ms,...(input.verification?{verification:true,cachedPages}:{})});
         if(!result.pages.length || result.score==null) throw new Error('No pages could be assessed.');
@@ -64,11 +69,12 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
         })();
       }catch(error){
         db.transaction(()=>{
-          db.prepare("UPDATE audits SET status='failed',finished_at=CURRENT_TIMESTAMP,score=NULL,findings=? WHERE id=?").run(JSON.stringify({error:error instanceof Error?error.message:'Audit failed'}),id);
+          db.prepare("UPDATE audits SET status='failed',finished_at=CURRENT_TIMESTAMP,score=NULL,findings=? WHERE id=?").run(JSON.stringify({error:error instanceof Error?error.message:'Audit failed',failure:crawlFailure(error)}),id);
           if(input.prospectId)db.prepare('UPDATE prospects SET technical_score=NULL,last_audit_id=? WHERE id=?').run(id,input.prospectId);
         })();
       }
-    });
+    })).finally(()=>{if(crawlHosts.get(host)===job)crawlHosts.delete(host);});
+    crawlHosts.set(host,job);void job.catch(()=>{});
     return {id:Number(id)};
   }
   app.post('/api/audits',(req,res)=>{

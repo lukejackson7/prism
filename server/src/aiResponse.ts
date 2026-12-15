@@ -3,6 +3,7 @@ export const discoveryResponseSchema=z.object({businesses:z.array(z.object({busi
 
 // The provider contract describes shape; independent field validation and grounding remain mandatory.
 export function jsonSchema(schema:z.ZodTypeAny):Record<string,any>{
+  if(schema instanceof z.ZodDefault||schema instanceof z.ZodOptional)return jsonSchema(schema._def.innerType);
   if(schema instanceof z.ZodEffects)return jsonSchema(schema.innerType());
   if(schema instanceof z.ZodNullable)return {anyOf:[jsonSchema(schema.unwrap()),{type:'null'}]};
   if(schema instanceof z.ZodObject){const shape=schema.shape;return {type:'object',additionalProperties:false,properties:Object.fromEntries(Object.entries(shape).map(([k,v])=>[k,jsonSchema(v as z.ZodTypeAny)])),required:Object.keys(shape)};}
@@ -19,7 +20,7 @@ export function parseAnalysis(answer:string):unknown{
   try{return JSON.parse(text.replace(/,\s*([}\]])/g,'$1'));}catch{}
   // Salvage only fully closed top-level values from interrupted output. Never invent evidence.
   const recovered:Record<string,unknown>={};
-  for(const key of ['identity','services','areas','customers','differentiators','contacts','conflicts','assessments']){
+  for(const key of ['identity','services','areas','customers','differentiators','contacts','conflicts','assessments','industryMatches']){
     const match=new RegExp('"'+key+'"\\s*:').exec(text);if(!match)continue;
     const start=match.index+match[0].length;let quoted=false,escape=false,depth=0;
     for(let n=start;n<text.length;n++){
