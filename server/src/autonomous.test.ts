@@ -22,7 +22,7 @@ function fixture(url:string,name='Copper Ridge',verified=true){
   return {analysis,page};
 }
 test('exact areas[1].value regression, malformed neighboring fields and incomplete JSON retain supported evidence',()=>{
-  assert.equal(sameArea('Austin TX','Austin IL'),false);assert.equal(sameArea('Austin, Texas','Austin'),true);
+  assert.equal(sameArea('Los Angeles, California','Los Angeles CA'),true);assert.equal(sameArea('Portland OR','Portland ME'),false);assert.equal(sameArea('Austin TX','Austin IL'),false);assert.equal(sameArea('Austin, Texas','Austin'),true);
   const {analysis,page}=fixture('https://regression.example/');
   const long=Array.from({length:35},(_,i)=>'Community '+i).join(', ');
   page.text+=' Serving '+long;

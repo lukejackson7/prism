@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import type {AddressInfo} from 'node:net';
+import {createApp} from '../server/src/app.js';
+import {discoverBusinesses} from '../server/src/discovery.js';
+import {requestSearch} from '../server/src/intelligenceProviders.js';
+import {inspectPage} from '../server/src/crawlEvidence.js';
+import {db} from '../server/src/db.js';
+import {write} from '../server/src/intelligenceStore.js';
+const keys=['services','locations','projects','cases','questions','expertise','identity-consistency','clarity','accessibility','structured-data','internal-linking'];
+export function evidence(url:string){
+ const name='Fixture '+new URL(url).hostname.split('.')[0],text=`${name}. Roof repair. Serving Austin, Texas homeowners. public@example.com`;
+ const claim=(value:string)=>({value,url,excerpt:text,confidence:'high'});
+ const page=inspectPage(url,{status:200,headers:{},body:''},`<title>${name}</title><h1>${name}</h1><p>${text}</p>`,false);
+ const analysis={identity:claim(name),services:[claim('Roof repair')],areas:[claim('Austin, Texas')],customers:[],contacts:[claim('public@example.com')],differentiators:[],conflicts:[],assessments:keys.map(key=>({key,status:key==='services'?'Improvement opportunity':'Insufficient evidence',problem:'The service page does not explain the next step.',why:'Customers need a request process.',work:'Add the supported contact address next to the service information.',difficulty:'Low',priority:'High',confidence:'high',evidence:[{url,excerpt:text}],required:['CMS access'],materials:[{kind:'service content',content:'Contact public@example.com to ask about roof repair.'}]}))};
+ return {name,page,analysis};
+}
+export async function fixture(){
+ process.env.OPENAI_API_KEY='fixture-never-live';process.env.PORT=String(20000+Math.floor(Math.random()*30000));
+ const calls={discovery:[] as any[],analysis:0,visibility:0,crawls:0};let partial=false;
+ const original=globalThis.fetch;
+ const app=createApp(async url=>{calls.crawls++;const {page}=evidence(url);return {url,score:80,pages:[page],findings:[],identity:{companyName:page.companyName},limitations:[]} as any;},(raw,_deps,onReserved)=>{
+   calls.discovery.push(raw);
+   return discoverBusinesses(raw,{search:requestSearch,transport:async url=>({status:200,headers:{},body:`<body>${evidence(url).name}</body>`})},onReserved);
+ });
+ write('UPDATE intelligence_limits SET daily=100,per_run=5');write("UPDATE intelligence_providers SET budget=100 WHERE provider='openai'");
+ globalThis.fetch=async(url:any,init?:RequestInit)=>{
+  assert.equal(url,'https://api.openai.com/v1/responses','Fixture blocks every non-mocked provider destination');
+  const b=JSON.parse(String(init?.body));let answer:string;
+  if(!b.tools){calls.analysis++;const page=JSON.parse(b.input.split('Website sources: ')[1])[0];answer=JSON.stringify(evidence(page.url).analysis);}
+  else if(String(b.input).startsWith('Independent business discovery')){
+   const raw=calls.discovery.at(-1);const total=partial?(raw.round?3:2):raw.count;
+   answer=JSON.stringify({businesses:Array.from({length:total},(_,i)=>{const website=`https://batch${raw.count}-${i}.example/`;return {business_name:evidence(website).name,website,source_urls:[website]};})});
+   assert.ok(b.max_output_tokens>=raw.count*220,'Discovery output allowance scales with selected quantity');
+  }else{calls.visibility++;answer='No providers recommended in this successful response.';}
+  return Response.json({status:'completed',model:b.model,usage:{input_tokens:100,output_tokens:100},output:[...(b.tools?[{type:'web_search_call',status:'completed',action:{sources:[{url:'https://directory.example/list'}]}}]:[]),{type:'message',content:[{type:'output_text',text:answer,annotations:[]}]}]});
+ };
+ const server=app.listen(Number(process.env.PORT),'127.0.0.1');await once(server,'listening');
+ const root='http://127.0.0.1:'+(server.address() as AddressInfo).port;
+ const call=async(path:string,body?:unknown)=>{const r=await original(root+'/api'+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','Connection':'close'},body:JSON.stringify(body)});const value=await r.json();assert.ok(r.ok,JSON.stringify(value));return value;};
+ const wait=async(id:string)=>{for(let n=0;n<150;n++){const op=await call('/research/'+id);if(['complete','partially_complete','paused'].includes(op.phase))return op;await new Promise(r=>setTimeout(r,100));}throw Error('Research did not finish');};
+ return {app,root,call,wait,calls,setPartial:()=>{partial=true;},close:()=>{globalThis.fetch=original;server.close();server.closeAllConnections();db.close();delete process.env.OPENAI_API_KEY;}};
+}

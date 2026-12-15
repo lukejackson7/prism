@@ -1,0 +1,34 @@
+import assert from 'node:assert/strict';
+import express from 'express';
+import {chromium} from 'playwright';
+process.env.DATABASE_PATH=':memory:';
+process.env.NODE_ENV='test';
+for(const key of Object.keys(process.env))if(key.endsWith('API_KEY'))delete process.env[key];
+const {fixture}=await import('./research-fixture.js');
+const f=await fixture();
+f.app.use(express.static('dist'));f.app.get('/{*path}',(_req,res)=>res.sendFile('index.html',{root:process.cwd()+'/dist'}));
+const browser=await chromium.launch({headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1100}}),errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',route=>{return route.request().url().startsWith(f.root)?route.continue():route.abort();});
+ await page.goto(f.root);
+ await page.getByRole('textbox',{name:/^Industry/}).fill('Roofing');await page.getByRole('textbox',{name:'Geographic market'}).fill('Austin');
+ await page.getByRole('combobox',{name:'Number of businesses to research'}).click();await page.getByRole('option',{name:'25',exact:true}).click();
+ await page.getByRole('spinbutton',{name:/Authorized research budget/}).fill('20');
+ assert.equal(await page.getByRole('button',{name:'Confirm details and prepare search questions'}).count(),0);
+ await page.screenshot({path:'tmp/one-click-form.png',fullPage:true});
+ await page.getByRole('button',{name:'Run research',exact:true}).click();
+ await page.getByRole('status').waitFor();await page.reload();
+ await page.getByRole('status').filter({hasText:'Research results'}).waitFor({timeout:60000});
+ assert.equal(await page.getByRole('button',{name:'Open business',exact:true}).count(),25);assert.equal(f.calls.discovery.length,1);assert.equal(f.calls.analysis,25);assert.equal(f.calls.visibility,10);
+ await page.screenshot({path:'tmp/one-click-results.png',fullPage:true});
+ const paid=f.calls.analysis+f.calls.visibility;await page.reload();await page.getByRole('button',{name:'Open business',exact:true}).first().click();
+ await page.getByText('What Prism learned',{exact:true}).waitFor();assert.ok((await page.locator('main').innerText()).includes('public@example.com'));
+ await page.getByRole('tab',{name:'AI visibility',exact:true}).click();await page.getByText('Observed AI visibility',{exact:true}).waitFor();assert.ok((await page.locator('main').innerText()).includes('0% recommended'));await page.getByText('Observed answer and sources',{exact:true}).first().click();await page.getByText('No providers recommended in this successful response.',{exact:true}).first().waitFor();
+ await page.getByRole('tab',{name:'Optimization',exact:true}).click();await page.locator('.finding-sections details details > summary').first().click();await page.getByText('Implementation and materials',{exact:true}).first().click();await page.getByText('Contact public@example.com to ask about roof repair.',{exact:true}).waitFor();
+ await page.screenshot({path:'tmp/one-click-optimization.png',fullPage:true});
+ await page.getByRole('tab',{name:'Sales',exact:true}).click();await page.getByText('Reports and outreach',{exact:true}).waitFor();assert.ok(await page.getByRole('button',{name:'Generate report',exact:true}).isEnabled());
+ await page.reload();await page.getByText('What Prism learned',{exact:true}).waitFor();assert.equal(f.calls.analysis+f.calls.visibility,paid);
+ await page.getByRole('button',{name:'Back to results',exact:true}).click();await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'New research',exact:true}).click();await page.getByRole('button',{name:'Run research',exact:true}).waitFor();await page.screenshot({path:'tmp/one-click-mobile.png',fullPage:true});
+ assert.deepEqual(errors,[]);console.log('PASS: Single Run research click completed 25 assessments and 10 shared searches; refresh preserved work; Overview, AI visibility, Optimization and Sales contain saved evidence. All API calls mocked.');
+}finally{await browser.close();f.close();}

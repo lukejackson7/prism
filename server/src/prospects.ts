@@ -90,7 +90,7 @@ function validated(raw:Data,previous:Data={}){
 }
 function get(id:unknown):Data {return db.prepare('SELECT * FROM prospects WHERE id=?').get(String(id)) as Data || fail('Prospect not found.',404);}
 function match(key:string,except=0):Data|undefined {return db.prepare('SELECT * FROM prospects WHERE website_key=? AND id<>? ORDER BY archived_at IS NOT NULL,id LIMIT 1').get(key,except) as Data;}
-export function evidenceFactors(p:Data,campaignId?:number) {
+export function evidenceFactors(p:Data,campaignId?:number,cache?:Map<string,any>) {
   const factors:Factors={...JSON.parse(p.opportunity_factors||'{}')};
   const audit=db.prepare('SELECT * FROM audits WHERE prospect_id=? ORDER BY id DESC LIMIT 1').get(p.id) as Data|undefined;
   let deficiencies=0;
@@ -100,7 +100,7 @@ export function evidenceFactors(p:Data,campaignId?:number) {
     deficiencies=new Set(issues.map((f:Data)=>f.key||f.label)).size;
     if(!factors.deficiencies && raw.pages?.length) factors.deficiencies={value:Math.min(100,deficiencies*20),evidence:'Audit #'+audit.id+': '+deficiencies+' distinct confirmed actionable findings across '+raw.pages.length+' observed pages. '+issues.slice(0,3).map((f:Data)=>f.label).join('; ')};
   }
-  const visibility=db.prepare("SELECT name FROM sqlite_master WHERE name='market_runs'").get()?visibilityFor(p.id,campaignId):{score:null,byProvider:[],observations:[],competitors:[],count:0,campaignId:0};
+  const visibility=db.prepare("SELECT name FROM sqlite_master WHERE name='market_runs'").get()?visibilityFor(p.id,campaignId,cache):{score:null,byProvider:[],observations:[],competitors:[],count:0,campaignId:0};
   // Compare within one channel and identical eligible observations; never infer qualification from low visibility.
   const gaps=visibility.byProvider.flatMap(g=>{
     const obs=visibility.observations.filter(o=>o.provider===g.label);

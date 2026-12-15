@@ -116,7 +116,8 @@ function links(run:number,urls:string[]) {
   for (const url of urls) write('INSERT OR IGNORE INTO response_citations VALUES(?,?)',run,url);
 }
 function refresh(marketId:number) {
-  for (const p of rows('SELECT id FROM prospects WHERE market_id=?',marketId)) visibilityFor(p.id);
+  const cache=new Map<string,any>();
+  for (const p of rows('SELECT id FROM prospects WHERE market_id=?',marketId)) visibilityFor(p.id,undefined,cache);
 }
 function recordManual(m:Record<string,any>,body:Record<string,any>) {
   const v=measurement(m.id,body.versionId,body.campaignId),cid=campaign(m.id,body.campaignId,v.id);

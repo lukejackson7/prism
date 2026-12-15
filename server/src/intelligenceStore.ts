@@ -102,7 +102,8 @@ export function classifyAnswer(answer:string,names:string[],host='') {
   }
   return {mentioned:Number(matches.length>0),recommended:Number(!!recommendation),excerpt:(recommendation||matches[0]||'').slice(0,2000),reviewRequired:ambiguous&&!recommendation};
 }
-function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,any>[]) {
+function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,any>[],cache?:Map<string,any>) {
+  const cacheKey=r.id+':'+p.id;const saved=cache?.get(cacheKey);if(saved)return saved;
   const host = domain(p.website);
   const cited = !!host && r.citations.some((url:string)=>domain(url)===host || domain(url).endsWith('.'+host));
   const existing = one(`SELECT m.mentioned,m.excerpt,c.recommended FROM business_mentions m JOIN recommendation_classifications c
@@ -116,7 +117,7 @@ function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,
   });
   const result=classifyAnswer(r.answer,names,host);
   saveClassification(r.id,p.id,result.mentioned,result.recommended,result.excerpt,0);
-  return {...result,cited,corrected:false};
+  const classified={...result,cited,corrected:false};cache?.set(cacheKey,classified);return classified;
 }
 export const saveClassification = db.transaction((response:number,prospect:number,mentioned:number,recommended:number,excerpt:string,corrected:number)=>{
   write('INSERT OR REPLACE INTO business_mentions VALUES(?,?,?,?)',response,prospect,mentioned,excerpt);
@@ -142,10 +143,10 @@ function summarize(obs:Observation[]) {
   return {count,mentions,recommendations,citations,recommendationDenominator,mentionDenominator:count,citationDenominator:count,mentionRate:count?mentions/count:null,recommendationRate:recommendationDenominator?recommendations/recommendationDenominator:null,
     citationRate:count?citations/count:null,score:count?Math.round((50*recommendations+30*mentions+20*citations)/count):null,preliminary:count>0 && count<10};
 }
-function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[]):Observation[] {
-  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers)}) as Observation);
+function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[],cache?:Map<string,any>):Observation[] {
+  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
 }
-export function visibilityFor(prospectId:number,campaignId?:number) {
+export function visibilityFor(prospectId:number,campaignId?:number,cache?:Map<string,any>) {
   let p = one('SELECT * FROM prospects WHERE id=?',prospectId);
   if (!p) throw new Error('Unknown prospect');
   const latest=p.market_id?one('SELECT id FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC LIMIT 1',p.market_id)?.id:undefined;
@@ -159,7 +160,7 @@ export function visibilityFor(prospectId:number,campaignId?:number) {
   const data = p.market_id ? evidence(p.market_id).filter(r=>(r.campaign_id??0)===selected) : [];
   const peers = rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',p.market_id);
   for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',p.market_id))if(!peers.some(q=>q.id===peer.id))peers.push(peer);
-  const obs = observations(p,data,peers);
+  const obs = observations(p,data,peers,cache);
   const groups = (key:'provider'|'query') => [...new Set(obs.map(o=>o[key]))].map(label=>({label,...summarize(obs.filter(o=>o[key]===label))}));
   const ids = new Set(obs.map(o=>o.id));
   const comparable = data.filter(r=>ids.has(r.id));
@@ -167,7 +168,7 @@ export function visibilityFor(prospectId:number,campaignId?:number) {
     write('INSERT OR REPLACE INTO observed_competitors(response_id,name,url,excerpt) VALUES(?,?,?,?)',r.id,c.name,c.url,c.excerpt);
   const observed=comparable.flatMap(r=>rows('SELECT name,url,excerpt,response_id responseId FROM observed_competitors WHERE response_id=?',r.id))
     .filter(c=>![p.business_name,...strings(p.aliases)].some(n=>clean(n)===clean(c.name)));
-  const competitors = peers.filter(q=>q.id!==p.id).map(q=>({id:q.id,name:q.business_name,...summarize(observations(q,comparable,peers))})).filter(c=>c.count);
+  const competitors = peers.filter(q=>q.id!==p.id).map(q=>({id:q.id,name:q.business_name,...summarize(observations(q,comparable,peers,cache))})).filter(c=>c.count);
   const sources = new Map<string,number>();
   const businesses = peers.map(q=>domain(q.website)).filter(Boolean);
   for (const r of comparable) for (const host of new Set<string>(r.citations.map(domain))) {
