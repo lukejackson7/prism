@@ -2,8 +2,9 @@ import {createHash} from 'node:crypto';
 import {db} from './db.js';
 import {keyNames, publicUrl} from './intelligenceProviders.js';
 import {openaiPreset} from './openaiPreset.js';
-import {timedDiagnostic,recordDiagnostic,currentResearchId} from './runtimeDiagnostics.js';
+import {timedDiagnostic,recordDiagnostic,currentResearchId,researchRevision} from './runtimeDiagnostics.js';
 import {normalizeScope,sameArea} from './scope.js';
+import {researchVerification} from './verification.js';
 export const rows = (sql:string,...args:unknown[]) => db.prepare(sql).all(...args) as Record<string,any>[];
 export const one = (sql:string,...args:unknown[]) => db.prepare(sql).get(...args) as Record<string,any> | undefined;
 export const write = (sql:string,...args:unknown[]) => db.prepare(sql).run(...args);
@@ -182,15 +183,15 @@ export function visibilityRevision(){return one('SELECT revision FROM visibility
 type Cohort={revision:number;data:Record<string,any>[];peers:Record<string,any>[];cache:Map<string,any>;observations:Map<number,Observation[]>;results:Map<number,any>;competitors:Map<number,Record<string,any>[]>};
 const cohorts=new Map<string,Cohort>();
 function cohort(marketId:number,selected:number):Cohort{
-  const key=marketId+':'+selected,revision=visibilityRevision(),saved=cohorts.get(key);
+  const key=marketId+':'+selected,revision=visibilityRevision()+researchRevision(),saved=cohorts.get(key);
   if(saved&&saved.revision===revision)return saved;
   return timedDiagnostic(currentResearchId(),'database_processing',()=>{
     visibilityWork.cohorts++;
     const data=marketId?evidence(marketId).filter(r=>(r.campaign_id??0)===selected):[];
     const corrected=rows(`SELECT c.response_id,c.prospect_id,c.recommended,m.mentioned,m.excerpt FROM recommendation_classifications c JOIN business_mentions m USING(response_id,prospect_id) JOIN market_runs r ON r.id=c.response_id WHERE c.corrected=1 AND r.market_id=? AND coalesce(r.campaign_id,0)=?`,marketId,selected);
     for(const r of data)r.correctedClassifications=new Map(corrected.filter(c=>c.response_id===r.id).map(c=>[c.prospect_id,{mentioned:c.mentioned,recommended:c.recommended,excerpt:c.excerpt}]));
-    const peers=rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',marketId);
-    if(!one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected))for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',marketId))if(!peers.some(q=>q.id===peer.id))peers.push(peer);
+    const peers=rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',marketId).filter(p=>researchVerification(p.id,selected)?.measurementEligible!==false);
+    if(!one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected))for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',marketId))if(!peers.some(q=>q.id===peer.id)&&researchVerification(peer.id,selected)?.measurementEligible!==false)peers.push(peer);
     const competitors=new Map<number,Record<string,any>[]>();
     for(const r of data.filter(r=>r.status==='confirmed')){
       const found=observedCompetitors(r.answer,r.citations).map(c=>({...c,responseId:r.id}));competitors.set(r.id,found);
@@ -203,6 +204,7 @@ function cohort(marketId:number,selected:number):Cohort{
 export function visibilityFor(prospectId:number,campaignId?:number,_cache?:Map<string,any>):Visibility {
   let p=one('SELECT * FROM prospects WHERE id=?',prospectId);if(!p)throw new Error('Unknown prospect');
   const selected=campaignId??(p.market_id?one('SELECT id FROM measurement_campaigns WHERE market_id=? ORDER BY id DESC LIMIT 1',p.market_id)?.id:0)??0;
+  if(selected&&researchVerification(prospectId,selected)?.measurementEligible===false){if(campaignId===undefined)write('UPDATE prospects SET ai_visibility_score=NULL WHERE id=? AND ai_visibility_score IS NOT NULL',prospectId);return emptyVisibility();}
   if(selected){const campaign=one('SELECT market_id FROM measurement_campaigns WHERE id=?',selected);
     const scope=one('SELECT * FROM prospect_market_scopes WHERE prospect_id=? AND market_id=?',prospectId,campaign?.market_id??0);
     if(one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected)&&!scope)return emptyVisibility();

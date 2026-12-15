@@ -8,12 +8,17 @@ import {prepareMarket,discoverBusinesses} from './discovery.js';
 import {requestSearch} from './intelligenceProviders.js';
 import {saveProspect} from './prospects.js';
 import {initIntelligence} from './intelligenceStore.js';
+import {groundAnalysis} from './optimization.js';
 
 test('Home research persists partial results, enforces approval and budgets, shares searches, and protects report review',async t=>{
   let audits=0,paid=0,discovery=0,failSearches=false;
   const app=createApp(async(url)=>{
     audits++;if(url.includes('failed'))throw new Error('Fixture site unavailable');
-    return {score:75,pages:[{url}],findings:[{key:'title',label:'Page title',status:'Confirmed issue',recommendation:'Add a title',detail:'Missing title',urls:[url]},
+    const single=url.includes('single'),name=single?'Single Fixture':'Copper Ridge',service=single?'Drain cleaning':'Roof repair',area=single?'Boston':'Austin';
+    const text=`${name}. ${service}. Serving ${area} homeowners. public@copper.example`;
+    const claim=(value:string)=>({value,url,excerpt:text,confidence:'high'});
+    const source={identity:claim(name),services:[claim(service)],areas:[claim(area)],customers:[],contacts:[],differentiators:[],conflicts:[],assessments:[]};
+    return {score:75,pages:[{url,text,title:name}],analysisSource:source,analysis:groundAnalysis(source,[{url,text,title:name}]),findings:[{key:'title',label:'Page title',status:'Confirmed issue',recommendation:'Add a title',detail:'Missing title',urls:[url]},
       {key:'services',label:'Services',status:'Needs review',recommendation:'Confirm scope',detail:'Roof repair services',urls:[url]}],
       identity:{companyName:'Copper Ridge',contactEmails:['public@copper.example'],phones:[],evidence:[{url,companyName:'Copper Ridge',services:['Roof repair services'],locations:['Serving Austin']}]},limitations:['Limited sample']} as any;
   },(raw,_deps,onReserved)=>discoverBusinesses(raw,{search:requestSearch,transport:async()=>({status:200,headers:{},body:'<body>Copper Ridge and Failed Business provide roof repair in Austin</body>'})},onReserved));
@@ -24,7 +29,7 @@ test('Home research persists partial results, enforces approval and budgets, sha
     const response=await localFetch(root+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
     return {status:response.status,...await response.json()};
   };
-  const waitFor=async(id:string,phase:string)=>{for(let n=0;n<100;n++){const op=await call('/research/'+id);if(op.phase===phase)return op;await new Promise(r=>setTimeout(r,10));}throw new Error('Research did not reach '+phase);};
+  const waitFor=async(id:string,phase:string)=>{for(let n=0;n<100;n++){const op=await call('/research/'+id);if(op.phase===phase||phase==='complete'&&op.phase==='partially_complete')return op;await new Promise(r=>setTimeout(r,10));}throw new Error('Research did not reach '+phase);};
   const cfg=(await call('/intelligence/settings')).providers.find((p:any)=>p.provider==='openai');
   assert.equal(cfg.model,'gpt-6-luna');assert.equal(cfg.input_rate,.1);assert.equal(cfg.output_rate,.5);assert.equal(cfg.search_rate,.01);assert.equal(cfg.verified_at,'2026-12-14');assert.match(cfg.pricing_source,/developers.openai.com/);
   assert.equal((await call('/intelligence/settings')).limits.daily,2);
@@ -67,7 +72,7 @@ test('Home research persists partial results, enforces approval and budgets, sha
   assert.equal((await call('/research/'+op.id+'/approve',{approved:true,token:q.token})).status,400);
   const businesses=[{id:first,business_name:'Copper Ridge',industry:'Roofing',location:'Austin',services:['Roof repair']},{id:failed,business_name:'Failed Business',industry:'Roofing',location:'Austin',services:['Roof repair']}];
   assert.equal((await call('/research/'+op.id+'/confirm',{businesses:[{...businesses[0],id:9999}]})).status,400);
-  const ready=await call('/research/'+op.id+'/confirm',{businesses});assert.equal(ready.phase,'visibility_approval');assert.ok(ready.results.every((r:any)=>r.measurement.label==='Ready to measure'));
+  const ready=await call('/research/'+op.id+'/confirm',{businesses});assert.equal(ready.phase,'visibility_approval');assert.equal(ready.results.find((r:any)=>r.id===first).measurement.label,'Ready to measure');assert.equal(ready.results.find((r:any)=>r.id===failed).confirmed,false);
   q=await call('/research/'+op.id+'/estimate',{});assert.equal(q.quotes.length,4);assert.equal(q.allowed,true);
   assert.ok(q.quotes.every((r:any)=>!r.query.includes('Copper Ridge')));
   await call('/intelligence/settings',{daily:.001,per_run:1},'PUT');
@@ -78,9 +83,9 @@ test('Home research persists partial results, enforces approval and budgets, sha
   assert.equal(op.searches.failures.length,1);assert.match(op.searches.failures[0].error,/429/);
   assert.equal(op.searches.processed,4);
   assert.equal(op.results.find((r:any)=>r.id===failed).visibility.recommendations,0);
-  assert.equal(op.results.find((r:any)=>r.id===failed).visibility.recommendationRate,0);
-  assert.ok(op.results.every((r:any)=>r.measurement.label==='Measurement complete'));
-  assert.ok(op.results.every((r:any)=>r.visibility.count===3));assert.match(op.error,/unsuccessful/);assert.ok(op.committed>0);
+  assert.equal(op.results.find((r:any)=>r.id===failed).visibility.recommendationRate,null);
+  assert.equal(op.results.find((r:any)=>r.id===first).measurement.label,'Measurement complete');assert.equal(op.results.find((r:any)=>r.id===failed).visibility.count,0);
+  assert.equal(op.results.find((r:any)=>r.id===first).visibility.count,3);assert.match(op.error,/unsuccessful/);assert.ok(op.committed>0);
   assert.equal(op.results.find((r:any)=>r.id===first).assessment.provisional,true);
   const p=db.prepare('SELECT contact_email FROM prospects WHERE id=?').get(first) as any;assert.equal(p.contact_email,'public@copper.example');
   const report=await call('/reports',{prospectId:first,campaignId:op.groups[0].campaignId});assert.equal(report.status,201);
@@ -103,14 +108,14 @@ test('Home research persists partial results, enforces approval and budgets, sha
   assert.ok(retryMeasurement.estimate>0);assert.equal(paid,5);
   await call('/research/'+op.id+'/approve',{approved:true,token:retryMeasurement.token});
   op=await waitFor(op.id,'complete');assert.equal(paid,6);assert.equal(op.searches.successful,4);
-  assert.ok(op.results.every((r:any)=>r.visibility.count===4));
-  // Confirming another eligible business later reuses the same purchased responses.
+  assert.equal(op.results.find((r:any)=>r.id===first).visibility.count,4);
+  // Historical/manual confirmation alone cannot admit an unresolved business to purchased measurements.
   const laterBusiness=saveProspect({business_name:'Later Roofing',website:'https://later.example',industry:'Roofing'});
   const laterKey='research.operation.'+op.id;
   const laterSaved=JSON.parse((db.prepare('SELECT value FROM settings WHERE key=?').get(laterKey) as any).value);
   laterSaved.items.push({id:laterBusiness});db.prepare('UPDATE settings SET value=? WHERE key=?').run(JSON.stringify(laterSaved),laterKey);
   const later=await call('/research/'+op.id+'/confirm',{businesses:[{id:laterBusiness,business_name:'Later Roofing',industry:'Roofing',location:'Austin',services:['Roof repair']}]});
-  assert.equal(later.groups.length,1);assert.equal(later.results.find((r:any)=>r.id===laterBusiness).visibility.count,4);
+  assert.equal(later.groups.length,1);assert.equal(later.results.find((r:any)=>r.id===laterBusiness).visibility.count,0);assert.equal(later.results.find((r:any)=>r.id===laterBusiness).confirmed,false);
   assert.equal((await call('/research/'+op.id+'/estimate',{})).estimate,0);assert.equal(paid,6);
   // Total provider failure is unavailable evidence, never zero visibility.
   await call('/research/'+free.id+'/confirm',{businesses:[{id:free.results[0].id,business_name:'Single Fixture',industry:'Plumbing',location:'Boston',services:['Drain cleaning']}]});

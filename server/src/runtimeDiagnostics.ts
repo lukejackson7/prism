@@ -18,6 +18,7 @@ export function initRuntimeDiagnostics(){
   db.exec(`CREATE TABLE IF NOT EXISTS research_diagnostics(id INTEGER PRIMARY KEY,operation_id TEXT NOT NULL,at TEXT NOT NULL,event TEXT NOT NULL,data TEXT NOT NULL);
     CREATE INDEX IF NOT EXISTS diagnostics_operation ON research_diagnostics(operation_id,id);
     CREATE TABLE IF NOT EXISTS research_runtime_build(operation_id TEXT PRIMARY KEY,version TEXT NOT NULL,commit_id TEXT,configuration TEXT NOT NULL,started_at TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS research_execution_build(id INTEGER PRIMARY KEY,operation_id TEXT NOT NULL,version TEXT NOT NULL,commit_id TEXT,started_at TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS research_revision(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL);
     INSERT OR IGNORE INTO research_revision VALUES(1,0);`);
   for(const table of ['audits','provider_usage','research_tasks'])if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
@@ -28,7 +29,7 @@ export function initRuntimeDiagnostics(){
 }
 export function researchRevision(){try{return (db.prepare('SELECT revision FROM research_revision WHERE id=1').get() as Data)?.revision??0;}catch{return 0;}}
 const numeric=new Set('businessId marketId campaignId runId versionId durationMs elapsedMs timeoutMs attempts inputTokens outputTokens reservation estimated reported budget count requested completed failed recommendations mentions citations recommendationDenominator mentionDenominator citationDenominator uncertainRecommendations opportunities eligibleBusinesses cacheHits classifications aggregations cohorts coverage tokens inputRate outputRate searchRate httpStatus'.split(' '));
-const flags=new Set(['exploratoryEligible','commercialEligible','cached','eligible','completionUncertain','enabled','apiSucceeded']);
+const flags=new Set(['exploratoryEligible','commercialEligible','cached','eligible','completionUncertain','enabled','apiSucceeded','inconsistentEligibility','previouslyConfirmed']);
 const categories=new Set(['provider_timeout','policy_rejection','invalid_credentials','access_denied','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','malformed_request','rate_limit','unknown_429','api_failure','invalid_format','request_failure','classification_failure','aggregation_failure','snapshot_failure','planning_failure','diagnostic_failure']);
 const stages=new Set(['queued','discovering','screening','confirmation','analyzing','verifying','measuring','paused','failed','partially_complete','complete','interrupted','discovery_empty','discovery_approval','visibility_approval','provider_execution','database_processing','response_classification','visibility_aggregation','snapshot_generation','optimization_planning','local_processing','discovery','additional discovery','website validation and crawling','website validation','business extraction and evidence analysis','business information extraction','business eligibility assessment','AI visibility measurement','shared customer-intent search preparation','business-specific optimization planning','competitive analysis','targeted public-source verification','Business discovery','AI visibility measurement','Website evidence analysis']);
 export const safeDiagnosticMessage=(category:string)=>({provider_timeout:'Provider request timed out; completion and billing are uncertain.',policy_rejection:'Provider declined the prompt for policy reasons.',invalid_credentials:'Provider credentials were rejected.',insufficient_credits:'Provider billing or quota restriction.',rate_limit:'Provider rate limit reached.'}[category]??'The affected task requires review; sensitive technical details remain local.');
@@ -66,6 +67,9 @@ export function recordDiagnostic(id:string|undefined,event:string,data:Data={}){
   try{initRuntimeDiagnostics();const identity=buildIdentity();
     db.prepare('INSERT OR IGNORE INTO research_runtime_build VALUES(?,?,?,?,?)').run(id,identity.version,identity.commit??null,JSON.stringify(sanitizeDiagnostic(data)),new Date().toISOString());
     db.prepare('INSERT INTO research_diagnostics(operation_id,at,event,data) VALUES(?,?,?,?)').run(id,new Date().toISOString(),event,JSON.stringify(sanitizeDiagnostic(data)));}catch{/* Diagnostics must never stop research. */}
+}
+export function recordExecutionBuild(id:string){
+  try{initRuntimeDiagnostics();const identity=buildIdentity();db.prepare('INSERT INTO research_execution_build(operation_id,version,commit_id,started_at) VALUES(?,?,?,?)').run(id,identity.version,identity.commit??null,new Date().toISOString());}catch{/* Research continues if diagnostics are unavailable. */}
 }
 const activities=new Map<string,{stage:string;startedAt:string}>();
 export const diagnosticActivity=(id:string)=>activities.get(id);

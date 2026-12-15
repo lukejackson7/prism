@@ -16,6 +16,7 @@ export function evidence(url:string){
  return {name,page,analysis};
 }
 export async function fixture(){
+ if(process.env.NODE_ENV!=='test'||process.env.DATABASE_PATH!==':memory:')throw new Error('Research fixtures require NODE_ENV=test and an isolated DATABASE_PATH.');
  process.env.OPENAI_API_KEY='fixture-never-live';process.env.PORT=String(20000+Math.floor(Math.random()*30000));
  const calls={discovery:[] as any[],analysis:0,visibility:0,crawls:0};let partial=false,analysisTimeout=false,visibilityTimeout=false;const discoveryTimeouts=new Set<number>();let releaseDiscovery:(()=>void)|undefined;let discoveryGate:Promise<void>|undefined;
  const original=globalThis.fetch;

@@ -1,0 +1,35 @@
+// Offline copy only. No application worker is started and every network request is blocked.
+import assert from 'node:assert/strict';
+import Database from 'better-sqlite3';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import path from 'node:path';
+const id='de57a94a-2eb6-4b23-8724-8aebaf98ddbb';
+mkdirSync('tmp/compact-research',{recursive:true});
+const source=new Database('data/aeo.db',{readonly:true});
+const copy=path.resolve('tmp/compact-research/diagnostic-copy.db');await source.backup(copy);source.close();
+process.env.NODE_ENV='test';process.env.DATABASE_PATH=copy;
+for(const key of Object.keys(process.env))if(/API_KEY$|PRISM_DIAGNOSTICS_GITHUB_TOKEN/.test(key))delete process.env[key];
+globalThis.fetch=async()=>{throw Error('Offline diagnostic inspection cannot make requests');};
+const {db}=await import('../server/src/db.js');
+const {reevaluateSaved,assessVerification,currentVerification,reconcileVerification}=await import('../server/src/verification.js');
+const {diagnosticBundle,diagnosticSummary}=await import('../server/src/diagnosticExport.js');
+const {initRuntimeDiagnostics}=await import('../server/src/runtimeDiagnostics.js');
+initRuntimeDiagnostics();
+const get=(sql:string,...args:any[])=>db.prepare(sql).get(...args) as any;
+const op=JSON.parse(get('SELECT value FROM settings WHERE key=?','research.operation.'+id).value);
+const protectedData=()=>JSON.stringify({responses:db.prepare('SELECT * FROM provider_responses ORDER BY id').all(),usage:db.prepare('SELECT * FROM provider_usage ORDER BY run_id').all()});
+const before=protectedData();
+const reproduced=op.items.filter((i:any)=>[16,67].includes(i.id)).map((i:any)=>{
+  const p=get('SELECT * FROM prospects WHERE id=?',i.id),raw=JSON.parse(get('SELECT findings FROM audits WHERE id=?',i.auditId).findings);
+  const old=assessVerification(reevaluateSaved(structuredClone(raw)),p,op.industry,op.location);
+  const current=currentVerification(raw,p,op.industry,op.location);
+  assert.equal(i.confirmed,true);assert.equal(old.commercialEligible,false);assert.equal(current.commercialEligible,true);
+  assert.ok(old.reasons.includes(i.id===16?'geographic_evidence_missing':'geographic_match_failed'));
+  return {businessId:i.id,previousExport:{eligible:i.confirmed,commercialEligible:old.commercialEligible,reasons:old.reasons},authoritative:{commercialEligible:current.commercialEligible,reasons:current.reasons}};
+});
+reconcileVerification(op);
+const bundle=diagnosticBundle(id);assert.equal(bundle.totals.searchesCompleted,10);assert.equal(bundle.totals.verified,6);
+assert.equal(protectedData(),before,'Existing successful provider responses and usage must remain identical');
+writeFileSync('tmp/compact-research/saved-operation-summary.txt',diagnosticSummary(bundle));
+writeFileSync('tmp/compact-research/saved-operation-verification.json',JSON.stringify({researchId:id,reproduced,totals:bundle.totals,protectedResponsesAndAccountingUnchanged:protectedData()===before},null,2));
+console.log(JSON.stringify({researchId:id,reproduced,totals:bundle.totals,protectedResponsesAndAccountingUnchanged:true},null,2));db.close();

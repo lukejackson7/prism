@@ -83,13 +83,14 @@ function ReportEditor({id,onSave}:{id:string;onSave:()=>void}) {
   useEffect(()=>{void run(load);},[id]);
   const save=(approve:boolean)=>run(async()=>{await api('/reports/'+id,'PUT',{summary,plan,revision:record?.revision,approve,reviewedUncertain});await load();onSave();});
   return <Panel title={'Review assessment #'+id}>{error}{record && <>
+    {record.verificationReviewRequired&&<Alert severity="warning">Business verification has changed. This report remains in history; create a new draft from current evidence before sharing it.</Alert>}
     {record.audit_id && <a href={'/auditor?auditId='+record.audit_id}>Open source audit #{record.audit_id}</a>}
-    <iframe title="Client-facing report preview" sandbox="" src={'/api/reports/'+id+'/preview?v='+record.revision} style={{border:'1px solid #cbd5e1',width:'100%',height:820,background:'#e8edf2',borderRadius:8}}/>
+    {!record.verificationReviewRequired&&<iframe title="Client-facing report preview" sandbox="" src={'/api/reports/'+id+'/preview?v='+record.revision} style={{border:'1px solid #cbd5e1',width:'100%',height:820,background:'#e8edf2',borderRadius:8}}/>}
     {record.status==='Draft' ? <><Field multi label="Executive summary" value={summary} onChange={setSummary}/><Field multi label="Implementation plan" value={plan} onChange={setPlan}/>
       {record.snapshot.uncertainReviewRequired&&<FormControlLabel label="I reviewed uncertain findings and sample limitations against the source evidence for this version" control={<Checkbox checked={reviewedUncertain} onChange={e=>setReviewed(e.target.checked)}/>}/>}<Typography variant="body2">Review the evidence and limitations before approving this client report. PDF export requires approval.</Typography>
       <Stack direction="row" spacing={1}><Button disabled={busy} onClick={()=>save(false)}>Save and preview</Button>
-      <Button variant="contained" disabled={busy || record.snapshot.uncertainReviewRequired&&!reviewedUncertain || summary!==record.snapshot.summary || plan!==record.snapshot.plan} onClick={()=>save(true)}>Approve reviewed version</Button></Stack></>
-      :<Button href={'/api/reports/'+id+'/pdf'} variant="outlined">Download approved PDF</Button>}</>}</Panel>;
+      <Button variant="contained" disabled={busy || record.verificationReviewRequired || record.snapshot.uncertainReviewRequired&&!reviewedUncertain || summary!==record.snapshot.summary || plan!==record.snapshot.plan} onClick={()=>save(true)}>Approve reviewed version</Button></Stack></>
+      :<Button disabled={record.verificationReviewRequired} href={'/api/reports/'+id+'/pdf'} variant="outlined">Download approved PDF</Button>}</>}</Panel>;
 }
 
 export function Sales({prospectId}:{prospectId:number}) {return <SalesForm key={prospectId} id={prospectId}/>;}

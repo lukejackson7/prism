@@ -228,10 +228,10 @@ export function optimizationPlan(raw:Row,visibility:Row={}){
   return {opportunities,technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
     improvements:opportunities.filter((o:Row)=>o.status==='Improvement opportunity').length,
     confidence:opportunities.length?(opportunities.every((o:Row)=>o.confidence==='high')?'High':'Mixed'):'Insufficient evidence',
-    nextAction:opportunities.length?'Review the proposed work, confirm access and agree scope.':!raw.analysis?'Continue research to analyze the saved website content.':!raw.analysis.eligible?'Resolve the missing or conflicting business details.':!visibility.count?'Continue research to measure relevant shared customer-intent searches.':'Review customer intent and collect evidence for a specific improvement.',
+    nextAction:opportunities.length?'Review the proposed work, confirm access and agree scope.':!raw.analysis?'Continue research to analyze the saved website content.':!(raw.verification?.commercialEligible??raw.analysis.eligible)?'Resolve the missing or conflicting business details.':!visibility.count?'Continue research to measure relevant shared customer-intent searches.':'Review customer intent and collect evidence for a specific improvement.',
     competitorEvidence,
     recurringSources:visibility.thirdPartySources||[],visibility: {count:visibility.count||0,recommendationRate:visibility.recommendationRate??null},
-    structuredData:raw.analysis?.eligible?{'@context':'https://schema.org','@type':'Organization',name:raw.analysis.identity.value,url:raw.url||raw.pages?.[0]?.url}:null};
+    structuredData:(raw.verification?.commercialEligible??raw.analysis?.eligible)?{'@context':'https://schema.org','@type':'Organization',name:raw.analysis.identity.value,url:raw.url||raw.pages?.[0]?.url}:null};
 }
 function technicalMaterial(f:Row){
   if(f.key==='title')return [{kind:'technical instructions',content:'Edit the <title> element in the HTML head of '+f.urls[0]+'. Use [OWNER: primary service] | [OWNER: confirmed business name]. Preview the page and verify the rendered title.'}];

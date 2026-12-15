@@ -3,8 +3,9 @@ import {groundAnalysis,sourcePages,materialConflicts} from './optimization.js';
 import {sameArea,areaParts,placeMention,geographicRelation,serviceCategory,serviceRelevance,normalizeScope} from './scope.js';
 import {parseAnalysis} from './aiResponse.js';
 import {one,write} from './intelligenceStore.js';
+import {parse} from './db.js';
 type Row=Record<string,any>;
-export const verificationVersion=3;
+export const verificationVersion=4;
 export {verificationReasons} from './verificationCodes.js';
 
 export function reevaluateSaved(raw:Row,runId?:number){
@@ -87,4 +88,56 @@ export function mergeVerificationEvidence(existing:Row,additional:Row){
   }
   const merged:Row={...existing,pages:[...pages.values()]};return {raw:merged,changed:evidenceFingerprint(merged)!==evidenceFingerprint(existing)};
 }
-export function persistVerification(auditId:number,raw:Row,p:Row,industry:string,location:string){const result=assessVerification(raw,p,industry,location);raw.verification=result;write('UPDATE audits SET findings=? WHERE id=?',JSON.stringify(raw),auditId);return result;}
+// Every consumer uses the same grounded source and explicit coverage recovery.
+// Historical confirmation and saved verification metadata are never evidence.
+const verificationCache=new Map<string,{analysis:Row;analysisSource:Row;verification:ReturnType<typeof assessVerification>}>();
+export function currentVerification(raw:Row,p:Row,industry:string,location:string){
+  const key=createHash('sha256').update(JSON.stringify([verificationVersion,raw.pages,raw.analysisSource??raw.analysis,raw.analysis?.warnings?.some((w:string)=>/incomplete/i.test(w)),raw.analysisFingerprint,raw.verification?.reasons?.includes('targeted_verification_no_new_evidence'),p.website,industry,location])).digest('hex');
+  const saved=verificationCache.get(key);
+  if(saved){raw.analysis=structuredClone(saved.analysis);raw.analysisSource=structuredClone(saved.analysisSource);raw.verification=structuredClone(saved.verification);return raw.verification as ReturnType<typeof assessVerification>;}
+  supplementMarketEvidence(reevaluateSaved(raw),industry,location);
+  const result=assessVerification(raw,p,industry,location);raw.verification=result;
+  if(verificationCache.size>=300)verificationCache.delete(verificationCache.keys().next().value!);
+  verificationCache.set(key,{analysis:structuredClone(raw.analysis),analysisSource:structuredClone(raw.analysisSource),verification:structuredClone(result)});return result;
+}
+export function persistVerification(auditId:number,raw:Row,p:Row,industry:string,location:string){const result=currentVerification(raw,p,industry,location);const value=JSON.stringify(raw);if(one('SELECT findings FROM audits WHERE id=?',auditId)?.findings!==value)write('UPDATE audits SET findings=? WHERE id=?',value,auditId);return result;}
+
+// Research campaigns retain their paid responses; only current membership changes.
+const campaignVerificationCache=new Map<string,{signature:string;verification:ReturnType<typeof currentVerification>}>();
+export function researchVerification(prospectId:number,campaignId:number){
+  const link=one('SELECT value FROM settings WHERE key=?','research.verificationCampaign.'+campaignId)??one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+campaignId);
+  const saved=link?one('SELECT value FROM settings WHERE key=?','research.operation.'+link.value):one("SELECT s.value FROM settings s,json_each(s.value,'$.groups') g WHERE s.key LIKE 'research.operation.%' AND json_extract(g.value,'$.campaignId')=? LIMIT 1",campaignId);
+  if(!saved&&!link)return undefined; // Independent non-research campaigns retain their existing scope rules.
+  if(!saved)return {commercialEligible:false,measurementEligible:false};
+  const op=JSON.parse(saved.value),item=op.items.find((i:Row)=>i.id===prospectId);
+  if(!item)return {commercialEligible:false,measurementEligible:false};
+  const p=one('SELECT * FROM prospects WHERE id=?',prospectId)??{};
+  const measurementEligible=!!item.confirmed&&op.groups.some((g:Row)=>g.campaignId===campaignId&&(g.prospectIds?g.prospectIds.includes(prospectId):p.market_id===g.marketId));
+  const findings=one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}';
+  const signature=JSON.stringify([findings,p.website,op.industry||p.industry||'',op.location||p.location||'']);
+  const key=prospectId+':'+campaignId,cached=campaignVerificationCache.get(key);
+  if(cached?.signature===signature)return {...cached.verification,measurementEligible:measurementEligible&&cached.verification.commercialEligible};
+  const verification=currentVerification(parse<Row>(findings,{}),p,op.industry||p.industry||'',op.location||p.location||'');
+  if(campaignVerificationCache.size>=300)campaignVerificationCache.delete(campaignVerificationCache.keys().next().value!);
+  campaignVerificationCache.set(key,{signature,verification});return {...verification,measurementEligible:measurementEligible&&verification.commercialEligible};
+}
+
+export function reconcileVerification(op:Row){
+  let changed=false;
+  for(const item of op.items){
+    const p=one('SELECT * FROM prospects WHERE id=?',item.id)??{};
+    const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
+    const raw=parse<Row>(audit?.findings??'{}',{});
+    const v=audit?persistVerification(item.auditId,raw,p,op.industry||p.industry||'',op.location||p.location||''):currentVerification(raw,p,op.industry,op.location);
+    if(item.confirmed&&!v.commercialEligible){item.verificationReconciled={at:new Date().toISOString(),reasons:v.reasons};item.confirmed=false;changed=true;}
+  }
+  for(const g of op.groups){
+    const members=(g.prospectIds??op.items.filter((i:Row)=>one('SELECT market_id FROM prospects WHERE id=?',i.id)?.market_id===g.marketId).map((i:Row)=>i.id)).filter((id:number)=>op.items.some((i:Row)=>i.id===id&&i.confirmed));
+    if(JSON.stringify(g.prospectIds)!==JSON.stringify(members)){g.prospectIds=members;changed=true;}
+  }
+  if(changed){
+    if(op.phase==='complete')op.phase='partially_complete';
+    write('UPDATE settings SET value=? WHERE key=?',JSON.stringify(op),'research.operation.'+op.id);
+  }
+  return changed;
+}

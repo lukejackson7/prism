@@ -1,5 +1,5 @@
 import {Box,LinearProgress,Stack,Typography} from '@mui/material';
-import {metricText,observationText} from '../visibilityMetrics';
+import {metricText,observationText,metricCounts} from '../visibilityMetrics';
 type Row=Record<string,any>;
 export function VisibilityDetails({business:r}:{business:Row}){
   const v=r.visibility,obs:Row[]=v.observations??[];
@@ -7,12 +7,10 @@ export function VisibilityDetails({business:r}:{business:Row}){
   const sourceMatches=(host:string)=>obs.flatMap(o=>(o.citations??[]).flatMap((url:string)=>{try{return new URL(url).hostname.replace(/^www\./,'')===host?[{id:o.id,query:o.query,url}]:[];}catch{return [];}}));
   return <Stack spacing={2} sx={{overflowWrap:'anywhere'}}>
     <Typography variant="h6">Observed AI visibility</Typography>
-    {r.exploratory&&<details open><summary>Exploratory market observations ({r.exploratory.observations.length})</summary><Typography>{r.exploratory.limitation}</Typography>{r.exploratory.observations.map((o:Row)=><Box key={o.id} sx={{my:2}}><Typography>{o.query}</Typography><Typography>{o.observationClass} / {o.identityMatch} identity match</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>{o.excerpt}</Typography>{o.citations.map((url:string)=><Typography key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></Typography>)}</Box>)}</details>}
-    <details><summary>Visibility summary</summary>
-      <Typography>{metricText(v)}</Typography><Typography>{observationText(v)}</Typography>
-      <Typography>{metricText(v,'mention')}</Typography><Typography>{metricText(v,'citation')}</Typography>
-      <Typography variant="body2">Only completed, eligible observations enter these metrics. Failed requests are excluded. Samples below ten observations are preliminary.</Typography>
-    </details>
+    <Stack direction={{xs:'column',sm:'row'}} gap={3}>{(['recommendation','mention','citation'] as const).map((kind,i)=>{const m=metricCounts(v,kind);return <Box key={kind}><Typography variant="body2">{['Recommended','Mentioned','Website cited'][i]}</Typography><Typography variant="h5">{m.numerator} / {m.denominator}</Typography><Typography variant="caption">{i===0?'classifiable searches':'eligible searches'}</Typography></Box>;})}</Stack>
+    <Typography variant="body2">{v.count?'Verified measurement: recommendations are explicit suggestions to consider this business. Mentions record its name; citations link to its website.':'No verified measurement is available for this business. Review the business scope and search status.'}</Typography>
+    <Typography variant="body2" color="text.secondary">{v.count} completed eligible searches; {v.reviewCount||0} recommendation classifications uncertain and excluded from that denominator. {r.measurement?.failed||0} unsuccessful requests excluded. This is a small saved API sample; consumer products and future answers may differ.</Typography>
+    {r.exploratory&&<><Typography variant="body2">Unresolved business scope: {r.exploratory.observations.length} positive exploratory matches from {r.exploratory.completedSearches} saved market searches. These matches have no verified visibility rate.</Typography><details><summary>Exploratory market observations ({r.exploratory.observations.length})</summary><Typography>{r.exploratory.limitation}</Typography>{r.exploratory.observations.map((o:Row)=><Box key={o.id} sx={{my:2}}><Typography>{o.query}</Typography><Typography>{o.observationClass} / {o.identityMatch} identity match</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>{o.answer||o.excerpt}</Typography>{o.citations.map((url:string)=><Typography key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></Typography>)}</Box>)}</details></>}
     <details><summary>Customer search questions ({obs.length})</summary>{obs.map(o=><Box key={o.id} sx={{my:2}}>
       <Typography fontWeight={600}>{o.query}</Typography>
       <Typography>{o.reviewRequired?'Recommendation classification uncertain':o.recommended?'Recommended':o.mentioned?'Mentioned without a recommendation':o.cited?'Cited without a verified mention':'Absent from this completed response'}</Typography>

@@ -12,6 +12,8 @@ export type Sample = {
   excerpt: string; urls: string[]; source: string; date: string;
 };
 export type Assessment = {
+  verification?:Record<string,any>;
+  campaignId?:number;
   optimizationPlan?:{opportunities:Record<string,any>[]};
   format?:'executive'|'comprehensive'; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;

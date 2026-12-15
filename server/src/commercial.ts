@@ -5,6 +5,7 @@ import { db, parse } from './db.js';
 import { visibilityFor } from './intelligence.js';
 import {optimizationPlan} from './optimization.js';
 import {refreshedFindings} from './crawlEvidence.js';
+import {currentVerification,researchVerification} from './verification.js';
 import { publicUrl, renderPdf, reportHtml, priorityFindings, type Assessment, type Observation, type Sample } from './commercialReport.js';
 
 export function initCommercial() {
@@ -52,6 +53,16 @@ function row(sql:string,...args:(string|number)[]):any {
 }
 const prospect = (id:number) => row('SELECT * FROM prospects WHERE id=?',id);
 const report = (id:number) => row('SELECT * FROM reports WHERE id=?',id);
+function reportVerification(r:any){
+  const doc=JSON.parse(r.snapshot);let campaign=doc.campaignId;
+  if(campaign===undefined&&doc.samples?.length){
+    const sample=doc.samples[0],configuration=parse<any[]>(sample.configuration,[]);
+    campaign=(db.prepare('SELECT campaign_id FROM market_runs WHERE market_id=? AND version_id=? AND provider=? AND requested_at=? LIMIT 1').get(configuration[0]??0,configuration[1]??0,sample.provider,sample.date) as any)?.campaign_id;
+  }
+  const current=campaign?researchVerification(r.prospect_id,campaign):undefined;
+  return {currentVerification:current,verificationReviewRequired:!!doc.count&&current?.commercialEligible===false};
+}
+function requireCurrentVerification(r:any){if(reportVerification(r).verificationReviewRequired)fail(409,'Business verification changed. Create a new report from current evidence before approving or sharing this saved assessment. The historical report is preserved.');}
 const strings = (a:unknown):string[] => Array.isArray(a) ? a.filter((v):v is string=>typeof v==='string') : [];
 const rows = (a:unknown):Record<string,any>[] => Array.isArray(a) ? a.filter(v=>v && typeof v==='object') : [];
 function observations(raw:any):Observation[] {
@@ -87,6 +98,7 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
   const p = prospect(id);
   const {audit,raw,pages} = auditData(id,auditId);
   const v = visibilityFor(id,campaignId);
+  const verification=researchVerification(id,v.campaignId||campaignId||0)??currentVerification(raw,p,p.industry||'',p.location||'');
   if (!pages && !v.count) fail(422,'Complete a website audit or an eligible visibility test first.');
   const findings = pages ? observations(raw) : [];
   const actions = priorityFindings(findings);
@@ -101,7 +113,8 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
     pages,visibility:v.count ? v.score : null,count:v.count,samples:sampleDetails(v),findings,
     competitorMetrics:v.competitors.filter(c=>c.count===v.count&&c.comparableRecommendations).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations,recommendationDenominator:c.recommendationDenominator,comparableRecommendations:c.comparableRecommendations})),
     competitors:v.competitors.map(c=>c.name+' / '+metricText(c)+' / '+observationText(c)+' / '+metricText(c,'mention')+' / '+metricText(c,'citation')),
-    limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : [])],
+    verification,campaignId:v.campaignId||campaignId||0,
+    limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : []),...(!verification.commercialEligible?['Commercial verification remains unresolved. Website findings are retained; saved exploratory matches do not establish a verified recommendation rate.']:[])],
     delivered:delivered.map(d=>d.date+' · '+d.detail),optimizationPlan:optimizationPlan(raw,v)};
   return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review'||f.details?.some((d:any)=>d.status==='Needs review'))||v.reviewCount>0};
 }
@@ -138,11 +151,12 @@ router.post('/reports',(req,res)=>{
 router.get('/report-settings',(_req,res)=>res.json({consultant:(db.prepare("SELECT value FROM settings WHERE key='consultant_contact'").get() as any)?.value??''}));
 router.get('/reports/:id',(req,res)=>{
   const r=report(key.parse(req.params.id));
-  res.json({...r,snapshot:JSON.parse(r.snapshot)});
+  res.json({...r,...reportVerification(r),snapshot:JSON.parse(r.snapshot)});
 });
 router.put('/reports/:id',(req,res)=>{
   const body=z.object({summary:note.min(1),plan:note.min(1),revision:key,approve:z.boolean().default(false),reviewedUncertain:z.boolean().default(false)}).parse(req.body);
   const id=key.parse(req.params.id);
+  if(body.approve)requireCurrentVerification(report(id));
   if(body.approve&&JSON.parse(report(id).snapshot).uncertainReviewRequired&&!body.reviewedUncertain)
     fail(409,'Review uncertain findings and sample limitations before approving this client report.');
   const updated=db.prepare(`UPDATE reports SET snapshot=json_set(snapshot,'$.summary',?,'$.plan',?),
@@ -153,11 +167,13 @@ router.put('/reports/:id',(req,res)=>{
 });
 router.get('/reports/:id/preview',(req,res)=>{
   const r=report(key.parse(req.params.id));
+  requireCurrentVerification(r);
   res.set('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'").type('html').send(reportHtml(JSON.parse(r.snapshot)));
 });
 router.get('/reports/:id/pdf',async(req,res,next)=>{
   try {
     const r=report(key.parse(req.params.id));
+    requireCurrentVerification(r);
     if(r.status!=='Approved') fail(409,'Review and approve this report before download.');
     const pdf=await renderPdf(JSON.parse(r.snapshot));
     res.set('Cache-Control','no-store').attachment('Prism-assessment-'+r.id+'.pdf').type('pdf').send(pdf);
