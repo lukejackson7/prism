@@ -19,7 +19,7 @@ test('question dimensions preserve uncertainty and configuration; low visibility
   assert.equal(plan.questions[0].outcome,'Absent in saved response');assert.equal(plan.questions[1].outcome,'Uncertain');
   assert.equal(plan.questions[0].configuration,'fixture-config');
   assert.equal(plan.dimensions.service[0].denominator,1);assert.equal(plan.dimensions.service[0].uncertain,1);
-  assert.equal(plan.prospectAssessment.decision,'No supported AEO proposal yet');
+  assert.equal(plan.prospectAssessment.decision,'Research further');
   assert.equal(plan.initialProject.deliverables.length,0);assert.equal(plan.monthlyStrategy.status,'Do not propose a subscription yet');
   assert.equal(plan.sources[0].recommendationResponseIds.length,0);
   assert.equal(plan.competitors[0].recommended,1);assert.equal(plan.competitors[0].cited,2);

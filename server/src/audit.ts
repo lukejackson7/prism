@@ -12,7 +12,7 @@ const bounded = (n: unknown, fallback: number, min: number, max: number) =>
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const redirect = (status: number) => [301,302,303,307,308].includes(status);
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
-const priority = (url: string) => /\b(service|solution|location|about|contact|portfolio|project|case-stud|faq|our-work|team|expertise)/i.test(new URL(url).pathname) ? 0 : 1;
+const priority = (url: string) => /\b(service|repair|spring|opener|emergency|pricing|estimate|warranty|solution|location|about|contact|portfolio|project|case-stud|faq|our-work|team|expertise)/i.test(new URL(url).pathname) ? 0 : 1;
 
 export function auditSite(url: string, options: Options = {}) {
   return crawl(url, options, pinnedRequest, renderShell);

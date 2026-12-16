@@ -1,0 +1,33 @@
+{
+  "description": "Saved offline provider-response cases. No credentials, provider calls or live websites required.",
+  "responses": [
+    {"question":"Which garage door repair providers in Austin should I compare?","answer":"| Provider | Repair scope |\n| --- | --- |\n| Atlas Doors | Broken springs |\n| Beacon Doors | Opener failures |","expected":"shortlist_inclusion"},
+    {"question":"What repair services do local companies advertise?","answer":"| Provider | Repair scope |\n| Atlas Doors | Broken springs |","expected":"neutral_mention"},
+    {"question":"Who should I contact for a broken garage door spring?","answer":"Suggested providers:\n- Atlas Doors: spring repair.","expected":"shortlist_inclusion"},
+    {"question":"Who should I hire?","answer":"A starting list:\n1. Atlas Doors: repairs.","expected":"shortlist_inclusion"},
+    {"question":"Who should I hire?","answer":"Businesses worth contacting:\n- Atlas Doors: opener repairs.","expected":"shortlist_inclusion"},
+    {"question":"Who should I hire?","answer":"These are not recommendations; this is a starting list of historical examples only.\n- Atlas Doors: former provider.","expected":"neutral_mention"},
+    {"question":"Recommend a repair provider.","answer":"Sources:\n[1] Atlas Doors","expected":"citation"},
+    {"question":"Recommend a repair provider.","answer":"Examples only:\n| Atlas Doors | Repairs |","expected":"neutral_mention"},
+    {"question":"Recommend a repair provider.","answer":"| Provider | Notes |\n| Beacon Doors | Atlas Doors is an unrelated example |","expected":"neutral_mention"},
+    {"question":"Recommend a repair provider.","answer":"Providers to consider:\n- Atlas Doors Company: repairs.","otherNames":["Atlas Doors Company"],"expected":"absent"},
+    {"question":"Recommend a repair provider.","answer":"Contact Atlas Doors for a repair estimate.","expected":"direct_recommendation"}
+  ],
+  "prospect": {
+    "url":"https://atlas.example/repair",
+    "verification":{"commercialEligible":true},
+    "analysis":{"eligible":true,"identity":{"value":"Atlas Doors"},"services":[{"value":"Garage door repair"}],"areas":[{"value":"Austin"}],"assessments":[{"key":"services","status":"Existing strength"}]},
+    "pages":[{"url":"https://atlas.example/repair","text":"Atlas Doors provides garage door repair in Austin. Contact our team to discuss repair needs."}]
+  },
+  "competitor": {
+    "website":"https://beacon.example/repair",
+    "observedAt":"2026-12-16",
+    "analysis":{"identity":{"value":"Beacon Doors"}},
+    "pages":[{"url":"https://beacon.example/repair","companyName":"Beacon Doors","text":"Beacon Doors provides garage door repair. Our written estimate includes parts and labor, diagnostic fees and repair warranty terms. Same-day repair appointments depend on available parts."}]
+  },
+  "observations":[
+    {"id":1,"query":"Which garage door repair providers in Austin should I compare?","service":"Garage door repair","location":"Austin","recommendationEligible":true,"recommended":0,"mentioned":0,"reviewRequired":false,"answer":"| Provider | Services |\n| Beacon Doors | Garage door repair |","citations":["https://beacon.example/repair"]},
+    {"id":2,"query":"Who should I contact for garage door repair in Austin?","service":"Garage door repair","location":"Austin","recommendationEligible":true,"recommended":0,"mentioned":0,"reviewRequired":false,"answer":"Suggested providers:\n- Beacon Doors: garage door repair.","citations":["https://beacon.example/repair"]},
+    {"id":3,"query":"Recommend a garage door repair provider in Austin.","service":"Garage door repair","location":"Austin","recommendationEligible":true,"recommended":0,"mentioned":0,"reviewRequired":false,"answer":"A starting list:\n- Beacon Doors: garage door repair.","citations":["https://beacon.example/repair"]}
+  ]
+}

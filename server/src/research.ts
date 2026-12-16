@@ -489,14 +489,19 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       try{
       const visibility=item.confirmed&&group?visibilityFor(item.id,group.campaignId,planningCache):undefined;
       // Free cited-page research shares the crawl store across businesses and operations.
-      // Only recurring, explicitly recommended competitors justify additional collection.
-      const cited=new Map<string,number>();
+      // Rank independent official-site candidates by distinct shared selection
+      // responses. Research is free, bounded and reused across prospects.
+      const cited=new Map<string,{url:string;responses:Set<number>}>();
       for(const c of visibility?.observedCompetitors??[]){
         const response=visibility?.observations.find(o=>o.id===c.responseId);
-        if(c.url&&response&&classifyAnswer(response.answer||'',[c.name]).recommended)cited.set(c.url,(cited.get(c.url)??0)+1);
+        if(!c.url||!response||response.recommendationEligible===false)continue;
+        const classification=classifyAnswer(response.answer||'',[c.name],'',[],response.query);
+        if(!classification.recommended||classification.reviewRequired)continue;
+        const domain=new URL(c.url).hostname.replace(/^www\./,'');
+        if(/(^|\.)(bbb\.org|yelp\.com|angi\.com|chamberofcommerce\.com)$/.test(domain))continue;
+        const entry=cited.get(domain)??{url:c.url,responses:new Set<number>()};entry.responses.add(response.id);cited.set(domain,entry);
       }
-      for(const [url,frequency] of cited){
-        if(frequency<2)continue;
+      for(const {url} of [...cited.values()].sort((a,b)=>b.responses.size-a.responses.size||a.url.localeCompare(b.url)).slice(0,3)){
         const sourceKey='competitor-source:'+hash(url);
         const sourceTask=task(op,sourceKey,'shared cited competitor page');
         const cached=one("SELECT id FROM audits WHERE url=? AND status='complete' AND finished_at>=datetime('now','-7 days') ORDER BY id DESC LIMIT 1",url);

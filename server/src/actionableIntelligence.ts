@@ -2,6 +2,7 @@ import {classifyAnswer} from './intelligenceStore.js';
 import {normalizeScope,sameArea} from './scope.js';
 import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
+import {independentComparisons} from './comparativeIntelligence.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -29,7 +30,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     return [{...c,name:canonical,aliases:uniqueValues([canonical,c.name])}];
   });
   const questions:Row[]=obs.map(o=>({...o,outcome:o.reviewRequired?'Uncertain':o.classification?.replace(/_/g,' ')|| (o.recommended?'Recommended':o.mentioned?'Mentioned':o.cited?'Cited':'Absent in saved response'),
-    competitors:observed.filter((c:Row)=>c.responseId===o.id).map((c:Row)=>({name:c.name,url:c.url,...classifyAnswer(o.answer||'',c.aliases)}))}));
+    competitors:observed.filter((c:Row)=>c.responseId===o.id).map((c:Row)=>({name:c.name,url:c.url,...classifyAnswer(o.answer||'',c.aliases,'',[],o.query)}))}));
   const dimensions=Object.fromEntries(['service','intent','location'].map(key=>[key,[...new Set<string>(obs.map(o=>o[key]||'Unspecified'))].map(label=>({label,...counts(obs.filter(o=>(o[key]||'Unspecified')===label))}))]));
   const sources=[...new Set<string>(obs.flatMap(o=>o.citations??[]))].map(url=>({url,host:host(url),
     responseIds:obs.filter(o=>(o.citations??[]).includes(url)).map(o=>o.id),
@@ -50,7 +51,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const appearances=observed.filter((c:Row)=>clean(c.name)===clean(competitorName));
     const aliases=uniqueValues<string>(appearances.flatMap((c:Row)=>c.aliases));
     const citedUrls=uniqueValues<string>(appearances.map((c:Row)=>c.url).filter(Boolean));
-    const classified:Row[]=obs.map(o=>({...o,...classifyAnswer(o.answer||'',aliases,host(citedUrls[0]||''),[name,...competitorNames.filter(n=>n!==competitorName)].filter(Boolean)),
+    const classified:Row[]=obs.map(o=>({...o,...classifyAnswer(o.answer||'',aliases,host(citedUrls[0]||''),[name,...competitorNames.filter(n=>n!==competitorName)].filter(Boolean),o.query),
       cited:citedUrls.some(url=>(o.citations??[]).some((source:string)=>host(source)===host(url)))}));
     const recommended=classified.filter(o=>o.recommendationEligible!==false&&o.recommended&&!o.reviewRequired);
     // Match an official domain, never a directory's domain or an ambiguous business name.
@@ -78,14 +79,26 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       problem:o.problem,targetEvidence:o.evidence,competitorEvidence:s.evidence,
       lesson:`Compare ${competitorName}'s documented ${s.key.replace(/-/g,' ')} with the affected page; implement: ${o.work}`,
       limitation:'This is an observed content difference, not a proven explanation of AI selection.'})));
-    const comparisons=[...new Set(compared.map(c=>c.problem))].map(problem=>{
+    const comparisons:Row[]=[...new Set(compared.map(c=>c.problem))].map(problem=>{
       const matches=compared.filter(c=>c.problem===problem);
       return {...matches[0],competitorEvidence:uniqueValues(matches.flatMap(c=>c.competitorEvidence))};
     });
+    comparisons.push(...independentComparisons(raw,saved,competitorName));
     return {name:competitorName,...counts(classified),questions:questions.filter(o=>recommended.some(r=>r.id===o.id)).map(o=>({id:o.id,query:o.query,service:o.service,intent:o.intent,location:o.location})),
       citedUrls,appearances,strengths,comparisons,researchStatus:saved.length?'Saved official-site evidence reused':'Cited pages need research',
       limitation:saved.length?'Only saved, grounded passages support advantages. Other services, expertise and external identity remain unverified.':'Response descriptions are unverified. No content or credibility advantage is established.'};
   }).filter(c=>c.appearances.length).sort((a,b)=>b.recommended-a.recommended||b.mentioned-a.mentioned);
+  // Comparative research can discover work even when the original analysis
+  // produced no opportunities. Missing sampled detail stays scoped to the sample.
+  for(const c of competitors)for(const comparison of c.comparisons.filter(p=>p.feature)){
+    if(opportunities.some(o=>o.comparativeFeature===comparison.feature))continue;
+    opportunities.push({key:comparison.key,comparativeFeature:comparison.feature,problem:comparison.problem,
+      evidence:comparison.targetEvidence,urls:comparison.targetEvidence.map((e:Row)=>e.url),page:comparison.targetEvidence[0].url,
+      work:comparison.work,why:'Help customers assess repair scope, availability and total cost before contacting a provider.',
+      status:'Improvement opportunity',confidence:'medium',priority:'Medium',difficulty:'Medium',required:['Owner confirmation of service details and customer value'],materials:[],
+      researchScope:comparison.scope,opportunityType:'Confirmed sampled content difference',strategyType:'Implementation opportunity',
+      experimentalAeoStrategy:'Test whether clearer purchasing information changes observed AI visibility; no recommendation or ranking improvement is promised.'});
+  }
   const descriptions=obs.filter(o=>o.mentioned&&o.excerpt).map(o=>({responseId:o.id,excerpt:o.excerpt,
     supportedServices:(analysis.services??[]).filter((s:Row)=>overlaps(o.excerpt,s.value)).map((s:Row)=>s.value),
     status:'Partial comparison; unsupported descriptions require review',
@@ -102,7 +115,9 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       services.length>0&&/pricing|estimate|quote|scope|coverage|process|includ|schedul/i.test(gapText)&&/estimat|quot|what should.*compare|process|include|schedul/i.test(r.query||''));
     o.relatedQuestions=affected.map(r=>({responseId:r.id,query:r.query,service:r.service,intent:r.intent,location:r.location,recommended:!!r.recommended,uncertain:!!r.reviewRequired}));
     o.visibilityWeakness=counts(affected.filter(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended));
-    o.evidenceStatus=o.status==='Confirmed issue'?'Verified technical deficiency':'Supported content improvement';
+    o.evidenceStatus=o.details?.some((d:Row)=>d.analysis?.validationStatus)?'Plausible hypothesis with partially verified support':o.status==='Confirmed issue'?'Verified technical deficiency':o.comparativeFeature?'Verified sampled content difference; owner feasibility unconfirmed':'Supported content improvement';
+    o.strategyType??='Implementation opportunity';
+    o.experimentalAeoStrategy??='Hypothesis: the implementation may change AI visibility; evaluate with repeated matched samples, without ranking promises.';
     o.causalStatus='Hypothesis: changing this finding may help; the saved sample cannot establish causation.';
     o.competitorEvidence=competitors.flatMap(c=>c.comparisons.filter((p:Row)=>p.problem===o.problem).map((p:Row)=>({name:c.name,...p})));
     const cosmetic=/\b(?:founding|founded|anniversary|copyright|year[s]? in business|review count|(?:star|Google) rating|metadata|footer|response within|differ(?:s|ing)? in emphasis)\b/i.test(o.problem)&&! /\b(?:wrong phone|wrong address|cannot contact|cannot request)\b/i.test(o.problem);
@@ -117,17 +132,26 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     o.businessPriority=missedQuestion?1:businessRelevant?2:3;
   }
   opportunities.sort((a,b)=>a.businessPriority-b.businessPriority||({High:0,Medium:1,Low:2}[a.priority as 'High']??2)-({High:0,Medium:1,Low:2}[b.priority as 'High']??2));
-  const meaningful=opportunities.filter(o=>o.businessPriority<3),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
+  const plausibleHypotheses=opportunities.filter(o=>o.evidenceStatus.startsWith('Plausible'));
+  const meaningful=opportunities.filter(o=>o.businessPriority<3&&!plausibleHypotheses.includes(o)),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
   const verified=!!(raw.verification?.commercialEligible??analysis.eligible);
-  const suitable=verified&&meaningful.some(o=>o.relatedQuestions.length>0&&o.businessPriority===1);
-  const prospectAssessment={decision:suitable?'Potential project prospect':meaningful.length?verified?'Validate customer demand before outreach':'Verify business scope before pursuing':'No supported AEO proposal yet',
+  const incomplete=!raw.pages?.length||!analysis.assessments?.length||analysis.assessments.some((a:Row)=>a.status==='Insufficient evidence')||analysis.evidenceValidation?.some((e:Row)=>e.status==='rejected');
+  const feasible=meaningful.some(o=>o.difficulty!=='High'&&o.evidence?.length);
+  const suitable=verified&&feasible&&meaningful.some(o=>o.confidence==='high'&&!o.comparativeFeature);
+  const decision=suitable?'Ready to pitch':!verified||incomplete||meaningful.length||weakness.length||!counts(obs).denominator?'Research further':opportunities.length?'Low priority':'Monitoring candidate';
+  const recurring=verified&&counts(obs).denominator>=3&&competitors.some(c=>c.recommended>=2)&&meaningful.length>0;
+  const prospectAssessment={decision,
+    evidenceCompleteness:{status:incomplete?'Incomplete research':'Saved assessment complete',rejected:analysis.evidenceValidation?.filter((e:Row)=>e.status==='rejected').length??0,limitation:'Completeness applies only to sampled pages and questions.'},
+    competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:competitors.some(c=>c.comparisons.length)?'Verified sampled differences':'No comparative gap verified; this does not establish competitive parity'},
+    commercialRelevance:{supported:meaningful.length,status:meaningful.length?'Customer-facing scope identified; confirm buyer value':'Unestablished; evidence does not demonstrate absence of meaningful opportunities'},
+    opportunityState:meaningful.length?'Supported implementation opportunities':incomplete||weakness.length?'Incomplete research': 'No supported opportunity in completed sample',
     visibilityWeakness:{...counts(obs),missedRecommendations:weakness.length,explanation:obs.length?`${weakness.length} classifiable provider-selection responses did not recommend the business; ${counts(obs).uncertain} remain uncertain. ${counts(obs).informational} informational responses measure visibility separately.`:'Visibility has not been measured.'},
-    opportunityQuality:{supported:meaningful.length,maintenanceOnly:opportunities.length-meaningful.length,explanation:'Low visibility alone does not create an implementation opportunity.'},
+    opportunityQuality:{supported:meaningful.length,plausibleHypotheses:plausibleHypotheses.length,maintenanceOnly:opportunities.filter(o=>o.businessPriority===3).length,explanation:'Low visibility alone does not create an implementation opportunity.'},
     feasibility:{difficulty:meaningful.some(o=>o.difficulty==='High')?'Owner and technical review required':'Scope and access confirmation required',required:uniqueValues<string>(meaningful.flatMap(o=>o.required||[]))},
-    ongoingPotential:'Monthly service not justified by a single saved sample; review after the initial project and repeated comparable measurements',
+    ongoingPotential:recurring?'A recurring monitoring proposal is supported by relevant measured questions, recurring competitors and specific content work; optimization depends on new evidence':'Monthly service not justified by this sample; review after the initial project and repeated comparable measurements',
     confidence:!obs.length||!meaningful.length?'Insufficient':counts(obs).denominator<10||meaningful.some(o=>o.confidence!=='high')?'Provisional':'Moderate',
     explanation:suitable?`${name||'This business'} has ${meaningful.length} supported implementation ${meaningful.length===1?'opportunity':'opportunities'}, led by ${meaningful[0].problem}. ${meaningful[0].commercialRelevance}. Confirm buyer value, access and willingness to invest before outreach.`:
-      meaningful.length?`${name||'This business'} has a possible page improvement: ${meaningful[0].problem}. ${verified?'The saved questions do not establish a relevant recommendation weakness for this gap; validate customer demand before outreach.':'Business scope still requires verification before outreach.'}`:'Available evidence does not yet justify a commercial AEO engagement. Resolve scope or obtain a specific supported business gap first.'};
+      meaningful.length?`${name||'This business'} has a possible page improvement: ${meaningful[0].problem}. Confirm scope, customer value and feasibility before outreach.`:weakness.length?'Poor recommendation frequency warrants further investigation; it does not establish a website defect or disqualify the business.':incomplete?'Research remains incomplete. Insufficient evidence does not show that meaningful opportunities are absent.':'No supported implementation opportunity was found in the completed sample. Monitor relevant questions and revisit when evidence changes.'};
   const projects:Row[]=[];
   for(const o of meaningful){
     const pages=o.affectedUrls?.length?o.affectedUrls:o.urls??[];
@@ -141,7 +165,8 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     required:prospectAssessment.feasibility.required,
     deliverables:projects,
     completion:'Owner approves factual content; each scoped change is published and inspected; record URLs, publication dates and completed work. Visibility improvement is not a completion condition.'};
-  const monthlyStrategy={status:'Do not propose a subscription yet',
+  const monthlyStrategy={status:recurring?'Monitoring and evidence-led optimization proposal for review':'Do not propose a subscription yet',
+    justification:prospectAssessment.ongoingPotential,
     cadence:'Monthly, subject to a separately authorized research budget',
     baseline:{campaignId:visibility.campaignId??0,responseIds:obs.map(o=>o.id),dates:uniqueValues(obs.map(o=>o.observedAt).filter(Boolean))},
     activities:obs.length?[
@@ -151,7 +176,9 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       {work:'Refine content only when new evidence supports work',output:'Specific page changes, approved facts, publication dates and completion records.'},
       {work:'Report completed work and observed changes',output:'Matched baseline counts and denominators, uncertainty, source/model changes and next decisions. If no actionable work emerges, reduce cadence or end the service.'}
     ]:[],limitation:'One-time corrections belong in the initial project. Monitoring does not guarantee continued optimization work or increased visibility.'};
-  return {questions,dimensions,sources,externalSourceReviews,competitors,descriptions,prospectAssessment,initialProject,monthlyStrategy,
+  return {questions,dimensions,sources,externalSourceReviews,competitors,descriptions,prospectAssessment,initialProject,monthlyStrategy,plausibleHypotheses,
+    confirmedImplementationOpportunities:meaningful,
+    experimentalAeoStrategies:meaningful.map(o=>({key:o.key,problem:o.problem,hypothesis:o.experimentalAeoStrategy,intervention:o.work,measurement:o.measurement,status:'Unproven visibility effect; assess independently of implementation completion'})),
     evidenceGaps:uniqueValues<string>([...(!obs.length?['No eligible AI response baseline.']:[]),...(!competitors.some(c=>c.strengths.length)?['No grounded competitor advantage established; cited pages need research.']:[]),
       'External listing accuracy is unverified unless corroborated by saved source evidence.','Description accuracy requires passage review; lexical matches alone cannot confirm it.','Commercial value and access require owner confirmation.'])};
 }

@@ -61,7 +61,7 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
     const previousCrawl=crawlHosts.get(host)??Promise.resolve();
     const job=previousCrawl.catch(()=>{}).then(()=>crawlSlot(async()=>{
       try {
-        const result=await runAudit(url,{maxPages:input.sourcePage?1:input.verification?15:cfg.max_pages,timeout:cfg.timeout_ms,delay:cfg.delay_ms,...(input.verification?{verification:true,cachedPages}:{})});
+        const result=await runAudit(url,{maxPages:input.sourcePage?4:input.verification?15:cfg.max_pages,timeout:cfg.timeout_ms,delay:cfg.delay_ms,...(input.verification?{verification:true,cachedPages}:{})});
         if(!result.pages.length || result.score==null) throw new Error('No pages could be assessed.');
         db.transaction(()=>{
           db.prepare("UPDATE audits SET status='complete',finished_at=CURRENT_TIMESTAMP,score=?,findings=?,limitations=? WHERE id=?").run(result.score,JSON.stringify(result),JSON.stringify(result.limitations),id);

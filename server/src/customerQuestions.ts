@@ -4,6 +4,18 @@ type Question={query:string;service:string;intent:string;location:string};
 export function customerQuestions(industry:string,location:string,claims:{value:string;excerpt?:string}[]=[],coverage=10):Question[]{
   const specialties=serviceCategories(claims).filter(s=>normalizeScope(s)!==normalizeScope(industry)&&['primary','specialized'].includes(serviceRelevance(s,industry)));
   const q=(service:string,intent:string,query:string)=>({service,intent,location,query});
+  if(/garage\s*door/i.test(industry))return [
+    q(industry,'Emergency selection',`Who should I contact for emergency garage door repair in ${location}, and how should I verify availability?`),
+    q(industry,'Broken spring selection',`Which garage door repair providers in ${location} should I compare for a broken spring, and why?`),
+    q(industry,'Opener failure selection',`Who should I hire for a garage door opener that will not open or close in ${location}?`),
+    q(industry,'Pricing',`What affects garage door spring and opener repair pricing in ${location}, including call-out fees, parts, labor and after-hours charges?`),
+    q(industry,'Same-day selection',`Which garage door repair companies in ${location} should I contact to confirm same-day repairs and parts availability?`),
+    q(industry,'Provider comparison',`Recommend a starting list of garage door repair providers in ${location}; compare documented repair scope and estimate processes.`),
+    q(industry,'Quote selection',`Which garage door repair providers in ${location} should I ask for a written itemized repair estimate?`),
+    q(industry,'Repair decision',`When is garage door opener repair appropriate versus replacement, and what should a written estimate include?`),
+    q(industry,'Safety and scheduling',`What should a customer do when a garage door spring breaks, and what information should they give a repair provider in ${location}?`),
+    q(industry,'Provider selection criteria',`What should I check before choosing garage door repair in ${location}, including repair warranties and total pricing?`)
+  ].slice(0,coverage);
   // Six independent selection prompts and four informational prompts at full
   // coverage. Keep the selection sample useful even without known specialties.
   const selection=[q(industry,'Hiring',`I need reliable ${industry} in ${location}. Who should I contact, and what should I check before hiring?`),

@@ -101,21 +101,21 @@ export {classifyAnswer} from './answerClassification.js';
 function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,any>[],cache?:Map<string,any>) {
   const cacheKey=r.id+':'+p.id;
   const existing=r.correctedClassifications?.get(p.id);
-  const fingerprint=createHash('sha256').update(JSON.stringify([r.answer,r.citations,p.business_name,p.aliases,p.website,p.industry,r.location,r.service,peers.map(q=>[q.id,q.business_name,q.aliases]),existing])).digest('hex');
+  const fingerprint=createHash('sha256').update(JSON.stringify([r.query,r.answer,r.citations,p.business_name,p.aliases,p.website,p.industry,r.location,r.service,peers.map(q=>[q.id,q.business_name,q.aliases]),existing])).digest('hex');
   const saved=cache?.get(cacheKey);if(saved?.fingerprint===fingerprint)return saved.result;
   visibilityWork.classifications++;
   const host = domain(p.website);
   const cited = !!host && r.citations.some((url:string)=>domain(url)===host || domain(url).endsWith('.'+host));
-  if(existing){const result={...existing,cited,corrected:true,reviewRequired:false};cache?.set(cacheKey,{fingerprint,result});return result;}
+  if(existing){const conclusion=existing.recommended?'direct_recommendation':existing.mentioned?'neutral_mention':'absent';const result={...existing,cited,corrected:true,reviewRequired:false,classification:conclusion,reasoning:{question:r.query,...recommendationIntent(r.query),method:'Saved human correction overrides automatic classification',excerpt:existing.excerpt,conclusion}};cache?.set(cacheKey,{fingerprint,result});return result;}
   const names = [p.business_name,...strings(p.aliases)].filter(n => {
     const words = clean(n).split(' ');
     const generic = new Set(clean([r.location,r.service,p.industry,'the company companies group services local best contractors inc llc'].join(' ')).split(' '));
     return words.some(w=>w.length>=3 && !generic.has(w)) &&
       !peers.some(q=>q.id!==p.id && [q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n)));
   });
-  const result=classifyAnswer(r.answer,names,host,peers.filter(q=>q.id!==p.id).flatMap(q=>[q.business_name,...strings(q.aliases)]));
+  const result=classifyAnswer(r.answer,names,host,peers.filter(q=>q.id!==p.id).flatMap(q=>[q.business_name,...strings(q.aliases)]),r.query);
   const shared=[p.business_name,...strings(p.aliases)].filter(n=>peers.some(q=>q.id!==p.id&&[q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n))));
-  if(!result.mentioned&&shared.some(n=>phrase(r.answer,n))&&!cited){result.reviewRequired=true;result.classification='unresolved_identity';result.excerpt='Shared business name without an attributable official domain; manual review required.';}
+  if(!result.mentioned&&shared.some(n=>phrase(r.answer,n))&&!cited){result.reviewRequired=true;result.classification='unresolved_identity';result.reasoning.conclusion='unresolved_identity';result.excerpt='Shared business name without an attributable official domain; manual review required.';}
   saveClassification(r.id,p.id,result.mentioned,result.recommended,result.excerpt,0);
   const classified={...result,cited,corrected:false};cache?.set(cacheKey,{fingerprint,result:classified});return classified;
 }
@@ -123,15 +123,16 @@ export const saveClassification = db.transaction((response:number,prospect:numbe
   write('INSERT OR REPLACE INTO business_mentions VALUES(?,?,?,?)',response,prospect,mentioned,excerpt);
   write('INSERT OR REPLACE INTO recommendation_classifications VALUES(?,?,?,?)',response,prospect,recommended,corrected);
 });
-export function observedCompetitors(answer:string,citations:string[]){
+export function observedCompetitors(answer:string,citations:string[],question=''){
   const found:{name:string;url:string;excerpt:string}[]=[];
   for(const line of answer.split(/\r?\n/)){
     if(!/^\s*(?:\||\d+[.)]|[-*+]\s|#{1,6}\s)/.test(line)&&!/\b(recommend|consider|suggest|hire)\b/i.test(line))continue;
     const link=line.match(/\[([^\]]{3,150})\]\((https?:\/\/[^)]+)\)/),bold=line.match(/\*\*([^*\n]{3,150})\*\*/);
     const table=/^\s*\|/.test(line);
-    const name=(link?.[1]||bold?.[1]||(table?line.split('|')[1]?.trim():'')||'').replace(/^\d+[.)]\s*/,'').trim();
+    const linkLabel=link?.[1]??'';
+    const name=((/^(?:official|website|company website|contact|source)$/i.test(linkLabel)?bold?.[1]:linkLabel)||bold?.[1]||(table?line.split('|')[1]?.trim():'')||'').replace(/^\d+[.)]\s*/,'').trim();
     if(!name||/^(?:sources?|references?|best|recommended|top \d+|https?:)/i.test(name))continue;
-    if(table&&(/^(?:providers?|business(?:es)?|company|companies|name|[-: ]+)$/i.test(name)||!classifyAnswer(answer,[name]).recommended))continue;
+    if(table&&(/^(?:providers?|business(?:es)?|company|companies|name|[-: ]+)$/i.test(name)||!classifyAnswer(answer,[name],'',[],question).recommended))continue;
     const url=link&&publicUrl(link[2]);
     found.push({name,url:url&&citations.includes(url)?url:'',excerpt:line.trim().slice(0,2000)});
   }
@@ -157,7 +158,7 @@ export function exploratoryFor(p:Record<string,any>,marketId:number,campaignId:n
   const peers=rows('SELECT * FROM prospects WHERE archived_at IS NULL');
   const observations=data.flatMap(r=>{
     const names=[p.business_name,...strings(p.aliases)].filter(n=>!peers.some(q=>q.id!==p.id&&[q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n))));
-    const matched=classifyAnswer(r.answer,names,domain(p.website),peers.filter(q=>q.id!==p.id).flatMap(q=>[q.business_name,...strings(q.aliases)]));
+    const matched=classifyAnswer(r.answer,names,domain(p.website),peers.filter(q=>q.id!==p.id).flatMap(q=>[q.business_name,...strings(q.aliases)]),r.query);
     const cited=r.citations.some((u:string)=>domain(u)===domain(p.website));
     if(!matched.mentioned&&!cited)return [];
     return [{id:r.id,query:r.query,answer:r.answer,citations:r.citations,...matched,cited,observationClass:eligible?'exploratory':'ineligible',identityMatch:names.length||cited?'supported':'ambiguous'}];
@@ -180,7 +181,7 @@ function cohort(marketId:number,selected:number):Cohort{
     if(!one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected))for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',marketId))if(!peers.some(q=>q.id===peer.id)&&researchVerification(peer.id,selected)?.measurementEligible!==false)peers.push(peer);
     const competitors=new Map<number,Record<string,any>[]>();
     for(const r of data.filter(r=>r.status==='confirmed')){
-      const found=observedCompetitors(r.answer,r.citations).map(c=>({...c,responseId:r.id}));competitors.set(r.id,found);
+      const found=observedCompetitors(r.answer,r.citations,r.query).map(c=>({...c,responseId:r.id}));competitors.set(r.id,found);
       for(const c of found)write('INSERT OR REPLACE INTO observed_competitors(response_id,name,url,excerpt) VALUES(?,?,?,?)',r.id,c.name,c.url,c.excerpt);
     }
     const result:Cohort={revision,data,peers,cache:saved?.cache??new Map(),observations:new Map(),results:new Map(),competitors};

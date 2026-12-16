@@ -66,7 +66,7 @@ test('overview names a grounded action and informational absence does not qualif
   const opportunity:any={key:'services',problem:'Consultation page leaves estimate steps unclear',work:'Explain implant consultation steps and estimate inclusions',evidence:[evidence],urls:[url],required:[],materials:[],status:'Improvement opportunity'};
   const raw={url,verification:{commercialEligible:true},analysis:{identity:{value:'Atlas Dental'},services:[{value:'Implants'}],areas:[{value:'Chicago'}]}};
   const plan=actionableIntelligence(raw,{observations:[{id:7,query:'What determines an implant estimate?',service:'Implants',location:'Chicago',recommendationEligible:false,recommended:0,reviewRequired:false}]},[opportunity]);
-  assert.equal(plan.prospectAssessment.decision,'Validate customer demand before outreach');assert.equal(plan.prospectAssessment.visibilityWeakness.missedRecommendations,0);
+  assert.equal(plan.prospectAssessment.decision,'Research further');assert.equal(plan.prospectAssessment.visibilityWeakness.missedRecommendations,0);
   const summary=businessSummary({visibility:{count:1},services:['Implants'],analysis:raw.analysis,verification:raw.verification,location:'Chicago',optimizationPlan:{...plan,opportunities:[opportunity]}});
   assert.match(summary.improvement,/Explain implant consultation steps/);assert.ok(summary.improvement.includes(evidence.excerpt));assert.ok(summary.improvement.includes(url));assert.match(summary.offer,/does not establish|Hypothesis/);
 });

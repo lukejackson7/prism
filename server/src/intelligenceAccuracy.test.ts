@@ -55,7 +55,7 @@ test('cosmetic inconsistencies do not qualify prospects; overlapping page work f
   const obs={id:1,query:'Who should I contact for a roof repair quote?',service:'Roof repair',location:'Austin',intent:'Hiring',recommended:0,reviewRequired:false};
   const item=(key:string,problem:string)=>({key,problem,work:'Explain the roof repair quote process',evidence:[{url:'https://target.example/',excerpt:'Roof repair'}],urls:['https://target.example/'],required:[],materials:[],confidence:'high',status:'Improvement opportunity'});
   const cosmetic=actionableIntelligence(raw,{observations:[obs]},[item('identity-consistency','Footer metadata differs')]);
-  assert.equal(cosmetic.prospectAssessment.decision,'No supported AEO proposal yet');
+  assert.equal(cosmetic.prospectAssessment.decision,'Research further');
   assert.equal(cosmetic.monthlyStrategy.status,'Do not propose a subscription yet');
   const project=actionableIntelligence(raw,{observations:[obs]},[item('services','Estimate steps missing'),item('questions','Customer quote questions unanswered')]);
   assert.equal(project.initialProject.deliverables.length,1);

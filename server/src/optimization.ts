@@ -30,7 +30,7 @@ const industryMatch=z.object({industry:z.string().trim().min(1).max(150),relatio
 export const analysisSchema=z.object({industryMatches:z.array(industryMatch).max(10).default([]),identity:claim.nullable(),services:z.array(claim).max(10),areas:z.array(claim).max(10),customers:z.array(claim).max(10),
   differentiators:z.array(claim).max(10),contacts:z.array(claim).max(10),conflicts:z.array(text).max(20),assessments:z.array(assessment).length(category.options.length)
     .refine(items=>new Set(items.map(f=>f.key)).size===category.options.length,'Assess each content category exactly once.')});
-export type Analysis=z.infer<typeof analysisSchema> & {eligible:boolean;warnings:string[];grounding:Record<string,number>;locations: z.infer<typeof claim>[];contradictedAreas:z.infer<typeof claim>[]};
+export type Analysis=z.infer<typeof analysisSchema> & {eligible:boolean;warnings:string[];grounding:Record<string,number>;evidenceValidation:Row[];locations: z.infer<typeof claim>[];contradictedAreas:z.infer<typeof claim>[]};
 export function sourcePages(raw:Row){
   return (Array.isArray(raw.pages)?raw.pages:[]).filter((p:Row)=>p&&typeof p.url==='string'&&typeof p.text==='string'&&p.text.trim())
     .map((p:Row)=>({url:p.url,text:businessText(p.text),title:businessText(p.title,500),description:businessText(p.description,1000),
@@ -72,7 +72,8 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
   const identity=claim.safeParse(original.identity?{...original.identity,confidence:original.identity.confidence==='high'?'high':'medium'}:null);if(identity.success)a.identity=identity.data;
   else if(original.identity)warnings.push('Business identity requires additional evidence.');
   for(const key of category.options){
-    const f=list(original.assessments).find(f=>f?.key===key);
+    const candidates=list(original.assessments).filter(f=>f?.key===key);
+    for(const f of candidates.length?candidates:[undefined]){
     const evidenceSchema=z.object({url:z.string().url(),excerpt:text});
     const materialSchema=assessment.shape.materials.element;
     const supplied=f?{...f,evidence:list(f.evidence).flatMap(e=>{const p=evidenceSchema.safeParse(e);return p.success?[p.data]:[];}),
@@ -82,6 +83,7 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
     const parsed=assessment.safeParse(supplied);
     if(parsed.success)a.assessments.push(parsed.data);
     else {warnings.push('Assessment '+key+' incomplete; other findings retained.');a.assessments.push({key,status:'Insufficient evidence',problem:'Additional evidence is needed for this assessment.',why:'The saved response did not support a complete assessment.',work:'Review relevant website pages.',difficulty:'Medium',priority:'Low',confidence:'medium',evidence:[],required:[],materials:[]});}
+    }
   }
   const grounding:Record<string,number>={};
   for(const k of ['identity','services','areas']){const values=k==='identity'?(original.identity?[original.identity]:[]):list(original[k]);grounding[k+'Before']=values.length;grounding[k+'HighBefore']=values.filter(c=>c?.confidence==='high').length;grounding[k+'MediumBefore']=values.filter(c=>c?.confidence!=='high').length;}
@@ -100,10 +102,19 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
   const locations=a.areas.filter(c=>!coverage.test(c.excerpt));
   a.areas=a.areas.filter(c=>coverage.test(c.excerpt));
   for(const k of ['identity','services','areas'] as const){const values=k==='identity'?(a.identity?[a.identity]:[]):a[k];grounding[k+'After']=values.length;grounding[k+'HighAfter']=values.filter(c=>c.confidence==='high').length;grounding[k+'MediumAfter']=values.filter(c=>c.confidence==='medium').length;}
-  a.assessments=a.assessments.map(f=>{
-    const evidence=f.evidence.filter(grounded);
+  const evidenceValidation:Row[]=[];
+  a.assessments=a.assessments.map((f,findingIndex)=>{
+    const evidence=f.evidence.flatMap(e=>{
+      if(grounded(e)){evidenceValidation.push({findingIndex,key:f.key,status:'verified',original:e});return [e];}
+      // Bounded local recovery: an exact normalized passage on another saved
+      // same-site page. Never replace a failed claim with a merely similar quote.
+      let domain='';try{domain=new URL(e.url).hostname.replace(/^www\./,'');}catch{}
+      const recovered=pages.slice(0,50).find(p=>{try{return new URL(p.url).hostname.replace(/^www\./,'')===domain&&clean(e.excerpt).length>=20&&passages(p).some(s=>clean(s).includes(clean(e.excerpt)));}catch{return false;}});
+      evidenceValidation.push({findingIndex,key:f.key,status:recovered?'recovered':'rejected',original:e,...(recovered?{recovered:{...e,url:recovered.url}}:{}),method:'Exact passage search across at most 50 saved same-site pages; no paid request'});
+      return recovered?[{...e,url:recovered.url}]:[];
+    });
     if(!f.evidence.length&&['Insufficient evidence','Not applicable'].includes(f.status))return {...f,materials:[]};
-    if(evidence.length!==f.evidence.length||!evidence.length){
+    if(!evidence.length){
       warnings.push('Assessment '+f.key+' lacks complete source support.');
       return {...f,status:'Insufficient evidence' as const,evidence,materials:[],work:'Review additional relevant website evidence.',confidence:'medium' as const};
     }
@@ -111,6 +122,10 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
     if(['cases','projects','questions','structured-data'].includes(f.key)&&f.status==='Improvement opportunity'&&
       /^(?:no |missing |absent |lack of )(?:faq|case stud|project|schema|structured data)/i.test(f.problem))
       return {...f,status:'Insufficient evidence' as const,materials:[],work:'Confirm customer need and business relevance before proposing optional content.'};
+    if(evidence.length!==f.evidence.length){
+      warnings.push('Assessment '+f.key+' retained verified passages; unsupported excerpts rejected individually. Review the finding against retained evidence.');
+      return {...f,evidence,confidence:'medium' as const,materials:[],validationStatus:'Partially verified; remaining claims are hypotheses'};
+    }
     return {...f,evidence};
   });
   a.industryMatches=list(original.industryMatches).flatMap(value=>{
@@ -120,7 +135,7 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
   for(const match of a.industryMatches)if(!a.services.some(c=>normalizeScope(c.value)===normalizeScope(match.service.value)&&c.url===match.service.url))a.services.push(match.service);
   a.services=a.services.filter(c=>!thirdPartyService(c,a.identity?.value));
   const eligible=!!a.identity&&a.identity.confidence==='high'&&a.services.some(c=>c.confidence==='high')&&a.areas.some(c=>c.confidence==='high')&&!materialConflicts(a.conflicts).length;
-  return {...a,eligible,warnings,grounding,locations,contradictedAreas};
+  return {...a,eligible,warnings,grounding,evidenceValidation,locations,contradictedAreas};
 }
 export function thirdPartyService(c:Row,identity=''){
   const excerpt=String(c.excerpt||'');
@@ -247,6 +262,16 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
 }
 
 export function optimizationPlan(raw:Row,visibility:Row={}){
+  // Rebuild content findings from the original saved response so recovered or
+  // rejected passages cannot leave stale commercial findings in legacy audits.
+  if(raw.analysis?.assessments?.length&&raw.pages?.length){
+    const validated=groundAnalysis(raw.analysisSource??raw.analysis,sourcePages(raw));
+    const keys=new Set(validated.assessments.map(a=>a.key));
+    raw={...raw,analysis:{...raw.analysis,assessments:validated.assessments,evidenceValidation:validated.evidenceValidation},findings:[
+      ...(raw.findings??[]).filter((f:Row)=>!keys.has(f.key)),
+      ...validated.assessments.map(a=>({key:a.key,label:a.key.replace(/-/g,' '),status:({'Existing strength':'Pass','Insufficient evidence':'Needs review'} as Row)[a.status]||a.status,
+        detail:a.problem,recommendation:a.status==='Improvement opportunity'?a.work:'',severity:a.priority==='High'?'medium':'info',urls:a.evidence.map(e=>e.url),evidence:a.evidence,analysis:a}))]};
+  }
   const observed=visibility.observedCompetitors||[];
   const competitorEvidence=observed.map((c:Row)=>({name:c.name,url:c.url,excerpt:c.excerpt,responseId:c.responseId,
     hypothesis:'This competitor appeared in a measured response. Review its cited content for relevant differences; this does not establish why it appeared.'}));
@@ -269,8 +294,8 @@ export function optimizationPlan(raw:Row,visibility:Row={}){
     if(saved)library.push({...parse<Row>(saved.findings,{}),website:url,observedAt:saved.finished_at});
   }
   const intelligence=actionableIntelligence(raw,visibility,opportunities,library);
-  const businessOpportunities=opportunities.filter(o=>o.businessPriority<3),maintenance=opportunities.filter(o=>o.businessPriority===3);
-  return {opportunities,businessOpportunities,maintenance,priorities:businessOpportunities.slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
+  const businessOpportunities=intelligence.confirmedImplementationOpportunities,maintenance=opportunities.filter(o=>o.businessPriority===3);
+  return {opportunities,businessOpportunities,maintenance,evidenceValidation:raw.analysis?.evidenceValidation??[],priorities:businessOpportunities.slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
     improvements:opportunities.filter((o:Row)=>o.status==='Improvement opportunity').length,
     confidence:opportunities.length?(opportunities.every((o:Row)=>o.confidence==='high')?'High':'Mixed'):'Insufficient evidence',
     nextAction:opportunities.length?'Review the proposed work, confirm access and agree scope.':!raw.analysis?'Continue research to analyze the saved website content.':!(raw.verification?.commercialEligible??raw.analysis.eligible)?'Resolve the missing or conflicting business details.':!visibility.count?'Continue research to measure relevant shared customer-intent searches.':'Review customer intent and collect evidence for a specific improvement.',

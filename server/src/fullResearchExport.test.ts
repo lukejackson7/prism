@@ -31,6 +31,14 @@ test('full download retains saved evidence and provenance without paid calls, se
     assert.equal(first.campaigns[0].questions.length,10);assert.equal(first.businesses.length,10);
     const business=first.businesses.find((b:any)=>b.id===id);
     assert.equal(business.classifications.length,10);assert.ok(business.analysis.assessments.length);assert.ok(business.optimizationPlan.initialProject);assert.ok(business.optimizationPlan.monthlyStrategy);
+    assert.ok(Array.isArray(business.analysis.evidenceValidation));
+    assert.ok(business.classifications.every((c:any)=>c.reasoning?.question===c.query&&c.reasoning?.conclusion===c.classification));
+    assert.ok(['Ready to pitch','Research further','Monitoring candidate','Low priority'].includes(business.optimizationPlan.prospectAssessment.decision));
+    assert.ok(business.optimizationPlan.prospectAssessment.evidenceCompleteness);
+    assert.ok(business.optimizationPlan.prospectAssessment.competitiveDisadvantages);
+    assert.ok(business.optimizationPlan.prospectAssessment.commercialRelevance);
+    assert.ok(business.optimizationPlan.prospectAssessment.explanation);
+    assert.ok(business.optimizationPlan.opportunities.every((o:any)=>o.measurement&&o.strategyType&&o.experimentalAeoStrategy));
     assert.equal(business.reports[0].snapshot.summary,'Generated saved report');
     assert.ok(first.sources.find((s:any)=>s.id===auditId).pages[0].text.includes('public@example.com'));
     assert.ok(first.requests.every((r:any)=>r.sourceId==='response:'+r.id));
