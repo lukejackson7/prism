@@ -8,7 +8,7 @@ import {Router} from 'express';
 import {randomUUID,createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db,parse} from './db.js';
-import {one,rows,write,strings,checkBrand,visibilityFor} from './intelligenceStore.js';
+import {one,rows,write,strings,checkBrand,visibilityFor,classifyAnswer} from './intelligenceStore.js';
 import {discoveryEstimate,discoverBusinesses,prepareMarket,readDiscoveryDiagnostics,saveDiscoveryDiagnostics} from './discovery.js';
 import {quote,execute} from './intelligence.js';
 import {saveProspect,evidenceFactors} from './prospects.js';
@@ -96,7 +96,7 @@ function buildSnapshot(op:Operation){
     recordDiagnostic(op.id,'visibility_inputs',{businessId:item.id,campaignId:group?.campaignId,count:visibility.count,recommendations:visibility.recommendations,mentions:visibility.mentions,citations:visibility.citations,recommendationDenominator:visibility.recommendationDenominator,mentionDenominator:visibility.mentionDenominator,citationDenominator:visibility.citationDenominator,uncertainRecommendations:visibility.reviewCount});
     const marketGroup=op.groups[0];
     const exploratory=marketGroup&&!item.confirmed?exploratoryFor(p,marketGroup.marketId,marketGroup.campaignId,verification.exploratoryEligible):undefined;
-    return {...item,verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan(raw,visibility),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
+    return {...item,verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan({...raw,verification},visibility),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
       services:verification.services.map((s:Row)=>s.value),auditStatus:audit?.status??'Not started',readiness:audit?.status==='complete'?audit.score:null,
       error:friendlyError(calculationError||item.error||(audit?.status==='failed'?raw.error:undefined)),identity:raw.identity??{},findings:refreshedFindings(raw,audit?.finished_at),limitations:raw.limitations??[],
       visibility,measurement:measurementState(op,item,group,visibility.count),
@@ -441,6 +441,28 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       const group=op.groups.find(g=>g.prospectIds?g.prospectIds.includes(item.id):g.marketId===one('SELECT market_id FROM prospects WHERE id=?',item.id)?.market_id);
       try{
       const visibility=item.confirmed&&group?visibilityFor(item.id,group.campaignId,planningCache):undefined;
+      // Free cited-page research shares the crawl store across businesses and operations.
+      // Only recurring, explicitly recommended competitors justify additional collection.
+      const cited=new Map<string,number>();
+      for(const c of visibility?.observedCompetitors??[]){
+        const response=visibility?.observations.find(o=>o.id===c.responseId);
+        if(c.url&&response&&classifyAnswer(response.answer||'',[c.name]).recommended)cited.set(c.url,(cited.get(c.url)??0)+1);
+      }
+      for(const [url,frequency] of cited){
+        if(frequency<2)continue;
+        const sourceKey='competitor-source:'+hash(url);
+        const sourceTask=task(op,sourceKey,'shared cited competitor page');
+        const cached=one("SELECT id FROM audits WHERE url=? AND status='complete' AND finished_at>=datetime('now','-7 days') ORDER BY id DESC LIMIT 1",url);
+        if(cached){taskState(op,sourceKey,'complete',undefined,cached.id);continue;}
+        if(['complete','review','failed'].includes(sourceTask.state))continue;
+        try{
+          const sourceId=sourceTask.run_id??enqueueAudit({url,sourcePage:true}).id;
+          taskState(op,sourceKey,'running',undefined,sourceId);
+          let saved:Row|undefined;const deadline=Date.now()+120000;
+          while((saved=one('SELECT status FROM audits WHERE id=?',sourceId))?.status==='running'&&Date.now()<deadline)await delay(250);
+          taskState(op,sourceKey,saved?.status==='complete'?'complete':'review',saved?.status==='complete'?undefined:'Cited competitor page unavailable; no advantage inferred.',sourceId);
+        }catch{taskState(op,sourceKey,'review','Cited competitor page could not be inspected; saved responses remain available.');}
+      }
       taskState(op,'competition:'+item.id,visibility?.count?'complete':'review',visibility?.count?undefined:'No eligible observations available for competitor comparison.');
       const audit=one('SELECT status,findings FROM audits WHERE id=?',item.auditId??0);
       const plan=timedDiagnostic(op.id,'optimization_planning',()=>optimizationPlan(parse<Row>(audit?.findings??'{}',{}),visibility),{businessId:item.id});

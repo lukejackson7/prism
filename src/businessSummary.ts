@@ -21,7 +21,7 @@ export function visibilitySummary(r:Row){
   return {label:n?`Recommended ${n} of ${d}`:`Not recommended in ${d} searches`,detail:[v.reviewCount?`${v.reviewCount} ${v.reviewCount===1?'classification':'classifications'} uncertain`:null,r.measurement?.failed?`${r.measurement.failed} searches unsuccessful`:null,r.measurement?.planned>r.measurement?.completed?`${r.measurement.completed} of ${r.measurement.planned} searches completed`:null].filter(Boolean).join(' / ')};
 }
 export function businessSummary(r:Row){
-  const opportunities:Row[]=r.optimizationPlan.opportunities,lead=opportunities[0];
+  const opportunities:Row[]=r.optimizationPlan.businessOpportunities??r.optimizationPlan.opportunities,lead=opportunities[0];
   return {discovered:r.analysis?.identity?`${r.analysis.identity.value}. ${r.services.length?`Supported services: ${r.services.join(', ')}.`:'Relevant services need more evidence.'} ${r.verification?.commercialEligible?'Service coverage is supported for '+r.location+'.':verificationLabel(r)+'.'}`:'The website assessment has not established the business identity and scope yet.',
     improvement:lead?.problem||'No specific implementation gap is supported by the available evidence.',
     offer:lead?.work||'Confirm the missing business information before defining implementation work.'};

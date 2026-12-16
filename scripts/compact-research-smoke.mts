@@ -42,7 +42,7 @@ try{
   for(const width of [1366,1920]){await page.setViewportSize({width,height:1000});await page.screenshot({path:`tmp/compact-research/results-${width}.png`,fullPage:true});}
   await page.setViewportSize({width:1366,height:650});await page.getByRole('row').last().scrollIntoViewIfNeeded();assert.ok((await panel.boundingBox())!.y<0,'Progress scrolls out of view');
   await page.getByRole('row').filter({hasText:business.business_name}).getByRole('button',{name:'Open business',exact:true}).click();
-  for(const heading of ['What did Prism discover?','What could be improved?','What work could I offer this business?'])await page.getByRole('heading',{name:heading,exact:true}).waitFor();
+  for(const heading of ['Executive assessment','Business overview','What work could I offer this business?'])await page.getByRole('heading',{name:heading,exact:true}).waitFor();
   assert.match(await page.locator('main').innerText(),/public@example.com/);
   await page.screenshot({path:'tmp/compact-research/overview-desktop.png'});
   await page.getByRole('tab',{name:'AI visibility',exact:true}).click();await page.getByText('1 / 9',{exact:true}).waitFor();

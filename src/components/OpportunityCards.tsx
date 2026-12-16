@@ -16,9 +16,12 @@ export function OpportunityCards({opportunities}:{opportunities:Row[]}){
     <Typography><strong>Evidence:</strong> {o.pageCount||o.urls?.length||1} affected {(o.pageCount||o.urls?.length||1)===1?'page':'pages'}. <a href={o.page||o.urls?.[0]} target="_blank" rel="noreferrer">Observed page</a>. Full source passages are available below.</Typography>
     <Typography><strong>Proposed work:</strong> {o.work}</Typography>
     <Typography><strong>Expected purpose:</strong> {o.why}</Typography>
+    {o.commercialRelevance&&<Typography variant="body2">{o.commercialRelevance}. {o.causalStatus}</Typography>}
     <Typography><strong>Implementation requirements:</strong> {o.required?.join('; ')||'Confirm scope, publishing access and owner approval.'}</Typography>
     <details><summary>Detailed evidence and implementation materials</summary>
       <Typography variant="body2">Priority: {o.priority} / Difficulty: {o.difficulty} / Evidence confidence: {o.confidence}</Typography>
+      {o.relatedQuestions?.map((q:Row)=><Typography key={q.responseId} variant="body2">{q.query}: {q.uncertain?'uncertain':q.recommended?'recommended':'not recommended'} (response #{q.responseId})</Typography>)}
+      {o.measurement&&<><Typography variant="body2"><strong>Completion:</strong> {o.measurement.completion}</Typography><Typography variant="body2"><strong>Measure:</strong> {o.measurement.outcome} {o.measurement.limitation}</Typography></>}
       {uniqueValues<Row>(o.evidence||[]).map((e,i)=><Typography key={i} variant="body2"><a href={e.url} target="_blank" rel="noreferrer">{e.url}</a> / {e.excerpt}</Typography>)}
       {o.details?.map((d:Row,i:number)=><Typography key={i} variant="body2">{d.problem||d.detail} {d.work||d.recommendation}</Typography>)}
       {uniqueValues<Row>([...(o.materials||[]),...(o.details||[]).flatMap((d:Row)=>d.materials||[])]).map((m,i)=><div key={i}><Typography fontWeight={600}>{m.kind}</Typography><pre style={{maxHeight:'none',height:'auto',overflow:'visible'}}>{m.content}</pre><Button onClick={()=>void navigator.clipboard.writeText(m.content)}>Copy material</Button></div>)}

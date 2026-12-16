@@ -168,6 +168,6 @@ function ClientActivity({client,reports}:{client:Row;reports:Row[]}){
       onChange={s=>{setRid(s);setComparison(undefined);}}/>
       <Button disabled={busy || !rid} onClick={()=>run(async()=>setComparison(await api(path+'/comparison?reportId='+rid)))}>Compare assessments</Button></>}
     {comparison && <><Typography>Technical readiness · {comparison.baselineTechnical??'Unavailable'} ({comparison.baselinePages} pages) → {comparison.currentTechnical??'Unavailable'} ({comparison.currentPages} pages)</Typography>
-      {comparison.comparisons.length===0?'No fresh observations with matching queries and provider configurations.':comparison.comparisons.map((c:Row,i:number)=><Typography key={i}>{c.provider} / {c.model} · {c.prompt} · {['mentions','recommendations','citations'].map(k=>k+' '+c.before[k]+'/'+c.before.total+' → '+c.after[k]+'/'+c.after.total).join(' · ')}</Typography>)}</>}
+      {comparison.comparisons.length===0?'No fresh observations with matching queries and provider configurations.':comparison.comparisons.map((c:Row,i:number)=><Typography key={i}>{c.provider} / {c.model} · {c.prompt} · {['mentions','recommendations','citations'].map(k=>k+' '+c.before[k]+'/'+(k==='recommendations'?c.before.recommendationDenominator:c.before.total)+' → '+c.after[k]+'/'+(k==='recommendations'?c.after.recommendationDenominator:c.after.total)).join(' · ')}. {c.interpretation}</Typography>)}</>}
   </Panel>;
 }

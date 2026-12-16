@@ -14,7 +14,7 @@ export type Sample = {
 export type Assessment = {
   verification?:Record<string,any>;
   campaignId?:number;
-  optimizationPlan?:{opportunities:Record<string,any>[]};
+  optimizationPlan?:{opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;evidenceGaps?:string[]};
   format?:'executive'|'comprehensive'; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;
   plan: string; pages: number; technical: number | null; auditDate: string;
@@ -31,7 +31,15 @@ export function publicUrl(s: unknown) {
 }
 const list = (items: string[]) => '<ul>' + items.map(s => '<li>'+esc(s)+'</li>').join('')+'</ul>';
 function implementationHtml(a:Assessment){
-  return (a.optimizationPlan?.opportunities??[]).slice(0,3).map(o=>`<article><h3>${esc(o.problem)}</h3><p>${esc(o.status)} | ${esc(o.priority)} priority | ${esc(o.confidence)} confidence | ${esc(o.difficulty)} difficulty</p><p>${esc(o.why)}</p><p><b>Exact work:</b> ${esc(o.work)}</p><p><b>Required:</b> ${esc((o.required??[]).join('; '))}</p><a href="${esc(publicUrl(o.page))}">${esc(o.page)}</a>${list((o.evidence??[]).map((e:Record<string,any>)=>e.excerpt))}${(o.materials??[]).map((m:Record<string,any>)=>'<p><b>Proposed '+esc(m.kind)+'</b></p><p>'+esc(m.content)+'</p>').join('')}</article>`).join('');
+  return (a.optimizationPlan?.businessOpportunities??a.optimizationPlan?.opportunities??[]).slice(0,3).map(o=>`<article><h3>${esc(o.problem)}</h3><p>${esc(o.status)} | ${esc(o.priority)} priority | ${esc(o.confidence)} confidence | ${esc(o.difficulty)} difficulty</p><p>${esc(o.why)}</p><p><b>Exact work:</b> ${esc(o.work)}</p><p><b>Required:</b> ${esc((o.required??[]).join('; '))}</p><a href="${esc(publicUrl(o.page))}">${esc(o.page)}</a>${list((o.evidence??[]).map((e:Record<string,any>)=>e.excerpt))}${(o.materials??[]).map((m:Record<string,any>)=>'<p><b>Proposed '+esc(m.kind)+'</b></p><p>'+esc(m.content)+'</p>').join('')}</article>`).join('');
+}
+function serviceStrategyHtml(a:Assessment){
+  const p=a.optimizationPlan,project=p?.initialProject,monthly=p?.monthlyStrategy;
+  if(!project||!monthly)return '';
+  return `<h2>Commercial assessment</h2><p>${esc(p?.prospectAssessment?.decision)}. ${esc(p?.prospectAssessment?.explanation)}</p><p>Confidence: ${esc(p?.prospectAssessment?.confidence)}</p>
+    <h2>Initial project scope</h2><p>${esc(project.status)}</p>${list(project.deliverables.map((d:Record<string,any>)=>`${d.order}. ${d.work} Required: ${d.required.join('; ')}. Completion: ${d.completion}`))}<p>${esc(project.completion)}</p>
+    <h2>Ongoing service strategy</h2><p>${esc(monthly.status)}. ${esc(monthly.cadence)}.</p>${list(monthly.activities.map((m:Record<string,any>)=>m.work+': '+m.output))}<p>${esc(monthly.limitation)}</p>
+    <h2>Evidence still needed</h2>${list(p?.evidenceGaps??[])}`;
 }
 export function sampleMetrics(samples:Sample[]){return {count:samples.length,recommendations:samples.filter(s=>s.recommended&&!s.reviewRequired).length,recommendationDenominator:samples.filter(s=>!s.reviewRequired).length,mentions:samples.filter(s=>s.mentioned).length,citations:samples.filter(s=>s.cited).length};}
 export function reportHtml(a: Assessment) {
@@ -60,7 +68,7 @@ export function reportHtml(a: Assessment) {
     ${groups.size ? '<table><thead><tr><th>Provider / model / channel</th><th>Mentions</th><th>Recommendations</th><th>Citations</th></tr></thead><tbody>'+Array.from(groups,([k,g])=>'<tr><td>'+esc(k)+'</td>'+(['mentioned','recommended','cited'] as const).map(f=>'<td>'+g.filter(s=>s[f]&&(f!=='recommended'||!s.reviewRequired)).length+'/'+(f==='recommended'?g.filter(s=>!s.reviewRequired).length:g.length)+'</td>').join('')+'</tr>').join('')+'</tbody></table><h2>Customer-intent queries</h2>'+list([...new Set(a.samples.map(s=>s.prompt))]) : ''}
     ${a.count ? '<h2>Search evidence</h2>'+a.samples.map(s=>'<article><small>'+esc(s.source)+' · '+esc(s.provider)+' · '+esc(s.date)+'</small><h3>'+esc(s.prompt)+'</h3><p>'+esc(s.excerpt || 'No verified business mention recorded.')+'</p>'+s.urls.map(u=>'<div><a href="'+esc(publicUrl(u))+'">'+esc(u)+'</a></div>').join('')+'</article>').join('')+'<h2>Competitor observations</h2>'+(a.competitors.length ? list(a.competitors) : '<p>No eligible peer comparisons available.</p>') : ''}
     <h2>Website evidence and priorities</h2>${findings || '<p>No website findings available.</p>'}
-    <h2>Proposed implementation plan</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}
+    <h2>Proposed implementation plan</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}${serviceStrategyHtml(a)}
     ${a.delivered.length ? '<h2>Recorded deliverables</h2>'+list(a.delivered) : ''}
     ${a.period?'<h2>Reporting period</h2><p>'+esc(a.period)+'</p><h2>Comparable baseline observations</h2>'+list(a.history??['No comparable historical observations available.']):''}
     <h2>Methodology and limitations</h2><p>Prism proprietary assessment indices summarize sampled observations; they are not rankings. Website accessibility alone cannot establish indexing. Search responses vary by query, provider, configuration and date. API measurements can differ from consumer product results. No rankings or recommendations are guaranteed.</p>${list(a.limitations)}<p>${esc(a.consultant)}</p></html>`;
@@ -101,7 +109,7 @@ function executiveHtml(a:Assessment) {
     ${leadPriority?'<h2>First implementation priority</h2>'+cards(priorities.slice(0,1)):''}
     <section class="${priorities.length?'second':'closing'}"><small>PRISM / Implementation priorities</small><h2>${leadPriority?'Further supported opportunities':'Highest-priority supported opportunities'}</h2>${priorities.length?cards(leadPriority?priorities.slice(1):priorities,leadPriority?1:0):'<p>Further verification is required before recommending implementation work.</p>'}
 
-    <h2>Proposed implementation</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}
+    <h2>Proposed implementation</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}${serviceStrategyHtml(a)}
     ${a.period?'<p class="caption">Reporting period: '+esc(a.period)+'</p>':''}
     <h2>Methodology and limitations</h2><p class="method">Website findings reflect sampled public pages. Only completed searches matching confirmed services and location contribute to recommendation rates; unsuccessful or ineligible requests are excluded. API responses can differ from consumer products and vary by question, model and date. Small samples are preliminary. No rankings, recommendations or revenue increases are guaranteed.</p><div class="contact"><b>Consultant contact</b><p>${esc(a.consultant||'Consultant contact not supplied. Add contact information before sharing this assessment.')}</p></div></section></html>`;
 }

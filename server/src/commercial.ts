@@ -99,6 +99,7 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
   const {audit,raw,pages} = auditData(id,auditId);
   const v = visibilityFor(id,campaignId);
   const verification=researchVerification(id,v.campaignId||campaignId||0)??currentVerification(raw,p,p.industry||'',p.location||'');
+  const optimization=optimizationPlan({...raw,verification},v);
   if (!pages && !v.count) fail(422,'Complete a website audit or an eligible visibility test first.');
   const findings = pages ? observations(raw) : [];
   const actions = priorityFindings(findings);
@@ -108,14 +109,14 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
   const doc:Assessment = {business:p.business_name, website:p.website,date:new Date().toISOString(),
     title:v.count ? 'AI Search Visibility Assessment' : 'Website Readiness Assessment',
     summary:v.count?`${p.business_name}: ${metricText(v)}. ${observationText(v)} ${metricText(v,'mention')}. ${metricText(v,'citation')}. ${pages} website pages were assessed. ${actions.length} evidence-supported improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} evidence-supported improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
-    plan:actions.length ? 'Implement the supported priorities above, validate the affected pages and provide a change summary. Agree scope and access before work begins. Use a separately approved measurement to evaluate subsequent observations.' : 'Review the available evidence and agree on further verification before defining implementation scope.',
+    plan:optimization.businessOpportunities.length ? optimization.businessOpportunities.map(o=>o.work).join('\n')+' Confirm required business facts and publishing access before implementation. Record completed work and compare separately authorized follow-up measurements.' : 'No commercially meaningful AEO implementation proposal is supported yet. Review uncertainty and any website maintenance separately before agreeing a project.',
     auditDate:pages ? audit.finished_at ?? audit.started_at : '', technical:pages ? audit.score : null,
     pages,visibility:v.count ? v.score : null,count:v.count,samples:sampleDetails(v),findings,
     competitorMetrics:v.competitors.filter(c=>c.count===v.count&&c.comparableRecommendations).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations,recommendationDenominator:c.recommendationDenominator,comparableRecommendations:c.comparableRecommendations})),
     competitors:v.competitors.map(c=>c.name+' / '+metricText(c)+' / '+observationText(c)+' / '+metricText(c,'mention')+' / '+metricText(c,'citation')),
     verification,campaignId:v.campaignId||campaignId||0,
     limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : []),...(!verification.commercialEligible?['Commercial verification remains unresolved. Website findings are retained; saved exploratory matches do not establish a verified recommendation rate.']:[])],
-    delivered:delivered.map(d=>d.date+' · '+d.detail),optimizationPlan:optimizationPlan(raw,v)};
+    delivered:delivered.map(d=>d.date+' · '+d.detail),optimizationPlan:optimization};
   return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review'||f.details?.some((d:any)=>d.status==='Needs review'))||v.reviewCount>0};
 }
 const router = Router();
@@ -139,7 +140,7 @@ router.post('/reports',(req,res)=>{
       data.doc.delivered=data.doc.delivered.filter(d=>d.slice(0,10)>=body.periodStart! && d.slice(0,10)<=body.periodEnd!);
       const c=db.prepare('SELECT baseline_report_id FROM clients WHERE prospect_id=?').get(body.prospectId) as any;
       if(c?.baseline_report_id){const base:Assessment=JSON.parse(report(c.baseline_report_id).snapshot);
-        data.doc.history=compareSamples(base.samples,data.doc.samples).map(c=>c.provider+' / '+c.model+' / '+c.prompt+': recommendations '+c.before.recommendations+'/'+c.before.total+' to '+c.after.recommendations+'/'+c.after.total+'; mentions '+c.before.mentions+'/'+c.before.total+' to '+c.after.mentions+'/'+c.after.total+'; citations '+c.before.citations+'/'+c.before.total+' to '+c.after.citations+'/'+c.after.total);
+        data.doc.history=compareSamples(base.samples,data.doc.samples).map(c=>c.provider+' / '+c.model+' / '+c.prompt+': recommendations '+c.before.recommendations+'/'+c.before.recommendationDenominator+' to '+c.after.recommendations+'/'+c.after.recommendationDenominator+'; mentions '+c.before.mentions+'/'+c.before.total+' to '+c.after.mentions+'/'+c.after.total+'; citations '+c.before.citations+'/'+c.before.total+' to '+c.after.citations+'/'+c.after.total);
         data.doc.history.unshift('Technical readiness: '+(base.technical??'unavailable')+' ('+base.pages+' pages) to '+(data.doc.technical??'unavailable')+' ('+data.doc.pages+' pages). Crawl coverage may differ.');
       }
     }
@@ -272,11 +273,14 @@ router.get('/clients/:id/comparison',(req,res)=>{
 });
 export function compareSamples(base:Sample[],current:Sample[]) {
   const group=(s:Sample)=>JSON.stringify([s.provider,s.model,s.configuration,s.prompt,s.source]);
-  return [...new Set(base.filter(s=>s.configuration && s.model && s.prompt).map(group))].flatMap(k=>{
+  return [...new Set(base.filter(s=>s.configuration && s.model && s.model!=='Undisclosed' && s.prompt).map(group))].flatMap(k=>{
     const old=base.filter(s=>group(s)===k);
     const latest=current.filter(s=>group(s)===k && s.date && old.every(p=>p.date && p.date<s.date));
     const counts=(a:Sample[])=>({total:a.length,mentions:a.filter(s=>s.mentioned).length,recommendations:a.filter(s=>s.recommended&&!s.reviewRequired).length,recommendationDenominator:a.filter(s=>!s.reviewRequired).length,citations:a.filter(s=>s.cited).length});
-    return latest.length ? [{provider:old[0].provider,model:old[0].model,prompt:old[0].prompt,before:counts(old),after:counts(latest)}] : [];
+    const before=counts(old),after=counts(latest);
+    return latest.length ? [{provider:old[0].provider,model:old[0].model,prompt:old[0].prompt,before,after,
+      recommendationChange:before.recommendationDenominator&&after.recommendationDenominator?after.recommendations/after.recommendationDenominator-before.recommendations/before.recommendationDenominator:null,
+      interpretation:'Observed change in matched saved samples. Sampling variation, unrecorded model updates and search/source changes remain possible explanations; this does not establish implementation impact.'}] : [];
   });
 }
 router.use(((error:any,_req:any,res:any,next:any)=>{

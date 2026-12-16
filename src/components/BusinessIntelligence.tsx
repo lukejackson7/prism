@@ -1,0 +1,44 @@
+import {Box,Stack,Typography} from '@mui/material';
+type Row=Record<string,any>;
+export function ExecutiveAssessment({plan}:{plan:Row}){
+  const a=plan.prospectAssessment;
+  if(!a)return null;
+  return <Stack spacing={1}>
+    <Typography variant="h6">Executive assessment</Typography><Typography fontWeight={600}>{a.decision}</Typography>
+    <Typography>{a.explanation}</Typography>
+    <Typography variant="body2">{a.visibilityWeakness.explanation} {a.opportunityQuality.supported} business {a.opportunityQuality.supported===1?'opportunity':'opportunities'}; {a.opportunityQuality.maintenanceOnly} maintenance items. Assessment confidence: {a.confidence}.</Typography>
+    <Typography variant="body2">{a.feasibility.difficulty}. {a.ongoingPotential}.</Typography>
+    <details><summary>Evidence still needed</summary>{plan.evidenceGaps.map((s:string)=><Typography key={s} variant="body2">{s}</Typography>)}</details>
+  </Stack>;
+}
+export function CompetitorIntelligence({plan}:{plan:Row}){
+  return <Stack spacing={2}>
+    <Typography variant="h6">Competitor intelligence</Typography>
+    {!plan.competitors?.length&&<Typography>No relevant competitor research is supported by the saved responses.</Typography>}
+    {plan.competitors?.slice(0,8).map((c:Row)=><Box key={c.name}>
+      <Typography fontWeight={600}>{c.name}</Typography><Typography variant="body2">Recommended {c.recommended} / {c.denominator}; mentioned {c.mentioned} / {c.completed}; {c.uncertain} uncertain. {c.researchStatus}.</Typography>
+      <Typography variant="body2">{c.limitation}</Typography>
+      {c.comparisons.map((p:Row,i:number)=><Typography key={i}>{p.lesson}</Typography>)}
+      <details><summary>Questions, cited pages and comparison evidence</summary>
+        {c.questions.map((q:Row)=><Typography key={q.id} variant="body2">{q.query} / {q.service} / {q.location}</Typography>)}
+        {c.citedUrls.map((url:string)=><Typography key={url} variant="body2"><a href={url} target="_blank" rel="noreferrer">{url}</a></Typography>)}
+        {c.strengths.map((s:Row,i:number)=><Box key={i}><Typography>{s.description} / {s.observedAt}</Typography>{s.evidence.map((e:Row,j:number)=><Typography key={j} variant="body2"><a href={e.url} target="_blank" rel="noreferrer">Saved source</a>: {e.excerpt}</Typography>)}</Box>)}
+      </details>
+    </Box>)}
+  </Stack>;
+}
+export function ServicePlans({plan}:{plan:Row}){
+  const project=plan.initialProject,monthly=plan.monthlyStrategy;
+  if(!project||!monthly)return null;
+  return <Stack spacing={2} sx={{mt:3,overflowWrap:'anywhere'}}>
+    <Typography variant="h6">Initial project scope</Typography><Typography>{project.status}</Typography>
+    {project.deliverables.map((d:Row)=><details key={d.key}><summary>{d.order}. {d.problem}</summary><Typography>{d.work}</Typography><Typography variant="body2">Difficulty: {d.difficulty}. Required: {d.required.join('; ')}</Typography>{d.pages.map((url:string)=><Typography key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></Typography>)}<Typography variant="body2">Completion: {d.completion}</Typography></details>)}
+    <Typography variant="body2">{project.completion}</Typography>
+    <Typography variant="h6">Ongoing service strategy</Typography><Typography>{monthly.status}. {monthly.cadence}.</Typography>
+    <Typography variant="body2">{monthly.limitation}</Typography>
+    <details><summary>Monthly deliverables and historical baseline</summary>
+      <Typography variant="body2">Campaign {monthly.baseline.campaignId||'not established'} / {monthly.baseline.responseIds.length} saved responses / {monthly.baseline.dates.join(', ')||'No dated baseline'}</Typography>
+      {monthly.activities.map((a:Row)=><Box key={a.work} sx={{my:1}}><Typography fontWeight={600}>{a.work}</Typography><Typography variant="body2">{a.output}</Typography></Box>)}
+    </details>
+  </Stack>;
+}

@@ -154,7 +154,7 @@ export function observedCompetitors(answer:string,citations:string[]){
   }
   return [...new Map(found.map(c=>[clean(c.name),c])).values()];
 }
-type Observation = {model?:string;channel?:string;answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
+type Observation = {service?:string;location?:string;intent?:string;versionId?:number;configuration?:string;model?:string;channel?:string;answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
 export function summarize(obs:Observation[]) {
   const count = obs.length;
   const recommendationDenominator=obs.filter(o=>!o.reviewRequired).length;
@@ -163,7 +163,7 @@ export function summarize(obs:Observation[]) {
     citationRate:count?citations/count:null,score:count?Math.round((50*recommendations+30*mentions+20*citations)/count):null,preliminary:count>0 && count<10};
 }
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[],cache?:Map<string,any>):Observation[] {
-  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
+  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
 }
 export type Visibility=ReturnType<typeof summarize>&{campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
 export function emptyVisibility():Visibility{return {...summarize([]),campaignId:0,mixedChannels:false,byChannel:[],reviewCount:0,observations:[],byProvider:[],byQuery:[],competitors:[],observedCompetitors:[],thirdPartySources:[]};}

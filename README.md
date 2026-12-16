@@ -2,6 +2,8 @@
 
 Local agency workspace for market research, prospect screening, evidence-based assessments and client delivery.
 
+Business assessments now connect saved customer questions, service/intent/geographic visibility, grounded competitor passages and website findings to commercial qualification, implementation scopes and conditional monthly monitoring plans. Maintenance is separated from business opportunities; uncertainty and missing external evidence remain explicit. See [actionable intelligence validation](ACTIONABLE_INTELLIGENCE.md) for the actual saved ATX Lawn review, evidence boundaries and reproducible offline checks.
+
 ## Start on Windows
 
 Use Node.js 22 LTS with npm. From the repository directory run:

@@ -12,6 +12,7 @@ import {withProviderTimeout,isProviderTimeout} from './providerTimeouts.js';
 import {refreshedFindings} from './crawlEvidence.js';
 import {responseFormat,parseAnalysis} from './aiResponse.js';
 import {normalizeScope,supportedPlaceLabel} from './scope.js';
+import {actionableIntelligence} from './actionableIntelligence.js';
 export {normalizeScope} from './scope.js';
 
 type Row=Record<string,any>;
@@ -231,7 +232,7 @@ export function optimizationPlan(raw:Row,visibility:Row={}){
   const observed=visibility.observedCompetitors||[];
   const competitorEvidence=observed.map((c:Row)=>({name:c.name,url:c.url,excerpt:c.excerpt,responseId:c.responseId,
     hypothesis:'This competitor appeared in a measured response. Review its cited content for relevant differences; this does not establish why it appeared.'}));
-  const opportunities=refreshedFindings(raw).filter((f:Row)=>['Confirmed issue','Improvement opportunity'].includes(f.status)&&f.recommendation&&f.evidence?.length&&f.urls?.length)
+  const opportunities:Row[]=refreshedFindings(raw).filter((f:Row)=>['Confirmed issue','Improvement opportunity'].includes(f.status)&&f.recommendation&&f.evidence?.length&&f.urls?.length)
     .map((f:Row)=>({key:f.key,label:f.label,detail:f.detail,urls:f.urls,affectedUrls:f.affectedUrls,pageCount:f.pageCount,details:f.details.map((d:Row)=>({...d,page:d.urls?.[0],work:d.recommendation,why:d.analysis?.why,required:['Confirmed issue','Improvement opportunity'].includes(d.status)?(d.analysis?.required||['Website CMS or template access','Owner approval of published information']):[],materials:['Confirmed issue','Improvement opportunity'].includes(d.status)?(d.analysis?.materials||technicalMaterial(d)):[]})),problem:f.label+': '+f.detail,status:f.status,page:f.urls[0],evidence:f.evidence,
       why:f.analysis?.why||'Correct the observed website issue so visitors and search systems can read accurate page information. No visibility increase is guaranteed.',
       work:f.recommendation,difficulty:f.analysis?.difficulty||'Low',priority:f.analysis?.priority||'High',confidence:f.analysis?.confidence||'high',
@@ -240,11 +241,22 @@ export function optimizationPlan(raw:Row,visibility:Row={}){
         explanation:'Measured visibility describes this sample. It does not prove that this website finding caused a recommendation difference.'}:null,
       competitorEvidence:['services','locations','questions','projects','cases','expertise','clarity'].includes(f.key)?competitorEvidence:[]}));
   opportunities.sort(compareFindings);
-  return {opportunities,priorities:opportunities.slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
+  const domains=new Set(observed.flatMap((c:Row)=>{try{return [new URL(c.url).hostname.replace(/^www\./,'')];}catch{return [];}}));
+  const library=domains.size?rows('SELECT id,website,last_audit_id FROM prospects').filter(p=>{try{return domains.has(new URL(p.website).hostname.replace(/^www\./,''));}catch{return false;}}).flatMap(p=>{
+    const saved=one("SELECT findings,finished_at FROM audits WHERE prospect_id=? AND status='complete' ORDER BY id DESC LIMIT 1",p.id);
+    return saved?[{...parse<Row>(saved.findings,{}),website:p.website,observedAt:saved.finished_at}]:[];
+  }):[];
+  for(const url of uniqueValues<string>(observed.map((c:Row)=>c.url).filter(Boolean))){
+    const saved=one("SELECT findings,finished_at FROM audits WHERE url=? AND status='complete' ORDER BY id DESC LIMIT 1",url);
+    if(saved)library.push({...parse<Row>(saved.findings,{}),website:url,observedAt:saved.finished_at});
+  }
+  const intelligence=actionableIntelligence(raw,visibility,opportunities,library);
+  const businessOpportunities=opportunities.filter(o=>o.businessPriority<3),maintenance=opportunities.filter(o=>o.businessPriority===3);
+  return {opportunities,businessOpportunities,maintenance,priorities:businessOpportunities.slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
     improvements:opportunities.filter((o:Row)=>o.status==='Improvement opportunity').length,
     confidence:opportunities.length?(opportunities.every((o:Row)=>o.confidence==='high')?'High':'Mixed'):'Insufficient evidence',
     nextAction:opportunities.length?'Review the proposed work, confirm access and agree scope.':!raw.analysis?'Continue research to analyze the saved website content.':!(raw.verification?.commercialEligible??raw.analysis.eligible)?'Resolve the missing or conflicting business details.':!visibility.count?'Continue research to measure relevant shared customer-intent searches.':'Review customer intent and collect evidence for a specific improvement.',
-    competitorEvidence,
+    competitorEvidence,...intelligence,
     recurringSources:visibility.thirdPartySources||[],visibility: {count:visibility.count||0,recommendationRate:visibility.recommendationRate??null},
     structuredData:(raw.verification?.commercialEligible??raw.analysis?.eligible)?{'@context':'https://schema.org','@type':'Organization',name:raw.analysis.identity.value,url:raw.url||raw.pages?.[0]?.url}:null};
 }
