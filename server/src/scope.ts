@@ -45,11 +45,21 @@ const vocabulary:Record<string,RegExp>={
   'plumbing':/\b(?:plumbing|plumber|drain cleaning|water heater|sewer repair)\b/
 };
 export function serviceCategory(value:string){const n=normalizeScope(value);return Object.keys(vocabulary).find(k=>vocabulary[k].test(n));}
+// Canonicalize equivalent offerings, never all specialties in an industry.
+// Open vocabulary still uses grounded industryMatches for semantic judgments.
+export function canonicalService(value:string){
+  const n=normalizeScope(value);
+  if(/\bpool\b/.test(n)&&/\b(?:maintenance|cleaning|care|service)\b/.test(n)&&
+    !/\b(?:repair|equipment|filter|construction|building|renovation|inspections?|supplies|supplier|distributor|wholesale|training|school|manufacturer|delivery|green|one time)\b/.test(n))return /\bcommercial\b/.test(n)?'commercial recurring pool care':'recurring pool care';
+  return n;
+}
 export function serviceRelevance(service:string,industry:string):'primary'|'specialized'|'adjacent'|'unrelated'|'unresolved'{
   const a=normalizeScope(service),b=normalizeScope(industry);if(!a||!b)return 'unresolved';
   // Role exclusions precede equality: a supplier is not a service provider.
   if(/\b(?:supplies|supplier|distributor|wholesale|training|school|manufacturer)\b/.test(a))return 'adjacent';
   if(a===b)return 'primary';
+  if(canonicalService(a)===canonicalService(b))return 'specialized';
+  if(canonicalService(a)==='commercial recurring pool care'&&canonicalService(b)==='recurring pool care')return 'specialized';
   const x=serviceCategory(a),y=serviceCategory(b);
   if(x&&y&&x!==y)return 'unrelated';
   if(x&&x===y){

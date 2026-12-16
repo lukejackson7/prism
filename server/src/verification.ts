@@ -5,7 +5,11 @@ import {parseAnalysis} from './aiResponse.js';
 import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
 type Row=Record<string,any>;
-export const verificationVersion=7;
+export const verificationVersion=8;
+export function companyLabel(value:string){
+  return value.split(/\s+(?:is|are|was|provides|offers)\s+(?:a|an|the|locally|family|weekly)\b/i)[0].replace(/[.!]+$/,'').trim();
+}
+const identityKey=(value:string)=>normalizeScope(companyLabel(value).replace(/,?\s+(?:LLC|Inc\.?|Ltd\.?)$/i,''));
 export {verificationReasons} from './verificationCodes.js';
 
 export function reevaluateSaved(raw:Row,runId?:number){
@@ -33,10 +37,11 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
     // Repeated official company metadata corroborated by an official title can
     // recover identity even when body extraction omitted a logo-only name.
     const officialPages=pages.filter((p:Row)=>host(p.url)===host(raw.url||pages[0]?.url||''));
-    const recovered=officialPages.find((p:Row)=>p.companyName&&normalizeScope(p.title).includes(normalizeScope(p.companyName))&&
+    const recovered=officialPages.find((p:Row)=>p.companyName&&identityKey(p.companyName)&&normalizeScope(p.title).includes(identityKey(p.companyName))&&
       officialPages.filter((q:Row)=>normalizeScope(q.companyName)===normalizeScope(p.companyName)).length>=2);
     if(recovered)a.identity={value:recovered.companyName,url:recovered.url,excerpt:recovered.companyName,confidence:'high',evidenceField:'companyName',corroboration:'Official page title and repeated company metadata'};
   }
+  if(a.identity)a.identity={...a.identity,value:companyLabel(a.identity.value)};
   if(!a.identity&&candidateIdentity){
     const value=String(candidateIdentity.value).replace(/,?\s+(?:LLC|Inc\.?|Ltd\.?)$/i,'');
     if(value!==candidateIdentity.value&&normalizeScope(candidateIdentity.excerpt).includes(normalizeScope(value))&&pages.some((p:Row)=>p.url===candidateIdentity.url&&normalizeScope(p.text).includes(normalizeScope(candidateIdentity.excerpt))))a.identity={...candidateIdentity,value};
@@ -70,11 +75,17 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
   }
   // Recover the shortest literal relevant specialty from attributed passages.
   // Do not multiply confirmed service categories with overlapping n-grams.
-  const candidates=[...sourceServices,...(identityWasRejected&&a.identity?[a.identity]:[])];
+  const officialHost=host(raw.url||pages[0]?.url||'');
+  const candidates=[...sourceServices,...(identityWasRejected&&a.identity?[a.identity]:[]),
+    // A literal specialty in an official service heading is independent evidence
+    // when extraction omitted it. Never infer from a domain or industry alone.
+    ...pages.filter((p:Row)=>!!officialHost&&host(p.url)===officialHost&&/^(?:\/$|\/(?:services?|plans?)(?:\/|$))/i.test(new URL(p.url).pathname)&&
+      a.services.some((c:Row)=>host(c.url)===officialHost&&!['adjacent','unrelated'].includes(serviceRelevance(c.value,industry))))
+      .flatMap((p:Row)=>p.headings.map((h:Row)=>({url:p.url,excerpt:h.text,confidence:'high'})))];
   for(const c of candidates){
     if(thirdPartyService(c,a.identity?.value))continue;
     if(a.services.some((v:Row)=>['primary','specialized'].includes(serviceRelevance(v.value,industry))))break;
-    if(typeof c.excerpt!=='string'||!pages.some((p:Row)=>p.url===c.url&&normalizeScope(p.text).includes(normalizeScope(c.excerpt))))continue;
+    if(typeof c.excerpt!=='string'||!pages.some((p:Row)=>p.url===c.url&&(normalizeScope(p.text).includes(normalizeScope(c.excerpt))||p.headings.some((h:Row)=>h.text===c.excerpt))))continue;
     if(/\b(?:not|no longer|sister company|another company)\b/i.test(c.excerpt))continue;
     const words=c.excerpt.match(/[\p{L}\p{N}-]+/gu)??[];
     let found=false;
@@ -128,7 +139,7 @@ export function assessVerification(raw:Row,p:Row,industry:string,location:string
   const commercial=identityState==='verified'&&official&&relevant.some((c:Row)=>c.confidence==='high')&&geography==='verified'&&!conflicts.length;
   const exploratory=!!identity&&official&&!conflicts.length&&!unrelated&&!contradictory;
   if(a?.warnings?.some((w:string)=>/incomplete/i.test(w))||!a)reasons.push('incomplete_analysis');
-  if(raw.verification?.reasons?.includes('targeted_verification_no_new_evidence'))reasons.push('targeted_verification_no_new_evidence');
+  if(!commercial&&raw.verification?.reasons?.includes('targeted_verification_no_new_evidence'))reasons.push('targeted_verification_no_new_evidence');
   return {version:verificationVersion,identity:identityState,officialWebsite:official?'supported':'uncertain',serviceRelevance:relevant.length?'supported':unrelated?'unrelated':'unresolved',geographicRelevance:geography,evidenceQuality:!a?'missing':reasons.includes('incomplete_analysis')?'partial':'grounded',conflictingInformation:conflicts.length?'material':a?.conflicts?.length?'assessment_uncertainties':'none',exploratoryEligible:exploratory,commercialEligible:commercial,observationClass:commercial?'verified':exploratory?'exploratory':'ineligible',reasons,counts,services,physicalLocationEvidence:physical,explicitCoverage:areas};
 }
 export function evidenceFingerprint(raw:Row){return createHash('sha256').update(JSON.stringify(sourcePages(raw))).digest('hex');}
@@ -185,6 +196,14 @@ export function reconcileVerification(op:Row){
     const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
     const raw=parse<Row>(audit?.findings??'{}',{});
     const v=audit?persistVerification(item.auditId,raw,p,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||''):currentVerification(raw,p,op.verificationIndustry||op.industry,op.location);
+    if(v.commercialEligible)write("UPDATE research_tasks SET state='complete',error=NULL,finished_at=coalesce(finished_at,CURRENT_TIMESTAMP) WHERE operation_id=? AND task_key=? AND state<>'complete'",op.id,'verification:'+item.id);
+    if(v.identity==='verified'&&v.officialWebsite==='supported'&&raw.analysis?.identity?.value){
+      const name=companyLabel(raw.analysis.identity.value);
+      if(name&&name!==p.business_name){
+        const aliases=[...new Set([...parse<string[]>(p.aliases??'[]',[]),p.business_name])];
+        write('UPDATE prospects SET business_name=?,aliases=? WHERE id=?',name,JSON.stringify(aliases),item.id);changed=true;
+      }
+    }
     if(!item.confirmed&&v.commercialEligible&&op.kind==='find'&&op.authorization&&op.groups.length){
       item.confirmed=true;item.error=undefined;changed=true;
       for(const g of op.groups){
@@ -200,7 +219,7 @@ export function reconcileVerification(op:Row){
     if(JSON.stringify(g.prospectIds)!==JSON.stringify(members)){g.prospectIds=members;changed=true;}
   }
   if(changed){
-    if(op.phase==='complete')op.phase='partially_complete';
+    if(op.phase==='complete'&&op.items.filter((i:Row)=>i.confirmed).length<(op.kind==='find'?(op.count??10):1))op.phase='partially_complete';
     write('UPDATE settings SET value=? WHERE key=?',JSON.stringify(op),'research.operation.'+op.id);
     const cache=new Map<string,any>();
     for(const item of op.items){

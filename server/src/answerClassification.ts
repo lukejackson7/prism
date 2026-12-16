@@ -39,7 +39,7 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
     const short=n.split(/\s+/).slice(0,2).join(' ');
     return n.split(/\s+/).length>=3&&phrase(answer,n)&&!otherNames.some(other=>clean(other)===clean(short))?[n,short]:[n];
   }))];
-  const shortlist=/\b(?:shortlist|starting list)\b|providers? (?:to consider|worth comparing)|options? to compare/i;
+  const shortlist=/\b(?:shortlist|starting list)\b|providers? (?:to (?:consider|compare|check|contact)|worth comparing)|options? to (?:compare|check|contact|consider)/i;
   const lines=answer.split(/\r?\n/);let context='',section='',excerpt='',kind='absent',uncertain=false;
   const hits:{text:string;kind:string}[]=[];
   for(let i=0;i<lines.length;i++){

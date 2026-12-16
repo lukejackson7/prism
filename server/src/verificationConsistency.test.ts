@@ -67,6 +67,9 @@ test('stale confirmed states reconcile across cohorts, metrics, optimization, re
     assert.equal(JSON.stringify(f.calls),paid);
     assert.equal(JSON.stringify(db.prepare('SELECT * FROM provider_responses ORDER BY id').all()),responses);
     assert.equal(JSON.stringify(db.prepare('SELECT * FROM provider_usage ORDER BY run_id').all()),ledger);
+    // Isolate saved-evidence reconciliation after bounded discovery is exhausted.
+    persisted.discoveryStopped=true;
+    write('UPDATE settings SET value=? WHERE key=?',JSON.stringify(persisted),'research.operation.'+start.id);
     await f.call('/research/'+start.id+'/authorize',{approved:true,maxBudget:20});await f.wait(start.id);
     assert.equal(JSON.stringify(f.calls),paid,'Recovery reuses all successful provider requests');
     assert.equal(diagnosticBundle(start.id).application.executions.length,2);

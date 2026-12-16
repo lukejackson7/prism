@@ -94,8 +94,8 @@ test('all estimates use only the owning budget; concurrent analysis, migration a
   const discoveryCalls=f.calls.discovery.length;f.setPartial();
   const partial=await f.call('/research',{kind:'find',...supplementalInput,maxBudget:discoveryBudget,approved:true});
   const progress=await f.wait(partial.id);
-  assert.ok(progress.discoveryRound>=1,'The next affordable discovery request is not blocked by hypothetical future costs');
-  assert.ok(f.calls.discovery.length-discoveryCalls>=2);assert.equal(progress.results.length,3);
+  assert.equal(f.calls.discovery.length-discoveryCalls,1,'Protected measurement capacity takes priority over expanding discovery');
+  assert.equal(progress.results.length,2);assert.ok(progress.searches.successful>0,'The retained cohort receives a visibility sample');
   assert.ok(progress.committed<=discoveryBudget+1e-10);
   assert.deepEqual(db.pragma('foreign_key_check'),[]);
  }finally{f.close();}

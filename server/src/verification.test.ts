@@ -72,7 +72,7 @@ test('ten saved businesses and zero verified businesses recover without discover
    items.push({id:pid,auditId:aid});
    write("INSERT INTO research_tasks(operation_id,task_key,stage,business_id,state) VALUES(?,?,?,?,'review')",id,'targeted:'+pid,'targeted service, contact and about verification',pid);
  }
- const op={id,kind:'find',industry:'pool care',location:'Portland, Oregon',website:'',count:10,maxBudget:.5,coverage:4,phase:'partially_complete',items,groups:[],createdAt:new Date().toISOString(),authorization:{at:new Date().toISOString(),scope:'pool care in Portland, Oregon',budget:.5}};
+ const op={id,kind:'find',industry:'pool care',location:'Portland, Oregon',website:'',count:10,maxBudget:.5,coverage:4,discoveryStopped:true,phase:'partially_complete',items,groups:[],createdAt:new Date().toISOString(),authorization:{at:new Date().toISOString(),scope:'pool care in Portland, Oregon',budget:.5}};
  write('INSERT INTO settings(key,value) VALUES(?,?)','research.operation.'+id,JSON.stringify(op));
  // Unchanged prior targeted evidence must not be fetched again for this fixture.
  for(const i of items){const raw=JSON.parse(one('SELECT findings FROM audits WHERE id=?',i.auditId)!.findings);i.verificationEvidence=evidenceFingerprint(raw);}
@@ -83,7 +83,7 @@ test('ten saved businesses and zero verified businesses recover without discover
  await call('/research/'+id+'/authorize',{approved:true,maxBudget:.5,coverage:4});let result:any;
  for(let n=0;n<200;n++){result=await call('/research/'+id);if(['complete','partially_complete','paused'].includes(result.phase))break;await new Promise(r=>setTimeout(r,10));}
  assert.equal(result.phase,'partially_complete',result.error);assert.equal(crawls,0);assert.equal(searches,4);assert.equal(result.results.filter((r:any)=>r.confirmed).length,8);
- const verified=result.results.find((r:any)=>r.business_name==='Cascade Water 0'),exploratory=result.results.find((r:any)=>r.business_name==='Cascade Water 8'),unrelated=result.results.find((r:any)=>r.business_name==='Cascade Water 9');
+ const verified=result.results.find((r:any)=>r.id===items[0].id),exploratory=result.results.find((r:any)=>r.id===items[8].id),unrelated=result.results.find((r:any)=>r.id===items[9].id);
  assert.equal(verified.visibility.recommendationRate,1);assert.equal(verified.visibility.count,4);assert.equal(exploratory.visibility.recommendationRate,null);assert.equal(exploratory.visibility.count,0);assert.equal(exploratory.exploratory.observations.length,4);assert.equal(exploratory.exploratory.recommendationRate,null);assert.equal(unrelated.verification.observationClass,'ineligible');
  assert.ok(verified.visibility.competitors.every((p:any)=>p.id!==exploratory.id&&p.id!==unrelated.id));assert.equal(visibilityFor(exploratory.id,result.groups[0].campaignId).count,0);
  const bundle=diagnosticBundle(id);assert.ok(bundle.businesses.some((b:any)=>b.reasons.includes('geographic_evidence_missing')));assert.doesNotMatch(JSON.stringify(bundle),/Cascade Water|provider8|Office:/);

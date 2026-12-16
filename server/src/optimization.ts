@@ -41,7 +41,7 @@ export function sourcePages(raw:Row){
 }
 export function materialConflicts(conflicts:string[]){return conflicts.flatMap(c=>c.split(/(?<=[.!?;])\s+/)).filter(c=>
   /(?:conflicting|different|unrelated|two) (?:business )?identit|(?:identity|official website) (?:is )?(?:contradict|ambiguous)|not (?:the same business|affiliated)|does not (?:serve|provide)|no longer (?:serves|provides)/i.test(c)&&
-  !/\b(?:not (?:a |an )?different identity|no (?:material )?(?:identity )?conflict|no (?:evidence of |indication of )?(?:conflicting|different|unrelated|two) (?:business )?identit)\b/i.test(c)&&
+  !/\b(?:not (?:a |an )?different identity|no (?:material )?(?:identity )?conflict|no (?:evidence of |indication of )?(?:conflicting|different|unrelated|two) (?:business )?identit(?:y|ies))\b/i.test(c)&&
   !/does not establish|generation|anniversary|copyright|credential|certification|license|prices?|packages?|email|spelling|sister company/i.test(c));}
 export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
   const warnings:string[]=[],original=input&&typeof input==='object'?input as Row:{};
@@ -147,13 +147,15 @@ export function analysisQuote(prospectId:number,auditId:number,retryOf?:number){
   const ctx=context(prospectId,auditId),configured=one("SELECT * FROM intelligence_providers WHERE provider='openai'")!;
   // A full verification plus eleven assessments needs more output than a short search answer.
   const c:Row={...configured,tokens:Math.min(8192,Math.max(6144,configured.tokens))};
-  const input=prompt(promptPages(ctx.pages),ctx.p.industry||'');
+  const operationId=currentResearchId();
+  const operation=operationId?parse<Row>(one('SELECT value FROM settings WHERE key=?','research.operation.'+operationId)?.value??'{}',{}):{};
+  const requestedIndustry=operation.verificationIndustry||operation.industry||ctx.p.industry||'';
+  const input=prompt(promptPages(ctx.pages),requestedIndustry);
   const config=[c.model,c.tokens,c.input_rate,c.output_rate,c.pricing_confirmed,c.enabled];
   const cache=hash(['grounded-analysis-v2',ctx.pages,config,ctx.p.notes||'']);
   const stored=one('SELECT value FROM settings WHERE key=?','analysis.cache.'+cache);
   const cached=stored?JSON.parse(stored.value) as Analysis:undefined;
   const reserve=Math.ceil(Buffer.byteLength(input)*c.input_rate+c.tokens*c.output_rate)/1e6;
-  const operationId=currentResearchId();
   const latest=operationId?one("SELECT r.id FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id WHERE r.channel='Analysis' AND r.configuration=? AND b.operation_id=? ORDER BY r.id DESC LIMIT 1",cache,operationId):one("SELECT id FROM market_runs WHERE channel='Analysis' AND configuration=? ORDER BY id DESC LIMIT 1",cache);
   const previous=latest?one('SELECT status,answer FROM provider_responses WHERE id=?',latest.id):undefined;
   const failure=latest?normalizeProviderFailure(parse<Row>(one('SELECT value FROM settings WHERE key=?','provider.failure.'+latest.id)?.value??'{}',{})):{};

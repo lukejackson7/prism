@@ -47,7 +47,8 @@ export function researchBudgetAvailability(reservation:number,campaignId?:number
   if(!saved)return {allowed:false,blockedReason:'Research authorization is missing. Reopen saved research and authorize its budget.'};
   const op=JSON.parse(saved.value),spent=researchCommitted(id);
   if(!Number.isFinite(op.maxBudget)||op.maxBudget<=0)return {allowed:false,blockedReason:'The saved research budget is invalid. Enter a positive authorized budget and Continue research.'};
-  const remainingBudget=Math.max(0,op.maxBudget-spent),allowed=spent+reservation<=op.maxBudget+1e-10;
+  const holdback=op.phase==='measuring'?0:(op.measurementReserve??0);
+  const remainingBudget=Math.max(0,op.maxBudget-spent-holdback),allowed=spent+reservation+holdback<=op.maxBudget+1e-10;
   return {allowed,remainingBudget,blockedReason:allowed?undefined:researchBudgetError(op.maxBudget,spent,reservation).message};
 }
 export function researchRequestFits(reservation:number,campaignId?:number|null){return researchBudgetAvailability(reservation,campaignId).allowed;}
@@ -67,7 +68,8 @@ export function reserveResearchRequest(runId:number,reservation:number,taskKey?:
   const op=JSON.parse(saved.value),spent=researchCommitted(operationId);
   if(!Number.isFinite(op.maxBudget)||op.maxBudget<=0)throw new Error('The saved research budget is invalid. Enter a positive authorized budget and Continue research.');
   if(!Number.isFinite(reservation)||reservation<0)throw new Error('The request price is invalid. Review provider pricing in API setup.');
-  if(spent+reservation>op.maxBudget+1e-10)throw researchBudgetError(op.maxBudget,spent,reservation);
+  const holdback=run.channel==='API'?0:(op.measurementReserve??0);
+  if(spent+reservation+holdback>op.maxBudget+1e-10)throw researchBudgetError(op.maxBudget,spent,reservation+holdback);
   db.prepare('INSERT INTO research_request_budgets(run_id,operation_id) VALUES(?,?)').run(runId,operationId);
   if(run.channel==='Discovery'){
     op.discoveryRuns=[...new Set([...(op.discoveryRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[]),runId])];op.discoveryRun=runId;

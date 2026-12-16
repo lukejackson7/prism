@@ -49,6 +49,10 @@ test('interrupted cached legacy research recovers offline and resumes without re
   const cohortStart=await f.call('/research',{kind:'find',industry:'roof repair',location:'Austin, Texas',count:10,maxBudget:20,approved:true});
   const cohortDone=await f.wait(cohortStart.id);assert.equal(cohortDone.phase,'complete',cohortDone.error);
   const cohort=JSON.parse(one('SELECT value FROM settings WHERE key=?','research.operation.'+cohortStart.id)!.value);
+  // This case isolates offline recovery; replacement orchestration has its own
+  // regression. Model an already exhausted discovery pass here.
+  cohort.discoveryStopped=true;
+  write('UPDATE settings SET value=? WHERE key=?',JSON.stringify(cohort),'research.operation.'+cohort.id);
   const broken=cohort.items[0],paidOnly=cohort.items[1],cacheOnly=cohort.items[2];
   const cachedQuote=analysisQuote(cacheOnly.id,cacheOnly.auditId);assert.ok(cachedQuote.cached);
   const legacyCache:any=structuredClone(cachedQuote.cached);delete legacyCache.grounding;delete legacyCache.assessments;

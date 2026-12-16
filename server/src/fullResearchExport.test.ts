@@ -10,7 +10,8 @@ test('completion reporting distinguishes finished exceptions, budget and provide
   const op={phase:'partially_complete'};
   assert.equal(completionStatus(op,counts,[{key:'crawl:1',state:'failed',error:'Website unavailable'}],[],false).state,'finished_unresolved');
   assert.equal(completionStatus(op,counts,[],[],true).state,'running');
-  assert.equal(completionStatus({...op,error:'Research budget exhausted'},counts,[],[],false).state,'budget_paused');
+  assert.equal(completionStatus({...op,error:'Research budget exhausted'},counts,[],[],false).state,'finished_unresolved');
+  assert.equal(completionStatus({...op,error:'Research budget exhausted'},counts,[],[],false).requiresIntervention,false);
   assert.equal(completionStatus(op,counts,[{key:'analysis:1',state:'failed',diagnostics:{category:'provider_timeout'}}],[],false).state,'provider_interrupted');
   assert.equal(completionStatus({phase:'complete'},{requested:10,discovered:10,verified:10,measured:10,unresolved:0},[],[],false).state,'succeeded');
 });
