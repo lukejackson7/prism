@@ -1,13 +1,45 @@
 const clean=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const phrase=(s:string,n:string)=>!!clean(n)&&(' '+clean(s)+' ').includes(' '+clean(n)+' ');
+const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// Attribute selection language to its object, never every name in a sentence.
+function selection(text:string,names:string[]){
+  let s=text.toLowerCase().replace(/[’‘]/g,"'").replace(/\b(?:don't|doesn't|didn't)\b/g,'do not').replace(/\b(?:wouldn't|couldn't|can't|cannot)\b/g,'cannot').replace(/\b(?:isn't|wasn't|aren't)\b/g,'is not');
+  for(const n of [...names].sort((a,b)=>b.length-a.length))s=s.replace(new RegExp('\\b'+escape(n)+'(?=$|[^\\p{L}\\p{N}])','giu'),' TARGET ');
+  s=s.replace(/\bcannot recommend\s+TARGET\s+(?:highly\s+)?enough\b/gi,'recommend TARGET');
+  const verbs='(?:recommend|suggest|consider|hire|choose|start with)';
+  const object='(?:\\s+(?:also|either|trying|contacting|using|hiring|the|provider|company))*\\s+TARGET\\b';
+  const neg=new RegExp('\\b(?:avoid|stay away from)\\s+TARGET|\\b(?:not|never)\\s+'+verbs+object+'|\\bcannot\\s+'+verbs+object+'|TARGET\\s+(?:(?:is|was|would be)\\s+)?(?:not recommended|not suitable|not a good|a poor choice)','i');
+  const pos=new RegExp('\\b'+verbs+object+'|TARGET\\s+(?:(?:is|would be|could be|may be|might be|remains)\\s+)(?:recommended|(?:a |the )?(?:good (?:choice|option)|best (?:choice|option|match)|top pick|strong candidate)|worth (?:considering|contacting))','i');
+  const clauses=s.split(/\b(?:but|whereas|while|although)\b|;/);
+  let positive=false,negative=false,uncertain=false,compared=false,unrelated=false;
+  for(const clause of clauses){
+    if(!clause.includes('TARGET'))continue;
+    if(/TARGET\s+(?:(?:is|was|remains)\s+)?(?:unrelated|not affiliated)|(?:historical example|example only)\s*[:,-]?\s*TARGET/i.test(clause)){unrelated=true;continue;}
+    const coordinatedNegative=!/TARGET\s+(?:is|are|offers?|provides?|has|lists?|was|does|can|will)\b/i.test(clause)&&/\b(?:not|never|cannot)\s+(?:recommend|suggest|consider|choose|hire)\s+[^.!?;:]+(?:,| and | or )\s*TARGET\b|\bneither\s+TARGET\b|\bneither\s+[^.!?;:]+\s+nor\s+TARGET\b/i.test(clause);
+    const deniedOpinion=/\b(?:not|cannot)\s+(?:think|believe|say)\s+(?:that\s+)?TARGET\s+(?:is|would be)\b/i.test(clause);
+    const rejected=neg.test(clause)||coordinatedNegative||deniedOpinion||/\bnot\s+TARGET\b|\bnot recommended\s*[:—-]?\s+TARGET\b/i.test(clause);
+    negative ||= rejected;
+    // Alternatives after "over" or "instead of" are not endorsed.
+    const subject=clause.split(/\b(?:over|rather than|instead of)\b/)[0];
+    compared ||= /\bcompare\s+TARGET\b|\bcompare\s+[^.!?;:]+(?:,| and | or )\s*TARGET\b/i.test(subject)&&!/\b(?:not|cannot|never|offers?|lists?|provides?)\b/i.test(subject);
+    const selected=(pos.test(subject)||/TARGET\s*[:|–—-]\s*recommended\b|\brecommended\s*[:—-]\s*TARGET\b/i.test(subject))&&!rejected;
+    positive ||= selected;
+    uncertain ||= selected&&/\b(?:if|unless|provided|assuming|might|may|could|possibly|unsure|unclear|not sure)\b/.test(clause);
+    // A coordinated object: recommend A and B. Stop at a new predicate.
+    if(!selected&&!/TARGET\s+(?:is|are|offers?|provides?|has|lists?|was|does|can|will)\b/i.test(subject)&&/\b(?:recommend|suggest|consider|choose|start with)\s+[^.!?;:]+(?:,| and | or )\s*TARGET\b/i.test(subject)&&
+      !/\b(?:not|never|cannot|offers?|lists?|provides?|says?|mentions?|unrelated)\b/i.test(subject)){positive=true;uncertain ||= /\b(?:if|unless|might|may|could)\b/.test(subject);}
+  }
+  return {positive,negative,uncertain,compared,unrelated:unrelated&&!positive&&!compared};
+}
 // Resolve each passage, not the whole answer: a response may discuss two similarly
 // named businesses. Official links and the longest known identity disambiguate it.
 export function classifyAnswer(answer:string,names:string[],host='',otherNames:string[]=[]){
   names=[...new Set(names.flatMap(n=>[n,n.replace(/,?\s+(?:LLC|Inc\.?|Ltd\.?)$/i,'')]))];
-  names=[...new Set(names.flatMap(n=>/ lawn care$/i.test(n)&&phrase(answer,n)?[n,n.replace(/ lawn care$/i,'')]:[n]))];
-  const positive=/\b(?:recommend(?:ed|ations?)?|suggest(?:ed)?|consider|hire|choose|start with|top pick|best (?:choice|option|match|for)|good (?:choice|option)|worth (?:comparing|considering|contacting)|strong candidate|practical shortlist)\b/i;
-  const shortlist=/\b(?:shortlist|starting list)\b|providers? (?:to consider|worth comparing)|options? (?:to compare|for)|potential fit/i;
-  const negative=/\b(?:avoid|not recommended|do not recommend|would not recommend|cannot recommend|don't recommend|not a good|poor choice|stay away|not suitable|never recommend)\b/i;
+  names=[...new Set(names.flatMap(n=>{
+    const short=n.split(/\s+/).slice(0,2).join(' ');
+    return n.split(/\s+/).length>=3&&phrase(answer,n)&&!otherNames.some(other=>clean(other)===clean(short))?[n,short]:[n];
+  }))];
+  const shortlist=/\b(?:shortlist|starting list)\b|providers? (?:to consider|worth comparing)|options? to compare/i;
   const lines=answer.split(/\r?\n/);let context='',section='',excerpt='',kind='absent',uncertain=false;
   const hits:{text:string;kind:string}[]=[];
   for(let i=0;i<lines.length;i++){
@@ -16,37 +48,42 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
     if(!line.trim())continue;
     const heading=/^\s*#{1,6}\s/.test(line);
     if(heading)section=line;
-    const table=/^\s*\|/.test(line),list=/^\s*(?:\d+[.)]|[-*+])\s/.test(line);
+    const table=/^\s*\|/.test(line),list=/^\s*(?:\d+[.)]|[-*+•])\s/.test(line);
     const parts=table||list||heading?[line]:line.split(/(?<=[.!?])\s+(?=[A-Z])/);
     for(const part of parts){
       // Suppress a shorter name only where a longer distinct identity occurs.
       const distinct=[...otherNames,...names.flatMap(n=>[n+' Co.',n+' Company'])];
-      const masked=distinct.filter(n=>!names.some(own=>clean(own)===clean(n))).sort((a,b)=>b.length-a.length).reduce((s,n)=>s.replace(new RegExp('\\b'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^\\p{L}\\p{N}])','giu'),' '),part);
+      const masked=distinct.filter(n=>!names.some(own=>phrase(own,n))).sort((a,b)=>b.length-a.length).reduce((s,n)=>s.replace(new RegExp('\\b'+escape(n)+'(?=$|[^\\p{L}\\p{N}])','giu'),' OTHER '),part);
       const nameHit=names.some(n=>phrase(masked,n));
       const officialLink=!!host&&[...original.matchAll(/https?:\/\/([^/\s)]+)/g)].some(m=>m[1].replace(/^www\./,'').toLowerCase()===host);
       if(!nameHit&&!officialLink)continue;
       // A bare URL is citation evidence, not a prose mention.
       const label=table?part.split('|')[1]?.trim():original.match(/\*\*([^*]+)\*\*/)?.[1];
-      const linkedIdentity=officialLink&&!!label&&!/\.[a-z]{2,}(?:\/|$)/i.test(label)&&/[a-z]{2}/i.test(label);
+      const linkedIdentity=table&&officialLink&&!!label&&!/\.[a-z]{2,}(?:\/|$)/i.test(label)&&/[a-z]{2}/i.test(label)&&!/^(?:official|website|company website|source|contact)$/i.test(label);
       if(!nameHit&&!linkedIdentity)continue;
       const source=/^\s*(?:\[\d+\]|sources?\s*:|references?\s*:)/i.test(part)||/^(?:#{1,6}\s*)?(?:sources?|references?|citations?)\s*:?$/i.test((section||context).trim());
       if(source){if(kind==='absent')kind='citation';continue;}
       const scope=part+(heading?' '+(lines[i+1]??''):'');
-      const unrelated=/\b(?:unrelated|historical example|example only|not affiliated)\b/i.test(scope);
-      const blocked=/\b(?:not recommendations?|not an? endorsement)\b/i.test(context)&&!shortlist.test(context);
-      let classification=negative.test(scope)?'negative_recommendation':
-        !unrelated&&!blocked&&positive.test(scope)?'direct_recommendation':
-        !unrelated&&!blocked&&(table||list||heading)&&(shortlist.test(context+' '+section)||positive.test(context))?'shortlist_inclusion':
-        !unrelated&&!blocked&&list&&names.some(n=>clean(part.replace(/^\s*(?:\d+[.)]|[-*+])\s*/,'' )).startsWith(clean(n)))?'shortlist_inclusion':'neutral_mention';
+      const sentiment=selection(masked,nameHit?names:[label!]);
+      const unrelated=sentiment.unrelated;
+      const candidateEntry=table?names.some(n=>phrase(part.split('|')[1]||'',n))||linkedIdentity:
+        (list||heading)&&names.some(n=>clean(part.replace(/^\s*(?:#{1,6}|\d+[.)]|[-*+•])\s*/,'' )).startsWith(clean(n)));
+      const blocked=/\b(?:not recommendations?|aren['’]t recommendations?|not recommended|not an? endorsement)\b/i.test(context)&&!shortlist.test(context);
+      let classification=sentiment.negative?'negative_recommendation':
+        !unrelated&&!blocked&&sentiment.positive?'direct_recommendation':
+        !unrelated&&!blocked&&(sentiment.compared||candidateEntry&&(shortlist.test(context+' '+section)||/\b(?:recommended|suggested) (?:company|providers?|contractors|companies|options?)\b|^\s*(?:#{1,6}\s*)?(?:recommendations|my picks)\s*:/i.test(context+' '+section)))?'shortlist_inclusion':
+        'neutral_mention';
+      if(sentiment.uncertain||sentiment.negative&&sentiment.positive)uncertain=true;
+      if(classification==='shortlist_inclusion'&&/\b(?:if|unless|provided|assuming|might|may|could|possibly)\b/i.test(candidateEntry?context:part))uncertain=true;
       hits.push({text:part.trim(),kind:classification});
       if(/\b(?:also listed|has a listing)\b/i.test(scope)&&classification==='neutral_mention')uncertain=true;
     }
-    if((!table&&!list||table&&positive.test(line))&&!names.some(n=>phrase(line,n)))context=line;
+    if((!table&&!list||table&&/\b(?:recommended|suggested) (?:company|providers?|contractors|companies|options?)\b/i.test(line))&&!names.some(n=>phrase(line,n)))context=line;
   }
   const ranked=['direct_recommendation','shortlist_inclusion','negative_recommendation','neutral_mention'];
   const selected=ranked.map(k=>hits.find(h=>h.kind===k)).find(Boolean);
   if(selected){kind=selected.kind;excerpt=selected.text;}
   const contradictory=hits.some(h=>h.kind==='negative_recommendation')&&hits.some(h=>['direct_recommendation','shortlist_inclusion'].includes(h.kind));
   return {mentioned:Number(hits.length>0),recommended:Number(['direct_recommendation','shortlist_inclusion'].includes(kind)),classification:kind,
-    excerpt:excerpt.slice(0,2000),reviewRequired:contradictory||uncertain&&kind==='neutral_mention'};
+    excerpt:excerpt.slice(0,2000),reviewRequired:contradictory||uncertain};
 }

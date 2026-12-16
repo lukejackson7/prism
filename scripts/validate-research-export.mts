@@ -38,7 +38,13 @@ try{
   for(const business of full.businesses){
     assert.ok(full.sources.some((s:any)=>s.sourceId===business.auditSourceId));
     assert.ok(business.verification);assert.ok(business.optimizationPlan.prospectAssessment);assert.ok(business.optimizationPlan.initialProject);assert.ok(business.optimizationPlan.monthlyStrategy);
-    if(business.confirmed)assert.equal(business.classifications.length,10);
+    if(business.confirmed){
+      assert.equal(business.classifications.length,10);
+      assert.deepEqual(business.classifications.filter((o:any)=>o.recommendationEligible).map((o:any)=>o.responseId).sort((a:number,b:number)=>a-b),[172,173,175,178]);
+      assert.equal(business.visibility.recommendationDenominator,4);
+      assert.equal(business.visibility.informationalCount,6);
+      assert.equal(business.visibility.uncertainRecommendations,0);
+    }
     for(const observation of business.classifications)assert.ok(full.requests.some((r:any)=>r.id===observation.responseId));
   }
   assert.ok(full.sources.some((s:any)=>s.pages?.length));assert.ok(full.failures.unresolvedTasks.length);
@@ -56,6 +62,13 @@ try{
     })};
   });
   assert.equal(full.businesses.find((b:any)=>b.id===118).verification.commercialEligible,true);
+  const grass=full.businesses.find((b:any)=>b.id===120);
+  assert.equal(grass.visibility.directRecommendations,1);
+  assert.equal(grass.visibility.shortlistAppearances,3);
+  assert.equal(grass.visibility.neutralMentions,2);
+  assert.equal(grass.visibility.recommendations,3);
+  assert.equal(grass.visibility.recommendationRate,.75);
+  assert.equal(full.businesses.find((b:any)=>b.id===132).visibility.neutralMentions,1);
   const house=full.businesses.find((b:any)=>b.id===129);
   assert.equal(house.verification.identity,'verified');
   assert.ok(!house.verification.services.some((s:any)=>/Combs Property|Real Green/.test(s.value)));

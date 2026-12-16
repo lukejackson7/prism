@@ -48,7 +48,7 @@ test('Reviewed market prompt, approved API run, reusable observations, budget li
   });
   const settings=await call('/settings');assert.equal(settings.limits,undefined);assert.ok(settings.providers.filter((p:{provider:string})=>p.provider!=='openai').every((p:{enabled:boolean})=>!p.enabled));
   assert.equal(settings.providers.find((p:{provider:string})=>p.provider==='openai').model,'gpt-6-luna');
-  const fields={query:'Who installs metal roofs in Austin?',service:'metal roofs',location:'Austin',intent:'Hire'};
+  const fields={query:'Who should I hire to install metal roofs in Austin?',service:'metal roofs',location:'Austin',intent:'Hire'};
   assert.equal((await call('/markets/1/prompts',{...fields,query:'Who competes with Copper Ridge?'})).status,400);
   const {id:versionId}=await call('/markets/1/prompts',fields);
   const input={provider:'openai',versionId};
@@ -71,7 +71,7 @@ test('Reviewed market prompt, approved API run, reusable observations, budget li
   assert.equal((await execute(q.token)).cached,true);
   add.run('Silver Peak','silver.test','Austin','[]','["metal roofs"]');
   add.run('Coastal Roofers','coastal.test','Houston','[]','["metal roofs"]');
-  assert.equal(visibilityFor(1).score,100);assert.equal(visibilityFor(2).score,30);assert.equal(visibilityFor(3).score,null);
+  assert.equal(visibilityFor(1).score,100);assert.equal(visibilityFor(2).score,null);assert.equal(visibilityFor(3).score,null);
   assert.equal(visibilityFor(1).competitors[0].mentions,1);assert.equal(visibilityFor(1).thirdPartySources[0].host,'trade.test');
   assert.equal(calls,1);
   const manual={versionId,provider:'Google AI Mode',answer:'No company was recommended.',confirmed:false,observedAt:new Date().toISOString(),citations:[]};
@@ -83,7 +83,7 @@ test('Reviewed market prompt, approved API run, reusable observations, budget li
   assert.equal((await call('/responses/'+obs.id+'/classification',correction,'PUT')).status,400);
   await call('/responses/'+obs.id+'/classification',{...correction,excerpt:'Ridge details.'},'PUT');
   assert.equal(visibilityFor(1).score,65);
-  input.versionId=(await call('/markets/1/prompts',{...fields,query:'Which crews install metal roofs in Austin?',versionId})).id;
+  input.versionId=(await call('/markets/1/prompts',{...fields,query:'Which crews should I hire to install metal roofs in Austin?',versionId})).id;
   fail=true;q=await quote();assert.equal((await execute(q.token)).status,'failed');assert.equal(visibilityFor(1).count,2);assert.equal(calls,2);
   const records=await call('/markets/1');assert.match(records.responses[0].error,/429/);assert.equal(records.responses.at(-1).query,fields.query);
   const usage=(await call('/settings')).usage[0];assert.equal(usage.requests,2);assert.ok(usage.committed>0);assert.equal(usage.reported,null);
@@ -91,7 +91,7 @@ test('Reviewed market prompt, approved API run, reusable observations, budget li
   const campaign=(await call('/markets/1/campaigns',{name:'December baseline',versionIds:[input.versionId]})).id;
   assert.equal(visibilityFor(1).count,0);assert.equal(visibilityFor(1,0).count,2);
   assert.equal((await call('/markets/1/manual',{...manual,confirmed:true})).status,400);
-  const entry={...manual,versionId:input.versionId,campaignId:campaign,confirmed:true,answer:'1. Copper Ridge - local roofing specialist.'};
+  const entry={...manual,versionId:input.versionId,campaignId:campaign,confirmed:true,answer:'Providers to consider:\n1. Copper Ridge - local roofing specialist.'};
   const bulk=await call('/markets/1/manual/bulk',{entries:[entry,{...entry,provider:'Gemini'}]});assert.equal(bulk.results.length,2);
   assert.equal(visibilityFor(1).count,2);assert.equal(visibilityFor(1).recommendationRate,1);
   await call('/markets/1/manual/bulk',{entries:[{...entry,answer:'Do not save partial batch'},{...entry,versionId:99999}]});
@@ -126,7 +126,7 @@ test('Reviewed market prompt, approved API run, reusable observations, budget li
 
 test('recommendations recognize lists, headings, tables and prose without treating citations or negative mentions as endorsements',async()=>{
   const {classifyAnswer}=await import('./intelligenceStore.js');
-  for(const text of ['1. Copper Ridge - roofing specialists.','- **Copper Ridge**: metal roof installations.','## Recommended contractors\n### Copper Ridge\nMetal roofing specialist.','| Recommended company | Speciality |\n|---|---|\n| Copper Ridge | Metal roofs |','Copper Ridge is a good choice for a replacement.']) {
+  for(const text of ['Recommended providers:\n1. Copper Ridge - roofing specialists.','Providers to consider:\n- **Copper Ridge**: metal roof installations.','## Recommended contractors\n### Copper Ridge\nMetal roofing specialist.','| Recommended company | Speciality |\n|---|---|\n| Copper Ridge | Metal roofs |','Copper Ridge is a good choice for a replacement.']) {
     assert.equal(classifyAnswer(text,['Copper Ridge']).recommended,1,text);
   }
   for(const text of ['Avoid Copper Ridge.','Copper Ridge is not recommended.','I would not recommend Copper Ridge.','Sources:\n[1] Copper Ridge https://ridge.test','We recommend Silver Peak. Copper Ridge is also listed.','Copper Ridge is unrelated to this industry.']) assert.equal(classifyAnswer(text,['Copper Ridge']).recommended,0,text);

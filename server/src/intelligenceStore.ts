@@ -1,4 +1,5 @@
 import {classifyAnswer} from './answerClassification.js';
+import {recommendationIntent} from '../../src/questionIntent.js';
 import {offeringMatches} from './customerQuestions.js';
 import {createHash} from 'node:crypto';
 import {db} from './db.js';
@@ -136,16 +137,17 @@ export function observedCompetitors(answer:string,citations:string[]){
   }
   return [...new Map(found.map(c=>[clean(c.name),c])).values()];
 }
-type Observation = {service?:string;location?:string;intent?:string;versionId?:number;configuration?:string;model?:string;channel?:string;answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
+type Observation = {classification?:string;recommendationEligible?:boolean;service?:string;location?:string;intent?:string;versionId?:number;configuration?:string;model?:string;channel?:string;answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
 export function summarize(obs:Observation[]) {
   const count = obs.length;
-  const recommendationDenominator=obs.filter(o=>!o.reviewRequired).length;
-  const mentions = obs.filter(o=>o.mentioned).length, recommendations = obs.filter(o=>o.recommended&&!o.reviewRequired).length, citations = obs.filter(o=>o.cited).length;
-  return {count,mentions,recommendations,citations,uncertainRecommendations:count-recommendationDenominator,recommendationDenominator,mentionDenominator:count,citationDenominator:count,mentionRate:count?mentions/count:null,recommendationRate:recommendationDenominator?recommendations/recommendationDenominator:null,
-    citationRate:count?citations/count:null,score:count?Math.round((50*recommendations+30*mentions+20*citations)/count):null,preliminary:count>0 && count<10};
+  const eligible=obs.filter(o=>o.recommendationEligible!==false),recommendationDenominator=eligible.filter(o=>!o.reviewRequired).length;
+  const mentions = obs.filter(o=>o.mentioned).length, recommendations = eligible.filter(o=>o.recommended&&!o.reviewRequired).length, citations = obs.filter(o=>o.cited).length;
+  const directRecommendations=obs.filter(o=>o.classification==='direct_recommendation'&&!o.reviewRequired).length,shortlistAppearances=obs.filter(o=>o.classification==='shortlist_inclusion'&&!o.reviewRequired).length,neutralMentions=obs.filter(o=>o.classification==='neutral_mention'&&!o.reviewRequired).length;
+  return {count,mentions,recommendations,citations,directRecommendations,shortlistAppearances,neutralMentions,informationalCount:count-eligible.length,recommendationQuestionCount:eligible.length,uncertainRecommendations:eligible.filter(o=>o.reviewRequired).length,recommendationDenominator,mentionDenominator:count,citationDenominator:count,mentionRate:count?mentions/count:null,recommendationRate:recommendationDenominator?recommendations/recommendationDenominator:null,
+    citationRate:count?citations/count:null,score:recommendationDenominator?Math.round(50*recommendations/recommendationDenominator+30*mentions/count+20*citations/count):null,preliminary:count>0 && count<10};
 }
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[],cache?:Map<string,any>):Observation[] {
-  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
+  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,...recommendationIntent(r.query),answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
 }
 export type Visibility=ReturnType<typeof summarize>&{campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
 export function emptyVisibility():Visibility{return {...summarize([]),campaignId:0,mixedChannels:false,byChannel:[],reviewCount:0,observations:[],byProvider:[],byQuery:[],competitors:[],observedCompetitors:[],thirdPartySources:[]};}
@@ -207,7 +209,7 @@ export function visibilityFor(prospectId:number,campaignId?:number,_cache?:Map<s
     const obs=getObs(p!),ids=new Set(obs.map(o=>o.id)),comparable=ctx.data.filter(r=>ids.has(r.id));
     const groups=(key:'provider'|'query')=>[...new Set(obs.map(o=>o[key]))].map(label=>({label,...summarize(obs.filter(o=>o[key]===label))}));
     const competitors=ctx.peers.filter(q=>q.id!==p!.id).flatMap(q=>{
-      try{const peerObs=getObs(q).filter(o=>ids.has(o.id));return peerObs.length?[{id:q.id,name:q.business_name,observationIds:peerObs.map(o=>o.id),comparableRecommendations:JSON.stringify(peerObs.filter(o=>!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b))===JSON.stringify(obs.filter(o=>!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b)),...summarize(peerObs)}]:[];}
+      try{const peerObs=getObs(q).filter(o=>ids.has(o.id));return peerObs.length?[{id:q.id,name:q.business_name,observationIds:peerObs.map(o=>o.id),comparableRecommendations:JSON.stringify(peerObs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b))===JSON.stringify(obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b)),...summarize(peerObs)}]:[];}
       catch{recordDiagnostic(currentResearchId(),'business_failure',{businessId:q.id,campaignId:selected,category:'classification_failure'});return [];}
     });
     const observed=comparable.flatMap(r=>ctx.competitors.get(r.id)??[]).filter(c=>![p!.business_name,...strings(p!.aliases)].some(n=>clean(n)===clean(c.name)));

@@ -6,7 +6,7 @@ import { visibilityFor } from './intelligence.js';
 import {optimizationPlan} from './optimization.js';
 import {refreshedFindings} from './crawlEvidence.js';
 import {currentVerification,researchVerification} from './verification.js';
-import { publicUrl, renderPdf, reportHtml, priorityFindings, type Assessment, type Observation, type Sample } from './commercialReport.js';
+import { publicUrl, renderPdf, reportHtml, priorityFindings, sampleMetrics, type Assessment, type Observation, type Sample } from './commercialReport.js';
 
 export function initCommercial() {
   db.transaction(() => db.exec(`
@@ -90,7 +90,7 @@ function sampleDetails(v:ReturnType<typeof visibilityFor>):Sample[] {
     const r=config.get(o.id) as Record<string,string>;
     return {provider:r.provider,model:r.model,source:r.channel,prompt:o.query,
       configuration:JSON.stringify([r.market_id,r.version_id,r.configuration||r.requested_model]),date:r.requested_at,
-      mentioned:Boolean(o.mentioned),recommended:Boolean(o.recommended),cited:Boolean(o.cited),reviewRequired:Boolean(o.reviewRequired),
+      mentioned:Boolean(o.mentioned),recommended:Boolean(o.recommended),cited:Boolean(o.cited),reviewRequired:Boolean(o.reviewRequired),classification:o.classification,recommendationEligible:o.recommendationEligible,
       excerpt:o.excerpt,urls:(links.pluck().all(o.id) as string[]).map(publicUrl).filter(Boolean)};
   });
 }
@@ -276,7 +276,7 @@ export function compareSamples(base:Sample[],current:Sample[]) {
   return [...new Set(base.filter(s=>s.configuration && s.model && s.model!=='Undisclosed' && s.prompt).map(group))].flatMap(k=>{
     const old=base.filter(s=>group(s)===k);
     const latest=current.filter(s=>group(s)===k && s.date && old.every(p=>p.date && p.date<s.date));
-    const counts=(a:Sample[])=>({total:a.length,mentions:a.filter(s=>s.mentioned).length,recommendations:a.filter(s=>s.recommended&&!s.reviewRequired).length,recommendationDenominator:a.filter(s=>!s.reviewRequired).length,citations:a.filter(s=>s.cited).length});
+    const counts=(a:Sample[])=>{const m=sampleMetrics(a);return {total:a.length,mentions:m.mentions,recommendations:m.recommendations,recommendationDenominator:m.recommendationDenominator,citations:m.citations};};
     const before=counts(old),after=counts(latest);
     return latest.length ? [{provider:old[0].provider,model:old[0].model,prompt:old[0].prompt,before,after,
       recommendationChange:before.recommendationDenominator&&after.recommendationDenominator?after.recommendations/after.recommendationDenominator-before.recommendations/before.recommendationDenominator:null,

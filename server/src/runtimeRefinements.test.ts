@@ -30,9 +30,10 @@ test('persisted diagnostics, cache invalidation, per-business isolation and scop
     const before={...visibilityWork},snapshots=researchWork.snapshots;
     for(let n=0;n<4;n++)await f.call('/research/'+op.id);
     assert.equal(visibilityWork.classifications,before.classifications);assert.equal(visibilityWork.aggregations,before.aggregations);assert.equal(researchWork.snapshots,snapshots);
-    const run=primary.visibility.observations[0].id;
+    const denominator=primary.visibility.recommendationDenominator;
+    const run=primary.visibility.observations.find((o:any)=>o.recommendationEligible).id;
     saveClassification(run,primary.id,1,1,'Reviewed supporting excerpt',1);
-    const corrected=visibilityFor(primary.id,campaign);assert.equal(corrected.recommendations,1);assert.equal(corrected.recommendationDenominator,10);
+    const corrected=visibilityFor(primary.id,campaign);assert.equal(corrected.recommendations,1);assert.equal(corrected.recommendationDenominator,denominator);
     const latest=visibilityFor(primary.id);assert.equal(one('SELECT ai_visibility_score FROM prospects WHERE id=?',primary.id)!.ai_visibility_score,latest.score,'Cache reuse still updates the legacy latest-campaign index');
     assert.equal(visibilityWork.classifications-before.classifications,1,'Only the corrected business/response pair is recalculated');
     const queryPlan=rows("EXPLAIN QUERY PLAN SELECT id FROM market_runs WHERE campaign_id=? AND version_id=? AND provider=? ORDER BY id DESC LIMIT 1",campaign,complete.groups[0].versionIds[0],'openai');
@@ -41,7 +42,7 @@ test('persisted diagnostics, cache invalidation, per-business isolation and scop
     write('UPDATE provider_responses SET answer=? WHERE id=?',primary.business_name+' has a listing in Austin.',run);
     // Remove the analyst override only for this fixture.
     write('DELETE FROM recommendation_classifications WHERE response_id=? AND prospect_id=?',run,primary.id);
-    const uncertain=visibilityFor(primary.id,campaign);assert.equal(uncertain.reviewCount,1);assert.equal(uncertain.recommendationDenominator,9);assert.equal(uncertain.count,10);
+    const uncertain=visibilityFor(primary.id,campaign);assert.equal(uncertain.reviewCount,1);assert.equal(uncertain.recommendationDenominator,denominator-1);assert.equal(uncertain.count,10);
     write("UPDATE provider_responses SET status='failed' WHERE id=?",run);
     assert.equal(visibilityFor(primary.id,campaign).count,9,'A failed request is excluded, not counted as an absent recommendation');
     write("UPDATE provider_responses SET status='confirmed' WHERE id=?",run);

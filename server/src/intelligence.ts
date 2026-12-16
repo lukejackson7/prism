@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db,parse} from './db.js';
 import {keyNames,consumers,publicUrl,requestSearch,ProviderError,normalizeProviderFailure,type Provider} from './intelligenceProviders.js';
-import {rows,one,write,strings,checkBrand,evidence,visibilityFor,saveClassification} from './intelligenceStore.js';
+import {rows,one,write,strings,checkBrand,evidence,visibilityFor,saveClassification,summarize} from './intelligenceStore.js';
 import {withDiagnosticRun,recordDiagnostic,currentResearchId,timedDiagnostic} from './runtimeDiagnostics.js';
 import {openaiPreset} from './openaiPreset.js';
 import {configurationChecks} from './configuration.js';
@@ -151,7 +151,7 @@ route('get','/prospects/:id/comparison',req=>{
   const key=(o:{id:number})=>{const r=data.find(r=>r.id===o.id)!;return r.configuration&&r.model!=='Undisclosed'?JSON.stringify([r.query,r.service,r.location,r.intent,r.provider,r.channel,r.model,r.configuration]):'';};
   const comparisons=[...new Set(before.observations.map(key).filter(Boolean))].flatMap(k=>{
     const old=before.observations.filter(o=>key(o)===k),fresh=after.observations.filter(o=>key(o)===k&&old.every(prev=>data.find(r=>r.id===o.id)!.requested_at>data.find(r=>r.id===prev.id)!.requested_at));
-    const counts=(a:typeof old)=>({count:a.length,mentions:a.filter(o=>o.mentioned).length,recommendations:a.filter(o=>o.recommended&&!o.reviewRequired).length,recommendationDenominator:a.filter(o=>!o.reviewRequired).length,citations:a.filter(o=>o.cited).length});
+    const counts=(a:typeof old)=>summarize(a);
     return fresh.length?[{provider:old[0].provider,query:old[0].query,before:counts(old),after:counts(fresh)}]:[];
   });
   return {comparisons,limitation:'Only fresh observations with matching prompts, services, locations, intent, models, channels and recorded provider configurations are comparable. Undisclosed consumer models are excluded.'};

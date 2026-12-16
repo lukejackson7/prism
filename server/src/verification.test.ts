@@ -59,7 +59,7 @@ test('ten saved businesses and zero verified businesses recover without discover
  t.mock.method(globalThis,'fetch',async(target:any,init?:RequestInit)=>{
    assert.equal(target,'https://api.openai.com/v1/responses');const b=JSON.parse(String(init?.body));assert.ok(b.tools,'No paid analysis may repeat');searches++;
    assert.match(b.input,/pool care/);assert.match(b.input,/Portland/);assert.doesNotMatch(b.input,/Cascade Water/);
-   return Response.json({status:'completed',model:b.model,usage:{input_tokens:100,output_tokens:100},output:[{type:'web_search_call',status:'completed'},{type:'message',content:[{type:'output_text',text:'1. **Cascade Water 0** ? recommended for pool care.\n2. **Cascade Water 8** ? consider this local provider.',annotations:[]}]}]});
+   return Response.json({status:'completed',model:b.model,usage:{input_tokens:100,output_tokens:100},output:[{type:'web_search_call',status:'completed'},{type:'message',content:[{type:'output_text',text:'1. **Cascade Water 0** — recommended for pool care.\n2. **Cascade Water 8** — consider this local provider.',annotations:[]}]}]});
  });
  const id=randomUUID(),items:any[]=[];
  for(let n=0;n<10;n++){
