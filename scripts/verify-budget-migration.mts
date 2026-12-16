@@ -1,0 +1,32 @@
+﻿// Offline only: validate migration on a snapshot, never the workspace database.
+import assert from 'node:assert/strict';
+import Database from 'better-sqlite3';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import path from 'node:path';
+mkdirSync('tmp/spending',{recursive:true});
+const source=new Database('data/aeo.db',{readonly:true});
+const copy=path.resolve('tmp/spending/migration-'+new Date().toISOString().replace(/[:.]/g,'-')+'.db');
+await source.backup(copy);source.close();
+process.env.NODE_ENV='test';process.env.DATABASE_PATH=copy;
+for(const key of Object.keys(process.env))if(/API_KEY$|PRISM_DIAGNOSTICS_GITHUB_TOKEN/.test(key))delete process.env[key];
+globalThis.fetch=async()=>{throw Error('Offline budget validation cannot send requests');};
+const {db}=await import('../server/src/db.js');
+const {initResearchBudgets,researchCommitted,researchBudgetAvailability}=await import('../server/src/researchBudget.js');
+const {withResearchDiagnostics}=await import('../server/src/runtimeDiagnostics.js');
+const protectedData=()=>JSON.stringify({responses:db.prepare('SELECT * FROM provider_responses ORDER BY id').all(),usage:db.prepare('SELECT * FROM provider_usage ORDER BY run_id').all(),reports:db.prepare('SELECT * FROM reports ORDER BY id').all(),legacyLimits:db.prepare('SELECT * FROM intelligence_limits').all(),providerBudgets:db.prepare('SELECT provider,budget FROM intelligence_providers ORDER BY provider').all()});
+const before=protectedData();
+db.prepare("DELETE FROM settings WHERE key='migration.research-budget.v2'").run();
+initResearchBudgets();const owned=JSON.stringify(db.prepare('SELECT * FROM research_request_budgets ORDER BY run_id').all());initResearchBudgets();
+assert.equal(JSON.stringify(db.prepare('SELECT * FROM research_request_budgets ORDER BY run_id').all()),owned,'Migration must be idempotent');
+assert.equal(protectedData(),before,'Migration cannot alter paid output, accounting, historical reports or deprecated settings');
+const operations=db.prepare("SELECT value FROM settings WHERE key LIKE 'research.operation.%'").all() as {value:string}[];
+for(const row of operations){const op=JSON.parse(row.value);const expected=(db.prepare('SELECT coalesce(sum(coalesce(u.reported,u.reserved)),0) total FROM provider_usage u JOIN research_request_budgets b ON b.run_id=u.run_id WHERE b.operation_id=?').get(op.id) as {total:number}).total;assert.equal(researchCommitted(op.id),expected);}
+const id='offline-budget-regression';
+db.prepare('INSERT INTO settings(key,value) VALUES(?,?)').run('research.operation.'+id,JSON.stringify({id,kind:'find',industry:'Offline verification',location:'Offline',maxBudget:.01,createdAt:new Date().toISOString(),items:[],groups:[]}));
+assert.equal(withResearchDiagnostics(id,()=>researchBudgetAvailability(.005)).allowed,true);
+assert.equal(withResearchDiagnostics(id,()=>researchBudgetAvailability(.02)).allowed,false);
+assert.equal(researchCommitted(id),0);
+assert.equal(protectedData(),before);
+assert.equal(db.pragma('quick_check',{simple:true}),'ok');assert.deepEqual(db.pragma('foreign_key_check'),[]);
+const result={copy,existingOperationsChecked:operations.length,ownedRequests:(db.prepare('SELECT count(*) n FROM research_request_budgets').get() as {n:number}).n,protectedDataUnchanged:true,migrationIdempotent:true,newOperationUnaffectedByHistory:true,noNetworkRequests:true};
+writeFileSync('tmp/spending/migration-validation.json',JSON.stringify(result,null,2));console.log(JSON.stringify(result,null,2));db.close();

@@ -1,4 +1,4 @@
-import {reserveResearchRequest} from './researchBudget.js';
+import {reserveResearchRequest,researchBudgetAvailability} from './researchBudget.js';
 import {limiter,providerReady,backoffProvider} from './concurrency.js';
 import {compareFindings,uniqueValues} from '../../src/findings.js';
 import {createHash} from 'node:crypto';
@@ -151,8 +151,10 @@ export function analysisQuote(prospectId:number,auditId:number,retryOf?:number){
   if(retryOf&&!(latest?.id===retryOf&&previous?.status==='failed'&&failure.category==='provider_timeout'))throw new Error('Analysis replacement must match the saved timed-out request.');
   const rejected=['invalid_credentials','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','rate_limit'].includes(failure.category)||!!retryOf;
   const pending=previous&&(['pending','interrupted'].includes(previous.status)||previous.status==='failed'&&!previous.answer&&!rejected);
-  const allowed=!!cached||!!(!pending&&c.enabled&&c.pricing_confirmed&&c.model&&c.input_rate>0&&c.output_rate>0&&process.env.OPENAI_API_KEY);
-  return {...ctx,c,input,inputBytes:Buffer.byteLength(input),originalInputBytes:Buffer.byteLength(prompt(ctx.pages,ctx.p.industry||'')),cache,cached,reserve,estimate:cached?0:reserve,allowed,blockedReason:failure.category==='policy_rejection'?failure.message:pending?'A previous website analysis has uncertain completion or billing. Continue research to authorize a replacement; the previous reservation is retained.':!allowed?'OpenAI website analysis requires an enabled provider, backend API key, model and confirmed positive token prices. Review API setup.':undefined,token:hash([cache,reserve,latest?.id??null])};
+  const configuredAllowed=!!(!pending&&c.enabled&&c.pricing_confirmed&&c.model&&c.input_rate>0&&c.output_rate>0&&process.env.OPENAI_API_KEY);
+  const financial=researchBudgetAvailability(cached?0:reserve);
+  const allowed=!!cached||configuredAllowed&&financial.allowed;
+  return {...ctx,c,input,inputBytes:Buffer.byteLength(input),originalInputBytes:Buffer.byteLength(prompt(ctx.pages,ctx.p.industry||'')),cache,cached,reserve,estimate:cached?0:reserve,allowed,remainingBudget:financial.remainingBudget,blockedReason:cached?undefined:failure.category==='policy_rejection'?failure.message:pending?'A previous website analysis has uncertain completion or billing. Continue research to authorize a replacement; the previous reservation is retained.':!configuredAllowed?'OpenAI website analysis requires an enabled provider, backend API key, model and confirmed positive token prices. Review API setup.':financial.blockedReason,token:hash([cache,reserve,latest?.id??null])};
 }
 export async function requestAnalysis(model:string,input:string,tokens:number):Promise<SearchResult>{
   return withProviderTimeout('analysis',async signal=>{
@@ -197,7 +199,7 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
   if(approval.approved!==true||approval.token!==q.token||!q.allowed)throw new Error('Website analysis approval is missing or its estimate expired. Review and approve a fresh estimate.');
   if(q.cached){recordDiagnostic(currentResearchId(),'cache_hit',{stage:'Website evidence analysis',businessId:prospectId,cached:true});attach(q,q.cached);return q.cached;}
   const run=db.transaction(()=>{
-    const fresh=analysisQuote(prospectId,auditId,approval.retryOf);if(!fresh.allowed||fresh.token!==approval.token)throw new Error('Website analysis configuration or saved request state changed. Review its diagnostics and a fresh estimate.');
+    const fresh=analysisQuote(prospectId,auditId,approval.retryOf);if(!fresh.allowed)throw new Error(fresh.blockedReason||'Website analysis is unavailable. Review its saved diagnostics.');if(fresh.token!==approval.token)throw new Error('Website analysis configuration or saved request state changed. Review its diagnostics and a fresh estimate.');
     authorize(fresh.reserve);
     const mid=q.p.market_id??Number(write("INSERT INTO markets(name,industry,location) VALUES('Website evidence analysis','Unconfirmed','Unconfirmed')").lastInsertRowid);
     const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid;

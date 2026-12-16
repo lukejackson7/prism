@@ -150,7 +150,7 @@ function visibilityQuote(op:Operation){
   if(!['visibility_approval','complete'].includes(op.phase))throw new Error('Confirm business services and locations first.');
   const quotes=op.groups.flatMap(g=>g.versionIds.map(versionId=>({marketId:g.marketId,versionId,...quote(g.marketId,versionId,'openai',g.campaignId,op.retries?.[g.campaignId+':'+versionId]),retryOf:op.retries?.[g.campaignId+':'+versionId],campaignId:g.campaignId})));
   const estimate=quotes.reduce((sum,q)=>sum+(q.cached?0:q.reserve),0);
-  const allowed=quotes.some(q=>q.allowed&&(q.cached||committed(op)+q.reserve<=op.maxBudget));
+  const allowed=quotes.some(q=>q.allowed&&(q.cached||committed(op)+q.reserve<=op.maxBudget+1e-10));
   return {quotes,estimate,allowed,partial:estimate>Math.max(0,op.maxBudget-committed(op)),remainingBudget:Math.max(0,op.maxBudget-committed(op)),token:hash([op.id,op.maxBudget,quotes.map(q=>q.token)]),committed:committed(op)};
 }
 export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:number;verification?:boolean;sourcePage?:boolean})=>{id:number},discover=discoverBusinesses){
@@ -183,7 +183,8 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   function dispatched(op:Operation,key:string){recordDiagnostic(op.id,'task_dispatched',{taskKey:key,attempts:(one('SELECT attempts FROM research_tasks WHERE operation_id=? AND task_key=?',op.id,key)?.attempts??0)+1});write('UPDATE research_tasks SET attempts=attempts+1 WHERE operation_id=? AND task_key=?',op.id,key);}
   function pause(op:Operation,message:string){op.phase='paused';op.error=message;event(op,message);}
   function within(op:Operation,estimate:number,allowed:boolean){
-    if(committed(op)+estimate>op.maxBudget)throw researchBudgetError(op.maxBudget,committed(op),estimate);
+    if(estimate===0&&allowed)return;
+    if(committed(op)+estimate>op.maxBudget+1e-10)throw researchBudgetError(op.maxBudget,committed(op),estimate);
     if(!allowed)throw new Error('This request is unavailable. Review its saved provider diagnostics or API setup, then continue research.');
   }
   const delay=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
@@ -234,7 +235,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       taskState(op,'discovery','complete');event(op,`Discovered ${op.items.length} businesses.`);
       if(!op.items.length)event(op,'Initial discovery returned no supported businesses; checking bounded alternatives.');
     }
-    // Supplement only with distinct searches, retaining a reserve for per-business analysis and shared measurement.
+    // Supplement with distinct searches only when the next request fits the operation budget.
     if(op.kind==='find'&&!op.discoveryStopped){
       while(op.items.length<(op.count??10)&&(op.discoveryRound??0)<discoveryRounds(op)){
         const round=(op.discoveryRound??0)+1,key='discovery-extra:'+round;
@@ -249,9 +250,10 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const input=replacement?{...savedDiscoveryInput(replacement),retryOf:replacement}:{industry:op.industry,location:op.location,count:op.count??10,batchSize:Math.min(10,(op.count??10)-op.items.length),round,
           excludeWebsites:op.items.map(i=>one('SELECT website FROM prospects WHERE id=?',i.id)!.website),
           excludeSources:[...new Set((op.discoveryRuns??[]).flatMap(id=>readDiscoveryDiagnostics(id)?.sources??[]))].slice(0,150)};
-        const q=discoveryEstimate(input),c=one("SELECT * FROM intelligence_providers WHERE provider='openai'")!;
-        const assessmentReserve=(op.count??10)*(64000*c.input_rate+Math.min(8192,Math.max(6144,c.tokens))*c.output_rate)/1e6+20*(c.search_rate+c.tokens*c.output_rate/1e6);
-        if(!q.allowed||committed(op)+q.estimate+assessmentReserve>op.maxBudget){op.discoveryStopped=true;save(op);break;}
+        const q=discoveryEstimate(input);
+        if(!q.allowed||committed(op)+q.estimate>op.maxBudget+1e-10){
+          op.discoveryStopped=true;taskState(op,key,'review',q.blockedReason||researchBudgetError(op.maxBudget,committed(op),q.estimate).message);save(op);break;
+        }
         const before=op.items.length;taskState(op,key,'running');op.phase='discovering';save(op);dispatched(op,key);
         await discover({...input,approved:true,token:q.token},undefined,id=>{op.discoveryRun=id;(op.discoveryRuns??=[]).push(id);if(op.replacements)delete op.replacements[key];taskState(op,key,'running',undefined,id);save(op);});
         const diagnostics=op.discoveryRun?readDiscoveryDiagnostics(op.discoveryRun):null;
@@ -304,8 +306,8 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           item.error=failure.category==='policy_rejection'?failure.message:t.error;taskState(op,akey,'failed',item.error);continue;
         }
         const q=analysisQuote(item.id,item.auditId!,op.replacements?.[akey]);
+        if(!q.allowed&&/research budget/i.test(q.blockedReason??'')){taskState(op,akey,'review',q.blockedReason);continue;}
         if(!q.allowed)throw new Error(q.blockedReason||'Website analysis is unavailable. Review saved provider diagnostics.');
-        if(op.kind==='find'&&committed(op)+q.estimate>op.maxBudget){taskState(op,akey,'review','Website analysis is deferred because this request cannot fit the remaining research budget. Smaller requests can continue. Increase the research budget and Continue research for the remaining analysis.');continue;}
         within(op,q.estimate,q.allowed);
         op.phase='analyzing';taskState(op,akey,'running');save(op);
         try{for(;;){await providerReady();const fresh=analysisQuote(item.id,item.auditId!,op.replacements?.[akey]);within(op,fresh.estimate,fresh.allowed);dispatched(op,akey);
@@ -412,7 +414,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const status=one('SELECT status FROM provider_responses WHERE id=?',q.cached)?.status;
         taskState(op,key,status==='confirmed'?'complete':'failed',status==='confirmed'?undefined:one('SELECT error FROM provider_responses WHERE id=?',q.cached)?.error||'Saved request '+status+'. Review before replacing an uncertain or unsuccessful request.',q.cached);return;
       }
-      if(committed(op)+q.reserve>op.maxBudget){taskState(op,key,'review',researchBudgetError(op.maxBudget,committed(op),q.reserve).message);return;}
+      if(committed(op)+q.reserve>op.maxBudget+1e-10){taskState(op,key,'review',researchBudgetError(op.maxBudget,committed(op),q.reserve).message);return;}
       within(op,q.reserve,q.allowed);taskState(op,key,'running');
       let r:Awaited<ReturnType<typeof execute>>;
       for(;;){await providerReady();q=quote(g.marketId,versionId,'openai',g.campaignId,op.retries?.[g.campaignId+':'+versionId]);within(op,q.reserve,q.allowed);dispatched(op,key);r=await execute({id:g.marketId},{provider:'openai',versionId,campaignId:g.campaignId,retryOf:op.retries?.[g.campaignId+':'+versionId],approved:true,token:q.token},reserve=>within(op,reserve,true));
@@ -467,7 +469,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   const wake=()=>{const timer=setTimeout(()=>void drain(),0);timer.unref();};
   wake();
   router.post('/research/:id/authorize',(req,res)=>{
-    const b=z.object({approved:z.literal(true),maxBudget:z.number().finite().positive().max(10000),coverage:z.number().int().min(4).max(10).default(10)}).parse(req.body);
+    const b=z.object({approved:z.literal(true),maxBudget:z.number().finite().positive(),coverage:z.number().int().min(4).max(10).default(10)}).parse(req.body);
     const op=db.transaction(()=>{const op=get(req.params.id);if(active.has(op.id))return op;
       if(b.maxBudget>op.maxBudget&&(op.discoveryRound??0)<discoveryRounds(op))op.discoveryStopped=false;
       if(!op.items.length&&op.discoveryRun){
@@ -555,8 +557,8 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   }).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))));
   router.post('/research',(req,res)=>{
     const b=z.discriminatedUnion('kind',[
-      z.object({kind:z.literal('find'),industry:field,location:field,count:z.union([z.literal(10),z.literal(25),z.literal(50)]).default(10),approved:z.literal(true).optional(),maxBudget:z.number().finite().positive().max(10000)}),
-      z.object({kind:z.literal('analyze'),approved:z.literal(true).optional(),website:z.string().trim().min(1).max(2000),maxBudget:z.number().finite().positive().max(10000).default(2)})
+      z.object({kind:z.literal('find'),industry:field,location:field,count:z.union([z.literal(10),z.literal(25),z.literal(50)]).default(10),approved:z.literal(true).optional(),maxBudget:z.number().finite().positive()}),
+      z.object({kind:z.literal('analyze'),approved:z.literal(true).optional(),website:z.string().trim().min(1).max(2000),maxBudget:z.number().finite().positive().default(2)})
     ]).parse(req.body);
     const op:Operation={id:randomUUID(),kind:b.kind,industry:b.kind==='find'?b.industry:'',location:b.kind==='find'?b.location:'',
       count:b.kind==='find'?b.count:10,website:b.kind==='analyze'?normalizeWebsite(b.website):'',maxBudget:b.maxBudget,phase:b.kind==='find'?'discovery_approval':'screening',items:[],groups:[],createdAt:new Date().toISOString()};
@@ -603,7 +605,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     const quotes=op.items.filter(i=>i.auditId&&one('SELECT status FROM audits WHERE id=?',i.auditId)?.status==='complete').map(i=>({id:i.id,auditId:i.auditId!,...analysisQuote(i.id,i.auditId!)}));
     const unique=[...new Map(quotes.map(q=>[q.cache,q])).values()];
     const estimate=unique.reduce((s,q)=>s+q.estimate,0);
-    const allowed=quotes.some(q=>q.allowed&&(q.cached||committed(op)+q.estimate<=op.maxBudget));
+    const allowed=quotes.some(q=>q.allowed&&(q.cached||committed(op)+q.estimate<=op.maxBudget+1e-10));
     return {quotes,estimate,allowed,partial:estimate>Math.max(0,op.maxBudget-committed(op)),token:hash([op.id,op.maxBudget,quotes.map(q=>q.token)])};
   }
   router.post('/research/:id/analysis-estimate',(req,res)=>{
@@ -621,7 +623,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         try{
           const fresh=analysisQuote(entry.id,entry.auditId);
           if(fresh.cache!==entry.cache)throw new Error('Website evidence or model configuration changed. Review a fresh analysis estimate.');
-          if(fresh.estimate>0&&committed(op)+fresh.estimate>op.maxBudget)throw researchBudgetError(op.maxBudget,committed(op),fresh.estimate);
+          if(fresh.estimate>0&&committed(op)+fresh.estimate>op.maxBudget+1e-10)throw researchBudgetError(op.maxBudget,committed(op),fresh.estimate);
           await executeAnalysis(entry.id,entry.auditId,{approved:true,token:fresh.token},id=>{(op.analysisRuns??=[]).push(id);save(op);});
         }catch(e){op.error=(e as Error).message;}
       }
@@ -652,7 +654,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   router.post('/research/:id/estimate',(req,res)=>{
     const op=get(req.params.id);
     if(op.phase==='discovery_approval'){
-      const q=discoveryEstimate(discoveryInput(op));res.json({...q,allowed:q.allowed&&(q.estimate===0||q.estimate+committed(op)<=op.maxBudget)});
+      const q=discoveryEstimate(discoveryInput(op));res.json({...q,allowed:q.allowed&&(q.estimate===0||q.estimate+committed(op)<=op.maxBudget+1e-10)});
     }else{
       const q=visibilityQuote(op);res.json({...q,quotes:q.quotes.map(q=>({marketId:q.marketId,versionId:q.versionId,campaignId:q.campaignId,query:q.query,estimate:q.cached?0:q.reserve,cached:!!q.cached}))});
     }
@@ -663,7 +665,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     if(op.phase==='discovery_approval'){
       const q=discoveryEstimate(discoveryInput(op));
       if(q.token!==b.token)throw new Error('The discovery configuration changed. Review and approve a fresh estimate.');
-      if(q.estimate>0&&q.estimate+committed(op)>op.maxBudget)throw researchBudgetError(op.maxBudget,committed(op),q.estimate);
+      if(q.estimate>0&&q.estimate+committed(op)>op.maxBudget+1e-10)throw researchBudgetError(op.maxBudget,committed(op),q.estimate);
       op.phase='discovering';launch(op,async()=>{
         await discover({...discoveryInput(op),...b},undefined,id=>{op.discoveryRuns=[...new Set([...(op.discoveryRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[]),id])];op.discoveryRun=id;save(op);});
         importDiscovered(op);
@@ -679,7 +681,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           try{
             const fresh=quote(entry.marketId,entry.versionId,'openai',entry.campaignId,entry.retryOf);
             if(fresh.token!==entry.token)throw new Error('Visibility search configuration changed. Review and approve a fresh estimate for remaining searches.');
-            if(!fresh.cached&&committed(op)+fresh.reserve>op.maxBudget)throw researchBudgetError(op.maxBudget,committed(op),fresh.reserve);
+            if(!fresh.cached&&committed(op)+fresh.reserve>op.maxBudget+1e-10)throw researchBudgetError(op.maxBudget,committed(op),fresh.reserve);
             const r=await execute({id:entry.marketId},{provider:'openai',versionId:entry.versionId,campaignId:entry.campaignId,retryOf:entry.retryOf,approved:true,token:entry.token});
             if(r.status&&r.status!=='confirmed')op.error='Some searches were unsuccessful. Successful evidence is retained; failed searches are not retried automatically.';
           }catch(e){op.error=(e as Error).message;(op.requestErrors??={})[entry.campaignId+':'+entry.versionId]=op.error;}

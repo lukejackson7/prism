@@ -1,4 +1,4 @@
-import {reserveResearchRequest} from './researchBudget.js';
+import {reserveResearchRequest,researchBudgetAvailability} from './researchBudget.js';
 import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db} from './db.js';
@@ -51,10 +51,10 @@ export function discoveryQuote(raw:unknown){
   const legacyCache=hash(['discovery-v2',Object.fromEntries(Object.entries(b).map(([k,v])=>[k,typeof v==='string'?v.toLowerCase().replace(/\s+/g,' '):v])),{...storedConfig,tokens:c.tokens},day]);
   const cached=one('SELECT r.id,s.status,s.error FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE cache_key IN (?,?) ORDER BY r.id LIMIT 1',cache,legacyCache);
   const reserve=Math.ceil(1e6*((Buffer.byteLength(prompt)+512+3*16000)*c.input_rate/1e6+c.tokens*c.output_rate/1e6+3*c.search_rate))/1e6;
-  const allowed=true;
-  return {b,c,prompt,cache,cached,reserve,estimate:cached?0:reserve,allowed,token:hash([cache,reserve]),day};
+  const availability=researchBudgetAvailability(cached?0:reserve);
+  return {b,c,prompt,cache,cached,reserve,estimate:cached?0:reserve,...availability,allowed:!!cached||availability.allowed,blockedReason:cached?undefined:availability.blockedReason,token:hash([cache,reserve]),day};
 }
-export function discoveryEstimate(raw:unknown){const q=discoveryQuote(raw);return {estimate:q.estimate,allowed:q.allowed,token:q.token,cached:q.cached??null,day:q.day,maxSearchCalls:3,maxOutputTokens:q.c.tokens};}
+export function discoveryEstimate(raw:unknown){const q=discoveryQuote(raw);return {estimate:q.estimate,allowed:q.allowed,blockedReason:q.blockedReason,remainingBudget:q.remainingBudget,token:q.token,cached:q.cached??null,day:q.day,maxSearchCalls:3,maxOutputTokens:q.c.tokens};}
 
 const candidate=z.object({business_name:z.string().trim().min(1).max(200),website:z.string().max(2000),industry:z.string().max(200).nullish(),geographic_service_area:z.string().max(500).nullish(),observed_services:z.array(z.string().max(200)).max(30).nullish(),source_urls:z.array(z.string().max(2000)).max(20).nullish()});
 export type DiscoveryDiagnostics={apiSucceeded:boolean;stage?:string;completionUncertain?:boolean;webSearchExecuted:boolean;searchCalls:number|null;sources:string[];citations:string[];rawCandidates:number;parsed:number;rejected:number;accepted:number;imported:number;duplicates:number;estimated:number|null;category:string;message:string;details:{name:string;status:string;reason:string}[];rawOutput?:string;providerError?:ProviderFailureDetails;finishedAt?:string};

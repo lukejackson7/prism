@@ -98,7 +98,7 @@ function Workspace({marketId}:{marketId:number}) {
     {section('Run a shared API measurement',<>
       <Typography variant="body2">One request per prompt, provider and configuration per UTC day. All matching businesses share the response. API measurements describe the selected API configuration.</Typography>
       {action('Estimate this run',async()=>setEstimate(await api(root+'/estimate',selection)),!version||!data.settings.providers.find((p:Row)=>p.provider===provider)?.enabled)}
-      {estimate&&<>{estimate.cached?'Existing run #'+estimate.cached:'Estimated reservation '+dollars(estimate.estimate)}{!estimate.allowed?' · exceeds remaining budget':''}
+      {estimate&&<>{estimate.cached?'Existing run #'+estimate.cached:'Estimated reservation '+dollars(estimate.estimate)}{!estimate.allowed?' · '+(estimate.blockedReason||'Request unavailable; review its saved diagnostics.'):''}
       {action(estimate.cached?'Inspect saved run':'Approve paid request',async()=>{const r=await api(root+'/runs',{...selection,approved:true,token:estimate.token});setEstimate(undefined);await load();setMsg('Run #'+r.id+' · '+(r.status??'cached'));},!estimate.allowed)}</>}
     </>)}
     {campaignId>0&&section('Execute selected campaign measurements',<>

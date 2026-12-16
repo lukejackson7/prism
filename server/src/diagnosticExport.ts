@@ -1,3 +1,4 @@
+import {initResearchBudgets} from './researchBudget.js';
 import {crawlFailure} from './crawlFailures.js';
 import {currentVerification} from './verification.js';
 import {verificationReasonText} from '../../src/businessSummary.js';
@@ -21,7 +22,9 @@ function operation(id:string){const row=db.prepare('SELECT value FROM settings W
 const safeId=(value:unknown)=>typeof value==='string'&&/^[a-f0-9-]{36}$/.test(value)?value:'unavailable';
 const date=(value:unknown)=>typeof value==='string'&&Number.isFinite(Date.parse(value))?new Date(value).toISOString():undefined;
 export function diagnosticBundle(id:string){
+  initResearchBudgets();
   const op=operation(id),ids=new Set<number>([...(op.discoveryRuns??[]),...(op.analysisRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[])]);
+  for(const row of query('SELECT run_id FROM research_request_budgets WHERE operation_id=?',id))ids.add(row.run_id);
   const timings=new Map<number,Data>(),configurations=new Map<number,Data>();
   for(const e of query("SELECT at,event,data FROM research_diagnostics WHERE operation_id=? AND event IN ('provider_finished','request_configuration') ORDER BY id",id)){
     const data=sanitizeDiagnostic(parse(e.data,{}));if(typeof data.runId==='number')(e.event==='provider_finished'?timings:configurations).set(data.runId,{...data,finishedAt:e.event==='provider_finished'?date(e.at):undefined});

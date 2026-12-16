@@ -1,4 +1,4 @@
-import {reserveResearchRequest,researchRequestFits} from './researchBudget.js';
+import {reserveResearchRequest,researchRequestFits,researchBudgetAvailability} from './researchBudget.js';
 import {limiter,providerReady,backoffProvider} from './concurrency.js';
 import {Router,type Request,type Response} from 'express';
 import {createHash} from 'node:crypto';
@@ -186,15 +186,16 @@ export function quote(marketId:number,versionId:number,provider:Provider,campaig
   const latestAttempt=cid?one(`SELECT id FROM market_runs WHERE campaign_id=? AND version_id=? AND provider=? ORDER BY id DESC LIMIT 1`,cid,versionId,provider):undefined;
   const previous=latestAttempt&&latestAttempt.id!==retryOf?latestAttempt:undefined;
   const cached=previous?.id ?? one('SELECT id FROM market_runs WHERE cache_key=?',cache)?.id ?? null;
-  const allowed=!!cached||researchRequestFits(reserve,cid);
+  const availability=researchBudgetAvailability(cached?0:reserve,cid);
+  const allowed=!!cached||availability.allowed;
   const {budget,...requestConfig}=c;
-  return {cache,cached,reserve,allowed,token:hash([cache,requestConfig,reserve,versionId]),config:requestConfig,query:v.query,day,campaignId:cid};
+  return {cache,cached,reserve,allowed,blockedReason:cached?undefined:availability.blockedReason,remainingBudget:availability.remainingBudget,token:hash([cache,requestConfig,reserve,versionId]),config:requestConfig,query:v.query,day,campaignId:cid};
 }
 const runFields=z.object({provider:providerKey,versionId:id,campaignId:id.optional(),retryOf:id.optional()});
 route('post','/markets/:marketId/estimate',req=>{
   const m=market(req.params.marketId),b=runFields.parse(req.body);
-  const {cached,reserve,allowed,token,day}=quote(m.id,b.versionId,b.provider,b.campaignId,b.retryOf);
-  return {cached,estimate:cached?0:reserve,allowed,token,day};
+  const {cached,reserve,allowed,blockedReason,remainingBudget,token,day}=quote(m.id,b.versionId,b.provider,b.campaignId,b.retryOf);
+  return {cached,estimate:cached?0:reserve,allowed,blockedReason,remainingBudget,token,day};
 });
 const searchSlot=limiter(2);
 const approvedRun=runFields.extend({approved:z.literal(true),token:z.string().length(64)});
@@ -250,7 +251,8 @@ route('post','/markets/:marketId/campaign-estimate',req=>{
 });
 route('post','/markets/:marketId/campaign-run',async req=>{
   const m=market(req.params.marketId),b=batchFields.extend({approved:z.literal(true),token:z.string().length(64)}).parse(req.body),q=batchQuote(m,b);
-  if(q.token!==b.token || !q.allowed) throw new Error('Campaign estimate expired or exceeds budget. Review a fresh estimate.');
+  if(q.token!==b.token)throw new Error('The campaign configuration changed. Review and approve a fresh estimate.');
+  if(!q.allowed)throw new Error(q.quotes.find(q=>q.blockedReason)?.blockedReason||'No measurements are available. Review saved provider diagnostics.');
   const results=[];
   for(const entry of q.quotes){try{results.push(await execute(m,{provider:entry.provider,versionId:entry.versionId,campaignId:b.campaignId,approved:true,token:entry.token}));}catch(e){if(!/research budget/i.test((e as Error).message))throw e;results.push({versionId:entry.versionId,provider:entry.provider,status:'deferred',error:(e as Error).message});}}
   return {results};

@@ -1,3 +1,4 @@
+import {initResearchBudgets} from './researchBudget.js';
 import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
 import {parseAnalysis} from './aiResponse.js';
@@ -7,6 +8,7 @@ import {recordExecutionBuild} from './runtimeDiagnostics.js';
 type Row=Record<string,any>;
 // Offline recovery never imports or starts a worker, crawls, or dispatches providers.
 export function recoverSavedOperation(op:Row,businessId?:number){
+  initResearchBudgets();
   recordExecutionBuild(op.id);
   for(const item of op.items.filter((i:Row)=>businessId===undefined||i.id===businessId)){
     const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);if(!audit)continue;

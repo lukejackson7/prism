@@ -76,8 +76,10 @@ test('authorized lifecycle survives absent browsers, concurrent sessions, shared
   assert.ok(op.exceptions.some((e:any)=>e.name==='Uncertain'));assert.ok(op.tasks.some((t:any)=>t.state==='review'));assert.ok(op.events.some((e:any)=>/shared AI searches/.test(e.message)));
   const before=paid;await call('/research/'+op.id);await call('/research/'+op.id+'/authorize',{approved:true,maxBudget:1});await wait(op.id);assert.equal(paid,before,'Continue reuses completed results');
   const tiny=await call('/research',{kind:'analyze',website:'https://budget.example/',maxBudget:.001});
-  await call('/research/'+tiny.id+'/authorize',{approved:true,maxBudget:.001});op=await wait(tiny.id);assert.equal(op.phase,'paused');assert.match(op.error,/budget/i);
-  await call('/research/'+tiny.id+'/authorize',{approved:true,maxBudget:1});op=await wait(tiny.id);assert.equal(op.phase,'complete');assert.equal(op.results[0].visibility.count,20);
+  await call('/research/'+tiny.id+'/authorize',{approved:true,maxBudget:.001});op=await wait(tiny.id);assert.equal(op.phase,'partially_complete');assert.match(op.error,/Research budget exhausted/);
+  assert.equal(op.committed,0);assert.equal(op.counts.analyzed,0);assert.ok(op.tasks.some((t:any)=>t.state==='review'&&/research budget/i.test(t.error??'')));
+  const tinyCrawls=crawls;
+  await call('/research/'+tiny.id+'/authorize',{approved:true,maxBudget:1});op=await wait(tiny.id);assert.equal(op.phase,'complete');assert.equal(op.results[0].visibility.count,20);assert.equal(crawls,tinyCrawls,'Increasing the budget reuses the completed website crawl');
   // Persisted legacy operation with successful crawl continues without rediscovery or re-crawl.
   const legacy=await call('/research',{kind:'analyze',website:'https://legacy.example/',maxBudget:1});
   for(let n=0;n<100;n++){if((await call('/research/'+legacy.id)).phase==='confirmation')break;await new Promise(r=>setTimeout(r,10));}
