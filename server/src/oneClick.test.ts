@@ -8,7 +8,7 @@ test('one creation request completes 10, 25 and 50 full assessments using shared
    const before={...f.calls};const start=await f.call('/research',{kind:'find',industry:'Roofing',location:'Austin',count,maxBudget:20,approved:true});
    assert.ok(one('SELECT operation_id FROM research_jobs WHERE operation_id=?',start.id));assert.ok(start.authorization);
    const op=await f.wait(start.id);assert.equal(op.phase,'complete',op.error);assert.equal(op.count,count);
-   assert.deepEqual(op.counts,{requested:count,discovered:count,analyzed:count,measured:count,planned:count,incomplete:0});
+   assert.deepEqual(op.counts,{requested:count,discovered:count,analyzed:count,verified:count,unresolved:0,measured:count,planned:count,incomplete:0});
    assert.equal(f.calls.analysis-before.analysis,count);assert.equal(f.calls.visibility-before.visibility,10,'All businesses share ten matching questions');
    assert.equal(f.calls.discovery.at(-1).count,count);
    for(const r of op.results){assert.ok(r.analysis);assert.equal(r.confirmed,true);assert.equal(r.visibility.count,10);assert.equal(r.visibility.recommendationRate,0);assert.ok(r.visibility.observations.every((o:any)=>o.answer));assert.ok(r.optimizationPlan.opportunities[0].materials.length);assert.ok(r.contactEmail);}

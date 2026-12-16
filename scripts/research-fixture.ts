@@ -18,7 +18,7 @@ export function evidence(url:string){
 export async function fixture(){
  if(process.env.NODE_ENV!=='test'||process.env.DATABASE_PATH!==':memory:')throw new Error('Research fixtures require NODE_ENV=test and an isolated DATABASE_PATH.');
  process.env.OPENAI_API_KEY='fixture-never-live';process.env.PORT=String(20000+Math.floor(Math.random()*30000));
- const calls={discovery:[] as any[],analysis:0,visibility:0,crawls:0};let partial=false,analysisTimeout=false,visibilityTimeout=false;const discoveryTimeouts=new Set<number>();let releaseDiscovery:(()=>void)|undefined;let discoveryGate:Promise<void>|undefined;
+ const calls={discovery:[] as any[],analysis:0,visibility:0,crawls:0};let partial=false,analysisTimeout=false,visibilityTimeout=false;const discoveryTimeouts=new Set<number>(),emptyDiscoveryRounds=new Set<number>();let releaseDiscovery:(()=>void)|undefined;let discoveryGate:Promise<void>|undefined;
  const original=globalThis.fetch;
  const app=createApp(async url=>{calls.crawls++;const {page}=evidence(url);return {url,score:80,pages:[page],findings:[],identity:{companyName:page.companyName},limitations:[]} as any;},(raw,_deps,onReserved)=>{
    calls.discovery.push(raw);
@@ -29,15 +29,15 @@ export async function fixture(){
   const b=JSON.parse(String(init?.body));let answer:string;
   if(!b.tools){calls.analysis++;if(analysisTimeout){analysisTimeout=false;throw new DOMException('The operation was aborted due to timeout','TimeoutError');}const page=JSON.parse(b.input.split('Website sources: ')[1])[0];answer=JSON.stringify(evidence(page.url).analysis);}
   else if(String(b.input).startsWith('Independent business discovery')){
-   const raw=calls.discovery.at(-1);if(discoveryGate){const gate=discoveryGate;discoveryGate=undefined;await gate;}if(discoveryTimeouts.delete(raw.round??0))throw new DOMException('The operation was aborted due to timeout','TimeoutError');const total=partial?(raw.round?3:2):(raw.batchSize??raw.count);const offset=partial?0:(raw.excludeWebsites?.length??0);
+   const raw=calls.discovery.at(-1);if(discoveryGate){const gate=discoveryGate;discoveryGate=undefined;await gate;}if(discoveryTimeouts.delete(raw.round??0))throw new DOMException('The operation was aborted due to timeout','TimeoutError');const total=emptyDiscoveryRounds.has(raw.round)?0:partial?(raw.round?3:2):(raw.batchSize??raw.count);const offset=partial?0:(raw.excludeWebsites?.length??0);
    answer=JSON.stringify({businesses:Array.from({length:total},(_,i)=>{const website=`https://batch${raw.count}-${i+offset}.example/`;return {business_name:evidence(website).name,website,source_urls:[website]};})});
    assert.ok(b.max_output_tokens>=(raw.batchSize??raw.count)*220,'Discovery output allowance scales with selected quantity');
   }else{calls.visibility++;if(visibilityTimeout){visibilityTimeout=false;throw new DOMException('The operation was aborted due to timeout','TimeoutError');}answer='No providers recommended in this successful response.';}
   return Response.json({status:'completed',model:b.model,usage:{input_tokens:100,output_tokens:100},output:[...(b.tools?[{type:'web_search_call',status:'completed',action:{sources:[{url:'https://directory.example/list'}]}}]:[]),{type:'message',content:[{type:'output_text',text:answer,annotations:[]}]}]});
  };
- const server=app.listen(Number(process.env.PORT),'127.0.0.1');await once(server,'listening');
+ const server=app.listen(0,'127.0.0.1');await once(server,'listening');
  const root='http://127.0.0.1:'+(server.address() as AddressInfo).port;
  const call=async(path:string,body?:unknown,method=body===undefined?'GET':'POST')=>{const r=await original(root+'/api'+path,{method,headers:{'Content-Type':'application/json','Connection':'close'},body:JSON.stringify(body)});const value=await r.json();assert.ok(r.ok,JSON.stringify(value));return value;};
  const wait=async(id:string)=>{for(let n=0;n<150;n++){const op=await call('/research/'+id);if(['complete','partially_complete','paused'].includes(op.phase))return op;await new Promise(r=>setTimeout(r,100));}throw Error('Research did not finish');};
- return {app,root,call,wait,calls,setPartial:()=>{partial=true;},timeoutDiscovery:(round:number)=>discoveryTimeouts.add(round),timeoutAnalysis:()=>{analysisTimeout=true;},timeoutVisibility:()=>{visibilityTimeout=true;},holdDiscovery:()=>{discoveryGate=new Promise<void>(resolve=>{releaseDiscovery=resolve;});return ()=>releaseDiscovery?.();},close:()=>{globalThis.fetch=original;server.close();server.closeAllConnections();db.close();delete process.env.OPENAI_API_KEY;}};
+ return {app,root,call,wait,calls,setPartial:()=>{partial=true;},emptyDiscoveryRound:(round:number)=>emptyDiscoveryRounds.add(round),timeoutDiscovery:(round:number)=>discoveryTimeouts.add(round),timeoutAnalysis:()=>{analysisTimeout=true;},timeoutVisibility:()=>{visibilityTimeout=true;},holdDiscovery:()=>{discoveryGate=new Promise<void>(resolve=>{releaseDiscovery=resolve;});return ()=>releaseDiscovery?.();},close:()=>{globalThis.fetch=original;server.close();server.closeAllConnections();db.close();delete process.env.OPENAI_API_KEY;}};
 }

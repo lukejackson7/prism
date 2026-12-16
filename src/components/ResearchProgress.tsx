@@ -15,8 +15,10 @@ export function ResearchProgress({operation:op,status,running,children}:{operati
         {running&&<Typography variant="caption">{op.activity?.stage||'Processing saved research'}{op.activity?.business?` / ${op.activity.business}`:''}</Typography>}
       </div>
       <div className="research-summary-counts">
-        <span><strong>{op.results.length}</strong> discovered</span>
-        <span><strong>{op.results.filter((r:Row)=>r.auditStatus==='complete').length}</strong> websites assessed</span>
+        <span><strong>{op.counts.requested}</strong> requested</span>
+        <span><strong>{op.counts.discovered}</strong> discovered</span>
+        <span><strong>{op.counts.analyzed}</strong> analyzed</span>
+        <span><strong>{op.counts.verified}</strong> verified</span>
         <span><strong>{op.searches.successful}/{op.searches.planned}</strong> shared searches</span>
         <span><strong>{op.results.filter((r:Row)=>r.visibility?.count>0).length}</strong> businesses measured</span>
         <span><strong>${Number(op.estimatedExpenditure??op.reportedCharges??0).toFixed(4)}</strong> estimated expenditure</span>

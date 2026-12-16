@@ -1,4 +1,6 @@
 import {initResearchBudgets,researchCommitted,researchBudgetError} from './researchBudget.js';
+import {completionStatus} from './researchReporting.js';
+import {fullResearchExport} from './fullResearchExport.js';
 import {recoverSavedOperation} from './recovery.js';
 import {concurrentEach,providerReady,backoffProvider} from './concurrency.js';
 import {setImmediate as yieldWorker} from 'node:timers/promises';
@@ -37,6 +39,21 @@ const save=(op:Operation)=>{if(phases.get(op.id)!==op.phase){recordDiagnostic(op
 function get(id:string){const row=one('SELECT value FROM settings WHERE key=?',prefix+id);if(!row)throw new Error('Research operation not found.');return JSON.parse(row.value) as Operation;}
 function committed(op:Operation){return researchCommitted(op.id);}
 const discoveryRounds=(op:Operation)=>Math.ceil((op.count??10)/10)+1;
+function nextDiscoveryInput(op:Operation){return {industry:op.industry,location:op.location,count:op.count??10,batchSize:Math.min(10,(op.count??10)-op.items.length),round:(op.discoveryRound??0)+1,
+  excludeWebsites:op.items.map(i=>one('SELECT website FROM prospects WHERE id=?',i.id)!.website),
+  excludeSources:[...new Set((op.discoveryRuns??[]).flatMap(id=>readDiscoveryDiagnostics(id)?.sources??[]))].slice(0,150)};}
+function discoveryRecovery(op:Operation){
+  if(op.kind!=='find'||op.items.length>=(op.count??10))return null;
+  const attempts=[...new Set([...(op.discoveryRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[])])].map(id=>({runId:id,...readDiscoveryDiagnostics(id)}));
+  const last=attempts.at(-1),roundsRemaining=Math.max(0,discoveryRounds(op)-(op.discoveryRound??0));
+  const reason=op.discoveryStopped?(last?.apiSucceeded&&last.imported===0?'The last supplemental search returned no new distinct supported businesses.':roundsRemaining===0?'The bounded discovery pass limit was reached.':'Discovery stopped; inspect the saved candidate rejection and task diagnostics.'):'The requested business count has not yet been reached.';
+  let quote:Row|undefined,quoteError:string|undefined;
+  if(roundsRemaining)try{quote=withResearchDiagnostics(op.id,()=>discoveryEstimate(nextDiscoveryInput(op)));}catch{quoteError='A fresh estimate is unavailable. Check provider configuration before recovery.';}
+  const fits=!!quote?.allowed&&committed(op)+(quote?.estimate??0)<=op.maxBudget+1e-10;
+  return {reason,attempts,roundsRemaining,nextRound:(op.discoveryRound??0)+1,estimate:quote?.estimate??null,withinAuthorizedBudget:fits,canRecover:roundsRemaining>0&&fits,quoteError,
+    limitation:'Another distinct search may recover candidates; success is not guaranteed. No request is dispatched by viewing this assessment. Existing businesses and sources are excluded. Search passes remain bounded.',
+    action:!roundsRemaining?'Review saved candidates manually; the bounded search limit is exhausted.':fits?'An additional distinct search fits the remaining authorization. Explicitly continue discovery to dispatch it.':'A further request cannot currently be authorized within the saved budget and provider configuration.'};
+}
 function savedDiscoveryInput(run:number){return parse<Row>(one('SELECT configuration FROM market_runs WHERE id=?',run)?.configuration??'{}',{});}
 function discoveryInput(op:Operation){return op.retryOf?{...savedDiscoveryInput(op.retryOf),retryOf:op.retryOf}:{industry:op.industry,location:op.location,count:op.count??10,batchSize:10};}
 function advance(op:Operation){
@@ -123,9 +140,10 @@ function buildSnapshot(op:Operation){
     timeoutSeconds:providerTimeoutMs(pending.channel==='Discovery'?'discovery':pending.channel==='Analysis'?'analysis':'visibility')/1000}:null;
   const charges=[...ownedRuns].reduce((n,id)=>n+(one('SELECT reported FROM provider_usage WHERE run_id=?',id)?.reported??0),0);
   const estimatedExpenditure=[...ownedRuns].reduce((n,id)=>{const u=one('SELECT reported,estimated FROM provider_usage WHERE run_id=?',id);return n+(u?.reported??u?.estimated??0);},0);
-  const counts={requested:op.kind==='find'?(op.count??10):1,discovered:results.length,analyzed:results.filter(r=>r.analysis).length,measured:results.filter(r=>r.visibility.count).length,planned:results.filter(r=>r.optimizationPlan.opportunities.length).length,incomplete:results.filter(r=>!r.confirmed||r.error||!r.visibility.count).length};
-  const shortfall=op.kind==='find'&&results.length<counts.requested?`${results.length} of ${counts.requested} requested businesses found so far. ${op.discoveryStopped?'Bounded discovery exhausted or further searches would reduce the budget available for assessments. Only supported distinct businesses are included.':''}`:undefined;
-  return {...op,phase:op.phase==='complete'&&results.some(r=>r.calculationFailed||!r.confirmed)?'partially_complete':op.phase,activity,count:op.count??10,counts,shortfall,technicalError:op.error,tasks,estimatedExpenditure,reportedCharges:charges,outstandingReservations:[...ownedRuns].reduce((n,id)=>{const u=one('SELECT reported,reserved FROM provider_usage WHERE run_id=?',id);return n+(u?.reported==null?u?.reserved??0:0);},0),remainingBudget:Math.max(0,op.maxBudget-committed(op)),exceptions:results.filter(r=>!r.confirmed||r.error).map(r=>({id:r.id,name:r.business_name,reason:r.error||r.verificationIssue||r.analysis?.conflicts?.join('; ')||'Identity, services or explicit service coverage needs additional evidence.'})),error:friendlyError(op.error&&discoveryDiagnostics?.category==='unknown_429'&&!discoveryDiagnostics.providerError?discoveryDiagnostics.message:op.error),discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,marketIntelligence:op.groups.map(g=>({marketId:g.marketId,campaignId:g.campaignId,completed:evidence(g.marketId).filter(r=>r.campaign_id===g.campaignId&&r.status==='confirmed').map(r=>({id:r.id,query:r.query,answer:r.answer,citations:r.citations}))})),searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length,0),processed:searches.filter(s=>!['pending','planned'].includes(s.status)).length,successful:searches.filter(s=>s.status==='confirmed').length,failures:searches.filter(s=>!['pending','planned','confirmed'].includes(s.status)),requests:searches,attempts}};
+  const counts={requested:op.kind==='find'?(op.count??10):1,discovered:results.length,analyzed:results.filter(r=>r.analysis).length,verified:results.filter(r=>r.confirmed).length,unresolved:results.filter(r=>!r.confirmed||r.error||r.calculationFailed).length,measured:results.filter(r=>r.visibility.count).length,planned:results.filter(r=>r.optimizationPlan.opportunities.length).length,incomplete:results.filter(r=>!r.confirmed||r.error||!r.visibility.count).length};
+  const recovery=discoveryRecovery(op);
+  const shortfall=recovery?`${results.length} of ${counts.requested} requested businesses discovered. ${recovery.reason} ${recovery.action}`:undefined;
+  return {...op,phase:op.phase==='complete'&&results.some(r=>r.calculationFailed||!r.confirmed)?'partially_complete':op.phase,activity,completion:completionStatus({...op,results},counts,tasks,searches,active.has(op.id)),discoveryRecovery:recovery,count:op.count??10,counts,shortfall,technicalError:op.error,tasks,estimatedExpenditure,reportedCharges:charges,outstandingReservations:[...ownedRuns].reduce((n,id)=>{const u=one('SELECT reported,reserved FROM provider_usage WHERE run_id=?',id);return n+(u?.reported==null?u?.reserved??0:0);},0),remainingBudget:Math.max(0,op.maxBudget-committed(op)),exceptions:results.filter(r=>!r.confirmed||r.error).map(r=>({id:r.id,name:r.business_name,reason:r.error||r.verificationIssue||r.analysis?.conflicts?.join('; ')||'Identity, services or explicit service coverage needs additional evidence.'})),error:friendlyError(op.error&&discoveryDiagnostics?.category==='unknown_429'&&!discoveryDiagnostics.providerError?discoveryDiagnostics.message:op.error),discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,marketIntelligence:op.groups.map(g=>({marketId:g.marketId,campaignId:g.campaignId,completed:evidence(g.marketId).filter(r=>r.campaign_id===g.campaignId&&r.status==='confirmed').map(r=>({id:r.id,query:r.query,answer:r.answer,citations:r.citations}))})),searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length,0),processed:searches.filter(s=>!['pending','planned'].includes(s.status)).length,successful:searches.filter(s=>s.status==='confirmed').length,failures:searches.filter(s=>!['pending','planned','confirmed'].includes(s.status)),requests:searches,attempts}};
 }
 const snapshotCache=new Map<string,{signature:string;data:ReturnType<typeof buildSnapshot>;hitRecorded?:boolean}>();
 export const researchWork={snapshots:0,cacheHits:0};
@@ -144,7 +162,7 @@ function snapshot(op:Operation){
   }
   const local=diagnosticActivity(op.id);
   const activity=active.has(op.id)?(data.activity?{...data.activity,kind:'provider_execution',elapsedSeconds:Math.max(0,Math.floor((Date.now()-Date.parse(data.activity.startedAt))/1000))}:local?{...local,kind:local.stage,elapsedSeconds:Math.floor((Date.now()-Date.parse(local.startedAt))/1000)}:null):null;
-  return {...data,activity};
+  return {...data,activity,completion:completionStatus(data,data.counts,data.tasks,data.searches.requests,active.has(op.id))};
 }
 function visibilityQuote(op:Operation){
   if(!['visibility_approval','complete'].includes(op.phase))throw new Error('Confirm business services and locations first.');
@@ -247,9 +265,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           taskState(op,key,'complete');if(op.items.length===before)op.discoveryStopped=true;save(op);if(op.discoveryStopped)break;continue;
         }
         const replacement=op.replacements?.[key];
-        const input=replacement?{...savedDiscoveryInput(replacement),retryOf:replacement}:{industry:op.industry,location:op.location,count:op.count??10,batchSize:Math.min(10,(op.count??10)-op.items.length),round,
-          excludeWebsites:op.items.map(i=>one('SELECT website FROM prospects WHERE id=?',i.id)!.website),
-          excludeSources:[...new Set((op.discoveryRuns??[]).flatMap(id=>readDiscoveryDiagnostics(id)?.sources??[]))].slice(0,150)};
+        const input=replacement?{...savedDiscoveryInput(replacement),retryOf:replacement}:nextDiscoveryInput(op);
         const q=discoveryEstimate(input);
         if(!q.allowed||committed(op)+q.estimate>op.maxBudget+1e-10){
           op.discoveryStopped=true;taskState(op,key,'review',q.blockedReason||researchBudgetError(op.maxBudget,committed(op),q.estimate).message);save(op);break;
@@ -491,8 +507,9 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   const wake=()=>{const timer=setTimeout(()=>void drain(),0);timer.unref();};
   wake();
   router.post('/research/:id/authorize',(req,res)=>{
-    const b=z.object({approved:z.literal(true),maxBudget:z.number().finite().positive(),coverage:z.number().int().min(4).max(10).default(10)}).parse(req.body);
+    const b=z.object({approved:z.literal(true),maxBudget:z.number().finite().positive(),coverage:z.number().int().min(4).max(10).default(10),recoverDiscovery:z.boolean().default(false)}).parse(req.body);
     const op=db.transaction(()=>{const op=get(req.params.id);if(active.has(op.id))return op;
+      if(b.recoverDiscovery){const recovery=discoveryRecovery(op);if(!recovery?.canRecover)throw new Error('A distinct discovery pass is unavailable within the current authorization. Review the shortfall assessment.');op.discoveryStopped=false;}
       if(b.maxBudget>op.maxBudget&&(op.discoveryRound??0)<discoveryRounds(op))op.discoveryStopped=false;
       if(!op.items.length&&op.discoveryRun){
         const diagnostics=readDiscoveryDiagnostics(op.discoveryRun);
@@ -622,6 +639,12 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     });res.status(202).json(snapshot(op));
   });
   router.get('/research/:id',(req,res)=>res.json(snapshot(get(req.params.id))));
+  router.get('/research/:id/export',(req,res)=>{
+    const bundle=fullResearchExport(snapshot(get(req.params.id)));
+    res.setHeader('Cache-Control','no-store');
+    res.setHeader('Content-Disposition',`attachment; filename="prism-${bundle.researchId}-full-research.json"`);
+    res.json(bundle);
+  });
   function analysisEstimate(op:Operation){
     if(active.has(op.id)||!['confirmation','complete','visibility_approval','interrupted'].includes(advance(op).phase))throw new Error('Wait for current work to finish.');
     const quotes=op.items.filter(i=>i.auditId&&one('SELECT status FROM audits WHERE id=?',i.auditId)?.status==='complete').map(i=>({id:i.id,auditId:i.auditId!,...analysisQuote(i.id,i.auditId!)}));
