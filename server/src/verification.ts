@@ -1,11 +1,11 @@
 import {createHash} from 'node:crypto';
-import {groundAnalysis,sourcePages,materialConflicts,optimizationPlan} from './optimization.js';
+import {groundAnalysis,sourcePages,materialConflicts,optimizationPlan,thirdPartyService} from './optimization.js';
 import {sameArea,areaParts,placeMention,geographicRelation,serviceCategory,serviceRelevance,normalizeScope} from './scope.js';
 import {parseAnalysis} from './aiResponse.js';
 import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
 type Row=Record<string,any>;
-export const verificationVersion=5;
+export const verificationVersion=6;
 export {verificationReasons} from './verificationCodes.js';
 
 export function reevaluateSaved(raw:Row,runId?:number){
@@ -24,6 +24,14 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
   const pages=sourcePages(raw);
   const identityWasRejected=!a.identity;
   const candidateIdentity=raw.analysisSource?.identity;
+  if(!a.identity){
+    // Repeated official company metadata corroborated by an official title can
+    // recover identity even when body extraction omitted a logo-only name.
+    const officialPages=pages.filter((p:Row)=>host(p.url)===host(raw.url||pages[0]?.url||''));
+    const recovered=officialPages.find((p:Row)=>p.companyName&&normalizeScope(p.title).includes(normalizeScope(p.companyName))&&
+      officialPages.filter((q:Row)=>normalizeScope(q.companyName)===normalizeScope(p.companyName)).length>=2);
+    if(recovered)a.identity={value:recovered.companyName,url:recovered.url,excerpt:recovered.companyName,confidence:'high',evidenceField:'companyName',corroboration:'Official page title and repeated company metadata'};
+  }
   if(!a.identity&&candidateIdentity){
     const value=String(candidateIdentity.value).replace(/,?\s+(?:LLC|Inc\.?|Ltd\.?)$/i,'');
     if(value!==candidateIdentity.value&&normalizeScope(candidateIdentity.excerpt).includes(normalizeScope(value))&&pages.some((p:Row)=>p.url===candidateIdentity.url&&normalizeScope(p.text).includes(normalizeScope(candidateIdentity.excerpt))))a.identity={...candidateIdentity,value};
@@ -31,6 +39,7 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
   // A rejected label can be recovered from a different, explicit passage on its
   // cited page. Preserve the provider's original claim separately.
   for(const c of raw.analysisSource?.services??[]){
+    if(thirdPartyService(c,a.identity?.value))continue;
     if(a.services.some((v:Row)=>normalizeScope(v.value)===normalizeScope(c.value)))continue;
     for(const page of pages.filter((p:Row)=>p.url===c.url)){
       const passage=(page.text.match(/[^.!?]{1,1200}(?:[.!?]|$)/g)??[]).find((part:string)=>normalizeScope(part).includes(normalizeScope(c.value))&&/\b(?:we|our|offers?|provides?|services include)\b/i.test(part)&&!/\b(?:not|no longer|sister company|another company)\b/i.test(part));
@@ -57,6 +66,7 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
   // Do not multiply confirmed service categories with overlapping n-grams.
   const candidates=[...(raw.analysisSource?.services??[]),...(identityWasRejected&&a.identity?[a.identity]:[])];
   for(const c of candidates){
+    if(thirdPartyService(c,a.identity?.value))continue;
     if(a.services.some((v:Row)=>['primary','specialized'].includes(serviceRelevance(v.value,industry))))break;
     if(typeof c.excerpt!=='string'||!pages.some((p:Row)=>p.url===c.url&&normalizeScope(p.text).includes(normalizeScope(c.excerpt))))continue;
     if(/\b(?:not|no longer|sister company|another company)\b/i.test(c.excerpt))continue;
@@ -155,10 +165,10 @@ export function researchVerification(prospectId:number,campaignId:number){
   const findings=one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}';
   const signature=JSON.stringify([findings,p.website,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||'']);
   const key=prospectId+':'+campaignId,cached=campaignVerificationCache.get(key);
-  if(cached?.signature===signature)return {...cached.verification,measurementEligible:measurementEligible&&cached.verification.commercialEligible};
+  if(cached?.signature===signature)return {...cached.verification,requestedIndustry:op.verificationIndustry||op.industry||p.industry,measurementEligible:measurementEligible&&cached.verification.commercialEligible};
   const verification=currentVerification(parse<Row>(findings,{}),p,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||'');
   if(campaignVerificationCache.size>=300)campaignVerificationCache.delete(campaignVerificationCache.keys().next().value!);
-  campaignVerificationCache.set(key,{signature,verification});return {...verification,measurementEligible:measurementEligible&&verification.commercialEligible};
+  campaignVerificationCache.set(key,{signature,verification});return {...verification,requestedIndustry:op.verificationIndustry||op.industry||p.industry,measurementEligible:measurementEligible&&verification.commercialEligible};
 }
 
 export function reconcileVerification(op:Row){

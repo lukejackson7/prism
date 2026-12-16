@@ -1,6 +1,7 @@
 import {classifyAnswer} from './intelligenceStore.js';
-import {normalizeScope} from './scope.js';
+import {normalizeScope,sameArea} from './scope.js';
 import {uniqueValues} from '../../src/findings.js';
+import {serviceCategories} from '../../src/serviceCategories.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -26,7 +27,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     if(generic||!plausible||clean(canonical)===clean(name)||domain&&domain===targetHost)return [];
     return [{...c,name:canonical,aliases:uniqueValues([canonical,c.name])}];
   });
-  const questions:Row[]=obs.map(o=>({...o,outcome:o.reviewRequired?'Uncertain':o.recommended?'Recommended':o.mentioned?'Mentioned':o.cited?'Cited':'Absent in saved response',
+  const questions:Row[]=obs.map(o=>({...o,outcome:o.reviewRequired?'Uncertain':o.classification?.replace(/_/g,' ')|| (o.recommended?'Recommended':o.mentioned?'Mentioned':o.cited?'Cited':'Absent in saved response'),
     competitors:observed.filter((c:Row)=>c.responseId===o.id).map((c:Row)=>({name:c.name,url:c.url,...classifyAnswer(o.answer||'',c.aliases)}))}));
   const dimensions=Object.fromEntries(['service','intent','location'].map(key=>[key,[...new Set<string>(obs.map(o=>o[key]||'Unspecified'))].map(label=>({label,...counts(obs.filter(o=>(o[key]||'Unspecified')===label))}))]));
   const sources=[...new Set<string>(obs.flatMap(o=>o.citations??[]))].map(url=>({url,host:host(url),
@@ -48,7 +49,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const appearances=observed.filter((c:Row)=>clean(c.name)===clean(competitorName));
     const aliases=uniqueValues<string>(appearances.flatMap((c:Row)=>c.aliases));
     const citedUrls=uniqueValues<string>(appearances.map((c:Row)=>c.url).filter(Boolean));
-    const classified:Row[]=obs.map(o=>({...o,...classifyAnswer(o.answer||'',aliases),
+    const classified:Row[]=obs.map(o=>({...o,...classifyAnswer(o.answer||'',aliases,host(citedUrls[0]||''),[name,...competitorNames.filter(n=>n!==competitorName)].filter(Boolean)),
       cited:citedUrls.some(url=>(o.citations??[]).some((source:string)=>host(source)===host(url)))}));
     const recommended=classified.filter(o=>o.recommended&&!o.reviewRequired);
     // Match an official domain, never a directory's domain or an ambiguous business name.
@@ -62,8 +63,17 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       (p.signals?.[key]??[]).filter((s:string)=>s.length>=60&&clean(p.text).includes(clean(s))&&
         (key!=='services'||(analysis.services??[]).some((service:Row)=>overlaps(s,service.value))))
         .slice(0,2).map((s:string)=>({key,description:'Observed '+key+' content on the cited competitor site',evidence:[{url:p.url,excerpt:s}],observedAt:b.observedAt})))));
-    const strengths=uniqueValues<Row>([...analyzedStrengths,...passages],s=>JSON.stringify([s.key,s.evidence]));
-    const compared=strengths.flatMap((s:Row)=>opportunities.filter(o=>o.key===s.key).map(o=>({
+    const strengths=uniqueValues<Row>([...analyzedStrengths,...passages],s=>JSON.stringify([s.key,s.evidence])).filter(s=>s.evidence.some((e:Row)=>
+      String(e.excerpt).length>=80&&!/\bsurrounding\s*$/i.test(e.excerpt)&&!/^(?:Related Services|Services All Services|Skip to content)/i.test(e.excerpt)));
+    const compared=strengths.flatMap((s:Row)=>opportunities.filter(o=>{
+      if(o.key!==s.key)return false;
+      if(o.key==='locations')return true;
+      const targetText=[o.problem,o.work,...(o.evidence??[]).map((e:Row)=>e.excerpt)].join(' ');
+      const competitorText=s.evidence.map((e:Row)=>e.excerpt).join(' ');
+      const targetServices=serviceCategories([{value:targetText}]);
+      return targetServices.length?serviceCategories([{value:competitorText}]).some(label=>targetServices.includes(label)):
+        (analysis.services??[]).some((c:Row)=>overlaps(targetText,c.value)&&overlaps(competitorText,c.value));
+    }).map(o=>({
       problem:o.problem,targetEvidence:o.evidence,competitorEvidence:s.evidence,
       lesson:`Compare ${competitorName}'s documented ${s.key.replace(/-/g,' ')} with the affected page; implement: ${o.work}`,
       limitation:'This is an observed content difference, not a proven explanation of AI selection.'})));
@@ -82,15 +92,21 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   for(const o of opportunities){
     o.required=uniqueValues<string>([...(o.required??[]),'Website CMS or template access','Owner approval of factual changes']);
     // Match explicit service context or geographic context; never attach all competitors to every gap.
-    const services=(analysis.services??[]).filter((s:Row)=>overlaps([o.problem,o.work,...(o.evidence??[]).map((e:Row)=>e.excerpt)].join(' '),s.value));
-    const affected=obs.filter(r=>o.key==='locations'?(analysis.areas??[]).some((a:Row)=>normalizeScope(a.value)===normalizeScope(r.location||'')):
-      services.some((s:Row)=>normalizeScope(s.value)===normalizeScope(r.service||'')));
+    const gapText=[o.problem,o.work,...(o.evidence??[]).map((e:Row)=>e.excerpt)].join(' ');
+    const services=(analysis.services??[]).filter((s:Row)=>overlaps(gapText,s.value)||serviceCategories([s] as any).some(label=>serviceCategories([{value:gapText}]).includes(label)));
+    const disputedExpansion=o.problem.match(/(?:also|additionally) names ([^;,.]+)/i)?.[1];
+    const affected=obs.filter(r=>o.key==='locations'?(analysis.areas??[]).some((a:Row)=>sameArea(a.value,r.location||''))&&
+      (!disputedExpansion||disputedExpansion.split(/\s+and\s+|,/).some((place:string)=>sameArea(place,r.location||'')))&&/coverage|service area|neighborhood|address|what should.*compare/i.test(r.query||''):
+      services.some((s:Row)=>normalizeScope(s.value)===normalizeScope(r.service||'')||serviceCategories([s] as any).some(label=>normalizeScope(label)===normalizeScope(r.service||'')))||
+      services.length>0&&/pricing|estimate|quote|scope|coverage|process|includ|schedul/i.test(gapText)&&/estimat|quot|what should.*compare|process|include|schedul/i.test(r.query||''));
     o.relatedQuestions=affected.map(r=>({responseId:r.id,query:r.query,service:r.service,intent:r.intent,location:r.location,recommended:!!r.recommended,uncertain:!!r.reviewRequired}));
     o.visibilityWeakness=counts(affected.filter(r=>!r.reviewRequired&&!r.recommended));
     o.evidenceStatus=o.status==='Confirmed issue'?'Verified technical deficiency':'Supported content improvement';
     o.causalStatus='Hypothesis: changing this finding may help; the saved sample cannot establish causation.';
     o.competitorEvidence=competitors.flatMap(c=>c.comparisons.filter((p:Row)=>p.problem===o.problem).map((p:Row)=>({name:c.name,...p})));
-    const businessRelevant=['services','locations','questions','expertise','identity-consistency','clarity','accessibility'].includes(o.key);
+    const cosmetic=/\b(?:founding|founded|anniversary|copyright|year[s]? in business|review count|(?:star|Google) rating|metadata|footer|response within|differ(?:s|ing)? in emphasis)\b/i.test(o.problem)&&! /\b(?:wrong phone|wrong address|cannot contact|cannot request)\b/i.test(o.problem);
+    const businessRelevant=['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&!cosmetic&&
+      /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise)\b/i.test(gapText);
     const missedQuestion=businessRelevant&&affected.some(r=>!r.reviewRequired&&!r.recommended);
     o.commercialRelevance=missedQuestion?'Related customer questions show a recommendation weakness':
       businessRelevant?'Business-relevant website improvement; visibility connection unmeasured':'Website maintenance; commercial AEO value unestablished';
@@ -101,19 +117,30 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   }
   opportunities.sort((a,b)=>a.businessPriority-b.businessPriority||({High:0,Medium:1,Low:2}[a.priority as 'High']??2)-({High:0,Medium:1,Low:2}[b.priority as 'High']??2));
   const meaningful=opportunities.filter(o=>o.businessPriority<3),weakness=obs.filter(o=>!o.reviewRequired&&!o.recommended);
-  const suitable=!!(raw.verification?.commercialEligible??analysis.eligible)&&meaningful.length>0;
-  const prospectAssessment={decision:suitable?'Potential project prospect':meaningful.length?'Verify business scope before pursuing':'No supported AEO proposal yet',
+  const verified=!!(raw.verification?.commercialEligible??analysis.eligible);
+  const suitable=verified&&meaningful.some(o=>o.relatedQuestions.length>0&&o.businessPriority===1);
+  const prospectAssessment={decision:suitable?'Potential project prospect':meaningful.length?verified?'Validate customer demand before outreach':'Verify business scope before pursuing':'No supported AEO proposal yet',
     visibilityWeakness:{...counts(obs),missedRecommendations:weakness.length,explanation:obs.length?`${weakness.length} classifiable saved responses did not recommend the business; ${obs.filter(o=>o.reviewRequired).length} remain uncertain.`:'Visibility has not been measured.'},
     opportunityQuality:{supported:meaningful.length,maintenanceOnly:opportunities.length-meaningful.length,explanation:'Low visibility alone does not create an implementation opportunity.'},
     feasibility:{difficulty:meaningful.some(o=>o.difficulty==='High')?'Owner and technical review required':'Scope and access confirmation required',required:uniqueValues<string>(meaningful.flatMap(o=>o.required||[]))},
-    ongoingPotential:obs.length&&meaningful.length?'Monitoring pilot; renew based on actionable changes and completed work':'Monthly service not justified by current evidence',
+    ongoingPotential:'Monthly service not justified by a single saved sample; review after the initial project and repeated comparable measurements',
     confidence:!obs.length||!meaningful.length?'Insufficient':obs.filter(o=>!o.reviewRequired).length<10||meaningful.some(o=>o.confidence!=='high')?'Provisional':'Moderate',
-    explanation:suitable?`${name||'This business'} has ${meaningful.length} supported implementation ${meaningful.length===1?'opportunity':'opportunities'}, led by ${meaningful[0].problem}. ${meaningful[0].commercialRelevance}. Confirm buyer value, access and willingness to invest before outreach.`:'Available evidence does not yet justify a commercial AEO engagement. Resolve scope or obtain a specific supported business gap first.'};
+    explanation:suitable?`${name||'This business'} has ${meaningful.length} supported implementation ${meaningful.length===1?'opportunity':'opportunities'}, led by ${meaningful[0].problem}. ${meaningful[0].commercialRelevance}. Confirm buyer value, access and willingness to invest before outreach.`:
+      meaningful.length?`${name||'This business'} has a possible page improvement: ${meaningful[0].problem}. ${verified?'The saved questions do not establish a relevant recommendation weakness for this gap; validate customer demand before outreach.':'Business scope still requires verification before outreach.'}`:'Available evidence does not yet justify a commercial AEO engagement. Resolve scope or obtain a specific supported business gap first.'};
+  const projects:Row[]=[];
+  for(const o of meaningful){
+    const pages=o.affectedUrls?.length?o.affectedUrls:o.urls??[];
+    const group=projects.find(p=>p.pages.some((url:string)=>pages.includes(url)));
+    const deliverable={order:projects.length+1,key:o.key,problem:o.problem,work:o.work,pages,required:o.required,difficulty:o.difficulty,materials:o.materials,
+      completion:o.measurement.completion,validation:['Inspect published pages and rendered content against the cited passages','Confirm scope, service boundaries, prices and exclusions with the owner','Record publication URLs and dates; repeat only matching baseline questions'],relatedQuestions:o.relatedQuestions};
+    if(group){group.work+=' '+o.work;group.problem+='; '+o.problem;group.pages=uniqueValues([...group.pages,...pages]);group.required=uniqueValues([...group.required,...o.required]);group.materials=uniqueValues([...(group.materials??[]),...(o.materials??[])]);group.relatedQuestions=uniqueValues([...group.relatedQuestions,...o.relatedQuestions]);group.completion+=' '+o.measurement.completion;}
+    else projects.push(deliverable);
+  }
   const initialProject={status:suitable?'Proposed scope for review':'Provisional; qualification required',
     required:prospectAssessment.feasibility.required,
-    deliverables:meaningful.map((o,index)=>({order:index+1,key:o.key,problem:o.problem,work:o.work,pages:o.affectedUrls?.length?o.affectedUrls:o.urls,required:o.required,difficulty:o.difficulty,materials:o.materials,completion:o.measurement.completion})),
+    deliverables:projects,
     completion:'Owner approves factual content; each scoped change is published and inspected; record URLs, publication dates and completed work. Visibility improvement is not a completion condition.'};
-  const monthlyStrategy={status:suitable&&obs.length?'Offer a measured monitoring pilot':'Do not propose a subscription yet',
+  const monthlyStrategy={status:'Do not propose a subscription yet',
     cadence:'Monthly, subject to a separately authorized research budget',
     baseline:{campaignId:visibility.campaignId??0,responseIds:obs.map(o=>o.id),dates:uniqueValues(obs.map(o=>o.observedAt).filter(Boolean))},
     activities:obs.length?[

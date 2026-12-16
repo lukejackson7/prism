@@ -21,8 +21,9 @@ export function visibilitySummary(r:Row){
   return {label:n?`Recommended ${n} of ${d}`:`Not recommended in ${d} searches`,detail:[v.reviewCount?`${v.reviewCount} ${v.reviewCount===1?'classification':'classifications'} uncertain`:null,r.measurement?.failed?`${r.measurement.failed} searches unsuccessful`:null,r.measurement?.planned>r.measurement?.completed?`${r.measurement.completed} of ${r.measurement.planned} searches completed`:null].filter(Boolean).join(' / ')};
 }
 export function businessSummary(r:Row){
-  const opportunities:Row[]=r.optimizationPlan.businessOpportunities??r.optimizationPlan.opportunities,lead=opportunities[0];
+  const plan=r.optimizationPlan,opportunities:Row[]=plan.businessOpportunities??plan.opportunities,lead=opportunities[0];
+  const v=r.visibility,peers=v.competitors??[],leader=[...peers].filter((p:Row)=>p.comparableRecommendations!==false).sort((a:Row,b:Row)=>b.recommendations-a.recommendations)[0];
   return {discovered:r.analysis?.identity?`${r.analysis.identity.value}. ${r.services.length?`Supported services: ${r.services.join(', ')}.`:'Relevant services need more evidence.'} ${r.verification?.commercialEligible?'Service coverage is supported for '+r.location+'.':verificationLabel(r)+'.'}`:'The website assessment has not established the business identity and scope yet.',
-    improvement:lead?.problem||'No specific implementation gap is supported by the available evidence.',
-    offer:lead?.work||'Confirm the missing business information before defining implementation work.'};
+    improvement:v.count?`${visibilitySummary(r).label}. ${leader?`${leader.name} received ${leader.recommendations} recommendations across ${leader.recommendationDenominator} comparable classifiable answers. `:''}${lead?`${opportunities.length} supported customer-facing improvements need review.`:'The saved evidence does not establish a customer-facing content project.'}`:r.error||`${verificationLabel(r)}. Visibility comparisons are unavailable.`,
+    offer:plan.prospectAssessment?.explanation||'A commercial assessment is unavailable for this saved result.'};
 }

@@ -1,3 +1,5 @@
+import {classifyAnswer} from './answerClassification.js';
+import {offeringMatches} from './customerQuestions.js';
 import {createHash} from 'node:crypto';
 import {db} from './db.js';
 import {keyNames, publicUrl} from './intelligenceProviders.js';
@@ -86,37 +88,15 @@ export function evidence(marketId:number) {
   return result.map(r => ({...r,citations:links.get(r.id) ?? []}) as Record<string,any>);
 }
 function relevant(p:Record<string,any>,r:Record<string,any>) {
+  const verification=r.campaign_id?researchVerification(p.id,r.campaign_id):undefined;
   return r.status==='confirmed' && sameArea(p.location||'',r.location) &&
     ![p.business_name,...strings(p.aliases),domain(p.website)].some(n=>n && phrase(r.query,n)) &&
-    strings(p.service_categories).some(s=>normalizeScope(s)===normalizeScope(r.service));
+    (verification&&'services' in verification?
+      strings(p.service_categories).some(s=>normalizeScope(s)===normalizeScope(r.service)||normalizeScope(s)===normalizeScope(verification.requestedIndustry||p.industry))&&offeringMatches(r.service,verification.requestedIndustry||p.industry,verification.services):
+      strings(p.service_categories).some(s=>normalizeScope(s)===normalizeScope(r.service)));
 }
 // Citation syntax is excluded from prose, but remains independent citation evidence.
-export function classifyAnswer(answer:string,names:string[],host='') {
-  const prose=answer.replace(/^\s*\[\d+\]:.*$/gm,'').replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1')
-    .replace(/https?:\/\/[^\s)\]>]+/g,'');
-  const lines=prose.split(/\r?\n/).flatMap(line=>/^\s*(?:\||\d+[.)]\s|[-*+]\s|#{1,6}\s)/.test(line)?[line]:line.split(/(?<=[.!?])(?<!\d\.)\s+(?=[A-Z])/));
-  const matches:(string)[]=[];let recommendation='';let ambiguous=false;
-  const negative=/\b(avoid|not recommendations?|not recommended|do not recommend|don['â€™]t recommend|cannot recommend|wouldn['â€™]t recommend|no longer recommend|not a good|poor choice|stay away|not suitable|not recommend|never recommend)\b/i;
-  const positive=/\b(recommend(?:ed|ation|ations)?|suggest(?:ed)?|consider|hire|choose|top pick|useful shortlist|shortlist to compare|best (?:choice|option|for)|good (?:choice|option)|worth (?:considering|contacting)|also (?:a )?(?:strong|good) option)\b/i;
-  let context='';
-  for(let i=0;i<lines.length;i++) {
-    const line=lines[i];
-    const hit=names.some(n=>phrase(line,n)) || (!!host && line.toLowerCase().includes(host));
-    if(hit){
-      const next=lines[i+1]??'';
-      const structural=/^\s*(?:\d+[.)]|[-*+]\s|#{1,6}\s|\|)/.test(line);
-      const scope=line+( /^\s*#{1,6}\s/.test(line) ? ' '+next : '');
-      const citationOnly=/^\s*(?:\[\d+\]|sources?\s*:|references?\s*:)/i.test(line) || /\b(sources?|references?|citations?)\s*:?$/i.test(context);
-      if(!citationOnly) matches.push(line.trim());
-      const unrelated=/\b(not (?:a|an) (?:roofer|provider|contractor)|unrelated|historical example|example only|not affiliated)\b/i.test(scope);
-      const listed=/^\s*(?:\d+[.)]\s+|[-*+]\s+|#{1,6}\s+\d+[.)]\s+)/.test(line);
-      if(!citationOnly && !unrelated && !negative.test(scope) && (positive.test(scope) || structural && positive.test(context) && !negative.test(context) || listed)) recommendation ||= line.trim();
-      else if(!citationOnly && !negative.test(scope) && !unrelated) ambiguous=true;
-    }
-    if(line.trim() && !hit && (!/^\s*(?:\d+[.)]|[-*+]\s|\|)/.test(line) || /^\s*\|/.test(line)&&positive.test(line))) context=line;
-  }
-  return {mentioned:Number(matches.length>0),recommended:Number(!!recommendation),excerpt:(recommendation||matches[0]||'').slice(0,2000),reviewRequired:ambiguous&&!recommendation};
-}
+export {classifyAnswer} from './answerClassification.js';
 function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,any>[],cache?:Map<string,any>) {
   const cacheKey=r.id+':'+p.id;
   const existing=r.correctedClassifications?.get(p.id);
@@ -132,7 +112,9 @@ function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,
     return words.some(w=>w.length>=3 && !generic.has(w)) &&
       !peers.some(q=>q.id!==p.id && [q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n)));
   });
-  const result=classifyAnswer(r.answer,names,host);
+  const result=classifyAnswer(r.answer,names,host,peers.filter(q=>q.id!==p.id).flatMap(q=>[q.business_name,...strings(q.aliases)]));
+  const shared=[p.business_name,...strings(p.aliases)].filter(n=>peers.some(q=>q.id!==p.id&&[q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n))));
+  if(!result.mentioned&&shared.some(n=>phrase(r.answer,n))&&!cited){result.reviewRequired=true;result.classification='unresolved_identity';result.excerpt='Shared business name without an attributable official domain; manual review required.';}
   saveClassification(r.id,p.id,result.mentioned,result.recommended,result.excerpt,0);
   const classified={...result,cited,corrected:false};cache?.set(cacheKey,{fingerprint,result:classified});return classified;
 }
@@ -173,7 +155,7 @@ export function exploratoryFor(p:Record<string,any>,marketId:number,campaignId:n
   const peers=rows('SELECT * FROM prospects WHERE archived_at IS NULL');
   const observations=data.flatMap(r=>{
     const names=[p.business_name,...strings(p.aliases)].filter(n=>!peers.some(q=>q.id!==p.id&&[q.business_name,...strings(q.aliases)].some(other=>clean(other)===clean(n))));
-    const matched=classifyAnswer(r.answer,names,domain(p.website));
+    const matched=classifyAnswer(r.answer,names,domain(p.website),peers.filter(q=>q.id!==p.id).flatMap(q=>[q.business_name,...strings(q.aliases)]));
     const cited=r.citations.some((u:string)=>domain(u)===domain(p.website));
     if(!matched.mentioned&&!cited)return [];
     return [{id:r.id,query:r.query,answer:r.answer,citations:r.citations,...matched,cited,observationClass:eligible?'exploratory':'ineligible',identityMatch:names.length||cited?'supported':'ambiguous'}];

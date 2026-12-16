@@ -36,6 +36,7 @@ export function geographicRelation(area:string,market:string,excerpt:string){
 // Legacy vocabulary equivalences supplement open vocabulary and grounded semantic
 // judgments. They are compatibility hints, never an exhaustive industry gate.
 const vocabulary:Record<string,RegExp>={
+  'lawn care':/\b(?:lawn|mowing|edging|fertiliz\w*|weed control|aeration|landscape maintenance)\b/,
   'pool care':/\b(?:pool (?:care|cleaning|maintenance|service|equipment|filter|water|brushing|chemical|repair|pump|heater|drain|renovat|construction|building|supplies|school)\w*|swimming pool|saltwater pool|green pool recovery)\b/,
   'roofing':/\b(?:roof(?:ing)?|shingle|re roofing)\b/,
   'heating and cooling':/\b(?:heating|cooling|air conditioning|furnace|heat pump|hvac)\b/,

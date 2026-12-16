@@ -32,7 +32,7 @@ export function ServicePlans({plan}:{plan:Row}){
   if(!project||!monthly)return null;
   return <Stack spacing={2} sx={{mt:3,overflowWrap:'anywhere'}}>
     <Typography variant="h6">Initial project scope</Typography><Typography>{project.status}</Typography>
-    {project.deliverables.map((d:Row)=><details key={d.key}><summary>{d.order}. {d.problem}</summary><Typography>{d.work}</Typography><Typography variant="body2">Difficulty: {d.difficulty}. Required: {d.required.join('; ')}</Typography>{d.pages.map((url:string)=><Typography key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></Typography>)}<Typography variant="body2">Completion: {d.completion}</Typography></details>)}
+    {project.deliverables.map((d:Row)=><details key={d.key}><summary>{d.order}. {d.problem}</summary><Typography>{d.work}</Typography><Typography variant="body2">Difficulty: {d.difficulty}. Required: {d.required.join('; ')}</Typography>{d.pages.map((url:string)=><Typography key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></Typography>)}{d.materials?.map((m:Row,i:number)=><Box key={i}><Typography fontWeight={600}>Draft {m.kind}</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>{m.content}</Typography></Box>)}{d.validation?.map((v:string)=><Typography key={v} variant="body2">Validate: {v}</Typography>)}<Typography variant="body2">Completion: {d.completion}</Typography></details>)}
     <Typography variant="body2">{project.completion}</Typography>
     <Typography variant="h6">Ongoing service strategy</Typography><Typography>{monthly.status}. {monthly.cadence}.</Typography>
     <Typography variant="body2">{monthly.limitation}</Typography>

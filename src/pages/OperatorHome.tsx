@@ -1,4 +1,4 @@
-import {ExecutiveAssessment,ServicePlans} from '../components/BusinessIntelligence';
+import {ServicePlans} from '../components/BusinessIntelligence';
 import {OpportunityCards} from '../components/OpportunityCards';
 import {ResearchProgress} from '../components/ResearchProgress';
 import {verificationLabel,visibilitySummary,businessSummary} from '../businessSummary';
@@ -33,7 +33,7 @@ export default function Research({businesses=false}:{businesses?:boolean}){
  {error&&<Alert severity="error" onClose={()=>setError('')}>{error}</Alert>}
  {r?<><Button sx={{alignSelf:'start'}} onClick={()=>open(null)}>Back to results</Button><Paper sx={{p:2}}><Typography variant="h5">{r.business_name}</Typography><a href={r.website} target="_blank" rel="noreferrer">{domain(r.website)}</a><Typography color="text.secondary">{r.services.join(' · ')||'Services not verified'} · {r.location||'Coverage not verified'}</Typography><Typography variant="body2">{resultStatus(r)}</Typography></Paper><Tabs value={tab} onChange={(_,v)=>setTab(v)}>{['Overview','AI visibility','Optimization','Sales'].map(t=><Tab key={t} label={t}/>)}</Tabs>
  {tab===0&&<Paper sx={{p:2}}><Stack spacing={2}>
- <ExecutiveAssessment plan={r.optimizationPlan}/><Typography variant="h6">Business overview</Typography><Typography>{businessSummary(r).discovered}</Typography>
+ <Typography variant="h6">Business overview</Typography><Typography>{businessSummary(r).discovered}</Typography>
  <Typography variant="h6">How often does the tested AI model recommend it?</Typography><Typography>{visibilitySummary(r).label}. {visibilitySummary(r).detail}</Typography>
  <Typography variant="h6">Competitor comparison</Typography><Typography>{r.optimizationPlan.competitors?.some((c:Row)=>c.comparisons.length)?'Saved competitor content supports specific comparisons in AI visibility.':'No grounded competitor advantage is established. Review the cited research leads in AI visibility.'}</Typography>
  <Typography variant="h6">What specifically should we improve?</Typography><Typography>{businessSummary(r).improvement}</Typography>

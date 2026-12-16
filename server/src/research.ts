@@ -11,6 +11,8 @@ import {randomUUID,createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db,parse} from './db.js';
 import {one,rows,write,strings,checkBrand,visibilityFor,classifyAnswer} from './intelligenceStore.js';
+import {customerQuestions} from './customerQuestions.js';
+import {serviceCategories} from '../../src/serviceCategories.js';
 import {discoveryEstimate,discoverBusinesses,prepareMarket,readDiscoveryDiagnostics,saveDiscoveryDiagnostics} from './discovery.js';
 import {quote,execute} from './intelligence.js';
 import {saveProspect,evidenceFactors} from './prospects.js';
@@ -114,7 +116,7 @@ function buildSnapshot(op:Operation){
     const marketGroup=op.groups[0];
     const exploratory=marketGroup&&!item.confirmed?exploratoryFor(p,marketGroup.marketId,marketGroup.campaignId,verification.exploratoryEligible):undefined;
     return {...item,verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan({...raw,verification},visibility),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
-      services:verification.services.map((s:Row)=>s.value),auditStatus:audit?.status??'Not started',readiness:audit?.status==='complete'?audit.score:null,
+      services:serviceCategories(verification.services),auditStatus:audit?.status??'Not started',readiness:audit?.status==='complete'?audit.score:null,
       error:friendlyError(calculationError||item.error||(audit?.status==='failed'?raw.error:undefined)),identity:raw.identity??{},findings:refreshedFindings(raw,audit?.finished_at),limitations:raw.limitations??[],
       visibility,measurement:measurementState(op,item,group,visibility.count),
       proposedServices:strings(p.service_categories).length?strings(p.service_categories):proposedServices(p,raw,op),assessment:e.assessment,deficiencies:e.deficiencies,
@@ -211,9 +213,13 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     if(op.groups.length)return;
     const mid=prepareMarket(op.industry,op.location,op.industry).marketId;
     const cid=Number(write('INSERT INTO measurement_campaigns(market_id,name) VALUES(?,?)',mid,'Market research '+op.createdAt).lastInsertRowid);
-    const queries=[`Which ${op.industry} providers serving ${op.location} should I compare before requesting quotes?`,`Who can I contact for ${op.industry} in ${op.location}, and why consider them?`,`Compare ${op.industry} providers serving ${op.location}: what services do they offer?`,`Find ${op.industry} providers in ${op.location} and cite supporting sources.`,`Which ${op.industry} providers in ${op.location} explain their process?`,`Which ${op.industry} providers in ${op.location} offer estimates?`,`Build a shortlist of ${op.industry} providers serving ${op.location}.`,`What should a customer compare when choosing ${op.industry} in ${op.location}?`,`Which ${op.industry} providers serving ${op.location} have relevant experience?`,`Find public contact options for ${op.industry} providers in ${op.location}.`].slice(0,op.coverage??10);
+    const claims=op.items.filter(i=>i.confirmed).flatMap(i=>{
+      const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',i.auditId??0)?.findings??'{}',{});
+      return raw.analysis?.services??[];
+    });
+    const questions=customerQuestions(op.industry,op.location,claims,op.coverage??10);
     const ids:number[]=[];
-    for(const query of queries){checkBrand(mid,query);const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid;const vid=Number(write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,query,op.industry,op.location,'Compare providers').lastInsertRowid);ids.push(vid);write('INSERT INTO campaign_prompts VALUES(?,?)',cid,vid);}
+    for(const q of questions){checkBrand(mid,q.query);const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid;const vid=Number(write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,q.query,q.service,q.location,q.intent).lastInsertRowid);ids.push(vid);write('INSERT INTO campaign_prompts VALUES(?,?)',cid,vid);}
     write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.marketCampaign.'+cid,op.id);
     op.groups.push({marketId:mid,campaignId:cid,versionIds:ids,prospectIds:[]});save(op);
   }
@@ -410,17 +416,17 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     if(op.kind==='find'){prepareRequestedMarket(op);syncRequestedMembers(op);}
     // Advanced confirmations made before authorization have four base questions.
     // Fill their authorized coverage without replacing successful searches.
-    if(op.kind==='analyze')for(const g of op.groups){
+    if(op.kind==='analyze')for(const g of op.groups.filter(g=>g.prospectIds?.length!==0)){
       const versions=g.versionIds.map(id=>one('SELECT * FROM prompt_versions WHERE id=?',id)!);
       for(const service of new Set(versions.map(v=>v.service))){const base=versions.find(v=>v.service===service)!;
-        const extra=[`Which ${service} providers serving ${base.location} explain their process?`,`Compare the scope of ${service} providers serving ${base.location}.`,`Build a shortlist of ${service} providers in ${base.location}.`,`Who provides a detailed ${service} proposal in ${base.location}?`,`Which ${service} companies in ${base.location} show relevant expertise?`,`Find public contact options for ${service} in ${base.location}.`];
+        const extra=customerQuestions(service,base.location,[],op.coverage??10).filter(q=>!versions.some(v=>v.query===q.query&&v.service===q.service&&v.location===q.location&&v.intent===q.intent));
         const missing=Math.max(0,(op.coverage??10)-versions.filter(v=>v.service===service).length);
-        for(const query of extra.slice(0,missing)){checkBrand(g.marketId,query);const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',g.marketId).lastInsertRowid;const vid=Number(write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,query,service,base.location,'Compare providers').lastInsertRowid);write('INSERT INTO campaign_prompts VALUES(?,?)',g.campaignId,vid);g.versionIds.push(vid);}
+        for(const q of extra.slice(0,missing)){const query=q.query;checkBrand(g.marketId,query);const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',g.marketId).lastInsertRowid;const vid=Number(write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,query,q.service,q.location,q.intent).lastInsertRowid);write('INSERT INTO campaign_prompts VALUES(?,?)',g.campaignId,vid);g.versionIds.push(vid);}
       }
     }
     task(op,'intent-preparation','shared customer-intent search preparation');taskState(op,'intent-preparation',op.groups.length?'complete':'review');
     op.phase='measuring';save(op);
-    await concurrentEach(op.groups.flatMap(g=>g.versionIds.map(versionId=>({g,versionId}))),2,async({g,versionId})=>{
+    await concurrentEach(op.groups.filter(g=>op.kind==='find'||g.prospectIds?.length!==0).flatMap(g=>g.versionIds.map(versionId=>({g,versionId}))),2,async({g,versionId})=>{
       const key='visibility:'+g.campaignId+':'+versionId,t=task(op,key,'AI visibility measurement');
       try{
       await providerReady();
@@ -780,10 +786,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const businesses=b.businesses.filter(p=>one('SELECT market_id FROM prospects WHERE id=?',p.id)!.market_id===mid);
         const services=new Set(businesses.flatMap(p=>p.services.map(s=>s.toLowerCase())));
         // Vary commercial intent while sharing each answer across every eligible business.
-        for(const service of new Set(businesses.flatMap(p=>p.services)))for(const [intent,query] of [
-          ['Compare providers',`Which ${service} companies in ${businesses[0].location} should I compare before requesting quotes?`],
-          ['Choose a provider',`Who can I contact for a ${service} estimate in ${businesses[0].location}, and why consider them?`]
-        ]){
+        for(const service of new Set(businesses.flatMap(p=>p.services)))for(const {intent,query} of customerQuestions(service,businesses[0].location,[],2)){
           checkBrand(mid,query);
           if(!one('SELECT v.id FROM prompt_versions v JOIN market_prompts p ON p.id=v.prompt_id WHERE p.market_id=? AND v.query=?',mid,query)){
             const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid;
@@ -791,20 +794,16 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           }
         }
         if(op.authorization)for(const service of services){
-          const intents=[['Project fit',`Which ${service} providers serving ${businesses[0].location} can explain their project process and suitability?`],
-            ['Compare scope',`Compare ${service} providers serving ${businesses[0].location}: what is included in their services?`],
-            ['Supplier shortlist',`Build a shortlist of ${service} providers in ${businesses[0].location} and cite evidence for each choice.`],
-            ['Request a proposal',`Who should a customer ask for a detailed ${service} proposal in ${businesses[0].location}?`],
-            ['Evaluate expertise',`Which ${service} companies serving ${businesses[0].location} show relevant expertise and documented work?`],
-            ['Contact options',`Find ${service} providers serving ${businesses[0].location} with public contact details for a project inquiry.`]];
-          for(const [intent,query] of intents.slice(0,Math.max(0,(op.coverage??10)-4))){
+          const intents=customerQuestions(service,businesses[0].location,[],10).slice(2,8);
+          for(const {intent,query} of intents.slice(0,Math.max(0,(op.coverage??10)-4))){
             if(!one('SELECT v.id FROM prompt_versions v JOIN market_prompts p ON p.id=v.prompt_id WHERE p.market_id=? AND v.query=?',mid,query)){
               const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid;
               write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,query,service,businesses[0].location,intent);
             }
           }
         }
-        const versions=rows('SELECT v.* FROM market_prompts p JOIN prompt_versions v ON v.id=(SELECT max(id) FROM prompt_versions WHERE prompt_id=p.id) WHERE p.market_id=?',mid).filter(v=>services.has(v.service.toLowerCase()));
+        const candidates=rows('SELECT v.* FROM market_prompts p JOIN prompt_versions v ON v.id=(SELECT max(id) FROM prompt_versions WHERE prompt_id=p.id) WHERE p.market_id=?',mid).filter(v=>services.has(v.service.toLowerCase()));
+        const versions=[...new Map(candidates.map(v=>[JSON.stringify([v.query,v.service,v.location,v.intent]),v])).values()];
         for(const v of versions)checkBrand(mid,v.query);
         const existingGroup=op.groups.find(g=>g.marketId===mid);
         const cid=existingGroup?.campaignId??Number(write('INSERT INTO measurement_campaigns(market_id,name) VALUES(?,?)',mid,'Guided research '+op.createdAt).lastInsertRowid);
