@@ -1,29 +1,34 @@
 import {createHash} from 'node:crypto';
-import {groundAnalysis,sourcePages,materialConflicts,optimizationPlan,thirdPartyService} from './optimization.js';
+import {analysisSchema,groundAnalysis,sourcePages,materialConflicts,optimizationPlan,thirdPartyService} from './optimization.js';
 import {sameArea,areaParts,placeMention,geographicRelation,serviceCategory,serviceRelevance,normalizeScope} from './scope.js';
 import {parseAnalysis} from './aiResponse.js';
 import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
 type Row=Record<string,any>;
-export const verificationVersion=6;
+export const verificationVersion=7;
 export {verificationReasons} from './verificationCodes.js';
 
 export function reevaluateSaved(raw:Row,runId?:number){
-  if(!raw.analysis&&!raw.analysisSource)return raw;
+  if(!raw.analysis&&!raw.analysisSource&&!runId&&!raw.analysisFingerprint)return raw;
   let source=raw.analysisSource;
-  if(!source){const run=runId?one('SELECT answer FROM provider_responses WHERE id=?',runId):raw.analysisFingerprint?one("SELECT s.answer FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.channel='Analysis' AND r.configuration=? AND s.status='analyzed' ORDER BY r.id DESC LIMIT 1",raw.analysisFingerprint):undefined;
+  if(!source){const run=runId?one("SELECT answer FROM provider_responses WHERE id=? AND status='analyzed'",runId):raw.analysisFingerprint?one("SELECT s.answer FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.channel='Analysis' AND r.configuration=? AND s.status='analyzed' ORDER BY r.id DESC LIMIT 1",raw.analysisFingerprint):undefined;
     if(run?.answer)try{source=parseAnalysis(run.answer);}catch{} }
-  source??=raw.analysis;const incomplete=raw.analysis?.warnings?.some((w:string)=>/incomplete/i.test(w));
+  source??=raw.analysis;if(!source)return raw;
+  const incomplete=Array.isArray(raw.analysis?.warnings)&&raw.analysis.warnings.some((w:unknown)=>typeof w==='string'&&/incomplete/i.test(w));
   raw.analysisSource=source;raw.analysis=groundAnalysis(source,sourcePages(raw));
   if(incomplete)raw.analysis.warnings.push('Provider output was incomplete; supported dimensions retained.');
   return raw;
 }
 const host=(url:string)=>{try{return new URL(url).hostname.replace(/^www\./,'');}catch{return '';}};
 export function supplementMarketEvidence(raw:Row,industry:string,location:string){
+  // Saved provider output and legacy analyses must pass the same independent
+  // validation as fresh output. Rebuild counts from claims, never saved eligibility.
+  reevaluateSaved(raw);
   const a=raw.analysis;if(!a)return raw;
   const pages=sourcePages(raw);
   const identityWasRejected=!a.identity;
-  const candidateIdentity=raw.analysisSource?.identity;
+  const parsedIdentity=analysisSchema.shape.identity.safeParse(raw.analysisSource?.identity);
+  const candidateIdentity=parsedIdentity.success?parsedIdentity.data:null;
   if(!a.identity){
     // Repeated official company metadata corroborated by an official title can
     // recover identity even when body extraction omitted a logo-only name.
@@ -38,7 +43,8 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
   }
   // A rejected label can be recovered from a different, explicit passage on its
   // cited page. Preserve the provider's original claim separately.
-  for(const c of raw.analysisSource?.services??[]){
+  const sourceServices:Row[]=Array.isArray(raw.analysisSource?.services)?raw.analysisSource.services.flatMap((c:unknown)=>{const result=analysisSchema.shape.services.element.safeParse(c);return result.success?[result.data]:[];}):[];
+  for(const c of sourceServices){
     if(thirdPartyService(c,a.identity?.value))continue;
     if(a.services.some((v:Row)=>normalizeScope(v.value)===normalizeScope(c.value)))continue;
     for(const page of pages.filter((p:Row)=>p.url===c.url)){
@@ -64,7 +70,7 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
   }
   // Recover the shortest literal relevant specialty from attributed passages.
   // Do not multiply confirmed service categories with overlapping n-grams.
-  const candidates=[...(raw.analysisSource?.services??[]),...(identityWasRejected&&a.identity?[a.identity]:[])];
+  const candidates=[...sourceServices,...(identityWasRejected&&a.identity?[a.identity]:[])];
   for(const c of candidates){
     if(thirdPartyService(c,a.identity?.value))continue;
     if(a.services.some((v:Row)=>['primary','specialized'].includes(serviceRelevance(v.value,industry))))break;
@@ -141,10 +147,10 @@ export function mergeVerificationEvidence(existing:Row,additional:Row){
 // Historical confirmation and saved verification metadata are never evidence.
 const verificationCache=new Map<string,{analysis:Row;analysisSource:Row;verification:ReturnType<typeof assessVerification>}>();
 export function currentVerification(raw:Row,p:Row,industry:string,location:string){
-  const key=createHash('sha256').update(JSON.stringify([verificationVersion,raw.pages,raw.analysisSource??raw.analysis,raw.analysis?.warnings?.some((w:string)=>/incomplete/i.test(w)),raw.analysisFingerprint,raw.verification?.reasons?.includes('targeted_verification_no_new_evidence'),p.website,industry,location])).digest('hex');
+  const key=createHash('sha256').update(JSON.stringify([verificationVersion,raw.pages,raw.analysisSource??raw.analysis,Array.isArray(raw.analysis?.warnings)&&raw.analysis.warnings.some((w:unknown)=>typeof w==='string'&&/incomplete/i.test(w)),raw.analysisFingerprint,raw.verification?.reasons?.includes('targeted_verification_no_new_evidence'),p.website,industry,location])).digest('hex');
   const saved=verificationCache.get(key);
   if(saved){raw.analysis=structuredClone(saved.analysis);raw.analysisSource=structuredClone(saved.analysisSource);raw.verification=structuredClone(saved.verification);return raw.verification as ReturnType<typeof assessVerification>;}
-  supplementMarketEvidence(reevaluateSaved(raw),industry,location);
+  supplementMarketEvidence(raw,industry,location);
   const result=assessVerification(raw,p,industry,location);raw.verification=result;
   if(verificationCache.size>=300)verificationCache.delete(verificationCache.keys().next().value!);
   verificationCache.set(key,{analysis:structuredClone(raw.analysis),analysisSource:structuredClone(raw.analysisSource),verification:structuredClone(result)});return result;
@@ -174,6 +180,7 @@ export function researchVerification(prospectId:number,campaignId:number){
 export function reconcileVerification(op:Row){
   let changed=false;
   for(const item of op.items){
+    try{
     const p=one('SELECT * FROM prospects WHERE id=?',item.id)??{};
     const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
     const raw=parse<Row>(audit?.findings??'{}',{});
@@ -186,6 +193,7 @@ export function reconcileVerification(op:Row){
       }
     }
     if(item.confirmed&&!v.commercialEligible){item.verificationReconciled={at:new Date().toISOString(),reasons:v.reasons};item.confirmed=false;changed=true;}
+    }catch(error){item.error=(error as Error).message;item.confirmed=false;changed=true;}
   }
   for(const g of op.groups){
     const members=(g.prospectIds??op.items.filter((i:Row)=>one('SELECT market_id FROM prospects WHERE id=?',i.id)?.market_id===g.marketId).map((i:Row)=>i.id)).filter((id:number)=>op.items.some((i:Row)=>i.id===id&&i.confirmed));
@@ -196,11 +204,13 @@ export function reconcileVerification(op:Row){
     write('UPDATE settings SET value=? WHERE key=?',JSON.stringify(op),'research.operation.'+op.id);
     const cache=new Map<string,any>();
     for(const item of op.items){
+      try{
       const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
       if(!audit)continue;
       const group=op.groups.find((g:Row)=>g.prospectIds?.includes(item.id));
       const visibility=item.confirmed&&group?visibilityFor(item.id,group.campaignId,cache):undefined;
       write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(optimizationPlan(parse<Row>(audit.findings,{}),visibility)));
+      }catch(error){item.error=(error as Error).message;}
     }
   }
   return changed;

@@ -28,6 +28,7 @@ const get=(sql:string,...args:any[])=>db.prepare(sql).get(...args) as any;
 const op=JSON.parse(get('SELECT value FROM settings WHERE key=?','research.operation.'+id).value);
 const protectedData=()=>JSON.stringify({responses:db.prepare('SELECT * FROM provider_responses ORDER BY id').all(),usage:db.prepare('SELECT * FROM provider_usage ORDER BY run_id').all(),reports:db.prepare('SELECT * FROM reports ORDER BY id').all(),prompts:db.prepare('SELECT * FROM prompt_versions ORDER BY id').all()});
 const before=protectedData(),history=JSON.stringify(op.events),originalIndustry=op.industry;
+const budget=JSON.stringify({maxBudget:op.maxBudget,authorization:op.authorization});
 const originalSources=op.items.map((item:any)=>{const raw=JSON.parse(get('SELECT findings FROM audits WHERE id=?',item.auditId)?.findings??'{}');return {id:item.id,pages:raw.pages,analysisSource:raw.analysisSource};});
 const beforeBundle=diagnosticBundle(id);
 if(industry){op.verificationIndustry=industry;op.scopeCorrection={original:op.industry,verification:industry,at:new Date().toISOString(),source:'operator-approved'};}
@@ -53,6 +54,7 @@ for(const item of op.items){
 }
 assert.equal(protectedData(),before,'Paid responses, accounting, historical reports and queries must be unchanged');
 assert.equal(JSON.stringify(op.events),history);assert.equal(op.industry,originalIndustry);
+assert.equal(JSON.stringify({maxBudget:op.maxBudget,authorization:op.authorization}),budget,'Recovery must preserve the authorized budget');
 assert.equal(bundle.totals.searchesCompleted,beforeBundle.totals.searchesCompleted);
 const result={id,applied:apply,backup,industry:op.industry,verificationIndustry:op.verificationIndustry,before:beforeBundle.totals,after:bundle.totals,recoveryMs,promptBytes:{before:originalBytes,after:inputBytes,reductionPercent:100*(originalBytes-inputBytes)/originalBytes},protectedDataUnchanged:true,details};
 writeFileSync('tmp/architecture/regression-'+(apply?'applied':'copy')+'.json',JSON.stringify(result,null,2));

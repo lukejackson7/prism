@@ -32,12 +32,12 @@ export const analysisSchema=z.object({industryMatches:z.array(industryMatch).max
     .refine(items=>new Set(items.map(f=>f.key)).size===category.options.length,'Assess each content category exactly once.')});
 export type Analysis=z.infer<typeof analysisSchema> & {eligible:boolean;warnings:string[];grounding:Record<string,number>;locations: z.infer<typeof claim>[];contradictedAreas:z.infer<typeof claim>[]};
 export function sourcePages(raw:Row){
-  return (raw.pages??[]).filter((p:Row)=>typeof p.url==='string'&&typeof p.text==='string'&&p.text.trim())
+  return (Array.isArray(raw.pages)?raw.pages:[]).filter((p:Row)=>p&&typeof p.url==='string'&&typeof p.text==='string'&&p.text.trim())
     .map((p:Row)=>({url:p.url,text:businessText(p.text),title:businessText(p.title,500),description:businessText(p.description,1000),
-      headings:(Array.isArray(p.headings)?p.headings:[]).slice(0,40).map((h:Row)=>({level:h.level,text:businessText(h.text,500)})),
+      headings:(Array.isArray(p.headings)?p.headings:[]).filter((h:Row)=>h&&typeof h==='object').slice(0,40).map((h:Row)=>({level:h.level,text:businessText(h.text,500)})),
       structuredData:businessData(Array.isArray(p.structuredData)?p.structuredData:[]),
       links:(Array.isArray(p.links)?p.links:[]).filter((s:unknown)=>typeof s==='string'&&/^https?:\/\//.test(s)).slice(0,80),
-      companyName:businessText(p.companyName,200),contactEmails:(p.contactEmails||[]).slice(0,10).map((s:unknown)=>businessText(s,200)),phones:(p.phones||[]).slice(0,10).map((s:unknown)=>businessText(s,100))}));
+      companyName:businessText(p.companyName,200),contactEmails:(Array.isArray(p.contactEmails)?p.contactEmails:[]).slice(0,10).map((s:unknown)=>businessText(s,200)),phones:(Array.isArray(p.phones)?p.phones:[]).slice(0,10).map((s:unknown)=>businessText(s,100))}));
 }
 export function materialConflicts(conflicts:string[]){return conflicts.flatMap(c=>c.split(/(?<=[.!?;])\s+/)).filter(c=>
   /(?:conflicting|different|unrelated|two) (?:business )?identit|(?:identity|official website) (?:is )?(?:contradict|ambiguous)|not (?:the same business|affiliated)|does not (?:serve|provide)|no longer (?:serves|provides)/i.test(c)&&
@@ -206,7 +206,15 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
   const q=analysisQuote(prospectId,auditId,approval.retryOf);
   if(!q.cached&&q.blockedReason){if(/policy reasons|policy rejection/i.test(q.blockedReason))throw new ProviderError('policy_rejection',q.blockedReason);throw new Error(q.blockedReason);}
   if(approval.approved!==true||approval.token!==q.token||!q.allowed)throw new Error('Website analysis approval is missing or its estimate expired. Review and approve a fresh estimate.');
-  if(q.cached){recordDiagnostic(currentResearchId(),'cache_hit',{stage:'Website evidence analysis',businessId:prospectId,cached:true});attach(q,q.cached);return q.cached;}
+  if(q.cached){
+    recordDiagnostic(currentResearchId(),'cache_hit',{stage:'Website evidence analysis',businessId:prospectId,cached:true});
+    // Older cache entries contain provider-shaped output, without normalized
+    // assessment arrays or grounding counts. Validate before attaching findings.
+    q.raw.analysisSource??=q.cached;
+    const a=groundAnalysis(q.raw.analysisSource,q.pages);
+    if(Array.isArray(q.cached.warnings)&&q.cached.warnings.some((w:unknown)=>typeof w==='string'&&/incomplete/i.test(w)))a.warnings.push('Provider output was incomplete; supported dimensions retained.');
+    attach(q,a);return a;
+  }
   const run=db.transaction(()=>{
     const fresh=analysisQuote(prospectId,auditId,approval.retryOf);if(!fresh.allowed)throw new Error(fresh.blockedReason||'Website analysis is unavailable. Review its saved diagnostics.');if(fresh.token!==approval.token)throw new Error('Website analysis configuration or saved request state changed. Review its diagnostics and a fresh estimate.');
     authorize(fresh.reserve);

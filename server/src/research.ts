@@ -21,7 +21,7 @@ import {analysisQuote,executeAnalysis,normalizeScope,optimizationPlan} from './o
 import {refreshedFindings} from './crawlEvidence.js';
 import {ProviderError,normalizeProviderFailure} from './intelligenceProviders.js';
 import {providerTimeoutMs} from './providerTimeouts.js';
-import {reevaluateSaved,supplementMarketEvidence,currentVerification,reconcileVerification,persistVerification,mergeVerificationEvidence,evidenceFingerprint,verificationVersion} from './verification.js';
+import {reevaluateSaved,currentVerification,reconcileVerification,persistVerification,mergeVerificationEvidence,evidenceFingerprint,verificationVersion} from './verification.js';
 import {exploratoryFor,evidence} from './intelligenceStore.js';
 
 type Row=Record<string,any>;
@@ -289,7 +289,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       if((op.discoveryRound??0)>=discoveryRounds(op)){op.discoveryStopped=true;save(op);}
     }
     screen(op);
-    await concurrentEach(op.items,2,async item=>{await yieldWorker();for(let verificationAttempt=0;verificationAttempt<2;verificationAttempt++){
+    await concurrentEach(op.items,2,async item=>{await yieldWorker();try{for(let verificationAttempt=0;verificationAttempt<2;verificationAttempt++){
       if(op.kind!=='find'&&item.confirmed&&!op.groups.some(g=>g.prospectIds?g.prospectIds.includes(item.id):g.marketId===one('SELECT market_id FROM prospects WHERE id=?',item.id)?.market_id)){
         const p=one('SELECT * FROM prospects WHERE id=?',item.id)!;
         if(p.business_name&&p.industry&&p.location&&strings(p.service_categories).length){item.confirmed=false;confirmBusinesses(op,[{id:item.id,business_name:p.business_name,industry:p.industry,location:p.location,services:strings(p.service_categories)}]);}
@@ -313,9 +313,9 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       const savedTarget=previousVerification?.run_id?one("SELECT findings FROM audits WHERE id=? AND status='complete'",previousVerification.run_id):undefined;
       if(savedTarget&&!item.verificationEvidence){raw=mergeVerificationEvidence(raw,parse<Row>(savedTarget.findings,{})).raw;item.verificationEvidence=evidenceFingerprint(raw);save(op);}
 
+      raw=reevaluateSaved(raw,t.run_id);
       if(raw.analysis){
         recordDiagnostic(op.id,'cache_hit',{businessId:item.id,stage:'Website evidence analysis',cached:true});
-        raw=reevaluateSaved(raw,t.run_id);
         write('UPDATE audits SET findings=? WHERE id=?',JSON.stringify(raw),item.auditId);
       }
       if(!raw.analysis){
@@ -352,7 +352,6 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       const vkey='verification:'+item.id;task(op,vkey,'business eligibility assessment',item.id);
       op.phase='verifying';save(op);
       const prospect=one('SELECT * FROM prospects WHERE id=?',item.id)!;
-      raw=supplementMarketEvidence(raw,op.verificationIndustry||op.industry,op.location);
       let verification=persistVerification(item.auditId!,raw,prospect,op.verificationIndustry||op.industry,op.location);
       if(!verification.commercialEligible)item.confirmed=false;
       if(verification.commercialEligible&&!item.confirmed){
@@ -399,7 +398,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           const merged=mergeVerificationEvidence(raw,additional);
           if(targeted?.status==='complete'&&merged.changed){
             // Retain the successful analysis and all prior findings on the original audit.
-            raw=supplementMarketEvidence(reevaluateSaved(merged.raw,t.run_id),op.industry,op.location);
+            raw=merged.raw;
             persistVerification(item.auditId!,raw,p,op.verificationIndustry||op.industry,op.location);
             write('UPDATE audits SET findings=? WHERE id=?',JSON.stringify(raw),item.auditId);
             item.verificationEvidence=evidenceFingerprint(raw);taskState(op,targetKey,'complete');save(op);continue;
@@ -412,6 +411,15 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       recordDiagnostic(op.id,'verification',{businessId:item.id,eligible:!!item.confirmed,exploratoryEligible:verification.exploratoryEligible,commercialEligible:verification.commercialEligible,reasons:verification.reasons,...verification.counts});
       taskState(op,vkey,item.confirmed?'complete':'review',item.confirmed?undefined:'Identity, services or explicit service coverage remains uncertain. Other businesses continue.');
       break;
+    }}catch(e){
+      const message=(e as Error).message;
+      // Account-wide provider failures and uncertain billing require an operator;
+      // a single malformed business record must not stop the remaining cohort.
+      if(e instanceof ProviderError&&['invalid_credentials','access_denied','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model','rate_limit'].includes(e.category)||/uncertain completion or billing/.test(message))throw e;
+      item.error=message;
+      for(const t of rows("SELECT task_key FROM research_tasks WHERE operation_id=? AND business_id=? AND state='running'",op.id,item.id))taskState(op,t.task_key,'failed',message);
+      task(op,'verification:'+item.id,'business eligibility assessment',item.id);taskState(op,'verification:'+item.id,'review',message);
+      recordDiagnostic(op.id,'business_failure',{businessId:item.id,category:'verification_failure'});save(op);
     }});
     if(op.kind==='find'){prepareRequestedMarket(op);syncRequestedMembers(op);}
     // Advanced confirmations made before authorization have four base questions.
