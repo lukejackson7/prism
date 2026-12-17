@@ -115,7 +115,7 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
     plan:optimization.businessOpportunities.length ? optimization.businessOpportunities.map(o=>o.work).join('\n')+' Confirm required business facts and publishing access before implementation. Record completed work and compare separately authorized follow-up measurements.' : 'No commercially meaningful AEO implementation proposal is supported yet. Review uncertainty and any website maintenance separately before agreeing a project.',
     auditDate:pages ? audit.finished_at ?? audit.started_at : '', technical:pages ? audit.score : null,
     coverage:assessmentCoverage(raw),
-    pages,visibility:v.count ? v.score : null,count:v.count,samples:sampleDetails(v),findings,
+    pages,measurementCoverage:v.measurementCoverage,visibility:v.recommendationRate==null?null:100*v.recommendationRate,count:v.count,samples:sampleDetails(v),findings,
     competitorMetrics:v.competitors.filter(c=>c.count===v.count&&c.comparableRecommendations).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations,recommendationDenominator:c.recommendationDenominator,comparableRecommendations:c.comparableRecommendations})),
     competitors:v.competitors.map(c=>c.name+' / '+metricText(c)+' / '+observationText(c)+' / '+metricText(c,'mention')+' / '+metricText(c,'citation')),
     verification,campaignId:v.campaignId||campaignId||0,

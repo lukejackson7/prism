@@ -54,12 +54,14 @@ export function normalize(provider: Provider, model: string, data: Payload):Sear
         if (Number.isInteger(item.id) && answer.includes('[' + item.id + ']')) urls.push(item.url);
     }
   }
-  const sources=provider==='openai'?itemsSources(data):[];
+  const sources=provider==='openai'?itemsSources(data):provider==='gemini'?(data.candidates?.[0]?.groundingMetadata?.groundingChunks??[]).map((c:Payload)=>publicUrl(c.web?.uri)).filter(Boolean):provider==='claude'?(data.content??[]).filter((b:Payload)=>b.type==='web_search_tool_result'&&Array.isArray(b.content)).flatMap((b:Payload)=>b.content.map((r:Payload)=>publicUrl(r.url))).filter(Boolean):[];
+  const refused=(data.output??[]).some((i:Payload)=>(i.content??[]).some((b:Payload)=>b.type==='refusal'))||(data.content??[]).some((b:Payload)=>b.type==='refusal')||!!data.promptFeedback?.blockReason;
+  if(refused)complete=false;
   return {
     model: data.modelVersion || data.model || model, answer, complete: complete && !!answer.trim(),
     searches, citations: [...new Set(urls.map(publicUrl).filter((u): u is string => !!u))],
     sources:sources as string[]|undefined,
-    rawOutput:JSON.stringify({status:data.status,incomplete_details:data.incomplete_details,output:data.output,usage:data.usage}) as string|undefined,
+    rawOutput:JSON.stringify(data),
     input: usage.input_tokens ?? usage.promptTokenCount ?? null,
     output: usage.output_tokens ?? (usage.candidatesTokenCount == null ? null : usage.candidatesTokenCount + (usage.thoughtsTokenCount ?? 0)),
     reported: typeof usage.cost?.total_cost === 'number' && usage.cost.total_cost >= 0 ? usage.cost.total_cost : null
@@ -77,7 +79,7 @@ function safeErrorText(value:unknown,limit=1600):string|null{
   if(typeof value!=='string')return null;
   let text=value;
   for(const name of Object.values(keyNames)){const secret=process.env[name];if(secret?.trim())text=text.split(secret).join('[redacted]').split(secret.trim()).join('[redacted]');}
-  return text.replace(/\bsk-[a-zA-Z0-9_-]+/g,'[redacted]').replace(/Bearer\s+[^\s,;]+/gi,'Bearer [redacted]').replace(/[\x00-\x08\x0b-\x1f\x7f]/g,'').slice(0,limit);
+  return text.replace(/AIza[a-zA-Z0-9_-]+/g,'[redacted]').replace(/\bsk-[a-zA-Z0-9_-]+/g,'[redacted]').replace(/Bearer\s+[^\s,;]+/gi,'Bearer [redacted]').replace(/[\x00-\x08\x0b-\x1f\x7f]/g,'').slice(0,limit);
 }
 export function providerFailureDetails(response:Response,body:unknown,now=Date.now()):ProviderFailureDetails{
   const error=body&&typeof body==='object'?'error' in body?(body as Payload).error:null:null;
@@ -88,7 +90,7 @@ export function providerFailureDetails(response:Response,body:unknown,now=Date.n
   for(const name of ['x-ratelimit-limit-requests','x-ratelimit-limit-tokens','x-ratelimit-remaining-requests','x-ratelimit-remaining-tokens','x-ratelimit-reset-requests','x-ratelimit-reset-tokens']){
     const value=safeErrorText(response.headers.get(name),160);if(value!==null)rateLimits[name]=value;
   }
-  return {httpStatus:response.status,code:identifier(error?.code),type:identifier(error?.type),message:safeErrorText(error?.message),requestId:safeErrorText(response.headers.get('x-request-id'),200),retryAfterSeconds:Number.isFinite(delay)&&delay>=0?Math.ceil(delay):null,rateLimits};
+  return {httpStatus:response.status,code:identifier(error?.code),type:identifier(error?.type??error?.status),message:safeErrorText(error?.message),requestId:safeErrorText(response.headers.get('x-request-id'),200),retryAfterSeconds:Number.isFinite(delay)&&delay>=0?Math.ceil(delay):null,rateLimits};
 }
 export function providerFailure(status:number,code?:string,details?:ProviderFailureDetails,stage?:string){
   const fail=(category:string,message:string)=>new ProviderError(category,(stage?stage+': ':'')+message+(details?.message?' OpenAI detail: '+details.message:''),{apiSucceeded:false,...(stage?{stage}:{}),...(details?{providerError:details}:{})});
@@ -139,8 +141,8 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
   } else if (provider === 'claude') {
     url = 'https://api.anthropic.com/v1/messages';
     headers['x-api-key'] = key;
-    headers['anthropic-version'] = '2023-06-01';
-    body = {model,max_tokens:tokens,messages:[{role:'user',content:prompt}],tools:[{type:'web_search_20250305',name:'web_search',max_uses:1}]};
+    headers['anthropic-version'] = '2026-10-21';
+    body = {model,max_tokens:tokens,messages:[{role:'user',content:prompt}],tool_choice:{type:'tool',name:'web_search'},tools:[{type:'web_search_20250305',name:'web_search',max_uses:1}]};
   } else {
     url = {openai:'https://api.openai.com/v1/responses',perplexity:'https://api.perplexity.ai/v1/agent',grok:'https://api.x.ai/v1/responses'}[provider];
     headers.Authorization = 'Bearer ' + key;
@@ -153,7 +155,11 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
   if (!res.ok) {
     const error=await res.json().catch(e=>{if(signal.aborted||isProviderTimeout(e))throw e;return {};});
     const details=providerFailureDetails(res,error);
-    throw providerFailure(res.status,details.code??undefined,details,discovery?'Business discovery':'AI visibility measurement');
+    const failure=providerFailure(res.status,details.code??undefined,details,discovery?'Business discovery':'AI visibility measurement');
+    if(provider!=='openai'){failure.message=failure.message.replace(/OpenAI/g,provider==='claude'?'Anthropic Claude':provider==='gemini'?'Google Gemini':provider);if(res.status===429&&details.type==='RESOURCE_EXHAUSTED')failure.category='rate_limit';}
+    if(provider==='claude'&&/credit balance|billing|insufficient.{0,20}credits/i.test(details.message??'')){failure.category='insufficient_credits';failure.message='Anthropic Claude billing restriction: '+(details.message??'Check your API credit balance.');}
+    if(provider==='gemini'&&details.type==='RESOURCE_EXHAUSTED'){failure.category=/per.day|daily|billing|quota.*(?:zero|limit:\s*0)/i.test(details.message??'')?'usage_limit':'rate_limit';failure.message='Google Gemini quota or rate restriction: '+(details.message??'Review project billing and API quota.')+' Check the named quota and reset period before continuing.';}
+    throw failure;
   }
   const raw=await res.text();
   try{return {...normalize(provider,model,JSON.parse(raw)),requestId:res.headers.get('x-request-id')??undefined,httpStatus:res.status};}

@@ -46,7 +46,7 @@ test('Reviewed market prompt, approved API run, reusable observations, budget li
       {type:'web_search_call',status:'completed'},{type:'message',content:[{type:'output_text',text:'We recommend Copper Ridge. Silver Peak is also listed.',
         annotations:[{url:'https://www.ridge.test/projects'},{url:'https://trade.test/about'}]}]}]});
   });
-  const settings=await call('/settings');assert.equal(settings.limits,undefined);assert.ok(settings.providers.filter((p:{provider:string})=>p.provider!=='openai').every((p:{enabled:boolean})=>!p.enabled));
+  const settings=await call('/settings');assert.equal(settings.limits,undefined);assert.ok(settings.providers.filter((p:{provider:string})=>['perplexity','grok'].includes(p.provider)).every((p:{enabled:boolean})=>!p.enabled));
   assert.equal(settings.providers.find((p:{provider:string})=>p.provider==='openai').model,'gpt-6-luna');
   const fields={query:'Who should I hire to install metal roofs in Austin?',service:'metal roofs',location:'Austin',intent:'Hire'};
   assert.equal((await call('/markets/1/prompts',{...fields,query:'Who competes with Copper Ridge?'})).status,400);

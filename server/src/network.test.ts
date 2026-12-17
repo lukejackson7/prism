@@ -20,5 +20,6 @@ test('robots groups, empty responses and blocked pages',async()=>{
   });
   assert.equal(result.pages.length,1);
   assert.ok(!seen.includes('https://example.org/hidden'));
-  await assert.rejects(crawl('example.org',{delay:0},async()=>({status:200,headers:{'content-type':'text/html'},body:''})),/No successfully crawled pages/);
+  const blank=await crawl('example.org',{delay:0},async()=>({status:200,headers:{'content-type':'text/html'},body:''}),async()=>({html:'',validation:{status:'failed',visibleCharacters:0,mainCharacters:0,exposedMarkup:false,errors:[],blockedResources:0,scope:'Fixture browser',observedAt:new Date().toISOString()}}));
+  assert.ok(blank.findings.some(f=>f.key==='visual-rendering'&&f.status==='Confirmed issue'));
 });

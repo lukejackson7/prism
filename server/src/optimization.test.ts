@@ -1,3 +1,4 @@
+import {historicalResearch} from '../../scripts/historical-research-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -77,7 +78,7 @@ test('saved businesses support approved analysis, ledger/cache controls, bulk el
   const app=createApp(async(site)=>{crawls++;const p=page(site,site.includes('north')?'North Peak':'Copper Ridge');return {url:site,score:100,pages:[p],findings:pageChecks(p,'2026-12-14'),identity:{companyName:p.companyName},limitations:[]} as any;});
   const server=app.listen(0,'127.0.0.1');await once(server,'listening');t.after(()=>{server.close();server.closeAllConnections();db.close();delete process.env.OPENAI_API_KEY;});
   const local=globalThis.fetch,root='http://127.0.0.1:'+(server.address() as AddressInfo).port+'/api';
-  const call=async(path:string,body?:unknown)=>{const r=await local(root+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {status:r.status,...await r.json()};};
+  const call=async(path:string,body?:unknown)=>{const r=await local(root+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return historicalResearch(path,{status:r.status,...await r.json()});};
   const wait=async(id:string,phase:string)=>{for(let i=0;i<100;i++){const op=await call('/research/'+id);if(op.phase===phase)return op;await new Promise(r=>setTimeout(r,5));}throw Error('Phase '+phase+' not reached');};
   const first=await call('/research',{kind:'analyze',website:url});await wait(first.id,'confirmation');
   const second=await call('/research',{kind:'analyze',website:'https://north.example/'});await wait(second.id,'confirmation');

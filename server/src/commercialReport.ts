@@ -1,3 +1,4 @@
+import type {measurementCoverage} from './measurementPlan.js';
 import {clientReportHtml} from './clientReports.js';
 import {metricText,observationText} from '../../src/visibilityMetrics.js';
 import {consolidateFindings,findingGroups,statusRank} from '../../src/findings.js';
@@ -16,7 +17,7 @@ export type Sample = {
 };
 export type Assessment = {
   consultantSummary?:string; consultantPlan?:string; verification?:Record<string,any>;
-  campaignId?:number;
+  campaignId?:number;measurementCoverage?:ReturnType<typeof measurementCoverage>;
   optimizationPlan?:{opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
   format?:'executive'|'proposal'|'monthly'|'comprehensive'; settings?:ReportSettings; coverage?:AssessmentCoverage; baseline?:{date:string;samples:Sample[];competitorMetrics?:Assessment['competitorMetrics']}; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;
@@ -74,16 +75,17 @@ export function reportHtml(a: Assessment) {
     <header><small>AI Search Visibility Assessment &nbsp; / &nbsp; ${esc(a.date.slice(0,10))}</small><h1>${esc(a.business)}</h1><b>${esc(a.business)}</b> · ${esc(a.website)}</header>
     <p>${esc(a.summary)}</p>
     <h2>Assessment measures</h2><p>Technical readiness index: ${a.technical ?? 'Unavailable'} · ${a.pages} pages observed${a.auditDate ? ' · '+esc(a.auditDate) : ''}</p>
-    <p>AI visibility index: ${a.visibility ?? 'Unavailable'} · ${a.count} completed observations${a.count>0 && a.count<10 ? ' · Preliminary sample' : ''}</p>
+    <p>AI recommendation frequency: ${sampleMetrics(a.samples).recommendationDenominator?Math.round(100*sampleMetrics(a.samples).recommendations/sampleMetrics(a.samples).recommendationDenominator)+'%':'Unavailable'} · ${a.count} completed observations${a.count>0 && a.count<10 ? ' · Preliminary sample' : ''}</p>
     <p>${esc(metricText(sampleMetrics(a.samples)))}. ${esc(observationText(sampleMetrics(a.samples)))} ${esc(metricText(sampleMetrics(a.samples),'mention'))}. ${esc(metricText(sampleMetrics(a.samples),'citation'))}.</p>
+    <p>${a.measurementCoverage?(a.measurementCoverage.partial?'Partial three-provider assessment':'Complete three-provider assessment')+'; '+a.measurementCoverage.valid+'/'+a.measurementCoverage.planned+' classifiable observations.':'Historical assessment; original provider scope retained.'}</p>
     <p>${esc(outcomeText(a.samples))}</p>
-    ${groups.size ? '<table><thead><tr><th>Provider / model / channel</th><th>Mentions</th><th>Recommendations</th><th>Citations</th></tr></thead><tbody>'+Array.from(groups,([k,g])=>{const m=sampleMetrics(g);return '<tr><td>'+esc(k)+'</td><td>'+m.mentions+'/'+m.count+'</td><td>'+m.recommendations+'/'+m.recommendationDenominator+'</td><td>'+m.citations+'/'+m.count+'</td></tr>';}).join('')+'</tbody></table><h2>Customer-intent queries</h2>'+list([...new Set(a.samples.map(s=>s.prompt))]) : ''}
+    ${groups.size ? '<table><thead><tr><th>Provider / model / channel</th><th>Mentions</th><th>Recommendations</th><th>Citations</th></tr></thead><tbody>'+Array.from(groups,([k,g])=>{const m=sampleMetrics(g);return '<tr><td>'+esc(k)+'</td><td>'+m.mentions+'/'+m.count+'</td><td>'+(m.recommendationDenominator?Math.round(100*m.recommendations/m.recommendationDenominator)+'%':'Unavailable')+' ('+m.recommendations+'/'+m.recommendationDenominator+')</td><td>'+m.citations+'/'+m.count+'</td></tr>';}).join('')+'</tbody></table><h2>Customer-intent queries</h2>'+list([...new Set(a.samples.map(s=>s.prompt))]) : ''}
     ${a.count ? '<h2>Search evidence</h2>'+a.samples.map(s=>'<article><small>'+esc(s.source)+' · '+esc(s.provider)+' · '+esc(s.date)+'</small><h3>'+esc(s.prompt)+'</h3><p>'+esc(s.excerpt || 'No verified business mention recorded.')+'</p>'+s.urls.map(u=>'<div><a href="'+esc(publicUrl(u))+'">'+esc(u)+'</a></div>').join('')+'</article>').join('')+'<h2>Competitor observations</h2>'+(a.competitors.length ? list(a.competitors) : '<p>No eligible peer comparisons available.</p>') : ''}
     <h2>Website evidence and priorities</h2>${findings || '<p>No website findings available.</p>'}
     <h2>Proposed implementation plan</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}${serviceStrategyHtml(a)}
     ${a.delivered.length ? '<h2>Recorded deliverables</h2>'+list(a.delivered) : ''}
     ${a.period?'<h2>Reporting period</h2><p>'+esc(a.period)+'</p><h2>Comparable baseline observations</h2>'+list(a.history??['No comparable historical observations available.']):''}
-    <h2>Methodology and limitations</h2><p>Assessment indices summarize sampled observations; they are not rankings. Website accessibility alone cannot establish indexing. Search responses vary by query, provider, configuration and date. API measurements can differ from consumer product results. No rankings or recommendations are guaranteed.</p>${list(a.limitations)}<p>${esc(a.consultant)}</p></html>`;
+    <h2>Methodology and limitations</h2><p>Assessment indices summarize sampled observations; they are not rankings. Website accessibility alone cannot establish indexing. Search responses vary by query, provider, configuration and date. Search-enabled API testing does not directly measure every consumer-facing AI product. No rankings or recommendations are guaranteed.</p>${list(a.limitations)}<p>${esc(a.consultant)}</p></html>`;
 }
 export function priorityFindings(findings:Observation[]) {
   const severity:Record<string,number>={critical:5,high:4,medium:3,low:2,info:1};

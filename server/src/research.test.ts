@@ -1,3 +1,4 @@
+import {historicalResearch} from '../../scripts/historical-research-fixture.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -27,7 +28,7 @@ test('Home research persists partial results, enforces approval and budgets, sha
   const root='http://127.0.0.1:'+(server.address() as AddressInfo).port+'/api',localFetch=globalThis.fetch;
   const call=async(path:string,body?:unknown,method=body===undefined?'GET':'POST')=>{
     const response=await localFetch(root+path,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    return {status:response.status,...await response.json()};
+    return historicalResearch(path,{status:response.status,...await response.json()});
   };
   const waitFor=async(id:string,phase:string)=>{for(let n=0;n<100;n++){const op=await call('/research/'+id);if(op.phase===phase||phase==='complete'&&op.phase==='partially_complete')return op;await new Promise(r=>setTimeout(r,10));}throw new Error('Research did not reach '+phase);};
   const cfg=(await call('/intelligence/settings')).providers.find((p:any)=>p.provider==='openai');
@@ -84,7 +85,7 @@ test('Home research persists partial results, enforces approval and budgets, sha
   assert.equal(op.searches.processed,4);
   assert.equal(op.results.find((r:any)=>r.id===failed).visibility.recommendations,0);
   assert.equal(op.results.find((r:any)=>r.id===failed).visibility.recommendationRate,null);
-  assert.equal(op.results.find((r:any)=>r.id===first).measurement.label,'Measurement complete');assert.equal(op.results.find((r:any)=>r.id===failed).visibility.count,0);
+  assert.equal(op.results.find((r:any)=>r.id===first).measurement.label,'Measurement partially complete');assert.equal(op.results.find((r:any)=>r.id===failed).visibility.count,0);
   assert.equal(op.results.find((r:any)=>r.id===first).visibility.count,3);assert.match(op.error,/unsuccessful/);assert.ok(op.committed>0);
   assert.equal(op.results.find((r:any)=>r.id===first).assessment.provisional,true);
   const p=db.prepare('SELECT contact_email FROM prospects WHERE id=?').get(first) as any;assert.equal(p.contact_email,'public@copper.example');

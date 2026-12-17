@@ -1,3 +1,4 @@
+import {renderingSuspicious} from './renderValidation.js';
 import {assessmentCoverage} from './assessmentCoverage.js';
 import {consolidateFindings} from '../../src/findings.js';
 import * as cheerio from 'cheerio';
@@ -19,7 +20,7 @@ export function auditSite(url: string, options: Options = {}) {
   return crawl(url, options, pinnedRequest, renderShell);
 }
 
-export async function crawl(raw: string, options: Options, transport: Transport, render = renderShell) {
+export async function crawl(raw: string, options: Options, transport: Transport, render: (page:Parameters<typeof renderShell>[0],deadline:number,read:Parameters<typeof renderShell>[2])=>Promise<string|Awaited<ReturnType<typeof renderShell>>> = renderShell) {
   const root = normalizeWebsite(raw);
   const maxPages = bounded(options.maxPages ?? process.env.CRAWL_MAX_PAGES, 10, 1, 15);
   const timeout = bounded(options.timeout ?? process.env.CRAWL_TIMEOUT_MS, 12000, 100, 30000);
@@ -92,13 +93,27 @@ export async function crawl(raw: string, options: Options, transport: Transport,
       let p = inspectPage(r.url, r, r.body, false);
       if (/captcha|access denied|verify (?:that )?you are human|checking your browser|just a moment/i.test(p.title + ' ' + p.text.slice(0,180)) && p.text.length < 1500)
         throw new Error('Access challenge detected');
-      if (p.scriptShell && p.text.length < 60) {
-        if (++renders > 2) throw new Error('Browser render limit reached');
-        const html = await render(r, Math.min(deadline, Date.now() + timeout), read);
-        p = inspectPage(r.url, r, html, true);
-        if (p.text.length < 60 && !p.h1.some(Boolean)) throw new Error('No substantive rendered content');
+      if (renderingSuspicious(r.body,p.text)) {
+        const sourceCharacters=p.text.length;
+        try{
+          if (++renders > 2) throw new Error('Targeted browser validation cap reached');
+          const result = await render(r, Math.min(deadline, Date.now() + timeout), read);
+          const html=typeof result==='string'?result:result.html;
+          const rendered=inspectPage(r.url,r,html,true);
+          if(typeof result!=='string'){
+            rendered.sourceCharacters=sourceCharacters;
+            rendered.renderingValidation=result.validation;
+            const v=result.validation;
+            findings.push(finding('visual-rendering','Visible main content',v.status==='passed'?'Pass':v.status==='failed'?'Confirmed issue':'Needs review',
+              [evidence(r.url,`HTTP ${r.status}; extractable source ${sourceCharacters} characters; browser visible ${v.visibleCharacters}; main content ${v.mainCharacters}; exposed markup ${v.exposedMarkup}; status ${v.status}. ${v.scope} ${v.errors.join('; ')}`)],
+              v.status==='passed'?'':'Priority 1: reproduce this exact URL in a normal browser; inspect console errors, failed scripts/styles and computed visibility of the main content. Restore readable service and contact content, then verify desktop/mobile rendering, main heading, contact links and HTTP status. Save before/after evidence. Cause and impact on AI visibility are unproven.'));
+          }else if(rendered.text.length<60&&!rendered.h1.some(Boolean))throw new Error('No substantive rendered content');
+          p=rendered;
+        }catch(error){
+          findings.push(finding('visual-rendering','Visible main content','Needs review',[evidence(r.url,`HTTP ${r.status}; extractable source ${sourceCharacters} characters; browser validation unavailable: ${message(error)}`)],'Priority 1: open the exact URL in a normal browser, inspect console/network failures and verify visible main service content. Retest after repair; do not infer a plugin cause or AI visibility impact.'));
+        }
       }
-      if (!p.text) throw new Error('Empty page content');
+      if (!p.text) findings.push(finding('source-content','Extractable source content','Confirmed issue',[evidence(r.url,'HTTP 200 with no extractable main text.')],'Publish readable service content and verify this exact URL in a normal browser.'));
       pages.push(p);
       findings.push(...pageChecks(p, observedAt));
       for (const link of p.links) {

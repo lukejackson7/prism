@@ -71,7 +71,7 @@ export function Reports() {
     if(!pid && aid){const a=audits.rows.find(a=>String(a.id)===aid);if(a?.prospect_id)setPid(String(a.prospect_id));}
   },[aid,audits.rows,pid]);
   const {run,busy,error}=useAction();
-  return <Stack spacing={2}><Typography variant="h4">Reports</Typography>{notice&&<Alert severity="success">{notice}</Alert>}{error}{problem(prospects.error||audits.error||reports.error)}
+  return <Stack spacing={2}>{notice&&<Alert severity="success">{notice}</Alert>}{error}{problem(prospects.error||audits.error||reports.error)}
     <details open={!rid}><summary>Prepare another assessment</summary><Panel title="Prepare an assessment">
       <Choice label="Report format" value={format} options={[['executive','Executive AI Visibility Assessment (2-3 pages)'],['proposal','Initial Optimization Proposal'],['monthly','Monthly Performance Report'],['comprehensive','Comprehensive diagnostics']]} onChange={setFormat}/>
       <Choice label="Measurement campaign" value={campaignId} empty="Latest campaign or legacy observations" options={[[0,'Legacy observations'],...campaigns.map(c=>[c.id,c.name] as [number,string])]} onChange={setCampaign}/>
@@ -145,7 +145,7 @@ export function Clients(){
   const clients=useRows('/clients',version),prospects=useRows('/prospects');
   const c=clients.rows.find(c=>String(c.prospect_id)===selected);
   const won=prospects.rows.filter(p=>p.outreach_status==='Won' && !clients.rows.some(c=>c.prospect_id===p.id));
-  return <Stack spacing={2}><Typography variant="h4">Clients</Typography>{problem(clients.error||prospects.error)}
+  return <Stack spacing={2}>{problem(clients.error||prospects.error)}
     <Panel title="Engagements"><Choice label="Client or won prospect" value={selected} options={[...clients.rows.map(c=>[c.prospect_id,c.business_name+' · '+c.status] as [number,string]),...won.map(p=>[p.id,p.business_name+' · Awaiting conversion'] as [number,string])]} onChange={select}/>
     {clients.rows.length>0 && <Table size="small"><TableHead><TableRow>{['Business','Status','Monthly fee','Next report'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
       <TableBody>{clients.rows.map(c=><TableRow key={c.id}><TableCell><Button onClick={()=>select(String(c.prospect_id))}>{c.business_name}</Button></TableCell><TableCell>{c.status}</TableCell><TableCell>{c.monthly_fee??'—'}</TableCell><TableCell>{c.next_reporting_date||'—'}</TableCell></TableRow>)}</TableBody></Table>}</Panel>

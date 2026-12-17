@@ -77,7 +77,7 @@ test('stale confirmed states reconcile across cohorts, metrics, optimization, re
 });
 
 test('commercial table labels keep uncertainty and missing measurement separate',()=>{
-  assert.equal(visibilitySummary({visibility:{count:10,recommendations:1,recommendationDenominator:9,reviewCount:1}}).label,'Recommended 1 of 9');
-  assert.equal(visibilitySummary({visibility:{count:10,recommendations:0,recommendationDenominator:10}}).label,'Not recommended in 10 searches');
+  assert.equal(visibilitySummary({visibility:{count:10,recommendations:1,recommendationDenominator:9,reviewCount:1}}).label,'11% recommended');
+  assert.equal(visibilitySummary({visibility:{count:10,recommendations:0,recommendationDenominator:10}}).label,'0% recommended');
   assert.match(visibilitySummary({visibility:{count:10,recommendationDenominator:0,reviewCount:10}}).detail,/need classification review/);
 });

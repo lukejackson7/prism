@@ -1,3 +1,4 @@
+import {providerConnectivity} from './providerConnectivity.js';
 import {envPath,projectRoot,databasePath,environmentResult} from './environment.js';
 import {existsSync} from 'node:fs';
 import {chromium} from 'playwright';
@@ -59,6 +60,11 @@ if(process.argv.includes('--live')&&!results.some(r=>r.name==='API key availabil
 }else{
   add('OpenAI authentication','WARNING','Not tested. Optional non-generation check: npm run doctor -- --live.');
   add('OpenAI model access','WARNING','Not tested. Key availability does not establish account model access.');
+}
+if(connection)for(const provider of ['claude','gemini'] as const){
+  const config=connection.prepare('SELECT model FROM intelligence_providers WHERE provider=?').get(provider) as Record<string,any>;
+  if(process.argv.includes('--live')){const result=await providerConnectivity(provider,config.model);add(provider+' connectivity/model',result.connected&&result.compatible?'PASS':'WARNING',result.detail);}
+  else add(provider+' connectivity/model','WARNING','Not tested. Run npm run doctor -- --live for metadata checks without paid generation.');
 }
 add('Web search execution','WARNING','Not tested. Start Prism, request discovery, review its estimated cost and explicitly approve paid execution in Home. Doctor never generates or searches.');
 for(const r of results)console.log(`${r.status.padEnd(7)} ${r.name}: ${r.detail}`);

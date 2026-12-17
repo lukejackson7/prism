@@ -12,13 +12,13 @@ import {reportHtml,type Assessment} from './commercialReport.js';
 
 test('visibility denominators remain explicit in business metrics and both report formats',()=>{
   const value={count:20,recommendations:3,recommendationDenominator:16,mentions:7,citations:5};
-  assert.equal(metricText(value),'Recommended in 3 of 16 classifiable searches (19%)');
+  assert.equal(metricText(value),'19% recommended (3 of 16 classifiable searches)');
   assert.equal(observationText(value),'20 completed observations; 4 recommendation classifications uncertain.');
-  assert.equal(metricText(value,'mention'),'Mentioned in 7 of 20 completed searches (35%)');
-  assert.match(metricText({...value,recommendationDenominator:0,recommendations:0}),/unavailable/);
+  assert.equal(metricText(value,'mention'),'35% mentioned (7 of 20 completed searches)');
+  assert.match(metricText({...value,recommendationDenominator:0,recommendations:0}),/Unavailable/);
   const samples=Array.from({length:20},(_,i)=>({provider:'openai',model:'fixture',prompt:'Question '+i,configuration:'fixture',mentioned:i<7,recommended:i<3,cited:i<5,reviewRequired:i>=16,excerpt:'Public fixture',urls:[],source:'API',date:'2026-12-15'}));
   const report={business:'Fixture',website:'https://fixture.example/',date:'2026-12-15',title:'Fixture',summary:'Fixture',plan:'Fixture',pages:1,technical:70,auditDate:'2026-12-15',visibility:20,count:20,samples,findings:[],limitations:[],delivered:[],competitors:[]} as Assessment;
-  for(const format of ['executive','comprehensive'] as const){const html=reportHtml({...report,format});if(format==='executive'){assert.match(html,/3 of 16|3\/16/);assert.match(html,/20 completed answers/);assert.match(html,/4 uncertain recommendation classifications/);}else{assert.match(html,/Recommended in 3 of 16 classifiable searches \(19%\)/);assert.match(html,/4 recommendation classifications uncertain/);}assert.doesNotMatch(html,/3\/20/);}
+  for(const format of ['executive','comprehensive'] as const){const html=reportHtml({...report,format});if(format==='executive'){assert.match(html,/3 of 16|3\/16/);assert.match(html,/20 completed answers/);assert.match(html,/4 uncertain recommendation classifications/);}else{assert.match(html,/19% recommended \(3 of 16 classifiable searches\)/);assert.match(html,/4 recommendation classifications uncertain/);}assert.doesNotMatch(html,/3\/20/);}
 });
 
 test('persisted diagnostics, cache invalidation, per-business isolation and scoped sanitized publication',async t=>{

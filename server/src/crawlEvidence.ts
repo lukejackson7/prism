@@ -1,3 +1,4 @@
+import type {RenderValidation} from './renderValidation.js';
 import {consolidateFindings} from '../../src/findings.js';
 import * as cheerio from 'cheerio';
 import { scopedUrl, type CrawlResponse } from './crawlNetwork.js';
@@ -58,7 +59,7 @@ export function inspectPage(url: string, response: CrawlResponse, html: string, 
     [key, unique(excerpts.filter(s => pattern.test(s))).slice(0, 8)])) as Record<keyof typeof topics, string[]>;
   const name = structuredData.find(n => /organization|business|corporation|contractor|store|professionalservice/i.test(String(n['@type'])) && typeof n.name === 'string')?.name;
   return {
-    url, status: response.status, rendered, scriptShell, text, title: tags('title')[0] || '',
+    url, status: response.status, httpAvailable:response.status===200,sourceCharacters:text.length,renderingValidation:undefined as RenderValidation|undefined, rendered, scriptShell, text, title: tags('title')[0] || '',
     description: meta('description'), robots: meta('robots'), googlebot: meta('googlebot'), bingbot: meta('bingbot'),
     xRobotsTag: String(response.headers['x-robots-tag'] || ''), headings, h1: tags('h1'), canonical,
     structuredData, invalidJsonLd, links: [...links], signals,
@@ -84,7 +85,7 @@ export function pageChecks(p: Page, observedAt: string) {
   const add = (key: string, label: string, status: Status, excerpt: string, recommendation: string) =>
     checks.push(finding(key, label, status, [{url: p.url, observedAt, excerpt: excerpt.slice(0,600),
       confidence: status === 'Needs review' ? 'medium' : 'high'}], recommendation));
-  add('http','Website accessibility','Pass', 'HTTP ' + p.status, '');
+  add('http','HTTP availability','Pass', 'HTTP ' + p.status, '');
   add('title','Page title', p.title ? 'Pass' : 'Confirmed issue', p.title || 'No nonempty title in inspected HTML.', 'Provide a descriptive page title.');
   add('headings','Heading structure', p.h1.length && p.h1[0] ? 'Pass' : 'Needs review', p.h1.join(' | ') || 'No nonempty H1 in inspected HTML.', 'Review the main heading and section hierarchy.');
   add('meta','Meta description',p.description ? 'Pass' : 'Needs review',p.description || 'No meta description observed.', 'Review the page summary for search snippets.');

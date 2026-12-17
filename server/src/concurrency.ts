@@ -15,8 +15,8 @@ export function limiter(limit:number){
   };
 }
 
-let providerResumeAt=0;
-export function backoffProvider(milliseconds:number){providerResumeAt=Math.max(providerResumeAt,Date.now()+milliseconds);}
-export async function providerReady(){
-  while(Date.now()<providerResumeAt)await new Promise<void>(resolve=>setTimeout(resolve,Math.min(1000,providerResumeAt-Date.now())));
+const resumeTimes=new Map<string,number>();
+export function backoffProvider(milliseconds:number,provider='openai'){resumeTimes.set(provider,Math.max(resumeTimes.get(provider)??0,Date.now()+milliseconds));}
+export async function providerReady(provider='openai'){
+  while(Date.now()<(resumeTimes.get(provider)??0))await new Promise<void>(resolve=>setTimeout(resolve,Math.min(1000,(resumeTimes.get(provider)??0)-Date.now())));
 }

@@ -1,3 +1,5 @@
+import {measurementCoverage,type MeasurementPlan} from './measurementPlan.js';
+import {visibilityPresets} from './visibilityPresets.js';
 import {extractCompetitors as observedCompetitors} from './competitorIdentity.js';
 import {classifyAnswer} from './answerClassification.js';
 import {recommendationIntent} from '../../src/questionIntent.js';
@@ -38,6 +40,8 @@ export function initIntelligence(recover=true) {
     const add = (table:string,column:string,spec:string) => {
       if (!rows('PRAGMA table_info('+table+')').some(c=>c.name===column)) db.exec('ALTER TABLE '+table+' ADD COLUMN '+column+' '+spec);
     };
+    add('provider_responses','native_response','TEXT');
+    add('provider_responses','request_id','TEXT');
     add('market_runs','campaign_id','INTEGER REFERENCES measurement_campaigns(id)');
     add('market_runs','configuration',"TEXT NOT NULL DEFAULT ''");
     add('intelligence_providers','pricing_confirmed','INTEGER NOT NULL DEFAULT 0');
@@ -55,6 +59,7 @@ export function initIntelligence(recover=true) {
       CREATE TRIGGER IF NOT EXISTS visibility_correction_insert AFTER INSERT ON recommendation_classifications WHEN NEW.corrected=1 BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;
       CREATE TRIGGER IF NOT EXISTS visibility_correction_delete AFTER DELETE ON recommendation_classifications WHEN OLD.corrected=1 BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;
       CREATE TRIGGER IF NOT EXISTS visibility_correction_update AFTER UPDATE ON recommendation_classifications WHEN NEW.corrected=1 OR OLD.corrected=1 BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;`);
+    for(const [provider,p] of Object.entries(visibilityPresets))write("UPDATE intelligence_providers SET enabled=1,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider=? AND model=''",p.model,p.tokens,p.input_rate,p.output_rate,p.search_rate,p.pricing_source,'2026-12-17',provider);
     // Preserve advanced configurations, including disabled providers, across restarts.
     write(`UPDATE intelligence_providers SET enabled=1,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,
       pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider='openai' AND model='' AND pricing_confirmed=0
@@ -152,7 +157,7 @@ export function summarize(obs:Observation[]) {
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[],cache?:Map<string,any>):Observation[] {
   return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,...recommendationIntent(r.query),answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
 }
-export type Visibility=ReturnType<typeof summarize>&{campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
+export type Visibility=ReturnType<typeof summarize>&{measurementCoverage?:ReturnType<typeof measurementCoverage>;campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
 export function emptyVisibility():Visibility{return {...summarize([]),campaignId:0,mixedChannels:false,byChannel:[],reviewCount:0,observations:[],byProvider:[],byQuery:[],competitors:[],observedCompetitors:[],thirdPartySources:[]};}
 // Positive exploratory matches have no eligibility denominator and never enter rankings.
 export function exploratoryFor(p:Record<string,any>,marketId:number,campaignId:number,eligible:boolean){
@@ -176,7 +181,9 @@ function cohort(marketId:number,selected:number):Cohort{
   if(saved&&saved.revision===revision)return saved;
   return timedDiagnostic(currentResearchId(),'database_processing',()=>{
     visibilityWork.cohorts++;
-    const data=marketId?evidence(marketId).filter(r=>(r.campaign_id??0)===selected):[];
+    let data=marketId?evidence(marketId).filter(r=>(r.campaign_id??0)===selected):[];
+    const planned=one('SELECT value FROM settings WHERE key=?','measurement.plan.'+selected);
+    if(planned){const plan=JSON.parse(planned.value) as MeasurementPlan;const latest=new Map<string,Record<string,any>>();for(const r of data.filter(r=>r.channel==='API'&&plan.providers.includes(r.provider)))if(!latest.has(r.provider+':'+r.version_id))latest.set(r.provider+':'+r.version_id,r);data=[...latest.values()];}
     const corrected=rows(`SELECT c.response_id,c.prospect_id,c.recommended,m.mentioned,m.excerpt FROM recommendation_classifications c JOIN business_mentions m USING(response_id,prospect_id) JOIN market_runs r ON r.id=c.response_id WHERE c.corrected=1 AND r.market_id=? AND coalesce(r.campaign_id,0)=?`,marketId,selected);
     for(const r of data)r.correctedClassifications=new Map(corrected.filter(c=>c.response_id===r.id).map(c=>[c.prospect_id,{mentioned:c.mentioned,recommended:c.recommended,excerpt:c.excerpt}]));
     const peers=rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',marketId).filter(p=>researchVerification(p.id,selected)?.measurementEligible!==false);
@@ -223,7 +230,9 @@ export function visibilityFor(prospectId:number,campaignId?:number,_cache?:Map<s
     for(const r of comparable)for(const host of new Set<string>(r.citations.map(domain)))if(!businesses.some(b=>host===b||host.endsWith('.'+b)))sources.set(host,(sources.get(host)??0)+1);
     const metrics=summarize(obs),channels=[...new Set(obs.map(o=>o.provider.split(' / ')[0]))].map(label=>({label,...summarize(obs.filter(o=>o.provider.startsWith(label+' / ')))}));
     if(campaignId===undefined)write('UPDATE prospects SET ai_visibility_score=? WHERE id=? AND ai_visibility_score IS NOT ?',metrics.score,p!.id,metrics.score);
-    const result={...metrics,campaignId:selected,mixedChannels:channels.length>1,byChannel:channels,reviewCount:metrics.uncertainRecommendations,observations:obs,byProvider:groups('provider'),byQuery:groups('query'),competitors,
+    const savedPlan=one('SELECT value FROM settings WHERE key=?','measurement.plan.'+selected);
+    const coverage=measurementCoverage(obs,savedPlan?JSON.parse(savedPlan.value) as MeasurementPlan:undefined);
+    const result={...metrics,measurementCoverage:coverage,campaignId:selected,mixedChannels:channels.length>1,byChannel:channels,reviewCount:metrics.uncertainRecommendations,observations:obs,byProvider:groups('provider'),byQuery:groups('query'),competitors,
       observedCompetitors:observed.map(c=>({...c,verifiedProspect:false})),thirdPartySources:[...sources].sort((a,b)=>b[1]-a[1]).map(([host,count])=>({host,count}))};
     ctx.results.set(prospectId,result);return result;
   },{businessId:prospectId,campaignId:selected});

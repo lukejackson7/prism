@@ -23,7 +23,7 @@ function select(label:string,value:string|number,items:[string|number,string][],
 function dollars(v:number|null) { return v==null?'Unavailable':'$'+Number(v).toFixed(4); }
 function Snapshot({rows}:{rows:Row[]}) {
   return <div style={{overflowX:'auto'}}><table cellPadding={6}><thead><tr>{['Sample','Mentioned','Recommended','Cited','Prism index'].map(h=><th key={h}>{h}</th>)}</tr></thead>
-    <tbody>{rows.map((r,i)=><tr key={i}><td>{r.label}</td>{['mentions','recommendations','citations'].map(k=><td key={k}>{r[k]} / {k==='recommendations'?r.recommendationDenominator??r.count:r.count}</td>)}<td>{r.score??'Unavailable'} {r.preliminary?'· preliminary':''}</td></tr>)}</tbody></table></div>;
+    <tbody>{rows.map((r,i)=><tr key={i}><td>{r.label}</td>{['mentions','recommendations','citations'].map(k=><td key={k}>{(k==='recommendations'?(r.recommendationDenominator??r.count):r.count)?Math.round(100*r[k]/(k==='recommendations'?(r.recommendationDenominator??r.count):r.count))+'%':'Unavailable'} <small>({r[k]} / {k==='recommendations'?r.recommendationDenominator??r.count:r.count})</small></td>)}<td>{r.score??'Unavailable'} {r.preliminary?'· preliminary':''}</td></tr>)}</tbody></table></div>;
 }
 function Workspace({marketId}:{marketId:number}) {
   const root='/markets/'+marketId;

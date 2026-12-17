@@ -58,7 +58,7 @@ export function researchBudgetError(budget:number,committed:number,next:number){
 // Called inside each request's IMMEDIATE transaction, before dispatch. Reading the
 // persisted budget and linking the usage row here makes parallel reservations atomic.
 export function reserveResearchRequest(runId:number,reservation:number,taskKey?:string){
-  const run=db.prepare('SELECT channel,campaign_id,version_id FROM market_runs WHERE id=?').get(runId) as Row;
+  const run=db.prepare('SELECT channel,campaign_id,version_id,provider FROM market_runs WHERE id=?').get(runId) as Row;
   const operationId=currentResearchId()??researchForCampaign(run.campaign_id);
   // Advanced standalone requests carry explicit approval of their quoted reservation.
   if(!operationId)return;
@@ -74,7 +74,7 @@ export function reserveResearchRequest(runId:number,reservation:number,taskKey?:
   if(run.channel==='Discovery'){
     op.discoveryRuns=[...new Set([...(op.discoveryRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[]),runId])];op.discoveryRun=runId;
   }else if(run.channel==='Analysis')op.analysisRuns=[...new Set([...(op.analysisRuns??[]),runId])];
-  if(run.channel==='API')taskKey='visibility:'+run.campaign_id+':'+run.version_id;
+  if(run.channel==='API')taskKey='visibility:'+run.campaign_id+':'+run.version_id+(op.measurementPlan?':'+run.provider:'');
   // Persist recovery identifiers with the reservation, closing the crash window
   // before the caller's onReserved callback can save its in-memory operation.
   db.prepare('UPDATE settings SET value=? WHERE key=?').run(JSON.stringify(op),operationKey+operationId);

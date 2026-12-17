@@ -36,8 +36,9 @@ export function fullResearchExport(op:Row){
   const diagnostics=diagnosticBundle(op.id);
   const runIds=new Set<number>(diagnostics.requests.map((r:any)=>r.runId));
   const requests:Row[]=[...runIds].sort((a,b)=>a-b).map(id=>{
-    const run=one(`SELECT r.*,s.model,s.status,s.answer,s.error,s.searches,u.reserved,u.input_tokens,u.output_tokens,u.estimated,u.reported FROM market_runs r JOIN provider_responses s ON s.id=r.id LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.id=?`,id)!;
-    return {...run,id,sourceId:'response:'+id,configuration:parse(run.configuration,run.configuration),question:one('SELECT * FROM prompt_versions WHERE id=?',run.version_id),
+    const run=one(`SELECT r.*,s.model,s.status,s.answer,s.error,s.searches,s.request_id,s.native_response,u.reserved,u.input_tokens,u.output_tokens,u.estimated,u.reported FROM market_runs r JOIN provider_responses s ON s.id=r.id LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.id=?`,id)!;
+    const {native_response,...summary}=run;
+    return {...summary,nativeResponse:parse(native_response??'null',null),id,sourceId:'response:'+id,configuration:parse(run.configuration,run.configuration),question:one('SELECT * FROM prompt_versions WHERE id=?',run.version_id),
       citations:rows('SELECT url FROM response_citations WHERE response_id=?',id).map(c=>({...c,sourceId:'citation:'+id+':'+digest(c.url),responseId:id})),
       observedCompetitors:rows('SELECT * FROM observed_competitors WHERE response_id=?',id),
       failure:parse(one('SELECT value FROM settings WHERE key=?','provider.failure.'+id)?.value??'null',null),
@@ -55,7 +56,7 @@ export function fullResearchExport(op:Row){
     if(!audit)return {id,sourceId:'audit:'+id,unavailable:true};
     const raw=parse<Row>(audit.findings,{});
     return {...audit,sourceId:'audit:'+id,findings:pick(raw,['url','identity','analysis','verification','findings','limitations','failure','error','analysisFingerprint','analysisSource','analysisVersion','robotsAvailable','sitemapAvailable','scoring']),
-      pages:(raw.pages??[]).map((p:Row)=>({...pick(p,['url','title','text','companyName','links','signals','status','observedAt','description','headings','structuredData','rendered','scriptShell','robots','googlebot','bingbot','xRobotsTag','h1','canonical','invalidJsonLd','contactEmails','phones','evidenceVersions']),sourceId:`audit:${id}:page:${digest(p.url??'')}`,auditId:id})),limitations:parse(audit.limitations,[])};
+      pages:(raw.pages??[]).map((p:Row)=>({...pick(p,['url','title','text','companyName','links','signals','status','observedAt','description','headings','structuredData','rendered','httpAvailable','sourceCharacters','renderingValidation','scriptShell','robots','googlebot','bingbot','xRobotsTag','h1','canonical','invalidJsonLd','contactEmails','phones','evidenceVersions']),sourceId:`audit:${id}:page:${digest(p.url??'')}`,auditId:id})),limitations:parse(audit.limitations,[])};
   });
   const campaigns=op.groups.map((g:Row)=>({...g,questions:g.versionIds.map((id:number)=>({...one('SELECT * FROM prompt_versions WHERE id=?',id),sourceId:'question:'+id}))}));
   const businesses=op.results.map((r:Row)=>{
@@ -76,7 +77,7 @@ export function fullResearchExport(op:Row){
   const bundle={schemaVersion:1,exportType:'full_research_local',researchId:op.id,exportedAt:new Date().toISOString(),
     privacy:'Local download containing public business contacts, saved AI answers and research evidence. Review before sharing. No automatic GitHub publication. Credentials and unrelated private client records are excluded.',
     provenance:{ids:'Database IDs are stable within this workspace. sourceId identifies records; responseId, auditId, campaignId, versionId and source URLs trace findings to saved evidence.',derived:'Current verification, classifications and plans are computed locally from saved evidence; savedOptimizationPlan preserves the execution-time plan where available.',missing:'Unavailable or never-saved evidence cannot be reconstructed by this export. No network or provider requests are made.'},
-    parameters:{...pick(op,['id','kind','industry','verificationIndustry','location','website','count','maxBudget','coverage','createdAt','phase','discoveryRound','discoveryStopped']),spendingAuthorization:op.authorization},
+    parameters:{...pick(op,['id','kind','industry','verificationIndustry','location','website','count','maxBudget','coverage','measurementPlan','createdAt','phase','discoveryRound','discoveryStopped']),spendingAuthorization:op.authorization},
     generatedQuestionValidation:requests.filter(r=>r.channel==='Discovery').map(r=>{
       try{const data=parseAnalysis(r.answer??'') as Row;return {runId:r.id,...prepareGeneratedQuestions(op.location,data.customerQuestions??[],op.industry),application:'Diagnostic local preparation only; historical campaign questions retained.'};}
       catch(error){return {runId:r.id,parseFailure:(error as Error).message};}

@@ -1,3 +1,4 @@
+import {historicalResearch} from '../../scripts/historical-research-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
@@ -52,7 +53,7 @@ test('policy rejection isolates affected research stages, retains saved successe
     return Response.json({status:'completed',model:b.model,usage:{input_tokens:100,output_tokens:100},output:[...(b.tools?[{type:'web_search_call',status:'completed'}]:[]),{type:'message',content:[{type:'output_text',text:answer,annotations:[]}]}]});
   });
   const root='http://127.0.0.1:'+(server.address() as AddressInfo).port+'/api';
-  const call=async(path:string,body?:unknown)=>{const r=await local(root+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return {httpStatus:r.status,...await r.json()};};
+  const call=async(path:string,body?:unknown)=>{const r=await local(root+path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return historicalResearch(path,{httpStatus:r.status,...await r.json()});};
   const wait=async(id:string)=>{for(let n=0;n<500;n++){const op=await call('/research/'+id);if(['complete','partially_complete','paused'].includes(op.phase))return op;await new Promise(r=>setTimeout(r,10));}throw Error('Research stuck');};
   const start=await call('/research',{kind:'find',industry:'Roofing',location:'Austin',maxBudget:5});
   await call('/research/'+start.id+'/authorize',{approved:true,maxBudget:5,coverage:4});

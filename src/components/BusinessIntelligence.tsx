@@ -18,7 +18,7 @@ export function CompetitorIntelligence({plan}:{plan:Row}){
     <Typography variant="h6">Competitor intelligence</Typography>
     {!plan.competitors?.length&&<Typography>No relevant competitor research is supported by the saved responses.</Typography>}
     {plan.competitors?.slice(0,8).map((c:Row)=><Box key={c.name}>
-      <Typography fontWeight={600}>{c.name}</Typography><Typography variant="body2">Recommended {c.recommended} / {c.denominator}; mentioned {c.mentioned} / {c.completed}; {c.uncertain} uncertain. {c.researchStatus}.</Typography>
+      <Typography fontWeight={600}>{c.name}</Typography><Typography variant="body2">Recommended {c.denominator?Math.round(100*c.recommended/c.denominator)+'%':'Unavailable'} ({c.recommended} / {c.denominator}); mentioned {c.mentioned} / {c.completed}; {c.uncertain} uncertain. {c.researchStatus}.</Typography>
       <Typography variant="body2">{c.limitation}</Typography>
       {c.comparisons.map((p:Row,i:number)=><Typography key={i}>{p.lesson}</Typography>)}
       <details><summary>Questions, cited pages and comparison evidence</summary>

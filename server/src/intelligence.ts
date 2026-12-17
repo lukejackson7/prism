@@ -1,3 +1,5 @@
+import {providerConnectivity} from './providerConnectivity.js';
+import {visibilityPresets} from './visibilityPresets.js';
 import {reserveResearchRequest,researchRequestFits,researchBudgetAvailability} from './researchBudget.js';
 import {limiter,providerReady,backoffProvider} from './concurrency.js';
 import {Router,type Request,type Response} from 'express';
@@ -44,7 +46,7 @@ function current(marketId:number,value:unknown) {
   return version;
 }
 export const intelligenceSettings = () => ({
-  preset:openaiPreset,
+  preset:openaiPreset,visibilityPresets,
   checks:configurationChecks(one("SELECT * FROM intelligence_providers WHERE provider='openai'"),undefined),
   authorization:'research_budget',
   providers:rows('SELECT * FROM intelligence_providers').map(({budget,...p})=>({...p,enabled:!!p.enabled,credential:keyNames[p.provider as Provider],configured:!!process.env[keyNames[p.provider as Provider]]})),
@@ -54,6 +56,7 @@ export const intelligenceSettings = () => ({
 });
 const settings=intelligenceSettings;
 route('get','/settings',settings);
+route('post','/settings/:provider/test',req=>{const provider=providerKey.parse(req.params.provider),config=one('SELECT model FROM intelligence_providers WHERE provider=?',provider);return providerConnectivity(provider,config?.model??'');});
 route('post','/settings/openai/preset',()=>{
   const p=openaiPreset;
   write(`UPDATE intelligence_providers SET enabled=1,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,
@@ -202,8 +205,8 @@ route('post','/markets/:marketId/estimate',req=>{
 const searchSlot=limiter(2);
 const approvedRun=runFields.extend({approved:z.literal(true),token:z.string().length(64)});
 export async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>,authorize:(reserve:number)=>void=()=>{}) {
+  await providerReady(b.provider);
   return searchSlot(async()=>{
-  await providerReady();
   const reservation=db.transaction(()=>{
     const q=quote(m.id,b.versionId,b.provider,b.campaignId,b.retryOf);
     if(q.token!==b.token) throw new Error('Estimate expired. Review a fresh estimate.');
@@ -233,13 +236,14 @@ export async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>
     db.transaction(()=>{
       if(one('SELECT status FROM provider_responses WHERE id=?',run)?.status!=='pending')return;
       const status=!r.complete?'incomplete':r.searches?'confirmed':'unconfirmed';
-      write('UPDATE provider_responses SET model=?,status=?,answer=?,searches=? WHERE id=?',r.model,status,r.answer,r.searches,run);
+      write('UPDATE provider_responses SET model=?,status=?,answer=?,searches=?,native_response=?,request_id=? WHERE id=?',r.model,status,r.answer,r.searches,r.rawOutput??null,r.requestId??null,run);
       const estimate=r.input!=null && r.output!=null && r.searches!=null ? (r.input*config.input_rate+r.output*config.output_rate)/1e6+r.searches*config.search_rate:null;
       write('UPDATE provider_usage SET input_tokens=?,output_tokens=?,estimated=?,reported=?,reserved=max(reserved,?) WHERE run_id=?',r.input,r.output,estimate,r.reported,estimate??0,run);
       links(run,r.citations);
     })();
-  } catch(e) {
-    if(e instanceof ProviderError&&e.category==='rate_limit')backoffProvider((e.response?.providerError?.retryAfterSeconds??2)*1000);
+  } catch(error) {
+    const e=error instanceof TypeError?new ProviderError('transport_failure','Provider network request failed. Completion and billing may be uncertain; the existing reservation is retained.',{apiSucceeded:false,completionUncertain:true}):error;
+    if(e instanceof ProviderError&&e.category==='rate_limit')backoffProvider((e.response?.providerError?.retryAfterSeconds??2)*1000,b.provider);
     write("UPDATE provider_responses SET status=?,error=? WHERE id=? AND status='pending'",'failed',e instanceof Error?e.message:'Provider request failed',run);
     if(e instanceof ProviderError)write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','provider.failure.'+run,JSON.stringify({category:e.category,message:e.message,...e.response}));
   }

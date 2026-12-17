@@ -130,7 +130,8 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const locationPages=(o.urls??[]).map((url:string)=>(raw.pages??[]).find((p:Row)=>p.url===url)).filter(Boolean);
     const scopedPages=locationPages.filter((p:Row)=>/\/(?:locations?|service-areas?|areas-we-serve)\//i.test(new URL(p.url).pathname));
     const localFinding=o.key!=='locations'||!marketLocations.length||!scopedPages.length||scopedPages.every((p:Row)=>marketLocations.some(location=>placeMention(location,p.title||'')||placeMention(location,new URL(p.url).pathname.replace(/[-/]/g,' '))));
-    const businessRelevant=localFinding&&(materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&!cosmetic&&
+    const renderBarrier=o.key==='visual-rendering'&&o.status==='Confirmed issue';
+    const businessRelevant=localFinding&&(renderBarrier||materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&!cosmetic&&
       /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise|warrant\w*|guarantee\w*|licen[cs]\w*|insurance|safety)\b/i.test(gapText));
     const missedQuestion=businessRelevant&&affected.some(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended);
     o.commercialRelevance=missedQuestion?'Related customer questions show a recommendation weakness':
@@ -139,9 +140,9 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       outcome:affected.length?'Repeat these exact questions with matching provider, model, channel and configuration after publication. Compare recommendation, mention and citation counts with their denominators.':'Establish a relevant approved question baseline before claiming a visibility outcome.',
       limitation:'Use repeated samples. Sampling variation, model updates and search/source changes can explain differences; no increase is guaranteed.'};
     o.marketScope=localFinding?'Researched market or shared business issue':'Location-specific evidence outside the researched market; retained for diagnostics';
-    o.businessPriority=!localFinding?3:materialConflict?0:missedQuestion?1:businessRelevant?2:3;
+    o.businessPriority=!localFinding?3:materialConflict?0:renderBarrier?1:missedQuestion?1:businessRelevant?2:3;
     const implementation=[o.problem,o.work].join(' ');
-    o.implementationImpact=materialConflict?0:cosmetic?4:
+    o.implementationImpact=materialConflict?0:renderBarrier?1:cosmetic?4:
       o.status==='Confirmed issue'&&['accessibility','internal-linking','structured-data'].includes(o.key)?1:
       /(?:cannot|broken|fail|inaccessible|missing).{0,45}(?:book|form|contact|request|index|crawl)|(?:repair|implement|connect|test).{0,45}(?:form|booking|conversion|crawl|index)/i.test(implementation)?1:
       /(?:dedicated|consolidat|architect|navigation|internal link|service.area boundary|service scope)/i.test(implementation)&&!o.comparativeFeature?2:3;

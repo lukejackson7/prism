@@ -6,6 +6,6 @@ export function metricCounts(v:Metrics,kind:'recommendation'|'mention'|'citation
 }
 export function metricText(v:Metrics,kind:'recommendation'|'mention'|'citation'='recommendation'){
   const m=metricCounts(v,kind),verb=kind==='recommendation'?'Recommended':kind==='mention'?'Mentioned':'Cited';
-  return `${verb} in ${m.numerator} of ${m.denominator} ${kind==='recommendation'?'classifiable':'completed'} searches (${m.rate===null?'unavailable':Math.round(m.rate*100)+'%'})`;
+  return `${m.rate===null?'Unavailable':Math.round(m.rate*100)+'%'} ${verb.toLowerCase()} (${m.numerator} of ${m.denominator} ${kind==='recommendation'?'classifiable':'completed'} searches)`;
 }
 export function observationText(v:Metrics){const m=metricCounts(v);return `${m.total} completed observations; ${m.uncertain} recommendation classifications uncertain.${v.informationalCount?` ${v.informationalCount} informational questions excluded from recommendation rates.`:''}`;}
