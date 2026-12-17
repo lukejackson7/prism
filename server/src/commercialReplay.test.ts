@@ -28,7 +28,7 @@ test('independent competitor research creates scoped opportunities from an empty
   assert.ok(plan.competitors[0].comparisons.length>=3);
   assert.ok(opportunities.length>=3);
   assert.equal(plan.prospectAssessment.decision,'Research further','Owner feasibility and comparison confidence require investigation');
-  assert.equal(plan.monthlyStrategy.status,'Monitoring and evidence-led optimization proposal for review');
+  assert.equal(plan.monthlyStrategy.status,'Do not propose a subscription yet','One sample and one-time corrections do not independently justify recurring work');
   for(const o of opportunities){
     assert.ok(o.evidence.length);assert.ok(o.competitorEvidence.length);assert.ok(o.work);assert.ok(o.why);
     assert.ok(o.measurement.outcome);assert.match(o.researchScope.absence,/saved pages/);

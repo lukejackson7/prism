@@ -1,0 +1,31 @@
+import Database from 'better-sqlite3';
+import {mkdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import assert from 'node:assert/strict';
+import {once} from 'node:events';
+import type {AddressInfo} from 'node:net';
+const id='3deafdba-b05e-4fd3-9604-82082d6b59ea';
+const directory=path.resolve('tmp','latest-commercial-'+(process.env.REPLAY_LABEL||Date.now()));await mkdir(directory,{recursive:true});
+const source=new Database('data/aeo.db',{readonly:true});
+const tables=['provider_usage','provider_responses','research_runtime_build','research_execution_build'];
+const fingerprint=(database:any)=>JSON.stringify(tables.map(t=>{const hasIdentity=database.prepare('PRAGMA table_info('+t+')').all().some((c:any)=>c.name==='identity_json');return database.prepare('SELECT *'+(/build$/.test(t)&&!hasIdentity?',NULL AS identity_json':'')+' FROM '+t+' ORDER BY rowid').all();}));
+const original=fingerprint(source),saved=source.prepare('SELECT value FROM settings WHERE key=?').pluck().get('research.operation.'+id);
+assert.ok(saved);await source.backup(path.join(directory,'research.db'));
+process.env.NODE_ENV='test';process.env.DATABASE_PATH=path.join(directory,'research.db');
+for(const key of Object.keys(process.env))if(/API_KEY|TOKEN|SECRET|PASSWORD|CREDENTIAL/i.test(key))delete process.env[key];
+let externalCalls=0;const transport=globalThis.fetch;
+globalThis.fetch=async(input,init)=>{if(String(input).startsWith('http://127.0.0.1:'))return transport(input,init);externalCalls++;throw Error('Offline replay forbids external requests');};
+const {db}=await import('../server/src/db.js');db.prepare("UPDATE research_jobs SET state='idle'").run();
+const {createApp}=await import('../server/src/app.js');
+const server=createApp(async()=>{externalCalls++;throw Error('Offline crawl blocked');},async()=>{externalCalls++;throw Error('Offline discovery blocked');}).listen(0,'127.0.0.1');await once(server,'listening');
+try{
+ const response=await fetch('http://127.0.0.1:'+(server.address() as AddressInfo).port+'/api/research/'+id+'/export');assert.equal(response.status,200);
+ const full=await response.json();await writeFile(path.join(directory,'full-research.json'),JSON.stringify(full,null,2));
+ const summary={directory,counts:full.counts,completion:full.completion.state,ready:full.businesses.filter((b:any)=>b.confirmed&&b.optimizationPlan.prospectAssessment.decision==='Ready to pitch').length,businesses:full.businesses.map((b:any)=>({id:b.id,name:b.business_name,confirmed:b.confirmed,assessment:b.assessment,decision:b.optimizationPlan.prospectAssessment.decision,opportunities:b.optimizationPlan.priorities.map((o:any)=>o.problem)})),questions:full.campaigns.flatMap((c:any)=>c.questions),competitorTasks:full.tasks.filter((t:any)=>t.key.startsWith('competitor-source:')),externalCalls};
+ assert.equal(full.counts.verified,10);assert.equal(full.counts.measured,10);assert.equal(full.completion.state,'succeeded');
+ for(const businessId of [139,140,144,145,147,148])assert.equal(full.businesses.find((b:any)=>b.id===businessId).optimizationPlan.prospectAssessment.decision,'Ready to pitch');
+ assert.equal(full.requests.find((r:any)=>r.id===238).observedCompetitors.length,5);
+ await writeFile(path.join(directory,'summary.json'),JSON.stringify(summary,null,2));console.log(JSON.stringify(summary,null,2));
+ assert.equal(externalCalls,0);assert.equal(fingerprint(source),original);assert.equal(fingerprint(db),original);assert.equal(source.prepare('SELECT value FROM settings WHERE key=?').pluck().get('research.operation.'+id),saved);
+ await writeFile(path.join(directory,'validation.json'),JSON.stringify({researchId:id,counts:full.counts,completion:full.completion.state,ready:summary.ready,externalCalls,sourceUnchanged:true,providerLedgerUnchanged:true,providerResponsesUnchanged:true,historicalBuildRecordsUnchanged:true,application:full.diagnostics.application},null,2));
+}finally{server.close();server.closeAllConnections();db.close();source.close();globalThis.fetch=transport;}

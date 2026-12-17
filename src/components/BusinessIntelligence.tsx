@@ -6,6 +6,8 @@ export function ExecutiveAssessment({plan}:{plan:Row}){
   return <Stack spacing={1}>
     <Typography variant="h6">Executive assessment</Typography><Typography fontWeight={600}>{a.decision}</Typography>
     <Typography>{a.explanation}</Typography>
+    {plan.contactPlan&&<Typography><strong>Who to contact:</strong> {plan.contactPlan.role}. {plan.contactPlan.routes.map((c:Row)=>c.value+' ('+c.url+')').join('; ')||plan.contactPlan.nextStep}</Typography>}
+    {plan.priorities?.[0]&&<><Typography><strong>What to offer:</strong> {plan.priorities[0].work}</Typography><Typography><strong>Commercial relevance:</strong> {plan.priorities[0].commercialRelevance}</Typography><Typography><strong>Measure improvement:</strong> {plan.priorities[0].measurement?.completion} {plan.priorities[0].measurement?.outcome}</Typography></>}
     <Typography variant="body2">{a.visibilityWeakness.explanation} {a.opportunityQuality.supported} business {a.opportunityQuality.supported===1?'opportunity':'opportunities'}; {a.opportunityQuality.maintenanceOnly} maintenance items. Assessment confidence: {a.confidence}.</Typography>
     <Typography variant="body2">{a.feasibility.difficulty}. {a.ongoingPotential}.</Typography>
     <details><summary>Evidence still needed</summary>{plan.evidenceGaps.map((s:string)=><Typography key={s} variant="body2">{s}</Typography>)}</details>
@@ -35,7 +37,7 @@ export function ServicePlans({plan}:{plan:Row}){
     {project.deliverables.map((d:Row)=><details key={d.key}><summary>{d.order}. {d.problem}</summary><Typography>{d.work}</Typography><Typography variant="body2">Difficulty: {d.difficulty}. Required: {d.required.join('; ')}</Typography>{d.pages.map((url:string)=><Typography key={url}><a href={url} target="_blank" rel="noreferrer">{url}</a></Typography>)}{d.materials?.map((m:Row,i:number)=><Box key={i}><Typography fontWeight={600}>Draft {m.kind}</Typography><Typography sx={{whiteSpace:'pre-wrap'}}>{m.content}</Typography></Box>)}{d.validation?.map((v:string)=><Typography key={v} variant="body2">Validate: {v}</Typography>)}<Typography variant="body2">Completion: {d.completion}</Typography></details>)}
     <Typography variant="body2">{project.completion}</Typography>
     <Typography variant="h6">Ongoing service strategy</Typography><Typography>{monthly.status}. {monthly.cadence}.</Typography>
-    <Typography variant="body2">{monthly.limitation}</Typography>
+    <Typography variant="body2">{monthly.justification} {monthly.limitation}</Typography>{monthly.independentReasons?.map((r:Row)=><Typography key={r.problem} variant="body2">{r.problem}: {r.reason}</Typography>)}
     <details><summary>Monthly deliverables and historical baseline</summary>
       <Typography variant="body2">Campaign {monthly.baseline.campaignId||'not established'} / {monthly.baseline.responseIds.length} saved responses / {monthly.baseline.dates.join(', ')||'No dated baseline'}</Typography>
       {monthly.activities.map((a:Row)=><Box key={a.work} sx={{my:1}}><Typography fontWeight={600}>{a.work}</Typography><Typography variant="body2">{a.output}</Typography></Box>)}

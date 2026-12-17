@@ -10,7 +10,7 @@ Evidence validation retains each finding independently, including multiple findi
 
 Qualification separates visibility, evidence completeness, competitive disadvantages, feasible scope and commercial relevance. A supported customer-facing improvement can be ready to pitch even when AI visibility is good. Missing recommendations without a supported defect lead to research further. Completed research with no supported project can justify monitoring; completed research supporting only maintenance can be low priority. Missing or informational-only measurements require investigation. These decisions are provisional sales qualification, with buyer value, access and factual implementation scope still requiring confirmation.
 
-Confirmed implementation opportunities explain observations, comparative evidence, implementation work, customer relevance, completion checks and matched-question measurement. `experimentalAeoStrategies` separately describes unproven visibility hypotheses; `plausibleHypotheses` contains partially supported findings. Repeated competitor recommendations, relevant measured questions and supported content work can justify an optional recurring monitoring proposal. Continued optimization depends on new evidence; neither a subscription nor implementation promises rankings or recommendation increases.
+Confirmed implementation opportunities explain observations, comparative evidence, implementation work, customer relevance, completion checks and matched-question measurement. `experimentalAeoStrategies` separately describes unproven visibility hypotheses; `plausibleHypotheses` contains partially supported findings. A recurring monitoring proposal requires independently observed changes across dated samples of the same question, provider, model, channel and configuration. Repeated competitor names within one sample and one-time corrections alone do not justify a subscription. Continued optimization depends on new evidence; neither a subscription nor implementation promises rankings or recommendation increases.
 
 Garage door research uses repair purchasing intent: emergencies, broken springs, opener failures, same-day availability, written estimates, pricing, warranties and provider selection. It does not substitute generic ongoing service plans.
 
@@ -18,7 +18,7 @@ The full local research export includes classification reasoning, comparisons, e
 
 ## Offline verification
 
-`npm run test:replay` replays `server/src/fixtures/commercial-replay.json` against classification, comparison, qualification, evidence recovery and industry-intent logic. These curated saved-response cases make no provider or network requests. The runner uses an in-memory database and strips provider API credentials. Add anonymized real saved responses to the corpus when investigating new classification failures.
+`npm run test:replay` replays `server/src/fixtures/commercial-replay.json` against classification, comparison, qualification, evidence recovery and industry-intent logic. The suite also replays the exact latest full export in `server/src/fixtures/latest-full-research.json.gz`, validated against its SHA-256 manifest. It checks all generated question purposes, the real Markdown answers, semantic service claims, commercial decisions and completion. These saved-response cases make no provider or network requests. A separate worker case injects the real saved emergency answer through mocked provider and crawl transports to prove that up to three external official sites are researched and reused without additional paid analysis. The runner uses an in-memory database and strips provider API credentials. Add anonymized real saved responses to the corpus when investigating new classification failures.
 
 Run `npm test` for all regressions and `npm run build` for TypeScript and production bundling.
 
@@ -31,3 +31,8 @@ Run `npm test` for all regressions and `npm run build` for TypeScript and produc
 - `git diff --check`: **passed**.
 
 Windows sandbox restrictions initially blocked tsx's Windows user lookup and esbuild's parent-directory lookup. Validation was rerun successfully outside those filesystem restrictions. No paid provider requests or live prospect research were made. Existing unrelated changes in `.env.example` and `server/src/oneClick.test.ts` were preserved.
+
+
+## Latest full-export regression ? December 17, 2026
+
+See [LATEST_COMMERCIAL_REGRESSION.md](LATEST_COMMERCIAL_REGRESSION.md) for the reproducible operation, before/after results, score investigation, evidence limits and build provenance. Successful qualification and measurement of the requested businesses is reported separately from additional excluded candidates and incomplete content dimensions. Sales scores expose missing factors and provisional ranges; unavailable buyer evidence is never silently scored as zero.

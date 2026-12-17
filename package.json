@@ -10,7 +10,7 @@
     "build": "tsc -p tsconfig.json && vite build",
     "start": "tsx server/src/index.ts",
     "test": "node scripts/test.mjs",
-    "test:replay": "node scripts/test.mjs server/src/commercialReplay.test.ts",
+    "test:replay": "node scripts/test.mjs server/src/commercialReplay.test.ts server/src/latestCommercialReplay.test.ts",
     "doctor": "tsx server/src/doctor.ts"
   },
   "dependencies": {

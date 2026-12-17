@@ -72,7 +72,7 @@ test('authorized worker reuses shared competitor crawls without additional paid 
   const start=await f.call('/research',{kind:'find',industry:'Roofing',location:'Austin',count:10,maxBudget:20,approved:true});
   const done=await f.wait(start.id);
   assert.equal(done.phase,'complete');
-  assert.equal(rows("SELECT id FROM audits WHERE url='https://peer.example/repair'").length,1,'Ten businesses share one cited-page crawl');
+  assert.equal(rows("SELECT id FROM audits WHERE url='https://peer.example/'").length,1,'Ten businesses share one cited-page crawl');
   assert.equal(f.calls.analysis,10,'Competitor evidence does not introduce an unbudgeted AI analysis');
   const before=JSON.stringify(f.calls);
   await f.call('/research/'+start.id+'/authorize',{approved:true,maxBudget:20});await f.wait(start.id);

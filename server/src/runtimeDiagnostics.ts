@@ -2,7 +2,9 @@ import {crawlActions} from './crawlFailures.js';
 import {verificationReasons} from './verificationCodes.js';
 import {AsyncLocalStorage} from 'node:async_hooks';
 import {execFileSync} from 'node:child_process';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import path from 'node:path';
 import {db} from './db.js';
 import {projectRoot} from './environment.js';
 
@@ -27,6 +29,7 @@ export function initRuntimeDiagnostics(){
     for(const action of ['INSERT','UPDATE','DELETE'])db.exec(`CREATE TRIGGER IF NOT EXISTS research_revision_${table}_${action} AFTER ${action} ON ${table} BEGIN UPDATE research_revision SET revision=revision+1 WHERE id=1; END;`);
   const fields=(db.prepare('PRAGMA table_info(prospects)').all() as Data[]).map(c=>c.name).filter(name=>!['ai_visibility_score','opportunity_score'].includes(name));
   db.exec(`CREATE TRIGGER IF NOT EXISTS research_prospect_revision AFTER UPDATE OF ${fields.join(',')} ON prospects BEGIN UPDATE research_revision SET revision=revision+1 WHERE id=1; END;`);
+  for(const table of ['research_runtime_build','research_execution_build'])if(!(db.prepare('PRAGMA table_info('+table+')').all() as Data[]).some(c=>c.name==='identity_json'))db.exec('ALTER TABLE '+table+' ADD COLUMN identity_json TEXT');
   initialized=true;
 }
 export function researchRevision(){try{return (db.prepare('SELECT revision FROM research_revision WHERE id=1').get() as Data)?.revision??0;}catch{return 0;}}
@@ -74,11 +77,11 @@ export function recordDiagnostic(id:string|undefined,event:string,data:Data={}){
       return;
     }
     const identity=buildIdentity();
-    db.prepare('INSERT OR IGNORE INTO research_runtime_build VALUES(?,?,?,?,?)').run(id,identity.version,identity.commit??null,JSON.stringify(sanitizeDiagnostic(data)),new Date().toISOString());
+    db.prepare('INSERT OR IGNORE INTO research_runtime_build(operation_id,version,commit_id,configuration,started_at,identity_json) VALUES(?,?,?,?,?,?)').run(id,identity.version,identity.commit??null,JSON.stringify(sanitizeDiagnostic(data)),new Date().toISOString(),JSON.stringify(identity));
     db.prepare('INSERT INTO research_diagnostics(operation_id,at,event,data) VALUES(?,?,?,?)').run(id,new Date().toISOString(),event,JSON.stringify(sanitizeDiagnostic(data)));}catch{/* Diagnostics must never stop research. */}
 }
 export function recordExecutionBuild(id:string){
-  try{initRuntimeDiagnostics();const identity=buildIdentity();db.prepare('INSERT INTO research_execution_build(operation_id,version,commit_id,started_at) VALUES(?,?,?,?)').run(id,identity.version,identity.commit??null,new Date().toISOString());}catch{/* Research continues if diagnostics are unavailable. */}
+  try{initRuntimeDiagnostics();const identity=buildIdentity();db.prepare('INSERT INTO research_execution_build(operation_id,version,commit_id,started_at,identity_json) VALUES(?,?,?,?,?)').run(id,identity.version,identity.commit??null,new Date().toISOString(),JSON.stringify(identity));}catch{/* Research continues if diagnostics are unavailable. */}
 }
 const activities=new Map<string,{stage:string;startedAt:string}>();
 export const diagnosticActivity=(id:string)=>activities.get(id);
@@ -92,7 +95,7 @@ export function timedDiagnostic<T>(id:string|undefined,stage:string,fn:()=>T,dat
     if(id){if(previous)activities.set(id,previous);else activities.delete(id);}
   }
 }
-let build:{version:string;commit?:string;modified:boolean}|undefined;
+let build:{version:string;commit?:string;modified:boolean;sourceFingerprint?:string}|undefined;
 let sourceRepo:string|undefined;
 export function sourceRepository(){
   if(sourceRepo)return sourceRepo;
@@ -104,8 +107,10 @@ export function buildIdentity(){
   let version='unknown',commit:string|undefined,modified=false;
   try{const value=JSON.parse(readFileSync(new URL('../../package.json',import.meta.url),'utf8')).version;if(/^\d+\.\d+\.\d+(?:[-+][a-zA-Z0-9.-]+)?$/.test(value))version=value;}catch{}
   try{const result=execFileSync('git',['rev-parse','HEAD'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();if(/^[a-f0-9]{40}$/.test(result))commit=result;}catch{}
-  try{modified=!!execFileSync('git',['status','--porcelain','--untracked-files=no'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();}catch{}
-  return build={version,commit,modified};
+  try{modified=!!execFileSync('git',['status','--porcelain','--untracked-files=normal'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();}catch{}
+  let sourceFingerprint:string|undefined;
+  try{const digest=createHash('sha256');for(const root of ['server/src','src','scripts'])for(const file of (readdirSync(path.join(projectRoot,root),{recursive:true}) as string[]).filter(f=>/\.(?:ts|tsx|mts|mjs)$/.test(f)).sort()){digest.update(root+'/'+file.replace(/\\/g,'/'));digest.update(readFileSync(path.join(projectRoot,root,file)));}for(const file of ['package.json','package-lock.json','tsconfig.json','vite.config.ts'])digest.update(readFileSync(path.join(projectRoot,file)));sourceFingerprint=digest.digest('hex');}catch{}
+  return build={version,commit,modified,sourceFingerprint};
 }
 
 // Capture at module load: changing the checkout cannot relabel a running process.

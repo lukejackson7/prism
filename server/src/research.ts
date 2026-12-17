@@ -1,3 +1,4 @@
+import {competitorResearchCandidates} from './competitorIdentity.js';
 import {initResearchBudgets,researchCommitted,researchBudgetError} from './researchBudget.js';
 import {completionStatus} from './researchReporting.js';
 import {fullResearchExport} from './fullResearchExport.js';
@@ -491,17 +492,14 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       // Free cited-page research shares the crawl store across businesses and operations.
       // Rank independent official-site candidates by distinct shared selection
       // responses. Research is free, bounded and reused across prospects.
-      const cited=new Map<string,{url:string;responses:Set<number>}>();
-      for(const c of visibility?.observedCompetitors??[]){
+      const selectionVisibility={...visibility,observedCompetitors:(visibility?.observedCompetitors??[]).filter(c=>{
         const response=visibility?.observations.find(o=>o.id===c.responseId);
-        if(!c.url||!response||response.recommendationEligible===false)continue;
+        if(!response)return false;
         const classification=classifyAnswer(response.answer||'',[c.name],'',[],response.query);
-        if(!classification.recommended||classification.reviewRequired)continue;
-        const domain=new URL(c.url).hostname.replace(/^www\./,'');
-        if(/(^|\.)(bbb\.org|yelp\.com|angi\.com|chamberofcommerce\.com)$/.test(domain))continue;
-        const entry=cited.get(domain)??{url:c.url,responses:new Set<number>()};entry.responses.add(response.id);cited.set(domain,entry);
-      }
-      for(const {url} of [...cited.values()].sort((a,b)=>b.responses.size-a.responses.size||a.url.localeCompare(b.url)).slice(0,3)){
+        return classification.recommended&&!classification.reviewRequired;
+      })};
+      const knownWebsites=op.items.map(i=>one('SELECT website FROM prospects WHERE id=?',i.id)?.website).filter(Boolean);
+      for(const {url} of competitorResearchCandidates(selectionVisibility,knownWebsites)){
         const sourceKey='competitor-source:'+hash(url);
         const sourceTask=task(op,sourceKey,'shared cited competitor page');
         const cached=one("SELECT id FROM audits WHERE url=? AND status='complete' AND finished_at>=datetime('now','-7 days') ORDER BY id DESC LIMIT 1",url);

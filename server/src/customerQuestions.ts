@@ -1,9 +1,9 @@
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {normalizeScope,serviceRelevance,canonicalService} from './scope.js';
-type Question={query:string;service:string;intent:string;location:string};
+type Question={query:string;service:string;intent:string;location:string;intendedPurpose:'provider_selection'|'informational'};
 export function customerQuestions(industry:string,location:string,claims:{value:string;excerpt?:string}[]=[],coverage=10):Question[]{
   const specialties=serviceCategories(claims).filter(s=>normalizeScope(s)!==normalizeScope(industry)&&['primary','specialized'].includes(serviceRelevance(s,industry)));
-  const q=(service:string,intent:string,query:string)=>({service,intent,location,query});
+  const q=(service:string,intent:string,query:string)=>({service,intent,location,query,intendedPurpose:(['Hiring','Provider comparison','Scope fit','Local selection','Experience selection','Quote selection','Emergency selection','Broken spring selection','Opener failure selection','Same-day selection'].includes(intent)?'provider_selection':'informational') as Question['intendedPurpose']});
   if(/garage\s*door/i.test(industry))return [
     q(industry,'Emergency selection',`Who should I contact for emergency garage door repair in ${location}, and how should I verify availability?`),
     q(industry,'Broken spring selection',`Which garage door repair providers in ${location} should I compare for a broken spring, and why?`),

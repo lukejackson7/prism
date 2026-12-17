@@ -1,3 +1,4 @@
+import {extractCompetitors as observedCompetitors} from './competitorIdentity.js';
 import {classifyAnswer} from './answerClassification.js';
 import {recommendationIntent} from '../../src/questionIntent.js';
 import {offeringMatches} from './customerQuestions.js';
@@ -123,21 +124,8 @@ export const saveClassification = db.transaction((response:number,prospect:numbe
   write('INSERT OR REPLACE INTO business_mentions VALUES(?,?,?,?)',response,prospect,mentioned,excerpt);
   write('INSERT OR REPLACE INTO recommendation_classifications VALUES(?,?,?,?)',response,prospect,recommended,corrected);
 });
-export function observedCompetitors(answer:string,citations:string[],question=''){
-  const found:{name:string;url:string;excerpt:string}[]=[];
-  for(const line of answer.split(/\r?\n/)){
-    if(!/^\s*(?:\||\d+[.)]|[-*+]\s|#{1,6}\s)/.test(line)&&!/\b(recommend|consider|suggest|hire)\b/i.test(line))continue;
-    const link=line.match(/\[([^\]]{3,150})\]\((https?:\/\/[^)]+)\)/),bold=line.match(/\*\*([^*\n]{3,150})\*\*/);
-    const table=/^\s*\|/.test(line);
-    const linkLabel=link?.[1]??'';
-    const name=((/^(?:official|website|company website|contact|source)$/i.test(linkLabel)?bold?.[1]:linkLabel)||bold?.[1]||(table?line.split('|')[1]?.trim():'')||'').replace(/^\d+[.)]\s*/,'').trim();
-    if(!name||/^(?:sources?|references?|best|recommended|top \d+|https?:)/i.test(name))continue;
-    if(table&&(/^(?:providers?|business(?:es)?|company|companies|name|[-: ]+)$/i.test(name)||!classifyAnswer(answer,[name],'',[],question).recommended))continue;
-    const url=link&&publicUrl(link[2]);
-    found.push({name,url:url&&citations.includes(url)?url:'',excerpt:line.trim().slice(0,2000)});
-  }
-  return [...new Map(found.map(c=>[clean(c.name),c])).values()];
-}
+export {extractCompetitors as observedCompetitors} from './competitorIdentity.js';
+
 type Observation = {classification?:string;recommendationEligible?:boolean;service?:string;location?:string;intent?:string;versionId?:number;configuration?:string;model?:string;channel?:string;answer?:string;citations?:string[];observedAt?:string;id:number;provider:string;query:string;mentioned:number;recommended:number;cited:boolean;excerpt:string;corrected:boolean;reviewRequired:boolean};
 export function summarize(obs:Observation[]) {
   const count = obs.length;
@@ -182,7 +170,10 @@ function cohort(marketId:number,selected:number):Cohort{
     const competitors=new Map<number,Record<string,any>[]>();
     for(const r of data.filter(r=>r.status==='confirmed')){
       const found=observedCompetitors(r.answer,r.citations,r.query).map(c=>({...c,responseId:r.id}));competitors.set(r.id,found);
-      for(const c of found)write('INSERT OR REPLACE INTO observed_competitors(response_id,name,url,excerpt) VALUES(?,?,?,?)',r.id,c.name,c.url,c.excerpt);
+      db.transaction(()=>{
+        write('DELETE FROM observed_competitors WHERE response_id=?',r.id);
+        for(const c of found)write('INSERT OR REPLACE INTO observed_competitors(response_id,name,url,excerpt) VALUES(?,?,?,?)',r.id,c.name,c.url,c.excerpt);
+      })();
     }
     const result:Cohort={revision,data,peers,cache:saved?.cache??new Map(),observations:new Map(),results:new Map(),competitors};
     if(cohorts.size>=24)cohorts.delete(cohorts.keys().next().value!);cohorts.set(key,result);return result;

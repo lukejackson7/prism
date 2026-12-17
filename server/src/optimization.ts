@@ -1,3 +1,4 @@
+import {semanticOpportunity} from './serviceSemantics.js';
 import {reserveResearchRequest,researchBudgetAvailability} from './researchBudget.js';
 import {limiter,providerReady,backoffProvider} from './concurrency.js';
 import {compareFindings,uniqueValues} from '../../src/findings.js';
@@ -266,6 +267,7 @@ export function optimizationPlan(raw:Row,visibility:Row={}){
   // rejected passages cannot leave stale commercial findings in legacy audits.
   if(raw.analysis?.assessments?.length&&raw.pages?.length){
     const validated=groundAnalysis(raw.analysisSource??raw.analysis,sourcePages(raw));
+    validated.assessments=validated.assessments.map(a=>semanticOpportunity(a,raw.pages)) as typeof validated.assessments;
     const keys=new Set(validated.assessments.map(a=>a.key));
     raw={...raw,analysis:{...raw.analysis,assessments:validated.assessments,evidenceValidation:validated.evidenceValidation},findings:[
       ...(raw.findings??[]).filter((f:Row)=>!keys.has(f.key)),
@@ -290,12 +292,14 @@ export function optimizationPlan(raw:Row,visibility:Row={}){
     return saved?[{...parse<Row>(saved.findings,{}),website:p.website,observedAt:saved.finished_at}]:[];
   }):[];
   for(const url of uniqueValues<string>(observed.map((c:Row)=>c.url).filter(Boolean))){
-    const saved=one("SELECT findings,finished_at FROM audits WHERE url=? AND status='complete' ORDER BY id DESC LIMIT 1",url);
+    const host=new URL(url).hostname.replace(/^www\./,'');
+    const match=rows("SELECT id,url FROM audits WHERE status='complete' ORDER BY id DESC").find(a=>{try{return new URL(a.url).hostname.replace(/^www\./,'')===host;}catch{return false;}});
+    const saved=match?one('SELECT findings,finished_at FROM audits WHERE id=?',match.id):undefined;
     if(saved)library.push({...parse<Row>(saved.findings,{}),website:url,observedAt:saved.finished_at});
   }
   const intelligence=actionableIntelligence(raw,visibility,opportunities,library);
   const businessOpportunities=intelligence.confirmedImplementationOpportunities,maintenance=opportunities.filter(o=>o.businessPriority===3);
-  return {opportunities,businessOpportunities,maintenance,evidenceValidation:raw.analysis?.evidenceValidation??[],priorities:businessOpportunities.slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
+  return {semanticValidation:(raw.analysis?.assessments??[]).filter((a:Row)=>a.semanticValidation).map((a:Row)=>({key:a.key,problem:a.problem,...a.semanticValidation})),contactPlan:{role:'Owner or operations manager responsible for customer enquiries and website accuracy',routes:(raw.analysis?.contacts??[]).filter((c:Row)=>c.confidence==='high'),nextStep:'Use the official contact page to identify the responsible person; no named buyer is established by saved evidence.'},opportunities,businessOpportunities,maintenance,evidenceValidation:raw.analysis?.evidenceValidation??[],priorities:businessOpportunities.slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
     improvements:opportunities.filter((o:Row)=>o.status==='Improvement opportunity').length,
     confidence:opportunities.length?(opportunities.every((o:Row)=>o.confidence==='high')?'High':'Mixed'):'Insufficient evidence',
     nextAction:opportunities.length?'Review the proposed work, confirm access and agree scope.':!raw.analysis?'Continue research to analyze the saved website content.':!(raw.verification?.commercialEligible??raw.analysis.eligible)?'Resolve the missing or conflicting business details.':!visibility.count?'Continue research to measure relevant shared customer-intent searches.':'Review customer intent and collect evidence for a specific improvement.',

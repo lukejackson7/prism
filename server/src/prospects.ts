@@ -31,7 +31,7 @@ export function opportunityAssessment(factors:Factors) {
     coverage+=weight;
   }
   return {score:coverage===100?Math.round(points):null, coverage, provisional:coverage<100,
-    possibleRange:[Math.round(points),Math.round(points+100-coverage)],weights,factors};
+    possibleRange:[Math.round(points),Math.round(points+100-coverage)],missingFactors:Object.keys(weights).filter(key=>!factors[key as keyof Factors]),explanation:coverage<100?'A final sales score requires evidence for every factor. Missing buyer value or qualification is not a zero score.':'All factors have supporting evidence.',weights,factors};
 }
 const additions:Record<string,string>={
   website_key:'TEXT',aliases:"TEXT NOT NULL DEFAULT '[]'",service_categories:"TEXT NOT NULL DEFAULT '[]'",
