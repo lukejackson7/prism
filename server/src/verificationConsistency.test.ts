@@ -9,7 +9,7 @@ const {evidenceFingerprint}=await import('./verification.js');
 import {visibilitySummary,verificationLabel,businessSummary} from '../../src/businessSummary.js';
 
 test('stale confirmed states reconcile across cohorts, metrics, optimization, reports and exports without repeating successful paid requests',async()=>{
-  const f=await fixture();try{
+  const localFetch=globalThis.fetch;const f=await fixture();try{
     const start=await f.call('/research',{kind:'find',industry:'Roofing',location:'Austin',count:10,maxBudget:20,approved:true});
     const complete=await f.wait(start.id),campaign=complete.groups[0].campaignId;
     const stale=complete.results.slice(0,2),other=complete.results[2];
@@ -40,7 +40,7 @@ test('stale confirmed states reconcile across cohorts, metrics, optimization, re
     assert.ok(before.businesses.find(b=>b.businessId===stale[1].id)!.reasons.includes('geographic_match_failed'));
     const updated=await f.call('/research/'+start.id);
     assert.equal((await f.call('/reports/'+historical.id)).verificationReviewRequired,true);
-    await assert.rejects(f.call('/reports/'+historical.id+'/preview'),/verification changed/);
+    const preview=await localFetch(f.root+'/api/reports/'+historical.id+'/preview');assert.equal(preview.status,200);assert.match(await preview.text(),/AI Search Visibility Assessment/i);
     await assert.rejects(f.call('/reports/'+historical.id+'/pdf'),/verification changed/);
     assert.equal(one('SELECT snapshot FROM reports WHERE id=?',historical.id)!.snapshot,historicalSnapshot,'Historical report evidence is preserved');
     assert.equal(updated.results.filter((r:any)=>r.confirmed).length,8);

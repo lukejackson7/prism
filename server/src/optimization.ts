@@ -8,7 +8,7 @@ import {db,parse} from './db.js';
 import {one,rows,write} from './intelligenceStore.js';
 import {normalize,providerFailure,providerFailureDetails,ProviderError,normalizeProviderFailure,type SearchResult} from './intelligenceProviders.js';
 import {businessText,businessData,promptPages} from './researchEvidence.js';
-import {withDiagnosticRun,recordDiagnostic,currentResearchId} from './runtimeDiagnostics.js';
+import {withDiagnosticRun,recordDiagnostic,currentResearchId,buildIdentity} from './runtimeDiagnostics.js';
 import {withProviderTimeout,isProviderTimeout} from './providerTimeouts.js';
 import {refreshedFindings} from './crawlEvidence.js';
 import {responseFormat,parseAnalysis} from './aiResponse.js';
@@ -267,12 +267,31 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
 }
 
 const planCache=new Map<string,ReturnType<typeof computeOptimizationPlan>>();
-export const planWork={computations:0,hits:0};
-export function optimizationPlan(raw:Row,visibility:Row={}){
-  const key=hash([raw,visibility,one("SELECT 1 FROM sqlite_master WHERE name='assessment_revision'")?one('SELECT revision FROM assessment_revision WHERE id=1')?.revision:undefined]);
+export const planWork={computations:0,hits:0,diskHits:0};
+export function optimizationPlan(raw:Row,visibility:Row={}):ReturnType<typeof computeOptimizationPlan>{
+  const source=buildIdentity().sourceFingerprint;
+  const key=hash([source,raw,visibility,one("SELECT 1 FROM sqlite_master WHERE name='assessment_revision'")?one('SELECT revision FROM assessment_revision WHERE id=1')?.revision:undefined]);
   const cached=planCache.get(key);if(cached){planWork.hits++;return structuredClone(cached);}
+  // Derived work is expensive for old cohorts. Reuse it after a restart only
+  // when source code, evidence, visibility and assessment revisions all match.
+  try{
+    db.exec('CREATE TABLE IF NOT EXISTS optimization_plan_cache(cache_key TEXT PRIMARY KEY,payload TEXT NOT NULL)');
+    const saved=source?one('SELECT payload FROM optimization_plan_cache WHERE cache_key=?',key):undefined;
+    if(saved){const value=JSON.parse(saved.payload);if(Array.isArray(value.opportunities)&&Array.isArray(value.businessOpportunities)){
+      if(planCache.size>=300)planCache.delete(planCache.keys().next().value!);
+      planCache.set(key,value);planWork.diskHits++;return structuredClone(value);
+    }}
+  }catch{/* An unavailable derived cache must never prevent opening saved evidence. */}
   planWork.computations++;
   const result=computeOptimizationPlan(raw,visibility);
+  if(source)try{
+    db.prepare('INSERT OR REPLACE INTO optimization_plan_cache(cache_key,payload) VALUES(?,?)').run(key,JSON.stringify(result));
+    // Bound cache storage to 32 MiB and 100 recent plans. Original data is separate.
+    db.exec(`DELETE FROM optimization_plan_cache WHERE rowid IN (
+      SELECT rowid FROM (SELECT rowid,row_number() OVER (ORDER BY rowid DESC) n,
+      sum(length(CAST(payload AS BLOB))) OVER (ORDER BY rowid DESC) bytes FROM optimization_plan_cache)
+      WHERE n>100 OR bytes>33554432)`);
+  }catch{/* Cache writes are optional; the calculated assessment is still returned. */}
   if(planCache.size>=300)planCache.delete(planCache.keys().next().value!);
   planCache.set(key,structuredClone(result));return result;
 }

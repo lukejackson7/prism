@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-export async function request<T>(path:string, body?:unknown, method=body===undefined?'GET':'POST'):Promise<T> {
-  const response=await fetch('/api'+path,{method,headers:body===undefined?{}:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-  const value=await response.json();
-  if(!response.ok) throw new Error(value.error||'Request failed');
+export async function request<T>(path:string, body?:unknown, method=body===undefined?'GET':'POST',options:{signal?:AbortSignal}={}):Promise<T> {
+  const response=await fetch('/api'+path,{method,headers:body===undefined?{}:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:options.signal});
+  const value=await response.json().catch(()=>{throw new Error('The server could not load this data (HTTP '+response.status+'). Check that Prism is running and retry.');});
+  if(!response.ok) throw new Error(value.error?.message||value.error||'Request failed');
   return value;
 }
 export function useResource<T>(path:string,initial:T,revision=0) {

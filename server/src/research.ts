@@ -43,7 +43,14 @@ const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('h
 const friendlyError=(value:string|undefined)=>value&&(/^[\s]*[\[{]/.test(value)||/ZodError|"code"\s*:\s*"(?:too_big|invalid_type)"/.test(value))?'A saved response contained invalid fields. Continue research to recover supported information. Original details remain in technical diagnostics.':value;
 const phases=new Map<string,string>();
 const save=(op:Operation)=>{if(phases.get(op.id)!==op.phase){recordDiagnostic(op.id,'stage_transition',{stage:op.phase,requested:op.count??10,budget:op.maxBudget,coverage:op.coverage});phases.set(op.id,op.phase);}return write('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',prefix+op.id,JSON.stringify(op));};
-function get(id:string){const row=one('SELECT value FROM settings WHERE key=?',prefix+id);if(!row)throw new Error('Research operation not found.');return JSON.parse(row.value) as Operation;}
+function readOperation(value:string,id:string):Operation {
+  try{
+    const op=JSON.parse(value);
+    if(!op||typeof op!=='object'||Array.isArray(op))throw new Error('Invalid research record');
+    return {...op,id,items:Array.isArray(op.items)?op.items:[],groups:Array.isArray(op.groups)?op.groups:[],createdAt:typeof op.createdAt==='string'?op.createdAt:''};
+  }catch{throw Object.assign(new Error('This saved research record could not be read. Its original data is retained; other research can still be opened.'),{status:422});}
+}
+function get(id:string){const row=one('SELECT value FROM settings WHERE key=?',prefix+id);if(!row)throw Object.assign(new Error('Research operation not found. Choose another saved research session.'),{status:404});return readOperation(row.value,id);}
 function committed(op:Operation){return researchCommitted(op.id);}
 const discoveryRounds=(op:Operation)=>Math.min(8,Math.ceil((op.count??10)/5)+1);
 const qualifiedCount=(op:Operation)=>op.items.filter(i=>i.confirmed).length;
@@ -194,8 +201,8 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   initResearchBudgets();
   recoverStaleRequests();
   // A restart never grants fresh paid approval. Saved run IDs preserve uncertain charges.
-  for(const row of rows("SELECT value FROM settings WHERE key LIKE 'research.operation.%'")){
-    const op=JSON.parse(row.value) as Operation;
+  for(const row of rows("SELECT key,value FROM settings WHERE key LIKE 'research.operation.%'")){
+    let op:Operation;try{op=readOperation(row.value,row.key.slice(prefix.length));}catch{continue;}
     if(!op.authorization&&['discovering','measuring','analyzing'].includes(op.phase)){op.phase='interrupted';op.error='Server stopped. Resume saved work; remaining paid requests need a new approval.';save(op);}
   }
   const owner=workerOwner;
@@ -688,8 +695,10 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     active.add(op.id);save(op);
     recordExecutionBuild(op.id);void withResearchDiagnostics(op.id,work).catch(e=>{op.error=(e as Error).message;op.phase='interrupted';save(op);}).finally(()=>active.delete(op.id));
   }
-  router.get('/research',(_req,res)=>res.json(rows("SELECT value FROM settings WHERE key LIKE 'research.operation.%' ORDER BY key DESC").map(r=>{
-    const op=advance(JSON.parse(r.value));return {id:op.id,kind:op.kind,industry:op.industry,location:op.location,website:op.website,phase:op.phase,createdAt:op.createdAt};
+  router.get('/research',(_req,res)=>res.json(rows("SELECT key,value FROM settings WHERE key LIKE 'research.operation.%' ORDER BY key DESC").map(r=>{
+    const id=r.key.slice(prefix.length);
+    try{const op=advance(readOperation(r.value,id));return {id:op.id,kind:op.kind,industry:op.industry,location:op.location,website:op.website,phase:op.phase,createdAt:op.createdAt};}
+    catch{return {id,phase:'unavailable',createdAt:'',loadIssue:'Saved record needs recovery. Original data retained.'};}
   }).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))));
   router.post('/research',(req,res)=>{
     const b=z.discriminatedUnion('kind',[

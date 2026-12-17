@@ -9,16 +9,41 @@ import {matchedMeasurements} from './reportComparisons.js';
 const fixture:Assessment=JSON.parse(fs.readFileSync('server/fixtures/one-way-report.json','utf8'));
 test('saved One Way assessment presents actual counts and supported work without internal commercial labels or aggregate scores',()=>{
   const html=reportHtml(fixture);
-  assert.match(html,/0 recommendations \/ 6 classifiable searches/);
-  for(const phrase of ['LONESTAR Pest Solutions','67% (4/6)','89 of 89','1 technical check unresolved','gpt-6-luna','2026-12-17','Reconcile business experience claims','Clarify where customers can book service'])assert.ok(html.includes(phrase),phrase);
-  assert.doesNotMatch(html,/Website readiness|readiness index|Visibility index|100\/100|Commercial assessment|subscription|\$750|\$350|parts availability|repair warranty/i);
+  assert.match(html,/0 of 6/);
+  for(const phrase of ['LONESTAR Pest Solutions','4 of 6','gpt-6-luna','2026-12-17','Reconcile business experience claims','Clarify where customers can book service'])assert.ok(html.includes(phrase),phrase);
+  assert.doesNotMatch(html,/PRISM|Executive summary|Share of sample|Why it matters|Proposed work|Selected technical checks|Website readiness|readiness index|Visibility index|100\/100|Commercial assessment|subscription|\$750|\$350|parts availability|repair warranty/i);
   assert.equal(reportPriorities(fixture).length,3);
 });
 test('proposal freezes configurable fees, factual requirements, affected pages and measurable acceptance',()=>{
   const html=reportHtml({...fixture,format:'proposal',settings:{...defaultReportSettings,brand:'Custom Consulting',consultant:'Jane Smith',contact:'jane@example.org',initialPrice:920}});
-  for(const phrase of ['$920.00','Custom Consulting','Jane Smith','jane@example.org','Owner requirements','Affected pages','Exclusions','Completion:','not guaranteed'])assert.ok(html.includes(phrase),phrase);
+  for(const phrase of ['$920.00','Jane Smith','jane@example.org','Owner requirements','Affected pages','Exclusions','Completion:','not guaranteed'])assert.ok(html.includes(phrase),phrase);
   assert.doesNotMatch(html,/parts availability|repair warranty|Commercial assessment|subscription/i);
   assert.match(reportHtml({...fixture,format:'proposal',settings:{...defaultReportSettings,initialPrice:0}}),/\$0.00/);
+});
+
+test('comparison keeps the business first, sorts peers, and scales empty and full bars to the eligible sample',()=>{
+  const samples=fixture.samples.filter(s=>s.recommendationEligible!==false).slice(0,2);
+  const peer=(name:string,recommendations:number)=>({name,count:2,recommendations,recommendationDenominator:2,comparableRecommendations:true});
+  const html=reportHtml({...fixture,samples,competitorMetrics:[peer('Zero peer',0),peer('Leading peer',2),peer('Middle peer',1),{...peer('Wrong denominator',1),recommendationDenominator:3},peer('Invalid count',3)]});
+  const chart=html.slice(html.indexOf('<div class="comparison"'),html.indexOf('<p class="caption comparison-note"'));
+  assert.ok(chart.indexOf(fixture.business)<chart.indexOf('Leading peer'));
+  assert.ok(chart.indexOf('Leading peer')<chart.indexOf('Middle peer'));
+  assert.ok(chart.indexOf('Middle peer')<chart.indexOf('Zero peer'));
+  for(const width of ['0%','50%','100%'])assert.ok(chart.includes('width:'+width));
+  assert.match(chart,/0 of 2/);assert.match(chart,/2 of 2/);
+  assert.doesNotMatch(chart,/Wrong denominator|Invalid count/);
+  assert.match(html,/multiple businesses can appear in the same answer/);
+  assert.match(reportHtml({...fixture,competitorMetrics:[]}),/missing results are not counted as zero/);
+  assert.doesNotMatch(reportHtml({...fixture,samples:[]}),/class="bar-row/);
+});
+
+test('report rendering preserves saved evidence and retains authored notes without repeating generated summaries',()=>{
+  const before=JSON.stringify(fixture);
+  const html=reportHtml({...fixture,consultantSummary:'Owner review is scheduled.',consultantPlan:'Confirm the coverage area before publication.'});
+  assert.match(html,/Owner review is scheduled/);assert.match(html,/Confirm the coverage area before publication/);
+  assert.ok(html.includes(fixture.findings.find(f=>f.key==='identity-consistency')!.detail));
+  assert.equal(JSON.stringify(fixture),before);
+  assert.ok(!html.includes(fixture.summary));
 });
 test('monthly report compares only fresh matching measurements and distinguishes observed change from impact',()=>{
   const next=fixture.samples.map(s=>({...s,date:'2027-01-17',recommended:s.recommendationEligible!==false}));

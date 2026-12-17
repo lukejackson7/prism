@@ -127,7 +127,7 @@ const router = Router();
 export const commercialRouter = router;
 router.get('/reports',(req,res)=>{
   const id=req.query.prospectId ? key.parse(req.query.prospectId) : null;
-  res.json(db.prepare(`SELECT r.id,r.audit_id,r.prospect_id,r.status,r.created_at,r.approved_at,
+  res.json(db.prepare(`SELECT r.id,r.audit_id,r.prospect_id,r.status,r.revision,r.created_at,r.approved_at,
     json_extract(r.snapshot,'$.business') business_name,json_extract(r.snapshot,'$.title') title
     FROM reports r WHERE (? IS NULL OR r.prospect_id=?) ORDER BY r.id DESC`).all(id,id));
 });
@@ -186,7 +186,6 @@ router.put('/reports/:id',(req,res)=>{
 });
 router.get('/reports/:id/preview',(req,res)=>{
   const r=report(key.parse(req.params.id));
-  requireCurrentVerification(r);
   res.set('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'").type('html').send(reportHtml(JSON.parse(r.snapshot)));
 });
 router.get('/reports/:id/pdf',async(req,res,next)=>{
@@ -197,7 +196,7 @@ router.get('/reports/:id/pdf',async(req,res,next)=>{
     if(draft&&req.query.draft!=='true') fail(409,'Review and approve this report or save a draft PDF.');
     if(req.query.revision!==undefined&&key.parse(req.query.revision)!==r.revision)fail(409,'The report changed. Reopen the latest version before saving its PDF.');
     const pdf=await renderPdf(JSON.parse(r.snapshot),{draft});
-    res.set('Cache-Control','no-store').attachment('Prism-assessment-'+r.id+(draft?'-draft':'')+'.pdf').type('pdf').send(pdf);
+    res.set('Cache-Control','no-store').attachment('AI-search-visibility-assessment-'+r.id+(draft?'-draft':'')+'.pdf').type('pdf').send(pdf);
   } catch(e){next(e);}
 });
 const allowedStages=['Qualified','Report ready','Contacted','Responded','Meeting scheduled','Proposal sent','Won'];

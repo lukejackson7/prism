@@ -65,14 +65,14 @@ export function reportHtml(a: Assessment) {
     const items=consolidated.filter(f=>statusRank(f.status)===i);
     return `<details${g.expanded?' open':''}><summary style="color:${g.color}">${esc(g.label)} (${items.length})</summary>${items.map(f=>`<article><h3>${esc(f.label)}</h3><small style="color:${g.color}">${esc(f.status)} / ${f.pageCount} affected pages</small><p>${esc(f.detail)}</p><p>${esc(f.recommendation)}</p><details><summary>Evidence and page statuses</summary>${f.details.map((d:Record<string,any>)=>`<p>${esc(d.status)} / ${esc(d.detail)}</p>${(d.urls||[]).map((u:string)=>`<div><a href="${esc(publicUrl(u))}">${esc(u)}</a></div>`).join('')}${list(d.excerpts||(d.evidence||[]).map((e:Record<string,any>)=>e.url+' / '+e.excerpt))}`).join('')}</details></article>`).join('')}</details>`;
   }).join('');
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><title>${esc(a.title)}</title>
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><title>AI Search Visibility Assessment</title>
     <style>@page{size:Letter;margin:19mm 18mm 21mm}*{box-sizing:border-box}body{font:10.5pt/1.48 Arial,sans-serif;color:#24384c;max-width:740px;margin:auto;overflow-wrap:anywhere}
     header{border-top:6px solid #163a56;border-bottom:1px solid #9aaabb;padding:16px 0}small{color:#46617a;font-weight:bold;text-transform:uppercase;letter-spacing:.07em}
     h1{font-size:27pt;line-height:1.12;margin:14px 0}h2{font-size:15pt;margin:22px 0 8px;color:#183750;break-after:avoid}h3{margin:3px 0;font-size:12pt}p{white-space:pre-line;margin:6px 0}
     @media print{details::details-content{display:block}details>*{display:block}}article,tr{break-inside:avoid}article{padding:12px 0;border-top:1px solid #d2dbe2}a{color:#215677;font-size:9pt}li{margin-bottom:4px}
     table{width:100%;border-collapse:collapse}th,td{padding:5px;text-align:left;border-bottom:1px solid #cad6de}th{background:#eef3f6}</style>
-    <header><small>PRISM &nbsp; / &nbsp; ${esc(a.date.slice(0,10))}</small><h1>${esc(a.title)}</h1><b>${esc(a.business)}</b> · ${esc(a.website)}</header>
-    <h2>Executive summary</h2><p>${esc(a.summary)}</p>
+    <header><small>AI Search Visibility Assessment &nbsp; / &nbsp; ${esc(a.date.slice(0,10))}</small><h1>${esc(a.business)}</h1><b>${esc(a.business)}</b> · ${esc(a.website)}</header>
+    <p>${esc(a.summary)}</p>
     <h2>Assessment measures</h2><p>Technical readiness index: ${a.technical ?? 'Unavailable'} · ${a.pages} pages observed${a.auditDate ? ' · '+esc(a.auditDate) : ''}</p>
     <p>AI visibility index: ${a.visibility ?? 'Unavailable'} · ${a.count} completed observations${a.count>0 && a.count<10 ? ' · Preliminary sample' : ''}</p>
     <p>${esc(metricText(sampleMetrics(a.samples)))}. ${esc(observationText(sampleMetrics(a.samples)))} ${esc(metricText(sampleMetrics(a.samples),'mention'))}. ${esc(metricText(sampleMetrics(a.samples),'citation'))}.</p>
@@ -83,7 +83,7 @@ export function reportHtml(a: Assessment) {
     <h2>Proposed implementation plan</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}${serviceStrategyHtml(a)}
     ${a.delivered.length ? '<h2>Recorded deliverables</h2>'+list(a.delivered) : ''}
     ${a.period?'<h2>Reporting period</h2><p>'+esc(a.period)+'</p><h2>Comparable baseline observations</h2>'+list(a.history??['No comparable historical observations available.']):''}
-    <h2>Methodology and limitations</h2><p>Prism proprietary assessment indices summarize sampled observations; they are not rankings. Website accessibility alone cannot establish indexing. Search responses vary by query, provider, configuration and date. API measurements can differ from consumer product results. No rankings or recommendations are guaranteed.</p>${list(a.limitations)}<p>${esc(a.consultant)}</p></html>`;
+    <h2>Methodology and limitations</h2><p>Assessment indices summarize sampled observations; they are not rankings. Website accessibility alone cannot establish indexing. Search responses vary by query, provider, configuration and date. API measurements can differ from consumer product results. No rankings or recommendations are guaranteed.</p>${list(a.limitations)}<p>${esc(a.consultant)}</p></html>`;
 }
 export function priorityFindings(findings:Observation[]) {
   const severity:Record<string,number>={critical:5,high:4,medium:3,low:2,info:1};
@@ -104,9 +104,9 @@ export async function renderPdf(assessment: Assessment,options:{draft?:boolean}=
   try {
     const page = await browser.newPage({javaScriptEnabled:false, offline:true});
     let html=reportHtml(assessment).replace(/<details(?: open)?>/g,'<details open>');
-    if(options.draft)html=html.replace('</header>','</header><p style="padding:10px;border:1px solid #b7791f;color:#744210;font-weight:bold">DRAFT - Not approved for client delivery</p>');
+    if(options.draft)html=html.replace('</header>','</header><p style="padding:10px;border:1px solid #999;color:#444;font-weight:bold">DRAFT - Not approved for client delivery</p>');
     await page.setContent(html);
     return await page.pdf({preferCSSPageSize:true, printBackground:true, displayHeaderFooter:true,
-      headerTemplate:'<span></span>', footerTemplate:'<div style="font:9px Arial;width:100%;margin:0 18mm;color:#41546a">'+esc(assessment.settings?.brand||'PRISM')+' &nbsp; | &nbsp; '+(options.draft?'DRAFT - Not approved':assessment.format==='proposal'?'Proposal':assessment.format==='monthly'?'Monthly performance':'Assessment')+' &nbsp; | &nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>'});
+      headerTemplate:'<span></span>', footerTemplate:'<div style="font:9px Arial;width:100%;margin:0 18mm;color:#60605b">'+(options.draft?'DRAFT - Not approved':'AI Search Visibility Assessment')+' &nbsp; | &nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>'});
   } finally { await browser.close(); }
 }

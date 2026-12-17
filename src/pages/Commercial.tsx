@@ -26,21 +26,22 @@ function useAction() {
   return {run,busy,error:error && <Alert severity="error">{error}</Alert>};
 }
 function useRows(path:string,version=0) {
-  const [resource,setResource]=useState<{path:string;rows:Row[];error:string}>({path:'',rows:[],error:''});
+  const [resource,setResource]=useState<{path:string;rows:Row[];error:string;loading:boolean}>({path:'',rows:[],error:'',loading:true});
   useEffect(()=>{
     let active=true;
-    if(path) api(path).then(rows=>active && setResource({path,rows,error:''})).catch(e=>active && setResource({path,rows:[],error:e.message}));
+    setResource(p=>({...p,loading:true}));
+    if(path) api(path).then(rows=>active && setResource({path,rows,error:'',loading:false})).catch(e=>active && setResource({path,rows:[],error:e.message,loading:false}));
     return ()=>{active=false;};
   },[path,version]);
-  return resource.path===path ? resource : {rows:[],error:''};
+  return resource.path===path ? resource : {rows:[],error:'',loading:!!path};
 }
 function Panel({title,children}:{title:string;children:ReactNode}) {
   return <Paper sx={{p:2.5}}><Stack spacing={2}><Typography variant="h6">{title}</Typography>{children}</Stack></Paper>;
 }
 const query=new URLSearchParams(window.location.search);
 const today=()=>new Date().toLocaleDateString('en-CA');
-function Field({label,value,onChange,type='text',multi=false}:{label:string;value:unknown;onChange:(s:string)=>void;type?:string;multi?:boolean}){
-  return <TextField label={label} size="small" fullWidth type={type} multiline={multi} minRows={multi?3:undefined}
+function Field({label,value,onChange,type='text',multi=false,disabled=false}:{label:string;value:unknown;onChange:(s:string)=>void;type?:string;multi?:boolean;disabled?:boolean}){
+  return <TextField disabled={disabled} label={label} size="small" fullWidth type={type} multiline={multi} minRows={multi?3:undefined}
     InputLabelProps={{shrink:true}} value={value??''} onChange={e=>onChange(e.target.value)}/>;
 }
 function Choice({label,value,onChange,options,empty='Choose…'}:{label:string;value:unknown;onChange:(s:string)=>void;options:[string|number,string][];empty?:string}) {
@@ -55,7 +56,9 @@ export function Reports() {
   const params=new URLSearchParams(window.location.search);
   const [pid,setPid]=useState(params.get('prospectId')||params.get('prospect')||'');
   const [aid,setAid]=useState(params.get('auditId')||params.get('audit')||'');
-  const [rid,select]=useState(params.get('reportId')||'');
+  const [rid,setRid]=useState(params.get('reportId')||'');
+  const [notice,setNotice]=useState('');
+  const select=(value:string)=>{setRid(value);const url=new URL(location.href);value?url.searchParams.set('reportId',value):url.searchParams.delete('reportId');if(pid)url.searchParams.set('prospectId',pid);history.replaceState(null,'',url);};
   const [version,refresh]=useState(0);
   const [campaignId,setCampaign]=useState(''),[format,setFormat]=useState('executive'),[consultant,setConsultant]=useState(''),[periodStart,setStart]=useState(''),[periodEnd,setEnd]=useState('');
   const [campaigns,setCampaigns]=useState<Row[]>([]);
@@ -68,46 +71,46 @@ export function Reports() {
     if(!pid && aid){const a=audits.rows.find(a=>String(a.id)===aid);if(a?.prospect_id)setPid(String(a.prospect_id));}
   },[aid,audits.rows,pid]);
   const {run,busy,error}=useAction();
-  return <Stack spacing={2}><Typography variant="h4">Reports</Typography>{error}{problem(prospects.error||audits.error||reports.error)}
+  return <Stack spacing={2}><Typography variant="h4">Reports</Typography>{notice&&<Alert severity="success">{notice}</Alert>}{error}{problem(prospects.error||audits.error||reports.error)}
     <details open={!rid}><summary>Prepare another assessment</summary><Panel title="Prepare an assessment">
       <Choice label="Report format" value={format} options={[['executive','Executive AI Visibility Assessment (2-3 pages)'],['proposal','Initial Optimization Proposal'],['monthly','Monthly Performance Report'],['comprehensive','Comprehensive diagnostics']]} onChange={setFormat}/>
       <Choice label="Measurement campaign" value={campaignId} empty="Latest campaign or legacy observations" options={[[0,'Legacy observations'],...campaigns.map(c=>[c.id,c.name] as [number,string])]} onChange={setCampaign}/>
       <details><summary>Branding and service fees</summary><Stack spacing={2}>{(['brand','contact','website','initialPrice','monthlyPrice'] as const).map(k=><Field key={k} label={({brand:'Report brand',contact:'Contact details',website:'Consultant website',initialPrice:'One-time project fee (USD)',monthlyPrice:'Monthly service fee (USD)'})[k]} type={k.includes('Price')?'number':'text'} value={reportSettings[k]} onChange={v=>setReportSettings(p=>({...p,[k]:k.includes('Price')?Number(v):v}))}/>)}<Button onClick={()=>run(async()=>{await api('/report-settings','PUT',{...reportSettings,consultant});})}>Save report defaults</Button></Stack></details>
       <Field label="Consultant contact (saved for future reports)" value={consultant} onChange={setConsultant}/>
       <Stack direction="row" gap={1}><Field type="date" label="Client reporting period start (optional)" value={periodStart} onChange={setStart}/><Field type="date" label="Period end" value={periodEnd} onChange={setEnd}/></Stack>
-      <Choice label="Business" value={pid} options={prospects.rows.map(p=>[p.id,p.business_name])} onChange={s=>{setPid(s);setAid('');select('');}}/>
+      <Choice label="Business" value={pid} options={prospects.rows.map(p=>[p.id,p.business_name])} onChange={s=>{setPid(s);setAid('');select('');const url=new URL(location.href);s?url.searchParams.set('prospectId',s):url.searchParams.delete('prospectId');for(const key of ['auditId','audit','prospect'])url.searchParams.delete(key);history.replaceState(null,'',url);}}/>
       <Choice label="Source audit" value={aid} empty="Latest completed assessment" options={audits.rows.filter(a=>String(a.prospect_id)===pid && a.status==='complete').map(a=>[a.id,'#'+a.id+' · '+a.finished_at+' · '+a.url])} onChange={setAid}/>
-      <Box><Button variant="contained" disabled={!pid || busy} onClick={()=>run(async()=>{const r=await api('/reports','POST',{prospectId:Number(pid),auditId:aid?Number(aid):undefined,campaignId:campaignId===''?undefined:Number(campaignId),format,consultant,settings:{...reportSettings,consultant},periodStart:periodStart||undefined,periodEnd:periodEnd||undefined});select(String(r.id));refresh(n=>n+1);})}>Create report draft</Button></Box>
+      <Box><Button variant="contained" disabled={!pid || busy} onClick={()=>run(async()=>{const r=await api('/reports','POST',{prospectId:Number(pid),auditId:aid?Number(aid):undefined,campaignId:campaignId===''?undefined:Number(campaignId),format,consultant,settings:{...reportSettings,consultant},periodStart:periodStart||undefined,periodEnd:periodEnd||undefined});select(String(r.id));setNotice('Draft #'+r.id+' saved to report history.');refresh(n=>n+1);})}>Create report draft</Button></Box>
     </Panel></details>
     {rid && <ReportEditor key={rid} id={rid} onSave={()=>refresh(n=>n+1)}/>}
-    <Panel title="Report history">{reports.rows.length ? <Table size="small"><TableHead><TableRow>{['Assessment','Business','Created','Status','Actions'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
+    <Panel title="Report history">{reports.loading?'Loading saved reports...':reports.rows.length ? <Table size="small"><TableHead><TableRow>{['Assessment','Business','Created','Status','Actions'].map(h=><TableCell key={h}>{h}</TableCell>)}</TableRow></TableHead>
       <TableBody>{reports.rows.map(r=><TableRow key={r.id}><TableCell>{r.title}</TableCell><TableCell>{r.business_name}</TableCell><TableCell>{r.created_at}</TableCell><TableCell>{r.status}</TableCell>
-        <TableCell><Button onClick={()=>select(String(r.id))}>Review</Button><Button disabled={busy} onClick={()=>run(()=>saveReportPdf(r.id,r.status!=='Approved',r.revision))}>{busy?'Please wait…':'Save as PDF'}</Button></TableCell></TableRow>)}</TableBody></Table>:'No saved assessments.'}</Panel>
+        <TableCell><Button onClick={()=>select(String(r.id))}>Review</Button><Button disabled={busy} onClick={()=>run(()=>saveReportPdf(r.id,r.status!=='Approved',r.revision))}>{busy?'Please wait…':'Download saved PDF'}</Button></TableCell></TableRow>)}</TableBody></Table>:'No saved assessments.'}{reports.error&&<Button onClick={()=>refresh(n=>n+1)}>Retry report history</Button>}</Panel>
   </Stack>;
 }
 function ReportEditor({id,onSave}:{id:string;onSave:()=>void}) {
   const [record,setRecord]=useState<Row>(),[summary,setSummary]=useState(''),[plan,setPlan]=useState('');
-  const [reviewedUncertain,setReviewed]=useState(false);
+  const [reviewedUncertain,setReviewed]=useState(false),[notice,setNotice]=useState('');
   const {run,busy,error}=useAction();
   const load=async()=>{const r=await api('/reports/'+id);setRecord(r);setSummary(r.snapshot.summary);setPlan(r.snapshot.plan);setReviewed(false);};
   useEffect(()=>{void run(load);},[id]);
-  const save=(approve:boolean)=>run(async()=>{await api('/reports/'+id,'PUT',{summary,plan,revision:record?.revision,approve,reviewedUncertain});await load();onSave();});
+  const save=(approve:boolean)=>run(async()=>{await api('/reports/'+id,'PUT',{summary,plan,revision:record?.revision,approve,reviewedUncertain});setNotice(approve?'Report approved and saved.':'Draft saved to Prism.');onSave();await load();setNotice(approve?'Report approved and saved.':'Draft saved to Prism.');});
   const savePdf=()=>run(async()=>{
     let revision=record!.revision;
     if(record!.status==='Draft'&&(summary!==record!.snapshot.summary||plan!==record!.snapshot.plan)){
-      await api('/reports/'+id,'PUT',{summary,plan,revision});revision++;await load();onSave();
+      await api('/reports/'+id,'PUT',{summary,plan,revision});revision++;setNotice('Draft saved to Prism. Preparing PDF download...');onSave();await load();
     }
-    await saveReportPdf(id,record!.status==='Draft',revision);
+    await saveReportPdf(id,record!.status==='Draft',revision);setNotice('Report saved in Prism. PDF download started; check your browser downloads.');
   });
-  return <Panel title={'Review assessment #'+id}>{error}{record && <>
-    {record.verificationReviewRequired&&<Alert severity="warning">Business verification has changed. This report remains in history; create a new draft from current evidence before sharing it.</Alert>}
+  return <Panel title={'Review assessment #'+id}>{error}{notice&&<Alert severity="success">{notice}</Alert>}{!record&&!error&&<Typography>Loading saved report...</Typography>}{error&&<Button onClick={()=>run(load)}>Retry report</Button>}{record && <><Typography variant="body2">Saved in Prism | {record.status} | Revision {record.revision} | Created {record.created_at}</Typography>{(summary!==record.snapshot.summary||plan!==record.snapshot.plan)&&<Alert severity="info">You have unsaved changes. Save the draft to keep them after reopening.</Alert>}
+    {record.verificationReviewRequired&&<Alert severity="warning">Business verification has changed. You can view this saved report here. Create a new draft from current evidence before approving or sharing it.</Alert>}
     {record.audit_id && <a href={'/auditor?auditId='+record.audit_id}>Open source audit #{record.audit_id}</a>}
-    {!record.verificationReviewRequired&&<iframe title="Client-facing report preview" sandbox="" src={'/api/reports/'+id+'/preview?v='+record.revision} style={{border:'1px solid #cbd5e1',width:'100%',height:820,background:'#e8edf2',borderRadius:8}}/>}
-    {record.status==='Draft' ? <><Field multi label="Consultant perspective (edits appear in report)" value={summary} onChange={setSummary}/><Field multi label="Delivery note (edits appear in report)" value={plan} onChange={setPlan}/>
+    {<iframe title="Client-facing report preview" sandbox="" src={'/api/reports/'+id+'/preview?v='+record.revision} style={{border:'1px solid #cbd5e1',width:'100%',height:820,background:'#e8edf2',borderRadius:8}}/>}
+    {record.status==='Draft' ? <><Field disabled={busy} multi label="Consultant perspective (edits appear in report)" value={summary} onChange={setSummary}/><Field disabled={busy} multi label="Delivery note (edits appear in report)" value={plan} onChange={setPlan}/>
       {record.snapshot.uncertainReviewRequired&&<FormControlLabel label="I reviewed uncertain findings and sample limitations against the source evidence for this version" control={<Checkbox checked={reviewedUncertain} onChange={e=>setReviewed(e.target.checked)}/>}/>}<Typography variant="body2">Save a draft PDF at any time. Review and approve the report before client delivery; draft PDFs are labeled as unapproved.</Typography>
-      <Stack direction="row" spacing={1}><Button disabled={busy} onClick={()=>save(false)}>Save and preview</Button>
+      <Stack direction="row" spacing={1}><Button disabled={busy} onClick={()=>save(false)}>Save draft</Button>
       <Button variant="contained" disabled={busy || record.verificationReviewRequired || record.snapshot.uncertainReviewRequired&&!reviewedUncertain || summary!==record.snapshot.summary || plan!==record.snapshot.plan} onClick={()=>save(true)}>Approve reviewed version</Button></Stack></>
-      :null}<Button disabled={busy||record.verificationReviewRequired} onClick={savePdf} variant="outlined">{busy?'Preparing PDF…':'Save as PDF'}</Button></>}</Panel>;
+      :null}<Button disabled={busy||record.verificationReviewRequired} onClick={savePdf} variant="outlined">{busy?'Preparing PDF…':'Download PDF'}</Button></>}</Panel>;
 }
 
 export function Sales({prospectId}:{prospectId:number}) {return <SalesForm key={prospectId} id={prospectId}/>;}
