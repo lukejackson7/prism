@@ -6,6 +6,7 @@ export function normalizeScope(value:string){
   return clean(value).replace(stateNames,name=>states[name]).replace(/\broofing repairs?\b|\broof repairs\b/g,'roof repair')
     .replace(/\broofing replacement\b/g,'roof replacement').replace(/\bhvac\b/g,'heating and cooling')
     .replace(/\b(?:live |audiovisual )event production(?: services)?\b/g,'event production')
+    .replace(/\belectricians?\b|\belectric\b/g,'electrical')
     .replace(/\bsaint\b/g,'st').replace(/\btexas\b/g,'tx').replace(/\billinois\b/g,'il').replace(/ services$/,'');
 }
 // Geographic descriptors identify the named market, not every surrounding municipality.

@@ -5,7 +5,7 @@ import {parseAnalysis} from './aiResponse.js';
 import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
 type Row=Record<string,any>;
-export const verificationVersion=10;
+export const verificationVersion=11;
 export function companyLabel(value:string){
   return value.split(/\s+(?:is|are|was|provides|offers)\s+(?:a|an|the|locally|family|weekly)\b/i)[0].replace(/[.!]+$/,'').trim();
 }
@@ -15,7 +15,7 @@ export {verificationReasons} from './verificationCodes.js';
 export function reevaluateSaved(raw:Row,runId?:number){
   if(!raw.analysis&&!raw.analysisSource&&!runId&&!raw.analysisFingerprint)return raw;
   let source=raw.analysisSource;
-  if(!source){const run=runId?one("SELECT answer FROM provider_responses WHERE id=? AND status='analyzed'",runId):raw.analysisFingerprint?one("SELECT s.answer FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.channel='Analysis' AND r.configuration=? AND s.status='analyzed' ORDER BY r.id DESC LIMIT 1",raw.analysisFingerprint):undefined;
+  if(runId||!source){const run=runId?one("SELECT answer FROM provider_responses WHERE id=? AND status='analyzed'",runId):raw.analysisFingerprint?one("SELECT s.answer FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.channel='Analysis' AND r.configuration=? AND s.status='analyzed' ORDER BY r.id DESC LIMIT 1",raw.analysisFingerprint):undefined;
     if(run?.answer)try{source=parseAnalysis(run.answer);}catch{} }
   source??=raw.analysis;if(!source)return raw;
   const incomplete=Array.isArray(raw.analysis?.warnings)&&raw.analysis.warnings.some((w:unknown)=>typeof w==='string'&&/incomplete/i.test(w));
@@ -121,7 +121,13 @@ export function groundedIndustryRelation(c:Row,industry:string,analysis:Row,page
   const page=pages.find(p=>p.url===c.url);
   const context=[c.excerpt,page?.title,...(page?.headings??[]).map((h:Row)=>h.text),...(analysis.customers??[]).filter((v:Row)=>v.confidence==='high'&&v.url===c.url).map((v:Row)=>v.excerpt)].join(' ');
   const audience=segment==='residential'?/\b(?:residential|homeowners?|homes?|household)\b/i:segment==='commercial'?/\b(?:commercial|businesses|offices|retail)\b/i:/\b(?:industrial|factories|manufacturing)\b/i;
+  const contrary=segment&&/\b(?:residential|commercial|industrial)\b/i.test(c.value)&&!audience.test(c.value);
+  if(contrary)return direct;
   if(segment&&audience.test(context)&&['primary','specialized'].includes(serviceRelevance(c.value,core)))return 'specialized';
+  // Link an unfamiliar specialty heading to the trade on its own saved page.
+  const headings=[page?.title,...(page?.headings??[]).map((h:Row)=>h.text)].filter(Boolean);
+  if(segment&&audience.test(context)&&headings.some(h=>['primary','specialized'].includes(serviceRelevance(h,core)))&&
+    (page?.headings??[]).some((h:Row)=>normalizeScope(h.text)===normalizeScope(c.value))&&!thirdPartyService(c,analysis.identity?.value))return 'specialized';
   // An explicit industry heading on the service's own grounded page links an
   // otherwise unknown specialty to an arbitrary industry, without a name list.
   const heading=[page?.title,...(page?.headings??[]).map((h:Row)=>h.text)].join(' ');

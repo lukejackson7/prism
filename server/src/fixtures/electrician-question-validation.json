@@ -1,0 +1,145 @@
+{
+  "validatorRevision": "f3c37e3d80fad8df17427c60353fd00dba64ecad",
+  "description": "Exact pre-refinement validator gates evaluated offline against immutable saved responses; indices are zero-based.",
+  "responses": [
+    {
+      "runId": 312,
+      "failures": [
+        {
+          "index": 0,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "ordinary",
+            "electrical",
+            "work"
+          ]
+        },
+        {
+          "index": 1,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "handl",
+            "range",
+            "electrical",
+            "job"
+          ]
+        },
+        {
+          "index": 2,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "serve",
+            "part"
+          ]
+        }
+      ]
+    },
+    {
+      "runId": 319,
+      "failures": [
+        {
+          "index": 0,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "electrical",
+            "project"
+          ]
+        },
+        {
+          "index": 1,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "project",
+            "like",
+            "mine"
+          ]
+        },
+        {
+          "index": 2,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "serve",
+            "provide",
+            "written"
+          ]
+        },
+        {
+          "index": 2,
+          "code": "purpose_mismatch",
+          "actual": "informational",
+          "declared": "provider_selection"
+        },
+        {
+          "index": 5,
+          "code": "purpose_mismatch",
+          "actual": "informational",
+          "declared": "provider_selection"
+        },
+        {
+          "index": 6,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "written",
+            "estimate"
+          ]
+        }
+      ]
+    },
+    {
+      "runId": 323,
+      "failures": [
+        {
+          "index": null,
+          "code": "question_count",
+          "expected": 10,
+          "actual": 11
+        },
+        {
+          "index": 0,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "typical",
+            "electrical",
+            "project"
+          ]
+        },
+        {
+          "index": 1,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "project",
+            "like",
+            "mine"
+          ]
+        },
+        {
+          "index": 2,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "serve"
+          ]
+        },
+        {
+          "index": 2,
+          "code": "purpose_mismatch",
+          "actual": "informational",
+          "declared": "provider_selection"
+        },
+        {
+          "index": 7,
+          "code": "unlabeled_specialty",
+          "concepts": [
+            "written",
+            "estimate"
+          ]
+        },
+        {
+          "index": null,
+          "code": "purpose_balance",
+          "expected": 6,
+          "actual": 7
+        }
+      ]
+    }
+  ]
+}

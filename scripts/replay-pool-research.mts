@@ -47,7 +47,7 @@ try{
  for(const [responseId,expected] of Object.entries(savedPoolAnswerReview)){
   const response=full.requests.find((r:any)=>r.id===Number(responseId));assert.ok(response);
   for(const b of full.businesses){
-   const classification=classifyAnswer(response.answer,[b.business_name,b.analysis?.identity?.value].filter(Boolean),new URL(b.website).hostname.replace(/^www\./,''),full.businesses.filter((p:any)=>p.id!==b.id).map((p:any)=>p.business_name));
+   const classification=classifyAnswer(response.answer,[b.business_name,b.analysis?.identity?.value].filter(Boolean),new URL(b.website).hostname.replace(/^www\./,''),full.businesses.filter((p:any)=>p.id!==b.id).map((p:any)=>p.business_name),response.question?.query??'');
    assert.equal(classification.classification,expected[b.id]??'absent',`Manual review: answer ${responseId}, business ${b.id}`);
    assert.equal(classification.reviewRequired,false);
    const measured=b.classifications.find((c:any)=>c.responseId===Number(responseId));

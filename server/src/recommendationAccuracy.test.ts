@@ -70,3 +70,13 @@ test('overview names a grounded action and informational absence does not qualif
   const summary=businessSummary({visibility:{count:1},services:['Implants'],analysis:raw.analysis,verification:raw.verification,location:'Chicago',optimizationPlan:{...plan,opportunities:[opportunity]}});
   assert.match(summary.improvement,/Explain implant consultation steps/);assert.ok(summary.improvement.includes(evidence.excerpt));assert.ok(summary.improvement.includes(url));assert.match(summary.offer,/does not establish|Hypothesis/);
 });
+
+test('an explicit current shortlist survives an endorsement disclaimer; historical and rejected lists remain neutral',()=>{
+ const question='Who offers weekly pool maintenance in Austin, Texas, and what should I ask about scope and scheduling?';
+ const table='\n\n| Provider | Scope |\n|---|---|\n| Reliable Pool Care | Weekly maintenance |';
+ const answer='Here are providers whose public websites describe weekly pool service. This is a shortlist, not an endorsement?confirm they serve your address and ask for a written quote.'+table;
+ assert.equal(classifyAnswer(answer,['Reliable Pool Care'],'',[],question).classification,'shortlist_inclusion');
+ for(const intro of ['These are not recommendations; this is a starting list of historical examples only.','This is not a shortlist; these are informational examples only.','This is an informational table, not an endorsement.']){
+  assert.equal(classifyAnswer(intro+table,['Reliable Pool Care'],'',[],question).classification,'neutral_mention',intro);
+ }
+});

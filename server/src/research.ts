@@ -14,7 +14,7 @@ import {z} from 'zod';
 import {db,parse} from './db.js';
 import {one,rows,write,strings,checkBrand,visibilityFor,classifyAnswer} from './intelligenceStore.js';
 import {parseAnalysis} from './aiResponse.js';
-import {customerQuestions,generatedCustomerQuestions} from './customerQuestions.js';
+import {customerQuestions,prepareGeneratedQuestions} from './customerQuestions.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {discoveryEstimate,discoverBusinesses,prepareMarket,readDiscoveryDiagnostics,saveDiscoveryDiagnostics} from './discovery.js';
 import {quote,execute} from './intelligence.js';
@@ -31,7 +31,7 @@ type Row=Record<string,any>;
 type Item={id:number;auditId?:number;error?:string;confirmed?:boolean;verificationEvidence?:string;verificationVersion?:number};
 type Group={marketId:number;campaignId:number;versionIds:number[];prospectIds?:number[]};
 type Operation={id:string;kind:'find'|'analyze';industry:string;verificationIndustry?:string;location:string;website:string;maxBudget:number;count?:10|25|50;discoveryRound?:number;discoveryStopped?:boolean;
-  replacements?:Record<string,number>;questionPreparation?:{source:string;runId?:number;reason:string};
+  replacements?:Record<string,number>;questionPreparation?:{source:string;runId?:number;reason:string;validation?:unknown[]};
   phase:string;items:Item[];groups:Group[];analysisRuns?:number[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;requestErrors?:Record<string,string>;retries?:Record<string,number>;createdAt:string;authorization?:{at:string;scope:string;budget:number};coverage?:number;measurementReserve?:number;events?:{at:string;message:string}[]};
 const active=new Set<string>();
 const workerOwner=randomUUID();
@@ -462,14 +462,18 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       // Finalize before the first search. Never replace a measured campaign or
       // mutate saved prompt versions during recovery.
       const started=op.groups.some(g=>one('SELECT id FROM market_runs WHERE campaign_id=? LIMIT 1',g.campaignId));
-      let generated:any[]=[];let generatedRun:number|undefined;
+      let generated:any[]=[];let generatedRun:number|undefined;const validation:unknown[]=[];
       for(const id of [...(op.discoveryRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[])]){
         try{const data=parseAnalysis(one("SELECT answer FROM provider_responses WHERE id=? AND status='discovered'",id)?.answer??'') as Row;
-          if(Array.isArray(data.customerQuestions)&&generatedCustomerQuestions(op.location,data.customerQuestions,op.industry).length){
-            for(const g of op.groups)for(const q of generatedCustomerQuestions(op.location,data.customerQuestions,op.industry))checkBrand(g.marketId,q.query);
-            generated=data.customerQuestions;generatedRun=id;break;}
-
-        }catch{}
+          if(Array.isArray(data.customerQuestions)&&data.customerQuestions.length){
+            const prepared=prepareGeneratedQuestions(op.location,data.customerQuestions,op.industry,query=>{for(const g of op.groups)checkBrand(g.marketId,query);});
+            try{for(const g of op.groups)for(const q of prepared.questions)checkBrand(g.marketId,q.query);}
+            catch(error){validation.push({runId:id,...prepared,brandFailure:(error as Error).message});continue;}
+            validation.push({runId:id,...prepared});
+            if(!prepared.validation.questions.length)continue;
+            generated=prepared.questions.map(q=>({...q,rationale:'Retained or repaired locally from saved discovery; see validation diagnostics.'}));generatedRun=id;break;
+          }
+        }catch(error){validation.push({runId:id,parseFailure:(error as Error).message});}
       }
       if(!started&&generated.length){
         const questions=customerQuestions(op.industry,op.location,[],op.coverage??10,generated);
@@ -480,7 +484,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
             write('INSERT INTO campaign_prompts VALUES(?,?)',g.campaignId,id);return id;});
         }})();
       }
-      op.questionPreparation={source:started?'saved_campaign':generated.length?'discovery_generated':'fallback',runId:generatedRun,
+      op.questionPreparation={source:started?'saved_campaign':generated.length?'discovery_generated':'fallback',runId:generatedRun,validation,
         reason:started?'Existing measurement questions preserved.':generated.length?'Industry purchasing decisions generated within the authorized discovery request; six selection and four informational questions validated.':'Saved discovery lacks a valid generated set; provisional purchasing questions retained.'};save(op);
     }
     task(op,'intent-preparation','shared customer-intent search preparation');taskState(op,'intent-preparation',op.groups.length?'complete':'review');

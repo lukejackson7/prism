@@ -228,7 +228,10 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
     recordDiagnostic(currentResearchId(),'cache_hit',{stage:'Website evidence analysis',businessId:prospectId,cached:true});
     // Older cache entries contain provider-shaped output, without normalized
     // assessment arrays or grounding counts. Validate before attaching findings.
-    q.raw.analysisSource??=q.cached;
+    // The cached result belongs to this page fingerprint. An audit may still
+    // carry an older analysisSource from a previous crawl or analysis.
+    const response=one("SELECT s.answer FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.configuration=? AND r.channel='Analysis' AND s.status='analyzed' ORDER BY r.id DESC LIMIT 1",q.cache);
+    q.raw.analysisSource=response?.answer?parseAnalysis(response.answer):q.cached;
     const a=groundAnalysis(q.raw.analysisSource,q.pages);
     if(Array.isArray(q.cached.warnings)&&q.cached.warnings.some((w:unknown)=>typeof w==='string'&&/incomplete/i.test(w)))a.warnings.push('Provider output was incomplete; supported dimensions retained.');
     attach(q,a);return a;

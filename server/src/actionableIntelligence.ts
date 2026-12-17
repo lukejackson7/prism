@@ -123,10 +123,11 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     o.experimentalAeoStrategy??='Hypothesis: the implementation may change AI visibility; evaluate with repeated matched samples, without ranking promises.';
     o.causalStatus='Hypothesis: changing this finding may help; the saved sample cannot establish causation.';
     o.competitorEvidence=competitors.flatMap(c=>c.comparisons.filter((p:Row)=>p.problem===o.problem).map((p:Row)=>({name:c.name,...p})));
-    const cosmetic=/\b(?:founding|founded|anniversary|copyright|year[s]? in business|review count|(?:star|Google) rating|metadata|footer|response within|differ(?:s|ing)? in emphasis)\b/i.test(o.problem)&&! /\b(?:wrong phone|wrong address|cannot contact|cannot request)\b/i.test(o.problem);
-    const materialConflict=/conflict|inconsisten|different|mislead|wrong|mismatch/i.test(o.problem)&&/phone|telephone|contact|email|entit|business name|coverage|service.area|territor/i.test(gapText);
-    const businessRelevant=materialConflict||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&!cosmetic&&
-      /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise)\b/i.test(gapText);
+    const cosmetic=/\b(?:founding|founded|anniversary|copyright|year[s]? in business|review count|(?:star|Google) rating|metadata|footer|differ(?:s|ing)? in emphasis)\b/i.test(o.problem)&&! /\b(?:wrong phone|wrong address|cannot contact|cannot request)\b/i.test(o.problem);
+    const materialConflict=/conflict|inconsisten|different|mislead|wrong|mismatch/i.test(o.problem)&&/phone|telephone|contact|email|entit|business name|coverage|service.area|territor|licen[cs]|insurance|credential/i.test(gapText);
+    const inquiryBlocker=!cosmetic&&/(?:cannot|broken|fail|inaccessible|missing).{0,45}(?:book|form|contact|request|index|crawl)|(?:blocked|disallow).{0,35}(?:crawl|index)/i.test(gapText);
+    const businessRelevant=materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&!cosmetic&&
+      /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise|warrant\w*|guarantee\w*|licen[cs]\w*|insurance|safety)\b/i.test(gapText);
     const missedQuestion=businessRelevant&&affected.some(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended);
     o.commercialRelevance=missedQuestion?'Related customer questions show a recommendation weakness':
       businessRelevant?'Business-relevant website improvement; visibility connection unmeasured':'Website maintenance; commercial AEO value unestablished';
@@ -135,13 +136,13 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       limitation:'Use repeated samples. Sampling variation, model updates and search/source changes can explain differences; no increase is guaranteed.'};
     o.businessPriority=materialConflict?0:missedQuestion?1:businessRelevant?2:3;
     const implementation=[o.problem,o.work].join(' ');
-    o.implementationImpact=materialConflict?0:
+    o.implementationImpact=materialConflict?0:cosmetic?4:
       o.status==='Confirmed issue'&&['accessibility','internal-linking','structured-data'].includes(o.key)?1:
       /(?:cannot|broken|fail|inaccessible|missing).{0,45}(?:book|form|contact|request|index|crawl)|(?:repair|implement|connect|test).{0,45}(?:form|booking|conversion|crawl|index)/i.test(implementation)?1:
       /(?:dedicated|consolidat|architect|navigation|internal link|service.area boundary|service scope)/i.test(implementation)&&!o.comparativeFeature?2:3;
-    o.impactRationale=o.implementationImpact===0?'Resolve a material business identity or contact conflict':o.implementationImpact===1?'Restore discovery or the customer inquiry path':o.implementationImpact===2?'Make supported service and coverage information accessible through the site structure':'Improve a specific customer decision detail; consolidate overlapping edits';
+    o.impactRationale=o.implementationImpact===0?'Resolve a material business identity or contact conflict':o.implementationImpact===1?'Restore discovery or the customer inquiry path':o.implementationImpact===2?'Make supported service and coverage information accessible through the site structure':o.implementationImpact===4?'Routine website maintenance; customer impact is unestablished':'Improve a specific customer decision detail; consolidate overlapping edits';
   }
-  opportunities.sort((a,b)=>Number(a.businessPriority!==0)-Number(b.businessPriority!==0)||a.implementationImpact-b.implementationImpact||a.businessPriority-b.businessPriority||({High:0,Medium:1,Low:2}[a.priority as 'High']??2)-({High:0,Medium:1,Low:2}[b.priority as 'High']??2));
+  opportunities.sort((a,b)=>Number(a.businessPriority===3)-Number(b.businessPriority===3)||Number(a.businessPriority!==0)-Number(b.businessPriority!==0)||a.implementationImpact-b.implementationImpact||a.businessPriority-b.businessPriority||({High:0,Medium:1,Low:2}[a.priority as 'High']??2)-({High:0,Medium:1,Low:2}[b.priority as 'High']??2));
   const plausibleHypotheses=opportunities.filter(o=>o.evidenceStatus.startsWith('Plausible'));
   const meaningful=opportunities.filter(o=>o.businessPriority<3&&!plausibleHypotheses.includes(o)),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
   const verified=!!(raw.verification?.commercialEligible??analysis.eligible);

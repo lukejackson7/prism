@@ -6,24 +6,79 @@ export type Question={query:string;service:string;intent:string;location:string;
 // General labels cannot hide a technical requirement in the query. Unknown
 // query concepts are deliberately conservative; regenerate locally from safe
 // general templates rather than spending on a mislabeled specialty question.
-const purchasingLanguage=new Set(serviceConcepts('who what which when where why how can could would should i we you they me my your their it its this that these those is are be have has do does to on at before after about from by need want reliable trusted qualified local near serving recommend recommended recommendations suggest shortlist contact hire hiring compare comparing based documented published experience scope scopes qualifications availability available neighborhood coverage accurate information send get request itemized affects affecting price final exclusions normally included normally included separate specialist specialists check checking confirm confirming consider each explain explanation difference practical options estimate quote warranty warranties workmanship manufacturer cleanup signing contract scheduling schedule time service process customer customers homeowners').join(' ').split(' '));
-export function generatedCustomerQuestions(location:string,generated:unknown[],industry=""):Question[]{
-  const accepted=generated.flatMap((raw:any)=>{
-    if(!raw||typeof raw.query!=='string'||raw.query.length>600||!raw.query.includes('?')||!raw.query.toLowerCase().includes(location.toLowerCase())||typeof raw.service!=='string'||!raw.service.trim()||raw.service.length>150||typeof raw.intent!=='string'||raw.intent.length>100||typeof raw.rationale!=='string'||!raw.rationale.trim())return [];
-    if(industry&&['unrelated','adjacent'].includes(serviceRelevance(raw.service,industry)))return [];
+const purchasingLanguage=new Set(serviceConcepts('ask requires ordinary routine typical varied range handling handle handled job jobs project projects like mine part serve serves can provide written estimates criteria factors relevant local work visit requested request before who what which when where why how can could would should i we you they me my your their it its this that these those is are be have has do does to on at before after about from by need want reliable trusted qualified local near serving recommend recommended recommendations suggest shortlist contact hire hiring compare comparing based documented published experience scope scopes qualifications availability available neighborhood coverage accurate information send get request itemized affects affecting price final exclusions normally included normally included separate specialist specialists check checking confirm confirming consider each explain explanation difference practical options estimate quote warranty warranties workmanship manufacturer cleanup signing contract scheduling schedule time service process customer customers homeowners').join(' ').split(' '));
+export type QuestionFailure={index:number|null;code:string;detail:string};
+export function validateGeneratedQuestions(location:string,generated:unknown[],industry=""){
+  const failures:QuestionFailure[]=[],questions:Question[]=[],seen=new Set<string>();
+  const fail=(index:number|null,code:string,detail:string)=>failures.push({index,code,detail});
+  if(generated.length!==10)fail(null,'question_count',`Expected 10 questions; received ${generated.length}.`);
+  generated.forEach((raw:any,index)=>{
+    const start=failures.length;
+    for(const [field,max] of [['query',600],['service',150],['intent',100],['rationale',16000]] as const)
+      if(typeof raw?.[field]!=='string'||!raw[field].trim()||raw[field].length>max)fail(index,'invalid_'+field,`Expected nonempty ${field} up to ${max} characters.`);
+    if(failures.length>start)return;
+    if(!raw.query.trim().endsWith('?'))fail(index,'question_punctuation','Query must end with a question mark.');
+    if(!normalizeScope(raw.query).includes(normalizeScope(location)))fail(index,'location_missing','Query must include the requested location.');
+    if(/\b(?:a an|an a|the the|for for|in in)\b/i.test(raw.query))fail(index,'grammar','Repeated or conflicting function words.');
+    if(industry&&['unrelated','adjacent'].includes(serviceRelevance(raw.service,industry)))fail(index,'unrelated_service','Service is outside the requested industry.');
     if(industry&&questionScope(raw.service,industry)==='general'){
       const context=serviceConcepts(industry+' '+location);
-      if(serviceConcepts(raw.query).some(w=>!context.includes(w)&&!purchasingLanguage.has(w)))return [];
+      const unknown=serviceConcepts(raw.query).filter(w=>!context.includes(w)&&!purchasingLanguage.has(w));
+      if(unknown.length)fail(index,'unlabeled_specialty','General service label contains unrecognized query concepts: '+unknown.join(', '));
     }
-    const intent=recommendationIntent(raw.query);
-    if(intent.questionPurpose!==raw.intendedPurpose)return [];
-    return [{query:raw.query.trim(),service:raw.service.trim(),intent:raw.intent.trim(),location,intendedPurpose:raw.intendedPurpose} as Question];
-  }).filter((q,i,all)=>all.findIndex(v=>v.query.toLowerCase()===q.query.toLowerCase())===i);
-  // Require a complete balanced set; partial/invalid output cannot silently
-  // change the measurement denominator. Legacy exports use disclosed fallback.
-  if(accepted.length===10&&accepted.filter(q=>q.intendedPurpose==='provider_selection').length===6)return accepted;
-
-  return [];
+    const purpose=recommendationIntent(raw.query).questionPurpose;
+    if(purpose!==raw.intendedPurpose)fail(index,'purpose_mismatch',`Declared ${raw.intendedPurpose}; query classified as ${purpose}.`);
+    const key=raw.query.trim().toLowerCase();
+    if(seen.has(key))fail(index,'duplicate_query','Question duplicates an earlier query.');
+    seen.add(key);
+    if(failures.length===start)questions.push({query:raw.query.trim(),service:raw.service.trim(),intent:raw.intent.trim(),location,intendedPurpose:purpose as Question['intendedPurpose']});
+  });
+  const selection=generated.filter((q:any)=>q?.intendedPurpose==='provider_selection').length;
+  if(selection!==6)fail(null,'purpose_balance',`Expected 6 selection and 4 informational questions; received ${selection} selection and ${generated.length-selection} other questions.`);
+  return {valid:failures.length===0,failures,questions};
+}
+export function generatedCustomerQuestions(location:string,generated:unknown[],industry=""):Question[]{
+  const result=validateGeneratedQuestions(location,generated,industry);
+  return result.valid?result.questions:[];
+}
+// Repair only new campaign preparation. Diagnostics retain every original failure;
+// saved campaign questions and provider answers are never rewritten.
+export function prepareGeneratedQuestions(location:string,generated:unknown[],industry:string,checkQuery?:(query:string)=>void){
+  const validation=validateGeneratedQuestions(location,generated,industry);
+  if(checkQuery)generated.forEach((raw:any,index)=>{
+    if(typeof raw?.query!=='string')return;
+    try{checkQuery(raw.query);}catch(error){
+      validation.failures.push({index,code:'brand_reference',detail:(error as Error).message});
+      validation.questions=validation.questions.filter(q=>q.query!==raw.query.trim());validation.valid=false;
+    }
+  });
+  const baseline=customerQuestions(industry,location),questions:Question[]=[],repairs:{index:number|null;reason:string;replacement?:Question}[]=[];
+  for(const [index,raw] of generated.entries()){
+    const failures=validation.failures.filter(f=>f.index===index);
+    const purpose=(raw as any)?.intendedPurpose;
+    const expected=purpose==='informational'?'informational':'provider_selection';
+    if(questions.filter(q=>q.intendedPurpose===expected).length>=(expected==='provider_selection'?6:4)){
+      repairs.push({index,reason:'Excess '+expected+' question omitted to preserve the measurement balance.'});continue;
+    }
+    let q=validation.questions.find(q=>q.query===(raw as any)?.query?.trim());
+    if(failures.length||!q){
+      const scoped=typeof (raw as any)?.service==='string'&&(raw as any).service.trim()&&(raw as any).service.length<=150&&
+        !failures.some(f=>['unrelated_service','unlabeled_specialty','invalid_service','duplicate_query','brand_reference'].includes(f.code));
+      q=scoped?{service:(raw as any).service.trim(),location,intent:expected==='provider_selection'?'Provider comparison':'Buying information',intendedPurpose:expected,
+        query:expected==='provider_selection'?`For ${(raw as any).service.trim()} in ${location}, which providers should I contact and compare?`:`For ${(raw as any).service.trim()} in ${location}, what should I confirm about scope, pricing and scheduling?`}:undefined;
+      if(!q||questions.some(a=>a.query===q!.query))q=baseline.find(q=>q.intendedPurpose===expected&&!questions.some(a=>a.query===q.query));
+      repairs.push({index,reason:failures.map(f=>f.code).join(', ')||'Invalid question',replacement:q});
+    }
+    if(q&&!questions.some(a=>a.query===q!.query))questions.push(q);
+  }
+  for(const purpose of ['provider_selection','informational'] as const){
+    const target=purpose==='provider_selection'?6:4;
+    while(questions.filter(q=>q.intendedPurpose===purpose).length<target){
+      const q=baseline.find(q=>q.intendedPurpose===purpose&&!questions.some(a=>a.query===q.query));
+      if(!q)break;questions.push(q);repairs.push({index:null,reason:'Missing '+purpose+' slot filled locally.',replacement:q});
+    }
+  }
+  return {questions,validation,repairs};
 }
 export function customerQuestions(industry:string,location:string,claims:{value:string;excerpt?:string}[]=[],coverage=10,generated:unknown[]=[]):Question[]{
   const accepted=generatedCustomerQuestions(location,generated,industry);
@@ -47,14 +102,14 @@ export function customerQuestions(industry:string,location:string,claims:{value:
   const q=(service:string,intent:string,query:string)=>({service,intent,location,query,intendedPurpose:(['Hiring','Provider comparison','Scope fit','Local selection','Experience selection','Quote selection'].includes(intent)?'provider_selection':'informational') as Question['intendedPurpose']});
   // Six independent selection prompts and four informational prompts at full
   // coverage. Keep the selection sample useful even without known specialties.
-  const selection=[q(industry,'Hiring',`I need reliable ${industry} in ${location}. Who should I contact, and what should I check before hiring?`),
-    q(industry,'Provider comparison',`Which ${industry} providers in ${location} should I compare based on their documented service scope?`),
-    q(industry,'Scope fit',`Who should I contact for ${industry} in ${location}, and how do their published service scopes compare?`),
-    q(industry,'Local selection',`Which ${industry} companies in ${location} should I contact to confirm neighborhood coverage and availability?`),
-    q(industry,'Experience selection',`Which ${industry} providers in ${location} should I shortlist based on documented experience?`),
-    q(specialties.at(-1)??industry,'Quote selection',`Who should I ask for an itemized ${specialties.at(-1)??industry} quote in ${location}, and why consider each provider?`)];
-  return [...selection.slice(0,3),q(industry,'Pricing',`What affects the cost of ${industry} in ${location}, and what information should I send to get an accurate quote?`),...selection.slice(3),q(industry,'Service comparison',`For ${industry} in ${location}, what service options and exclusions affect the final price?`),
-    q(industry,'Scheduling',`When should I schedule ${industry} in ${location}, and what affects availability?`),
+  const selection=[q(industry,'Hiring',`For ${industry} in ${location}, who should I contact, and what should I check before hiring?`),
+    q(industry,'Provider comparison',`For ${industry} in ${location}, which providers should I compare based on their documented service scope?`),
+    q(industry,'Scope fit',`For ${industry} in ${location}, who should I contact, and how do their published service scopes compare?`),
+    q(industry,'Local selection',`For ${industry} in ${location}, which companies should I contact to confirm neighborhood coverage and availability?`),
+    q(industry,'Experience selection',`For ${industry} in ${location}, which providers should I shortlist based on documented experience?`),
+    q(specialties.at(-1)??industry,'Quote selection',`For ${specialties.at(-1)??industry} in ${location}, who should I ask for an itemized quote, and why consider each provider?`)];
+  return [...selection.slice(0,3),q(industry,'Pricing',`For ${industry} in ${location}, what affects the cost, and what information should I send to get an accurate quote?`),...selection.slice(3),q(industry,'Service comparison',`For ${industry} in ${location}, what service options and exclusions affect the final price?`),
+    q(industry,'Scheduling',`For ${industry} in ${location}, when should I schedule the work, and what affects availability?`),
     q(industry,'Scope and exclusions',`What is normally included in ${industry} in ${location}, and what requires a separate specialist?`)].slice(0,coverage);
 }
 export function offeringMatches(service:string,industry:string,claims:{value:string;excerpt?:string}[]){

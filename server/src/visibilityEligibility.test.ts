@@ -87,7 +87,7 @@ test('successful searches with verified businesses and zero observations are an 
 });
 
 test('unsupported specialties are skipped before spending; zero-observation recovery preserves legitimate market restrictions',async()=>{
- const generated=Array.from({length:10},(_,i)=>({query:i<6?`Who should I hire for emergency roofing in Austin? ${i}`:`What affects roof repair pricing in Austin? ${i}`,service:i<6?'Emergency roofing':'Roof repair',intent:'Buying decision',intendedPurpose:i<6?'provider_selection':'informational',rationale:'An emergency capability is distinct from ordinary repairs.'}));
+ const generated=Array.from({length:10},(_,i)=>({query:i<6?`Who should I hire for emergency roofing in Austin (scenario ${i})?`:`What affects roof repair pricing in Austin (scenario ${i})?`,service:i<6?'Emergency roofing':'Roof repair',intent:'Buying decision',intendedPurpose:i<6?'provider_selection':'informational',rationale:'An emergency capability is distinct from ordinary repairs.'}));
  const f=await fixture({customerQuestions:generated});
  try{
   db.prepare("UPDATE intelligence_providers SET tokens=1024 WHERE provider='openai'").run();

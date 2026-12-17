@@ -81,11 +81,16 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
       const unrelated=sentiment.unrelated;
       const candidateEntry=table?names.some(n=>phrase(part.split('|')[1]||'',n))||linkedIdentity:
         (list||heading)&&names.some(n=>clean(part.replace(/^\s*(?:#{1,6}|\d+[.)]|[-*+•])\s*/,'' )).startsWith(clean(n)));
-      const blocked=/\b(?:not recommendations?|aren['’]t recommendations?|not recommended|not an? endorsement|examples? only|informational (?:list|table)|public contact (?:options|details))\b/i.test(context+' '+section);
+      const selectionContext=context+' '+section;
+      const endorsementDisclaimer=/\bnot an? endorsement\b/i.test(selectionContext);
+      // A current shortlist can disclaim endorsement while selecting candidates.
+      // Explicitly rejected or historical lists still remain neutral.
+      const rejectedList=/\b(?:not recommendations?|aren['’]t recommendations?|not recommended|not (?:a )?shortlist|historical|examples? only|informational (?:list|table)|public contact (?:options|details))\b/i.test(selectionContext);
+      const blocked=rejectedList||endorsementDisclaimer&&!shortlist.test(selectionContext);
       const requestedSelection=intent.recommendationEligible&&candidateEntry&&
         !/\b(?:example|illustration|historical|citation)\b/i.test(part+' '+context+' '+section);
       let classification=sentiment.negative?'negative_recommendation':
-        !unrelated&&!blocked&&sentiment.positive?'direct_recommendation':
+        !unrelated&&!blocked&&!endorsementDisclaimer&&sentiment.positive?'direct_recommendation':
         !unrelated&&!blocked&&(sentiment.compared||requestedSelection||candidateEntry&&(shortlist.test(context+' '+section)||/\b(?:recommended|suggested) (?:company|providers?|contractors|companies|options?)\b|businesses worth contacting|^\s*(?:#{1,6}\s*)?(?:recommendations|my picks)\s*:/i.test(context+' '+section)))?'shortlist_inclusion':
         'neutral_mention';
       if(sentiment.uncertain||sentiment.negative&&sentiment.positive)uncertain=true;

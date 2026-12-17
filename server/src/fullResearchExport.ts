@@ -1,3 +1,5 @@
+import {prepareGeneratedQuestions} from './customerQuestions.js';
+import {parseAnalysis} from './aiResponse.js';
 import {createHash} from 'node:crypto';
 import {one,rows,eligibilityDecision} from './intelligenceStore.js';
 import {parse} from './db.js';
@@ -75,6 +77,10 @@ export function fullResearchExport(op:Row){
     privacy:'Local download containing public business contacts, saved AI answers and research evidence. Review before sharing. No automatic GitHub publication. Credentials and unrelated private client records are excluded.',
     provenance:{ids:'Database IDs are stable within this workspace. sourceId identifies records; responseId, auditId, campaignId, versionId and source URLs trace findings to saved evidence.',derived:'Current verification, classifications and plans are computed locally from saved evidence; savedOptimizationPlan preserves the execution-time plan where available.',missing:'Unavailable or never-saved evidence cannot be reconstructed by this export. No network or provider requests are made.'},
     parameters:{...pick(op,['id','kind','industry','verificationIndustry','location','website','count','maxBudget','coverage','createdAt','phase','discoveryRound','discoveryStopped']),spendingAuthorization:op.authorization},
+    generatedQuestionValidation:requests.filter(r=>r.channel==='Discovery').map(r=>{
+      try{const data=parseAnalysis(r.answer??'') as Row;return {runId:r.id,...prepareGeneratedQuestions(op.location,data.customerQuestions??[],op.industry),application:'Diagnostic local preparation only; historical campaign questions retained.'};}
+      catch(error){return {runId:r.id,parseFailure:(error as Error).message};}
+    }),
     questionPreparation:op.questionPreparation??{source:'saved_campaign',reason:'Historical measurement questions retained; local replay does not generate new paid questions.'},
     completion:op.completion,counts:op.counts,discoveryRecovery:op.discoveryRecovery,shortfall:op.shortfall,events:op.events,tasks:op.tasks,
     recoveryBaseline:parse(one('SELECT value FROM settings WHERE key=?','research.recoveryBaseline.'+op.id)?.value??'null',null),
