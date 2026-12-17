@@ -5,7 +5,7 @@ import {parseAnalysis} from './aiResponse.js';
 import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
 type Row=Record<string,any>;
-export const verificationVersion=9;
+export const verificationVersion=10;
 export function companyLabel(value:string){
   return value.split(/\s+(?:is|are|was|provides|offers)\s+(?:a|an|the|locally|family|weekly)\b/i)[0].replace(/[.!]+$/,'').trim();
 }
@@ -79,20 +79,26 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
   const candidates=[...sourceServices,...(identityWasRejected&&a.identity?[a.identity]:[]),
     // A literal specialty in an official service heading is independent evidence
     // when extraction omitted it. Never infer from a domain or industry alone.
-    ...pages.filter((p:Row)=>!!officialHost&&host(p.url)===officialHost&&/^(?:\/$|\/(?:services?|plans?)(?:\/|$))/i.test(new URL(p.url).pathname)&&
-      a.services.some((c:Row)=>host(c.url)===officialHost&&!['adjacent','unrelated'].includes(serviceRelevance(c.value,industry))))
-      .flatMap((p:Row)=>p.headings.map((h:Row)=>({url:p.url,excerpt:h.text,confidence:'high'})))];
+    ...pages.filter((p:Row)=>!!officialHost&&host(p.url)===officialHost&&!/\/(?:jobs?|careers?|blog|news|reviews?|testimonials?|employment)(?:[-/]|$)/i.test(new URL(p.url).pathname))
+      .flatMap((p:Row)=>[
+        ...p.headings.filter(()=>/^(?:\/$|\/(?:services?|plans?|locations?|service-areas?)(?:[-/]|$))/i.test(new URL(p.url).pathname)).map((h:Row)=>({url:p.url,excerpt:h.text,confidence:'high'})),
+        // Explicit first-party offering passages can recover omitted claims, even
+        // when the provider returned no services. Keep the literal source text.
+        ...(p.text.match(/[^.!?]{1,1200}(?:[.!?]|$)/g)??[])
+          .filter((s:string)=>/\b(?:we (?:offer|provide|install|repair|service)|our (?:services|team)|offers?|provides?)\b/i.test(s))
+          .map((excerpt:string)=>({url:p.url,excerpt,confidence:'high'}))])];
   for(const c of candidates){
     if(thirdPartyService(c,a.identity?.value))continue;
     if(a.services.some((v:Row)=>['primary','specialized'].includes(serviceRelevance(v.value,industry))))break;
     if(typeof c.excerpt!=='string'||!pages.some((p:Row)=>p.url===c.url&&(normalizeScope(p.text).includes(normalizeScope(c.excerpt))||p.headings.some((h:Row)=>h.text===c.excerpt))))continue;
-    if(/\b(?:not|no longer|sister company|another company)\b/i.test(c.excerpt))continue;
+    if(/\b(?:not|no longer|sister company|another company|supplies|supplier|training|school|review|testimonial)\b/i.test(c.excerpt))continue;
     const words=c.excerpt.match(/[\p{L}\p{N}-]+/gu)??[];
     let found=false;
     for(let n=2;n<=5&&!found;n++)for(let i=0;i+n<=words.length;i++){
       const value=words.slice(i,i+n).join(' ');
-      if(['primary','specialized'].includes(serviceRelevance(value,industry))&&/\b(?:cleaning|maintenance|repair|service|conditioning|implants|lighting|reinforcement)\b/i.test(value)){
-        a.services.push({value,url:c.url,excerpt:c.excerpt,confidence:c.confidence});found=true;break;
+      if(['primary','specialized'].includes(serviceRelevance(value,industry))&&/\b(?:cleaning|maintenance|repair|services?|conditioning|installation|coaching|consulting|implants|lighting|reinforcement)\b/i.test(value)){
+        a.services.push({value,url:c.url,excerpt:c.excerpt,confidence:c.confidence,recoveredFrom:'saved_official_page'});
+        a.evidenceValidation.push({field:'services',value,url:c.url,excerpt:c.excerpt,status:'recovered',reason:'Literal relevant offering in saved official page; original provider output retained.'});found=true;break;
       }
     }
   }

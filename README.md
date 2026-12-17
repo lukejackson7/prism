@@ -119,3 +119,5 @@ After `npm run build`, run `node --import tsx scripts/compact-research-smoke.mts
 Spending migration retains deprecated cap values privately for database compatibility and preserves all accounting history. A durable request-to-operation ledger imports saved ownership once and records new ownership in each reservation transaction. Cached shared results carry no new charge; uncertain attempts keep their reservations, and actual reported charges replace reservations when supplied. Provider authentication, confirmed pricing, connectivity, billing restrictions and bounded authorized retries remain enforced.
 
 Spending authorization, safe ownership migration, partial progress and validation are documented in [SPENDING_AUTHORIZATION.md](SPENDING_AUTHORIZATION.md).
+
+Latest HVAC evidence recovery, dynamic purchasing questions, three-stage commercial proposals and the offline HVAC/plumbing/garage-door replay results are documented in [HVAC_REFINEMENT.md](HVAC_REFINEMENT.md).

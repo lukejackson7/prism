@@ -1,5 +1,6 @@
 import {z} from 'zod';
-export const discoveryResponseSchema=z.object({businesses:z.array(z.object({business_name:z.string(),website:z.string(),industry:z.string(),geographic_service_area:z.string(),observed_services:z.array(z.string()),source_urls:z.array(z.string())}))});
+export const purchasingQuestionSchema=z.object({query:z.string(),service:z.string(),intent:z.string(),intendedPurpose:z.enum(['provider_selection','informational']),rationale:z.string()});
+export const discoveryResponseSchema=z.object({businesses:z.array(z.object({business_name:z.string(),website:z.string(),industry:z.string(),geographic_service_area:z.string(),observed_services:z.array(z.string()),source_urls:z.array(z.string())})),customerQuestions:z.array(purchasingQuestionSchema)});
 
 // The provider contract describes shape; independent field validation and grounding remain mandatory.
 export function jsonSchema(schema:z.ZodTypeAny):Record<string,any>{
@@ -20,7 +21,7 @@ export function parseAnalysis(answer:string):unknown{
   try{return JSON.parse(text.replace(/,\s*([}\]])/g,'$1'));}catch{}
   // Salvage only fully closed top-level values from interrupted output. Never invent evidence.
   const recovered:Record<string,unknown>={};
-  for(const key of ['identity','services','areas','customers','differentiators','contacts','conflicts','assessments','industryMatches']){
+  for(const key of ['identity','services','areas','customers','differentiators','contacts','conflicts','assessments','industryMatches','businesses','customerQuestions']){
     const match=new RegExp('"'+key+'"\\s*:').exec(text);if(!match)continue;
     const start=match.index+match[0].length;let quoted=false,escape=false,depth=0;
     for(let n=start;n<text.length;n++){

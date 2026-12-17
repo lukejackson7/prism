@@ -3,6 +3,16 @@ import {recommendationIntent} from '../../src/questionIntent.js';
 const clean=cachedTextTransform((s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
 const phrase=(s:string,n:string)=>!!clean(n)&&(' '+clean(s)+' ').includes(' '+clean(n)+' ');
 const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// A caveat about a quote or appointment does not withdraw provider selection.
+// Retain uncertainty when the endorsement or identity itself is conditional.
+function selectionUncertain(text:string){
+  // Clarifying the customer's job does not qualify the provider endorsement.
+  text=text.replace(/\bif you (?:mean|need|are looking for|are seeking)\b[^,;.!?]*(?:[,;]|$)/gi,'');
+  if(/\b(?:might|may|could|possibly)\s+(?:recommend|suggest|choose|hire)|\b(?:unsure|unclear|not sure)\b[^.!?;]{0,40}\b(?:recommend|choose|hire)\b/i.test(text))return true;
+  const clauses=text.split(/[.!?;]|,\s*(?:but |and )?|\b(?:but|however)\b/i);
+  return clauses.some(c=>/\b(?:if|unless|provided|assuming|might|may|could|possibly|unsure|unclear|not sure)\b/i.test(c)&&
+    !/\b(?:prices?|pricing|costs?|fees?|quotes?|estimates?|availability|available|appointments?|scheduling|same.day|parts|call.out|charges?)\b/i.test(c));
+}
 // Attribute selection language to its object, never every name in a sentence.
 function selection(text:string,names:string[]){
   let s=text.toLowerCase().replace(/[’‘]/g,"'").replace(/\b(?:don't|doesn't|didn't)\b/g,'do not').replace(/\b(?:wouldn't|couldn't|can't|cannot)\b/g,'cannot').replace(/\b(?:isn't|wasn't|aren't)\b/g,'is not');
@@ -26,10 +36,10 @@ function selection(text:string,names:string[]){
     compared ||= /\bcompare\s+TARGET\b|\bcompare\s+[^.!?;:]+(?:,| and | or )\s*TARGET\b/i.test(subject)&&!/\b(?:not|cannot|never|offers?|lists?|provides?)\b/i.test(subject);
     const selected=(pos.test(subject)||/TARGET\s*[:|–—-]\s*recommended\b|\brecommended\s*[:—-]\s*TARGET\b/i.test(subject))&&!rejected;
     positive ||= selected;
-    uncertain ||= selected&&/\b(?:if|unless|provided|assuming|might|may|could|possibly|unsure|unclear|not sure)\b/.test(clause);
+    uncertain ||= selected&&selectionUncertain(clause);
     // A coordinated object: recommend A and B. Stop at a new predicate.
     if(!selected&&!/TARGET\s+(?:is|are|offers?|provides?|has|lists?|was|does|can|will)\b/i.test(subject)&&/\b(?:recommend|suggest|consider|choose|start with)\s+[^.!?;:]+(?:,| and | or )\s*TARGET\b/i.test(subject)&&
-      !/\b(?:not|never|cannot|offers?|lists?|provides?|says?|mentions?|unrelated)\b/i.test(subject)){positive=true;uncertain ||= /\b(?:if|unless|might|may|could)\b/.test(subject);}
+      !/\b(?:not|never|cannot|offers?|lists?|provides?|says?|mentions?|unrelated)\b/i.test(subject)){positive=true;uncertain ||= selectionUncertain(subject);}
   }
   return {positive,negative,uncertain,compared,unrelated:unrelated&&!positive&&!compared};
 }
@@ -79,7 +89,7 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
         !unrelated&&!blocked&&(sentiment.compared||requestedSelection||candidateEntry&&(shortlist.test(context+' '+section)||/\b(?:recommended|suggested) (?:company|providers?|contractors|companies|options?)\b|businesses worth contacting|^\s*(?:#{1,6}\s*)?(?:recommendations|my picks)\s*:/i.test(context+' '+section)))?'shortlist_inclusion':
         'neutral_mention';
       if(sentiment.uncertain||sentiment.negative&&sentiment.positive)uncertain=true;
-      if(classification==='shortlist_inclusion'&&/\b(?:if|unless|provided|assuming|might|may|could|possibly)\b/i.test(candidateEntry?context:part))uncertain=true;
+      if(classification==='shortlist_inclusion'&&selectionUncertain(candidateEntry?context:part))uncertain=true;
       hits.push({text:part.trim(),kind:classification,reason:sentiment.negative?'Selection explicitly rejected':unrelated?'Unrelated example or business':blocked?'Informational or non-endorsement context':sentiment.positive?'Selection language attributed to this identity':classification==='shortlist_inclusion'?requestedSelection?'Candidate entry answers the original provider-selection question':'Candidate included in an explicitly suggested comparison or starting list':'Identity mentioned without attributable provider selection'});
       if(/\b(?:also listed|has a listing)\b/i.test(scope)&&classification==='neutral_mention')uncertain=true;
     }

@@ -14,7 +14,7 @@ export type Sample = {
 export type Assessment = {
   verification?:Record<string,any>;
   campaignId?:number;
-  optimizationPlan?:{opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;evidenceGaps?:string[]};
+  optimizationPlan?:{opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
   format?:'executive'|'comprehensive'; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;
   plan: string; pages: number; technical: number | null; auditDate: string;
@@ -38,7 +38,8 @@ function serviceStrategyHtml(a:Assessment){
   if(!project||!monthly)return '';
   return `<h2>Commercial assessment</h2><p>${esc(p?.prospectAssessment?.decision)}. ${esc(p?.prospectAssessment?.explanation)}</p><p>Confidence: ${esc(p?.prospectAssessment?.confidence)}</p>
     <h2>Initial project scope</h2><p>${esc(project.status)}</p>${list(project.deliverables.map((d:Record<string,any>)=>`${d.order}. ${d.work} Required: ${d.required.join('; ')}. Completion: ${d.completion}`))}<p>${esc(project.completion)}</p>
-    <h2>Ongoing service strategy</h2><p>${esc(monthly.status)}. ${esc(monthly.cadence)}.</p>${list(monthly.activities.map((m:Record<string,any>)=>m.work+': '+m.output))}<p>${esc(monthly.limitation)}</p>
+    ${p?.monitoringPilot?`<h2>Optional recurring monitoring pilot</h2><p>${esc(p.monitoringPilot.status)}. ${esc(p.monitoringPilot.justification)}</p><p>${esc(p.monitoringPilot.duration)}. ${esc(p.monitoringPilot.budget)}</p>${list(p.monitoringPilot.deliverables)}<p>${esc(p.monitoringPilot.successCriteria)} ${esc(p.monitoringPilot.limitation)}</p>`:''}
+    <h2>Ongoing evidence-led optimization</h2><p>${esc(monthly.status)}. ${esc(monthly.cadence)}.</p>${list(monthly.activities.map((m:Record<string,any>)=>m.work+': '+m.output))}<p>${esc(monthly.limitation)}</p>
     <h2>Evidence still needed</h2>${list(p?.evidenceGaps??[])}`;
 }
 export function sampleMetrics(samples:Sample[]){

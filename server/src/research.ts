@@ -13,7 +13,8 @@ import {randomUUID,createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db,parse} from './db.js';
 import {one,rows,write,strings,checkBrand,visibilityFor,classifyAnswer} from './intelligenceStore.js';
-import {customerQuestions} from './customerQuestions.js';
+import {parseAnalysis} from './aiResponse.js';
+import {customerQuestions,generatedCustomerQuestions} from './customerQuestions.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {discoveryEstimate,discoverBusinesses,prepareMarket,readDiscoveryDiagnostics,saveDiscoveryDiagnostics} from './discovery.js';
 import {quote,execute} from './intelligence.js';
@@ -30,7 +31,7 @@ type Row=Record<string,any>;
 type Item={id:number;auditId?:number;error?:string;confirmed?:boolean;verificationEvidence?:string;verificationVersion?:number};
 type Group={marketId:number;campaignId:number;versionIds:number[];prospectIds?:number[]};
 type Operation={id:string;kind:'find'|'analyze';industry:string;verificationIndustry?:string;location:string;website:string;maxBudget:number;count?:10|25|50;discoveryRound?:number;discoveryStopped?:boolean;
-  replacements?:Record<string,number>;
+  replacements?:Record<string,number>;questionPreparation?:{source:string;runId?:number;reason:string};
   phase:string;items:Item[];groups:Group[];analysisRuns?:number[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;requestErrors?:Record<string,string>;retries?:Record<string,number>;createdAt:string;authorization?:{at:string;scope:string;budget:number};coverage?:number;measurementReserve?:number;events?:{at:string;message:string}[]};
 const active=new Set<string>();
 const workerOwner=randomUUID();
@@ -451,6 +452,31 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const missing=Math.max(0,(op.coverage??10)-versions.filter(v=>v.service===service).length);
         for(const q of extra.slice(0,missing)){const query=q.query;checkBrand(g.marketId,query);const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',g.marketId).lastInsertRowid;const vid=Number(write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,query,q.service,q.location,q.intent).lastInsertRowid);write('INSERT INTO campaign_prompts VALUES(?,?)',g.campaignId,vid);g.versionIds.push(vid);}
       }
+    }
+    if(op.kind==='find'&&!op.questionPreparation){
+      // Finalize before the first search. Never replace a measured campaign or
+      // mutate saved prompt versions during recovery.
+      const started=op.groups.some(g=>one('SELECT id FROM market_runs WHERE campaign_id=? LIMIT 1',g.campaignId));
+      let generated:any[]=[];let generatedRun:number|undefined;
+      for(const id of [...(op.discoveryRuns??[]),...(op.discoveryRun?[op.discoveryRun]:[])]){
+        try{const data=parseAnalysis(one("SELECT answer FROM provider_responses WHERE id=? AND status='discovered'",id)?.answer??'') as Row;
+          if(Array.isArray(data.customerQuestions)&&generatedCustomerQuestions(op.location,data.customerQuestions,op.industry).length){
+            for(const g of op.groups)for(const q of generatedCustomerQuestions(op.location,data.customerQuestions,op.industry))checkBrand(g.marketId,q.query);
+            generated=data.customerQuestions;generatedRun=id;break;}
+
+        }catch{}
+      }
+      if(!started&&generated.length){
+        const questions=customerQuestions(op.industry,op.location,[],op.coverage??10,generated);
+        db.transaction(()=>{for(const g of op.groups){
+          for(const id of g.versionIds)write('DELETE FROM campaign_prompts WHERE campaign_id=? AND version_id=?',g.campaignId,id);
+          g.versionIds=questions.map(q=>{checkBrand(g.marketId,q.query);const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',g.marketId).lastInsertRowid;
+            const id=Number(write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,q.query,q.service,q.location,q.intent).lastInsertRowid);
+            write('INSERT INTO campaign_prompts VALUES(?,?)',g.campaignId,id);return id;});
+        }})();
+      }
+      op.questionPreparation={source:started?'saved_campaign':generated.length?'discovery_generated':'fallback',runId:generatedRun,
+        reason:started?'Existing measurement questions preserved.':generated.length?'Industry purchasing decisions generated within the authorized discovery request; six selection and four informational questions validated.':'Saved discovery lacks a valid generated set; provisional purchasing questions retained.'};save(op);
     }
     task(op,'intent-preparation','shared customer-intent search preparation');taskState(op,'intent-preparation',op.groups.length?'complete':'review');
     op.phase='measuring';op.measurementReserve=0;save(op);

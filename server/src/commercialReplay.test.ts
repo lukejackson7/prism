@@ -77,10 +77,11 @@ test('evidence validates individual findings and automatically recovers only exa
   assert.equal(plan.evidenceValidation.filter((e:any)=>e.status==='recovered').length,1);
 });
 
-test('garage door questions cover real repair purchasing intent without service plans',()=>{
+test('legacy question fallback avoids assumed recurring plans or hardcoded equipment scenarios',()=>{
   const questions=customerQuestions('Garage door repair','Austin');
   assert.equal(questions.length,10);
   const text=questions.map(q=>q.query).join(' ');
-  for(const intent of [/emergency/i,/broken spring/i,/opener/i,/same-day/i,/pricing/i,/estimate/i])assert.match(text,intent);
+  assert.match(text,/quote/i);assert.match(text,/Garage door repair/);
+  assert.doesNotMatch(text,/broken spring|opener/i,'Equipment-specific questions now come from generation, not a hardcoded industry branch');
   assert.doesNotMatch(text,/ongoing|full-service plans/i);
 });

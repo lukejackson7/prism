@@ -40,7 +40,7 @@ test('legal names, formatting, specialties, addresses, partial analyses and unre
  const contradicted=fixture(5,undefined,undefined,['Two conflicting identities appear on the official website.']);assert.equal(assess(contradicted).commercialEligible,false);
  const negative=fixture(6,'We do not serve Portland, Oregon');negative.input.areas=[];assert.equal(assess(negative).commercialEligible,false);
  const foreign=fixture(7,'Servicing Portland, Maine');foreign.input.areas=[];assert.equal(assess(foreign).commercialEligible,false);
- const unsupported=fixture(8);unsupported.input.services[0].value='Invented service';unsupported.input.services[0].excerpt='Invented unavailable passage';assert.ok(assess(unsupported).reasons.includes('service_evidence_rejected'));
+ const unsupported=fixture(8);unsupported.input.services[0].value='Invented service';unsupported.input.services[0].excerpt='Invented unavailable passage';assert.equal(assess(unsupported).commercialEligible,true,'An invalid extracted claim does not exclude explicit saved official offerings');assert.equal(unsupported.raw.analysisSource.services[0].value,'Invented service');assert.ok(unsupported.raw.analysis.services.some((c:any)=>c.recoveredFrom==='saved_official_page'));
  const escaped=fixture(9);escaped.raw.pages[0].text='Cascade Water 9, LLC.\nOur services include Pool equipment repair. Serving Greater Portland, Oregon.';escaped.input.identity.excerpt='Cascade Water 9, LLC. Our services include Pool equipment repair.';
  assert.ok(groundAnalysis(escaped.input,sourcePages(escaped.raw)).identity,'Escaped newlines are harmless formatting');
 });
