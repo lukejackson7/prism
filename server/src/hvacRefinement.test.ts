@@ -63,7 +63,7 @@ test('pricing and availability caveats retain clear recommendations and valid me
 test('generated purchasing decisions validate purpose, coverage and industry-specific scenarios',()=>{
  assert.equal(generatedCustomerQuestions('Austin',generated).length,10);
  const questions=customerQuestions('HVAC services','Austin',[],10,generated);
- assert.deepEqual(questions.map(q=>q.query),generated.map(q=>q.query));assert.equal(questions.filter(q=>q.intendedPurpose==='provider_selection').length,6);
+ assert.equal(questions.filter(q=>q.service==='HVAC services'&&q.intendedPurpose==='provider_selection').length,3);assert.deepEqual(questions.slice(3).map(q=>q.query),generated.slice(3).map(q=>q.query));assert.equal(questions.filter(q=>q.intendedPurpose==='provider_selection').length,6);
  for(const bad of [generated.slice(0,9),generated.map(q=>({...q,intendedPurpose:'informational'})),generated.map(q=>({...q,query:q.query.replace('Austin','Dallas')})),[...generated.slice(0,9),generated[0]]])assert.deepEqual(generatedCustomerQuestions('Austin',bad),[]);
 });
 
@@ -88,7 +88,7 @@ test('autonomous worker uses generated questions within discovery and preserves 
  const start=await f.call('/research',{kind:'find',industry:'HVAC services',location:'Austin',count:10,maxBudget:20,approved:true});
  const done=await f.wait(start.id);assert.equal(done.completion.state,'succeeded');
  assert.equal(done.questionPreparation.source,'discovery_generated');
- const searches=done.searches.requests;assert.equal(searches.length,10);assert.deepEqual(new Set(searches.map((s:any)=>s.query)),new Set(generated.map(q=>q.query)));
+ const searches=done.searches.requests;assert.equal(searches.length,10);assert.deepEqual(new Set(searches.map((s:any)=>s.query)),new Set(customerQuestions('HVAC services','Austin',[],10,generated).map(q=>q.query)));
  assert.equal(f.calls.discovery.length,1);assert.equal(f.calls.visibility,10);assert.equal(f.calls.analysis,10);
  const input=f.calls.discovery[0],q=discoveryQuote(input);
  assert.ok(q.c.tokens>=4000,'Discovery reserves enough output for businesses and generated purchasing decisions');

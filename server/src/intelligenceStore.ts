@@ -2,6 +2,7 @@ import {extractCompetitors as observedCompetitors} from './competitorIdentity.js
 import {classifyAnswer} from './answerClassification.js';
 import {recommendationIntent} from '../../src/questionIntent.js';
 import {offeringMatches} from './customerQuestions.js';
+import {matchOffering} from './serviceMatching.js';
 import {createHash} from 'node:crypto';
 import {db} from './db.js';
 import {keyNames, publicUrl} from './intelligenceProviders.js';
@@ -92,14 +93,24 @@ export function evidence(marketId:number) {
   for (const c of cited) { const list = links.get(c.response_id) ?? []; list.push(c.url); links.set(c.response_id,list); }
   return result.map(r => ({...r,citations:links.get(r.id) ?? []}) as Record<string,any>);
 }
-function relevant(p:Record<string,any>,r:Record<string,any>) {
-  const verification=r.campaign_id?researchVerification(p.id,r.campaign_id):undefined;
-  return r.status==='confirmed' && sameArea(p.location||'',r.location) &&
-    ![p.business_name,...strings(p.aliases),domain(p.website)].some(n=>n && phrase(r.query,n)) &&
-    (verification&&'services' in verification?
-      strings(p.service_categories).some(s=>normalizeScope(s)===normalizeScope(r.service)||normalizeScope(s)===normalizeScope(verification.requestedIndustry||p.industry))&&offeringMatches(r.service,verification.requestedIndustry||p.industry,verification.services):
-      strings(p.service_categories).some(s=>normalizeScope(s)===normalizeScope(r.service)));
+export function eligibilityDecision(p:Record<string,any>,r:Record<string,any>,requireSuccess=true) {
+  const verification:Record<string,any>|undefined=r.campaign_id?researchVerification(p.id,r.campaign_id):undefined;
+  const industry=verification?.requestedIndustry||p.industry||'';
+  const managed=r.campaign_id&&one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+r.campaign_id);
+  const scope=managed?one('SELECT * FROM prospect_market_scopes WHERE prospect_id=? AND market_id=?',p.id,r.market_id):undefined;
+  const services=strings(scope?.services??p.service_categories);
+  const location=scope?.location??p.location??'';
+  const match=matchOffering(r.service,industry,verification?.services?[...verification.services,...(verification.capabilityEvidence??[])]:services.map(value=>({value})));
+  let reason=match.reason;
+  if(verification?.measurementEligible===false)reason='business_not_verified';
+  else if(r.campaign_id&&one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+r.campaign_id)&&!scope)reason='outside_campaign';
+  else if(!sameArea(location,r.location))reason='outside_location_scope';
+  else if([p.business_name,...strings(p.aliases),domain(p.website)].some(n=>n&&phrase(r.query,n)))reason='branded_question';
+  else if(!services.some(s=>normalizeScope(s)===normalizeScope(industry)||offeringMatches(r.service,industry,[{value:s}])))reason='outside_service_scope';
+  else if(match.eligible&&requireSuccess&&r.status!=='confirmed')reason='unsuccessful_response';
+  return {businessId:p.id,versionId:r.version_id??r.id,responseId:r.version_id&&r.status&&r.status!=='planned'?r.id:undefined,eligible:reason=== 'supported_industry'||reason==='supported_capability',reason,scope:match.scope,required:match.required,evidence:match.evidence};
 }
+function relevant(p:Record<string,any>,r:Record<string,any>){return eligibilityDecision(p,r).eligible;}
 // Citation syntax is excluded from prose, but remains independent citation evidence.
 export {classifyAnswer} from './answerClassification.js';
 function classify(p:Record<string,any>,r:Record<string,any>,peers:Record<string,any>[],cache?:Map<string,any>) {

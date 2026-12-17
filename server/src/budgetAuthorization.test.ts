@@ -89,7 +89,7 @@ test('all estimates use only the owning budget; concurrent analysis, migration a
   await assert.rejects(()=>f.call('/intelligence/markets/'+market.marketId+'/campaign-run',{campaignId:market.campaignId,versionIds:[market.versionId],providers:['openai'],approved:true,token:batch.token}),/Research budget exhausted/);
   const large=await f.call('/research',{kind:'find',industry:'Roofing',location:'Large authorization',count:10,maxBudget:20000});
   assert.equal(large.maxBudget,20000,'The entered operation budget has no second hardcoded application spending ceiling');
-  const supplementalInput={industry:'Roofing',location:'Useful discovery within budget',count:10};
+  const supplementalInput={industry:'Roofing',location:'Austin',count:10};
   const discoveryBudget=3*discoveryEstimate(supplementalInput).estimate+.01;
   const discoveryCalls=f.calls.discovery.length;f.setPartial();
   const partial=await f.call('/research',{kind:'find',...supplementalInput,maxBudget:discoveryBudget,approved:true});

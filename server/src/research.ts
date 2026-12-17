@@ -163,6 +163,11 @@ function snapshot(op:Operation){
   else{
     researchWork.snapshots++;
     data=withResearchDiagnostics(op.id,()=>timedDiagnostic(op.id,'snapshot_generation',()=>buildSnapshot(op)));
+    if(!active.has(op.id)&&data.completion.eligibilityHealth.abnormal){
+      recordDiagnostic(op.id,'eligibility_anomaly',{category:'zero_observations',eligibleBusinesses:data.counts.verified,count:0});
+      db.transaction(()=>recoverSavedOperation(op))();
+      data=buildSnapshot(op);
+    }
     if(snapshotCache.size>=24)snapshotCache.delete(snapshotCache.keys().next().value!);
     snapshotCache.set(op.id,{signature:signature(),data});
   }

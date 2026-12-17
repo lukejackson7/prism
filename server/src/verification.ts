@@ -195,7 +195,17 @@ export function currentVerification(raw:Row,p:Row,industry:string,location:strin
 export function persistVerification(auditId:number,raw:Row,p:Row,industry:string,location:string){const result=currentVerification(raw,p,industry,location);const value=JSON.stringify(raw);if(one('SELECT findings FROM audits WHERE id=?',auditId)?.findings!==value)write('UPDATE audits SET findings=? WHERE id=?',value,auditId);return result;}
 
 // Research campaigns retain their paid responses; only current membership changes.
-const campaignVerificationCache=new Map<string,{signature:string;verification:ReturnType<typeof currentVerification>}>();
+// Supplemental capabilities do not change verification. They are literal saved
+// official service headings or affirmative first-party offering passages, used
+// only to test a question's narrower requirements without buying another call.
+export function savedCapabilityEvidence(raw:Row,website:string){
+  return sourcePages(raw).filter((p:Row)=>host(p.url)===host(website)&&! /\/(?:blog|news|author|tag|category|reviews?|testimonials?|careers?|jobs?)(?:[-/]|$)/i.test(new URL(p.url).pathname)).flatMap((p:Row)=>{
+    const headings=(p.headings??[]).map((h:Row)=>h.text).filter((s:unknown)=>typeof s==='string'&&s.length<=200&&!/[?]|^(?:how|why|when|what|is |do |does |factors|tips|benefits)/i.test(s));
+    const passages=(p.text.match(/[^.!?\n]{1,1200}(?:[.!?]|$)/g)??[]).filter((s:string)=>/\b(?:we (?:offer|provide|install|repair|replace|inspect)|our (?:services|team)|services include)\b/i.test(s));
+    return [...headings,...passages].filter((s:string)=>!thirdPartyService({value:s,excerpt:s},raw.analysis?.identity?.value)).map((s:string)=>({value:s,excerpt:s,url:p.url,recoveredFrom:'saved_official_capability'}));
+  });
+}
+const campaignVerificationCache=new Map<string,{signature:string;verification:ReturnType<typeof currentVerification>&{capabilityEvidence:Row[]}}>();
 export function researchVerification(prospectId:number,campaignId:number){
   const link=one('SELECT value FROM settings WHERE key=?','research.verificationCampaign.'+campaignId)??one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+campaignId);
   const saved=link?one('SELECT value FROM settings WHERE key=?','research.operation.'+link.value):one("SELECT s.value FROM settings s,json_each(s.value,'$.groups') g WHERE s.key LIKE 'research.operation.%' AND json_extract(g.value,'$.campaignId')=? LIMIT 1",campaignId);
@@ -209,7 +219,8 @@ export function researchVerification(prospectId:number,campaignId:number){
   const signature=JSON.stringify([findings,p.website,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||'']);
   const key=prospectId+':'+campaignId,cached=campaignVerificationCache.get(key);
   if(cached?.signature===signature)return {...cached.verification,requestedIndustry:op.verificationIndustry||op.industry||p.industry,measurementEligible:measurementEligible&&cached.verification.commercialEligible};
-  const verification=currentVerification(parse<Row>(findings,{}),p,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||'');
+  const raw=parse<Row>(findings,{});
+  const verification={...currentVerification(raw,p,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||''),capabilityEvidence:savedCapabilityEvidence(raw,p.website)};
   if(campaignVerificationCache.size>=300)campaignVerificationCache.delete(campaignVerificationCache.keys().next().value!);
   campaignVerificationCache.set(key,{signature,verification});return {...verification,requestedIndustry:op.verificationIndustry||op.industry||p.industry,measurementEligible:measurementEligible&&verification.commercialEligible};
 }

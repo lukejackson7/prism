@@ -5,7 +5,7 @@ import {createHash} from 'node:crypto';
 import {z} from 'zod';
 import {db,parse} from './db.js';
 import {keyNames,consumers,publicUrl,requestSearch,ProviderError,normalizeProviderFailure,type Provider} from './intelligenceProviders.js';
-import {rows,one,write,strings,checkBrand,evidence,visibilityFor,saveClassification,summarize} from './intelligenceStore.js';
+import {rows,one,write,strings,checkBrand,evidence,visibilityFor,saveClassification,summarize,eligibilityDecision} from './intelligenceStore.js';
 import {withDiagnosticRun,recordDiagnostic,currentResearchId,timedDiagnostic} from './runtimeDiagnostics.js';
 import {openaiPreset} from './openaiPreset.js';
 import {configurationChecks} from './configuration.js';
@@ -208,6 +208,14 @@ export async function execute(m:Record<string,any>,b:z.infer<typeof approvedRun>
     const q=quote(m.id,b.versionId,b.provider,b.campaignId,b.retryOf);
     if(q.token!==b.token) throw new Error('Estimate expired. Review a fresh estimate.');
     if(q.cached) return {...q,run:q.cached};
+    if(!q.allowed)throw new Error(q.blockedReason||'Measurement configuration is unavailable.');
+    if(q.campaignId&&one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+q.campaignId)){
+      const question=one('SELECT * FROM prompt_versions WHERE id=?',b.versionId)!;
+      const decisions=rows('SELECT p.* FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',m.id)
+        .map(p=>eligibilityDecision(p,{...question,version_id:b.versionId,market_id:m.id,campaign_id:q.campaignId},false));
+      recordDiagnostic(currentResearchId(),'eligibility_preflight',{campaignId:q.campaignId,versionId:b.versionId,eligibleBusinesses:decisions.filter(d=>d.eligible).length});
+      if(!decisions.some(d=>d.eligible))throw new Error('No verified business supports this question within the campaign scope. Measurement skipped before reservation; review question eligibility.');
+    }
     authorize(q.reserve);
     const run=Number(write('INSERT INTO market_runs(market_id,version_id,provider,channel,requested_model,requested_at,cache_key) VALUES(?,?,?,?,?,?,?)',
       m.id,b.versionId,b.provider,'API',q.config.model,new Date().toISOString(),q.cache).lastInsertRowid);

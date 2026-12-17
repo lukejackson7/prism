@@ -88,7 +88,7 @@ test('ten saved businesses and zero verified businesses recover without discover
  assert.ok(verified.visibility.competitors.every((p:any)=>p.id!==exploratory.id&&p.id!==unrelated.id));assert.equal(visibilityFor(exploratory.id,result.groups[0].campaignId).count,0);
  const bundle=diagnosticBundle(id);assert.ok(bundle.businesses.some((b:any)=>b.reasons.includes('geographic_evidence_missing')));assert.doesNotMatch(JSON.stringify(bundle),/Cascade Water|provider8|Office:/);
  await call('/research/'+id+'/authorize',{approved:true,maxBudget:.5,coverage:4});await new Promise(r=>setTimeout(r,200));assert.equal(searches,4);assert.equal(crawls,0);
- // Even when no individual business qualifies, the authorized market still receives useful answers.
+ // Applicability is required before paid measurement, including a zero-qualified cohort.
  const unresolvedId=randomUUID(),unresolvedItems:any[]=[];
  for(let n=0;n<10;n++){
    const f=fixture(n,'');const pid=Number(write('INSERT INTO prospects(business_name,website,industry,location,service_categories) VALUES(?,?,?,?,?)',f.name,f.url+'unresolved','pool care','Portland, Oregon','[]').lastInsertRowid);
@@ -98,6 +98,6 @@ test('ten saved businesses and zero verified businesses recover without discover
  write('INSERT INTO settings(key,value) VALUES(?,?)','research.operation.'+unresolvedId,JSON.stringify({...op,id:unresolvedId,items:unresolvedItems,groups:[]}));
  await call('/research/'+unresolvedId+'/authorize',{approved:true,maxBudget:.5,coverage:4});
  for(let n=0;n<200;n++){result=await call('/research/'+unresolvedId);if(['complete','partially_complete','paused'].includes(result.phase))break;await new Promise(r=>setTimeout(r,10));}
- assert.equal(result.results.filter((r:any)=>r.confirmed).length,0);assert.equal(result.searches.successful,4);assert.equal(result.marketIntelligence[0].completed.length,4);assert.ok(result.results.every((r:any)=>r.visibility.recommendationRate===null));assert.equal(searches,8);assert.equal(crawls,0);
+ assert.equal(result.results.filter((r:any)=>r.confirmed).length,0);assert.equal(result.searches.successful,0);assert.equal(result.marketIntelligence[0].completed.length,0);assert.ok(result.results.every((r:any)=>r.visibility.recommendationRate===null));assert.equal(searches,4);assert.equal(crawls,0);
 
 });

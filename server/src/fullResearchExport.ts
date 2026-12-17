@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {one,rows} from './intelligenceStore.js';
+import {one,rows,eligibilityDecision} from './intelligenceStore.js';
 import {parse} from './db.js';
 import {diagnosticBundle} from './diagnosticExport.js';
 
@@ -33,7 +33,7 @@ export function redactResearch(value:any,secrets=Object.entries(process.env).fil
 export function fullResearchExport(op:Row){
   const diagnostics=diagnosticBundle(op.id);
   const runIds=new Set<number>(diagnostics.requests.map((r:any)=>r.runId));
-  const requests=[...runIds].sort((a,b)=>a-b).map(id=>{
+  const requests:Row[]=[...runIds].sort((a,b)=>a-b).map(id=>{
     const run=one(`SELECT r.*,s.model,s.status,s.answer,s.error,s.searches,u.reserved,u.input_tokens,u.output_tokens,u.estimated,u.reported FROM market_runs r JOIN provider_responses s ON s.id=r.id LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.id=?`,id)!;
     return {...run,id,sourceId:'response:'+id,configuration:parse(run.configuration,run.configuration),question:one('SELECT * FROM prompt_versions WHERE id=?',run.version_id),
       citations:rows('SELECT url FROM response_citations WHERE response_id=?',id).map(c=>({...c,sourceId:'citation:'+id+':'+digest(c.url),responseId:id})),
@@ -53,15 +53,21 @@ export function fullResearchExport(op:Row){
     if(!audit)return {id,sourceId:'audit:'+id,unavailable:true};
     const raw=parse<Row>(audit.findings,{});
     return {...audit,sourceId:'audit:'+id,findings:pick(raw,['url','identity','analysis','verification','findings','limitations','failure','error','analysisFingerprint','analysisSource','analysisVersion','robotsAvailable','sitemapAvailable','scoring']),
-      pages:(raw.pages??[]).map((p:Row)=>({...pick(p,['url','title','text','companyName','links','signals','status','observedAt','description','headings','structuredData','rendered','scriptShell','robots','googlebot','bingbot','xRobotsTag','h1','canonical','invalidJsonLd','contactEmails','phones']),sourceId:`audit:${id}:page:${digest(p.url??'')}`,auditId:id})),limitations:parse(audit.limitations,[])};
+      pages:(raw.pages??[]).map((p:Row)=>({...pick(p,['url','title','text','companyName','links','signals','status','observedAt','description','headings','structuredData','rendered','scriptShell','robots','googlebot','bingbot','xRobotsTag','h1','canonical','invalidJsonLd','contactEmails','phones','evidenceVersions']),sourceId:`audit:${id}:page:${digest(p.url??'')}`,auditId:id})),limitations:parse(audit.limitations,[])};
   });
   const campaigns=op.groups.map((g:Row)=>({...g,questions:g.versionIds.map((id:number)=>({...one('SELECT * FROM prompt_versions WHERE id=?',id),sourceId:'question:'+id}))}));
   const businesses=op.results.map((r:Row)=>{
     const stored=one('SELECT value FROM settings WHERE key=?','research.plan.'+op.id+'.'+r.id);
     return {...pick(r,['id','auditId','confirmed','verification','exploratory','verificationIssue','analysis','optimizationPlan','business_name','website','industry','location','services','auditStatus','readiness','error','identity','findings','limitations','visibility','measurement','proposedServices','assessment','deficiencies','calculationFailed']),sourceId:'business:'+r.id,auditSourceId:r.auditId?'audit:'+r.auditId:null,
+      aliases:parse(one('SELECT aliases FROM prospects WHERE id=?',r.id)?.aliases??'[]',[]),
       publicContact:{websiteEvidence:r.identity,verifiedClaims:r.analysis?.contacts??[],limitation:'Only saved website evidence and grounded contact claims are exported; private CRM contact fields are excluded.'},
       savedOptimizationPlan:stored?parse(stored.value,null):null,
       classifications:r.visibility.observations.map((o:Row)=>({...o,sourceId:`classification:${r.id}:${o.id}`,responseId:o.id,businessId:r.id})),
+      eligibility:op.groups.flatMap((g:Row)=>g.versionIds.map((id:number)=>{
+        const question=one('SELECT * FROM prompt_versions WHERE id=?',id)!;
+        const response=requests.filter(q=>q.campaign_id===g.campaignId&&q.version_id===id).at(-1);
+        return {...eligibilityDecision(one('SELECT * FROM prospects WHERE id=?',r.id)!,{...question,...response,version_id:id,market_id:g.marketId,campaign_id:g.campaignId,status:response?.status??'planned'}),sourceId:`eligibility:${r.id}:${g.campaignId}:${id}`};
+      })),
       savedClassifications:requests.flatMap(q=>rows('SELECT c.*,m.mentioned,m.excerpt FROM recommendation_classifications c LEFT JOIN business_mentions m USING(response_id,prospect_id) WHERE c.response_id=? AND c.prospect_id=?',q.id,r.id)),
       reports:rows('SELECT id,audit_id,status,created_at,approved_at,revision,snapshot FROM reports WHERE prospect_id=?',r.id).filter(report=>{const saved=parse<Row>(report.snapshot,{});return saved.campaignId?op.groups.some((g:Row)=>g.campaignId===saved.campaignId):auditIds.has(report.audit_id);}).map(report=>({...report,sourceId:'report:'+report.id,snapshot:parse(report.snapshot,{})}))};
   });
@@ -71,6 +77,7 @@ export function fullResearchExport(op:Row){
     parameters:{...pick(op,['id','kind','industry','verificationIndustry','location','website','count','maxBudget','coverage','createdAt','phase','discoveryRound','discoveryStopped']),spendingAuthorization:op.authorization},
     questionPreparation:op.questionPreparation??{source:'saved_campaign',reason:'Historical measurement questions retained; local replay does not generate new paid questions.'},
     completion:op.completion,counts:op.counts,discoveryRecovery:op.discoveryRecovery,shortfall:op.shortfall,events:op.events,tasks:op.tasks,
+    recoveryBaseline:parse(one('SELECT value FROM settings WHERE key=?','research.recoveryBaseline.'+op.id)?.value??'null',null),
     costs:pick(op,['committed','estimatedExpenditure','reportedCharges','outstandingReservations','remainingBudget','maxBudget']),diagnostics,campaigns,requests,sources,businesses,
     failures:{operation:op.technicalError,exceptions:op.exceptions,searches:op.searches.failures,unresolvedTasks:op.tasks.filter((t:Row)=>t.state!=='complete')},
     historicalBaselines:{reports:businesses.flatMap((b:Row)=>b.reports.map((r:Row)=>({businessId:b.id,reportId:r.id,createdAt:r.created_at}))),limitation:'Only reports tied to this operation’s saved audits are included. No earlier measurement is inferred. Current visibility describes saved samples, not trends, market share, causation or guaranteed future performance.'}};
