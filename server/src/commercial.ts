@@ -1,3 +1,6 @@
+import {matchedMeasurements} from './reportComparisons.js';
+import {assessmentCoverage} from './assessmentCoverage.js';
+import {defaultReportSettings} from './clientReports.js';
 import {metricText,observationText} from '../../src/visibilityMetrics.js';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -6,7 +9,7 @@ import { visibilityFor } from './intelligence.js';
 import {optimizationPlan} from './optimization.js';
 import {refreshedFindings} from './crawlEvidence.js';
 import {currentVerification,researchVerification} from './verification.js';
-import { publicUrl, renderPdf, reportHtml, priorityFindings, sampleMetrics, type Assessment, type Observation, type Sample } from './commercialReport.js';
+import { publicUrl, renderPdf, reportHtml, priorityFindings, sampleMetrics, type ReportSettings, type Assessment, type Observation, type Sample } from './commercialReport.js';
 
 export function initCommercial() {
   db.transaction(() => db.exec(`
@@ -111,6 +114,7 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
     summary:v.count?`${p.business_name}: ${metricText(v)}. ${observationText(v)} ${metricText(v,'mention')}. ${metricText(v,'citation')}. ${pages} website pages were assessed. ${actions.length} evidence-supported improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} evidence-supported improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
     plan:optimization.businessOpportunities.length ? optimization.businessOpportunities.map(o=>o.work).join('\n')+' Confirm required business facts and publishing access before implementation. Record completed work and compare separately authorized follow-up measurements.' : 'No commercially meaningful AEO implementation proposal is supported yet. Review uncertainty and any website maintenance separately before agreeing a project.',
     auditDate:pages ? audit.finished_at ?? audit.started_at : '', technical:pages ? audit.score : null,
+    coverage:assessmentCoverage(raw),
     pages,visibility:v.count ? v.score : null,count:v.count,samples:sampleDetails(v),findings,
     competitorMetrics:v.competitors.filter(c=>c.count===v.count&&c.comparableRecommendations).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations,recommendationDenominator:c.recommendationDenominator,comparableRecommendations:c.comparableRecommendations})),
     competitors:v.competitors.map(c=>c.name+' / '+metricText(c)+' / '+observationText(c)+' / '+metricText(c,'mention')+' / '+metricText(c,'citation')),
@@ -128,18 +132,28 @@ router.get('/reports',(req,res)=>{
     FROM reports r WHERE (? IS NULL OR r.prospect_id=?) ORDER BY r.id DESC`).all(id,id));
 });
 router.post('/reports',(req,res)=>{
-  const body=z.object({prospectId:key,auditId:key.optional(),campaignId:z.number().int().nonnegative().optional(),format:z.enum(['executive','comprehensive']).default('executive'),
-    consultant:note.max(500).default(''),periodStart:date.optional(),periodEnd:date.optional()}).parse(req.body);
+  const body=z.object({prospectId:key,auditId:key.optional(),campaignId:z.number().int().nonnegative().optional(),format:z.enum(['executive','proposal','monthly','comprehensive']).default('executive'),
+    consultant:note.max(500).default(''),settings:reportSettingsSchema.optional(),periodStart:date.optional(),periodEnd:date.optional()}).parse(req.body);
+  if(body.format==='monthly'&&(!body.periodStart||!body.periodEnd))fail(422,'Monthly reports require a reporting period.');
   if((body.periodStart||body.periodEnd) && (!body.periodStart||!body.periodEnd||body.periodStart>body.periodEnd)) fail(422,'Choose an ordered reporting period.');
   const id=db.transaction(()=>{
     const data=assessment(body.prospectId,body.auditId,body.campaignId);
-    data.doc.format=body.format;data.doc.consultant=body.consultant||(db.prepare("SELECT value FROM settings WHERE key='consultant_contact'").get() as any)?.value||'';
+    data.doc.format=body.format;data.doc.settings={...savedReportSettings(),...body.settings};
+    data.doc.title=body.format==='proposal'?'Initial Optimization Proposal':body.format==='monthly'?'Monthly Performance Report':body.format==='executive'?'Executive AI Visibility Assessment':data.doc.title;data.doc.consultant=body.consultant||data.doc.settings.consultant;
+    data.doc.settings.consultant=data.doc.consultant;
     if(body.consultant) db.prepare("INSERT INTO settings(key,value) VALUES('consultant_contact',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(body.consultant);
     if(body.periodStart && body.periodEnd){
       data.doc.period=body.periodStart+' through '+body.periodEnd;
+      if(body.format==='monthly'){
+        const previousCount=data.doc.samples.length;
+        data.doc.samples=data.doc.samples.filter(s=>s.date.slice(0,10)>=body.periodStart!&&s.date.slice(0,10)<=body.periodEnd!);
+        data.doc.count=data.doc.samples.length;
+        if(data.doc.count!==previousCount)data.doc.competitorMetrics=[];
+      }
       data.doc.delivered=data.doc.delivered.filter(d=>d.slice(0,10)>=body.periodStart! && d.slice(0,10)<=body.periodEnd!);
       const c=db.prepare('SELECT baseline_report_id FROM clients WHERE prospect_id=?').get(body.prospectId) as any;
       if(c?.baseline_report_id){const base:Assessment=JSON.parse(report(c.baseline_report_id).snapshot);
+        data.doc.baseline={date:base.date,samples:base.samples.filter(s=>s.date.slice(0,10)<body.periodStart!),competitorMetrics:base.competitorMetrics};
         data.doc.history=compareSamples(base.samples,data.doc.samples).map(c=>c.provider+' / '+c.model+' / '+c.prompt+': recommendations '+c.before.recommendations+'/'+c.before.recommendationDenominator+' to '+c.after.recommendations+'/'+c.after.recommendationDenominator+'; mentions '+c.before.mentions+'/'+c.before.total+' to '+c.after.mentions+'/'+c.after.total+'; citations '+c.before.citations+'/'+c.before.total+' to '+c.after.citations+'/'+c.after.total);
         data.doc.history.unshift('Technical readiness: '+(base.technical??'unavailable')+' ('+base.pages+' pages) to '+(data.doc.technical??'unavailable')+' ('+data.doc.pages+' pages). Crawl coverage may differ.');
       }
@@ -149,7 +163,10 @@ router.post('/reports',(req,res)=>{
   })();
   res.status(201).json({id});
 });
-router.get('/report-settings',(_req,res)=>res.json({consultant:(db.prepare("SELECT value FROM settings WHERE key='consultant_contact'").get() as any)?.value??''}));
+const reportSettingsSchema=z.object({brand:note.max(100).default('PRISM'),consultant:note.max(200).default(''),contact:note.max(500).default(''),website:z.string().max(2000).refine(v=>!v||!!publicUrl(v),'Use a public HTTP(S) URL').default(''),initialPrice:z.number().finite().nonnegative().max(1e7).default(750),monthlyPrice:z.number().finite().nonnegative().max(1e7).default(350)});
+function savedReportSettings():ReportSettings{return {...defaultReportSettings,consultant:(db.prepare("SELECT value FROM settings WHERE key='consultant_contact'").get() as any)?.value??'',...parse<Partial<ReportSettings>>((db.prepare("SELECT value FROM settings WHERE key='report_settings'").get() as any)?.value??'{}',{})};}
+router.get('/report-settings',(_req,res)=>res.json(savedReportSettings()));
+router.put('/report-settings',(req,res)=>{const settings=reportSettingsSchema.parse(req.body);db.prepare("INSERT INTO settings(key,value) VALUES('report_settings',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").run(JSON.stringify(settings));res.json(settings);});
 router.get('/reports/:id',(req,res)=>{
   const r=report(key.parse(req.params.id));
   res.json({...r,...reportVerification(r),snapshot:JSON.parse(r.snapshot)});
@@ -157,12 +174,13 @@ router.get('/reports/:id',(req,res)=>{
 router.put('/reports/:id',(req,res)=>{
   const body=z.object({summary:note.min(1),plan:note.min(1),revision:key,approve:z.boolean().default(false),reviewedUncertain:z.boolean().default(false)}).parse(req.body);
   const id=key.parse(req.params.id);
+  const existing:Assessment=JSON.parse(report(id).snapshot);
   if(body.approve)requireCurrentVerification(report(id));
   if(body.approve&&JSON.parse(report(id).snapshot).uncertainReviewRequired&&!body.reviewedUncertain)
     fail(409,'Review uncertain findings and sample limitations before approving this client report.');
-  const updated=db.prepare(`UPDATE reports SET snapshot=json_set(snapshot,'$.summary',?,'$.plan',?),
+  const updated=db.prepare(`UPDATE reports SET snapshot=json_set(snapshot,'$.summary',?,'$.plan',?,'$.consultantPlan',?,'$.consultantSummary',?),
     revision=revision+1,status=?,approved_at=CASE WHEN ? THEN CURRENT_TIMESTAMP END
-    WHERE id=? AND status='Draft' AND revision=?`).run(body.summary,body.plan,body.approve?'Approved':'Draft',Number(body.approve),id,body.revision);
+    WHERE id=? AND status='Draft' AND revision=?`).run(body.summary,body.plan,body.plan!==existing.plan?body.plan:existing.consultantPlan??'',body.summary!==existing.summary?body.summary:existing.consultantSummary??'',body.approve?'Approved':'Draft',Number(body.approve),id,body.revision);
   if(!updated.changes) fail(409,'The report changed or was already approved. Reopen the latest version.');
   res.json({id});
 });
@@ -175,9 +193,11 @@ router.get('/reports/:id/pdf',async(req,res,next)=>{
   try {
     const r=report(key.parse(req.params.id));
     requireCurrentVerification(r);
-    if(r.status!=='Approved') fail(409,'Review and approve this report before download.');
-    const pdf=await renderPdf(JSON.parse(r.snapshot));
-    res.set('Cache-Control','no-store').attachment('Prism-assessment-'+r.id+'.pdf').type('pdf').send(pdf);
+    const draft=r.status!=='Approved';
+    if(draft&&req.query.draft!=='true') fail(409,'Review and approve this report or save a draft PDF.');
+    if(req.query.revision!==undefined&&key.parse(req.query.revision)!==r.revision)fail(409,'The report changed. Reopen the latest version before saving its PDF.');
+    const pdf=await renderPdf(JSON.parse(r.snapshot),{draft});
+    res.set('Cache-Control','no-store').attachment('Prism-assessment-'+r.id+(draft?'-draft':'')+'.pdf').type('pdf').send(pdf);
   } catch(e){next(e);}
 });
 const allowedStages=['Qualified','Report ready','Contacted','Responded','Meeting scheduled','Proposal sent','Won'];
@@ -272,15 +292,12 @@ router.get('/clients/:id/comparison',(req,res)=>{
     baselinePages:base.pages,currentPages:current.pages,comparisons});
 });
 export function compareSamples(base:Sample[],current:Sample[]) {
-  const group=(s:Sample)=>JSON.stringify([s.provider,s.model,s.configuration,s.prompt,s.source]);
-  return [...new Set(base.filter(s=>s.configuration && s.model && s.model!=='Undisclosed' && s.prompt).map(group))].flatMap(k=>{
-    const old=base.filter(s=>group(s)===k);
-    const latest=current.filter(s=>group(s)===k && s.date && old.every(p=>p.date && p.date<s.date));
-    const counts=(a:Sample[])=>{const m=sampleMetrics(a);return {total:a.length,mentions:m.mentions,recommendations:m.recommendations,recommendationDenominator:m.recommendationDenominator,citations:m.citations};};
-    const before=counts(old),after=counts(latest);
-    return latest.length ? [{provider:old[0].provider,model:old[0].model,prompt:old[0].prompt,before,after,
+  return matchedMeasurements(base,current).map(m=>{
+    const counts=(v:ReturnType<typeof sampleMetrics>)=>({total:v.count,mentions:v.mentions,recommendations:v.recommendations,recommendationDenominator:v.recommendationDenominator,citations:v.citations});
+    const before=counts(m.before),after=counts(m.after);
+    return {provider:m.provider,model:m.model,prompt:m.prompt,before,after,
       recommendationChange:before.recommendationDenominator&&after.recommendationDenominator?after.recommendations/after.recommendationDenominator-before.recommendations/before.recommendationDenominator:null,
-      interpretation:'Observed change in matched saved samples. Sampling variation, unrecorded model updates and search/source changes remain possible explanations; this does not establish implementation impact.'}] : [];
+      interpretation:'Observed change in matched saved samples. Sampling variation, unrecorded model updates and search/source changes remain possible explanations; this does not establish implementation impact.'};
   });
 }
 router.use(((error:any,_req:any,res:any,next:any)=>{

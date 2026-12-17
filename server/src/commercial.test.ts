@@ -32,7 +32,7 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   const make=async()=> (await call('/reports','POST',{prospectId:1,auditId:1},201)).id as number;
   const id=await make();
   const path='/reports/'+id;
-  const r=await call(path);assert.equal(r.snapshot.title,'Website Readiness Assessment');
+  const r=await call(path);assert.equal(r.snapshot.title,'Executive AI Visibility Assessment');
   assert.equal(r.snapshot.format,'executive');
   assert.equal((await fetch(base+path+'/pdf')).status,409);
   const copy={summary:'Assessment of the service page <script>alert(1)</script>',plan:'Update its page title.',revision:1};
@@ -68,7 +68,7 @@ test('review, export, outreach, client delivery and comparable monitoring',async
     INSERT INTO response_citations VALUES(1,'https://roof.example/services');`);
   const approve=async(id:number)=>{const path='/reports/'+id,r=await call(path);await call(path,'PUT',{revision:1,summary:r.snapshot.summary,plan:r.snapshot.plan,approve:true});return r.snapshot;};
   const baseline=await make(), doc=await approve(baseline);
-  assert.equal(doc.title,'AI Search Visibility Assessment');assert.equal(doc.samples[0].recommended,true);
+  assert.equal(doc.title,'Executive AI Visibility Assessment');assert.equal(doc.samples[0].recommended,true);
   assert.deepEqual(doc.samples[0].urls,[u]);assert.ok(doc.delivered[0].includes(event.detail));assert.doesNotMatch(JSON.stringify(doc),/Private receipt/);
   await call('/clients/'+cid,'PUT',{...client,baseline_report_id:baseline});
   db.exec(`INSERT INTO market_runs(id,market_id,version_id,provider,channel,requested_model,requested_at) VALUES(2,1,1,'Recorded provider','manual','recorded-model','2026-12-13');
@@ -82,5 +82,16 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   const fullDoc=(await call('/reports/'+full.id)).snapshot;
   assert.equal(fullDoc.period,'2026-12-01 through 2026-12-31');assert.equal(fullDoc.consultant,'Consultant / hello@consultant.example');
   const fullHtml=await (await fetch(base+'/reports/'+full.id+'/preview')).text();assert.match(fullHtml,/Customer-intent queries/);assert.match(fullHtml,/No AI|No rankings/);assert.doesNotMatch(fullHtml,/Private receipt|PRIVATE SALES NOTE/);
+  const defaults=await call('/report-settings');assert.equal(defaults.initialPrice,750);assert.equal(defaults.monthlyPrice,350);
+  await call('/report-settings','PUT',{brand:'Copper Consulting',consultant:'Consultant',contact:'hello@consultant.example',website:'https://consultant.example',initialPrice:825,monthlyPrice:375});
+  const proposal=await call('/reports','POST',{prospectId:1,format:'proposal'},201);
+  const proposalDoc=(await call('/reports/'+proposal.id)).snapshot;
+  assert.equal(proposalDoc.settings.initialPrice,825);assert.equal(proposalDoc.settings.brand,'Copper Consulting');
+  await call('/reports','POST',{prospectId:1,format:'monthly'},422);
+  const monthly=await call('/reports','POST',{prospectId:1,format:'monthly',periodStart:'2026-12-12',periodEnd:'2026-12-31'},201);
+  const monthlyDoc=(await call('/reports/'+monthly.id)).snapshot;
+  assert.equal(monthlyDoc.samples.length,1);assert.equal(monthlyDoc.baseline.samples.length,1);assert.ok(monthlyDoc.delivered.every((d:string)=>d.slice(0,10)>='2026-12-12'&&d.slice(0,10)<='2026-12-31'));
+  await call('/report-settings','PUT',{initialPrice:-1},400);
+  await call('/report-settings','PUT',{website:'javascript:alert(1)'},400);
   assert.equal(db.prepare('SELECT count(*) FROM audits').pluck().get(),1);
 });

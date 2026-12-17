@@ -1,3 +1,4 @@
+import {assessmentCoverage} from './assessmentCoverage.js';
 import {consolidateFindings} from '../../src/findings.js';
 import * as cheerio from 'cheerio';
 import robotsParser from 'robots-parser';
@@ -140,6 +141,7 @@ export async function crawl(raw: string, options: Options, transport: Transport,
   const passed = scored.filter(f => f.status === 'Pass').length;
   const score = Math.round(100 * passed / scored.length);
   return {url: root, score, pages, findings:consolidateFindings(findings), robotsAvailable: robots.available, sitemapAvailable,
+    coverage: assessmentCoverage({pages,findings}),
     scoring: {passed, evaluated: scored.length, method:'Percentage of conclusive technical checks passed across inspected pages.'},
     identity: {companyName: pages.find(p => p.companyName)?.companyName || '',
       contactEmails: [...new Set(pages.flatMap(p => p.contactEmails))], phones: [...new Set(pages.flatMap(p => p.phones))],

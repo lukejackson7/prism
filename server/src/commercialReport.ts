@@ -1,7 +1,10 @@
+import {clientReportHtml} from './clientReports.js';
 import {metricText,observationText} from '../../src/visibilityMetrics.js';
 import {consolidateFindings,findingGroups,statusRank} from '../../src/findings.js';
 import { chromium } from 'playwright';
 
+export type ReportSettings = {brand:string;consultant:string;contact:string;website:string;initialPrice:number;monthlyPrice:number};
+export type AssessmentCoverage = {passed:number;evaluated:number;technicalUnresolved:number;checksObserved:number;contentFindings:number;unresolved:number;notTested:number;notApplicable:number;pages:number;pageCap?:number};
 export type Observation = {
   key?:string; details?:Record<string,any>[]; label: string; detail: string; status: string; severity: string;
   recommendation: string; urls: string[]; excerpts: string[];
@@ -12,10 +15,10 @@ export type Sample = {
   excerpt: string; urls: string[]; source: string; date: string;
 };
 export type Assessment = {
-  verification?:Record<string,any>;
+  consultantSummary?:string; consultantPlan?:string; verification?:Record<string,any>;
   campaignId?:number;
   optimizationPlan?:{opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
-  format?:'executive'|'comprehensive'; consultant?:string; period?:string; history?:string[];
+  format?:'executive'|'proposal'|'monthly'|'comprehensive'; settings?:ReportSettings; coverage?:AssessmentCoverage; baseline?:{date:string;samples:Sample[];competitorMetrics?:Assessment['competitorMetrics']}; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;
   plan: string; pages: number; technical: number | null; auditDate: string;
   visibility: number | null; count: number; samples: Sample[];
@@ -51,7 +54,7 @@ function outcomeText(samples:Sample[]){
   return `All completed answers: ${count('direct_recommendation')} direct recommendations; ${count('shortlist_inclusion')} shortlist appearances; ${count('neutral_mention')} neutral mentions; ${samples.filter(s=>s.cited).length} website citations. Uncertain recommendations are excluded from confident outcome counts.`;
 }
 export function reportHtml(a: Assessment) {
-  if(a.format==='executive') return executiveHtml(a);
+  if(a.format && a.format!=='comprehensive') return clientReportHtml(a);
   const groups = new Map<string, Sample[]>();
   for (const s of a.samples) {
     const key = [s.provider,s.model,s.source].filter(Boolean).join(' / ');
@@ -96,39 +99,14 @@ export function businessFinding(f:Observation){
   if(/contact|address|phone|identity/.test(label))return {title:'Make business and contact information clear',why:'Customers need consistent business details and an easy way to make an enquiry.',work:'Verify and publish consistent business identity, service area and contact details.'};
   return {title:f.label,why:f.detail,work:f.recommendation};
 }
-function executiveHtml(a:Assessment) {
-  const distinct=priorityFindings(a.findings),priorities=distinct.slice(0,3), n=a.samples.length;
-  const metrics=sampleMetrics(a.samples),recommended=metrics.recommendations,denominator=metrics.recommendationDenominator;
-  const pct=(value:number,total:number)=>total?Math.round(100*value/total):0;
-  const host=(()=>{try{return new URL(a.website).hostname.replace(/^www\./,'');}catch{return a.business;}})();
-  const peers=(a.competitorMetrics??[]).filter(c=>c.count===n&&n>0&&(c.recommendationDenominator??c.count)===denominator&&c.comparableRecommendations!==false).sort((x,y)=>y.recommendations-x.recommendations||x.name.localeCompare(y.name)).slice(0,3);
-  const bars=[{name:a.business,count:n,recommendations:recommended,recommendationDenominator:denominator},...peers];
-  const cards=(items:Observation[],offset=0)=>items.map((f,i)=>{const o=a.optimizationPlan?.opportunities.find(o=>o.page===f.urls[0]&&o.problem.startsWith(f.label+':'));const b=o?{title:f.label,why:o.why,work:o.work}:businessFinding(f);return '<article><h3>'+esc((i+offset+1)+'. '+b.title)+'</h3><p>'+esc(b.why)+'</p><p><b>Proposed work:</b> '+esc(b.work)+'</p><a class="caption" href="'+esc(publicUrl(f.urls[0]))+'">Supported website evidence | '+esc(f.severity)+' priority</a></article>';}).join('');
-  const leadPriority=!n&&priorities.length>1;
-
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><title>${esc(a.title)}</title><style>
-    @page{size:Letter;margin:17mm 18mm 19mm}*{box-sizing:border-box}body{margin:0;background:white;color:#334155;font:11pt/1.5 Arial,sans-serif}
-    header{border-top:7px solid #132c49;padding:17px 0 14px;border-bottom:1px solid #d9e2ec}small,.eyebrow{font-size:8.5pt;color:#64748b;letter-spacing:.1em;text-transform:uppercase}h1{font-size:27pt;line-height:1.15;color:#132c49;margin:12px 0 10px}h2{font-size:14pt;color:#132c49;margin:22px 0 9px;break-after:avoid}h3{font-size:12pt;color:#132c49;margin:0 0 6px}p{margin:7px 0;white-space:pre-line;overflow-wrap:anywhere}a{color:#24577d;text-decoration:none}.metrics{display:flex;gap:16px;margin:22px 0}.metric{flex:1;background:#f1f5f9;padding:17px;border-radius:5px}.value{font-size:29pt;color:#132c49;line-height:1.3;font-weight:700}.caption{font-size:9pt;color:#64748b}.bar-row{margin:12px 0;break-inside:avoid}.bar-label{display:flex;justify-content:space-between;gap:15px;font-size:10pt}.track{height:10px;background:#e5ebf1;border-radius:3px;margin-top:5px}.fill{height:10px;background:#365d80;border-radius:3px}.second{break-before:page;padding-top:8px}article{break-inside:avoid;padding:13px 0;border-bottom:1px solid #d9e2ec}article p{font-size:10.5pt}.method{font-size:9pt;color:#64748b}.contact{border-top:2px solid #132c49;padding-top:9px;margin-top:18px}section{break-inside:auto}ul{padding-left:20px}li{margin:4px 0}@media screen{html{background:#e8edf2}body{max-width:816px;margin:24px auto;padding:64px 68px;box-shadow:0 4px 24px #132c4915}.second{border-top:1px solid #d9e2ec;margin-top:35px;padding-top:28px}}
-    </style><header><small>PRISM / ${n?'Executive AI search assessment':'Website assessment - visibility not measured'}</small><h1>${esc(a.business)}</h1><a href="${esc(publicUrl(a.website))}">${esc(host)}</a><p class="caption">Assessed ${esc(a.date.slice(0,10))}</p></header>
-    <h2>Executive summary</h2><p>${esc(a.summary)}</p>
-    <div class="metrics"><div class="metric"><span class="eyebrow">Website readiness</span><div class="value">${a.technical==null?'Unavailable':a.technical+'<span style="font-size:13pt"> / 100</span>'}</div><div class="caption">${a.pages} pages assessed${a.auditDate?' | '+esc(a.auditDate.slice(0,10)):''}</div></div><div class="metric"><span class="eyebrow">AI recommendation rate</span><div class="value">${n?(denominator?pct(recommended,denominator)+'%':metrics.informationalCount===n?'Informational only':'Uncertain'):'Not measured'}</div><div class="caption">${n?recommended+' recommendations / '+denominator+' classifiable searches'+(n<10?' | preliminary sample':''):'AI search visibility has not been measured.'}</div></div></div>
-    ${n?'<p>'+esc(metricText(metrics))+'. '+esc(observationText(metrics))+' '+esc(metricText(metrics,'mention'))+'. '+esc(metricText(metrics,'citation'))+'.</p>':''}
-    ${n?'<p>'+esc(outcomeText(a.samples))+'</p>':''}
-    ${n?`<h2>Comparable competitor observations</h2>${peers.length?bars.map(c=>`<div class="bar-row"><div class="bar-label"><span>${esc(c.name)}</span><b>${pct(c.recommendations,c.recommendationDenominator??c.count)}% (${c.recommendations}/${c.recommendationDenominator??c.count})</b></div><div class="track"><div class="fill" style="width:${pct(c.recommendations,c.recommendationDenominator??c.count)}%"></div></div></div>`).join(''):'<p>No competitors with the same eligible and classifiable response sample are available for comparison.</p>'}<p class="caption">Comparison uses the same customer questions and classifiable responses; recommendation denominators are shown for each business. ${n} completed observations; ${new Set(a.samples.map(s=>s.prompt)).size} distinct questions. Visibility index ${a.visibility??'unavailable'}/100 is a secondary proprietary summary.</p>`:'<h2>Website assessment only</h2><p>This assessment covers the sampled website pages. Confirm services and location, then approve a search measurement to assess AI recommendations.</p>'}
-    <h2>Website assessment</h2><p>${priorities.length?'Top '+priorities.length+' of '+distinct.length+' evidence-supported priorities follow. Review scope before implementation.':'No verified improvement priorities with supporting website sources were established. Review uncertain findings before proposing implementation.'}</p><p class="caption">The readiness index summarizes website checks; it does not establish search indexing or AI recommendations. Detailed evidence and uncertain findings remain in the comprehensive assessment.</p>
-    ${leadPriority?'<h2>First implementation priority</h2>'+cards(priorities.slice(0,1)):''}
-    <section class="${priorities.length?'second':'closing'}"><small>PRISM / Implementation priorities</small><h2>${leadPriority?'Further supported opportunities':'Highest-priority supported opportunities'}</h2>${priorities.length?cards(leadPriority?priorities.slice(1):priorities,leadPriority?1:0):'<p>Further verification is required before recommending implementation work.</p>'}
-
-    <h2>Proposed implementation</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}${serviceStrategyHtml(a)}
-    ${a.period?'<p class="caption">Reporting period: '+esc(a.period)+'</p>':''}
-    <h2>Methodology and limitations</h2><p class="method">Website findings reflect sampled public pages. Only completed searches matching confirmed services and location contribute to recommendation rates; unsuccessful or ineligible requests are excluded. API responses can differ from consumer products and vary by question, model and date. Small samples are preliminary. No rankings, recommendations or revenue increases are guaranteed.</p><div class="contact"><b>Consultant contact</b><p>${esc(a.consultant||'Consultant contact not supplied. Add contact information before sharing this assessment.')}</p></div></section></html>`;
-}
-export async function renderPdf(assessment: Assessment) {
+export async function renderPdf(assessment: Assessment,options:{draft?:boolean}={}) {
   const browser = await chromium.launch({headless:true, executablePath:process.env.PRISM_CHROMIUM_PATH || undefined});
   try {
     const page = await browser.newPage({javaScriptEnabled:false, offline:true});
-    await page.setContent(reportHtml(assessment).replace(/<details(?: open)?>/g,'<details open>'));
+    let html=reportHtml(assessment).replace(/<details(?: open)?>/g,'<details open>');
+    if(options.draft)html=html.replace('</header>','</header><p style="padding:10px;border:1px solid #b7791f;color:#744210;font-weight:bold">DRAFT - Not approved for client delivery</p>');
+    await page.setContent(html);
     return await page.pdf({preferCSSPageSize:true, printBackground:true, displayHeaderFooter:true,
-      headerTemplate:'<span></span>', footerTemplate:'<div style="font:9px Arial;width:100%;margin:0 18mm;color:#41546a">PRISM &nbsp; · &nbsp; Assessment &nbsp; | &nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>'});
+      headerTemplate:'<span></span>', footerTemplate:'<div style="font:9px Arial;width:100%;margin:0 18mm;color:#41546a">'+esc(assessment.settings?.brand||'PRISM')+' &nbsp; | &nbsp; '+(options.draft?'DRAFT - Not approved':assessment.format==='proposal'?'Proposal':assessment.format==='monthly'?'Monthly performance':'Assessment')+' &nbsp; | &nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>'});
   } finally { await browser.close(); }
 }

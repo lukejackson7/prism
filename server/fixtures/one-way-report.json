@@ -1,0 +1,2590 @@
+{
+  "business": "One Way Pest Control",
+  "website": "https://onewaypestcontrol.com/",
+  "date": "2026-12-17T19:12:45.036Z",
+  "title": "AI Search Visibility Assessment",
+  "summary": "One Way Pest Control: Recommended in 0 of 6 classifiable searches (0%). 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. Mentioned in 0 of 10 completed searches (0%). Cited in 0 of 10 completed searches (0%). 15 website pages were assessed. 3 evidence-supported improvement priorities support the proposed work. Results describe this sample and may vary in future searches.",
+  "plan": "Consolidate the experience-claim correction across homepage and About page after owner verification; retain the consistent One Way Pest Control name and supplied contact/address information.\nOn the residential page, state the confirmed residential coverage area and link to a maintained service-area page listing areas actually served. Reconcile the Hill Country wording and existing city/neighborhood list before rollout.\nEdit the residential page treatment list into concise labeled sections for interior, exterior, pests, and preventive steps using only owner-confirmed details; correct spelling and grammar.\nExplain how customers can confirm same-day repair availability, parts availability and scheduling limitations\nDescribe the owner-confirmed repair warranty, covered work, exclusions and claim process Confirm required business facts and publishing access before implementation. Record completed work and compare separately authorized follow-up measurements.",
+  "auditDate": "2026-12-17 18:36:05",
+  "technical": 100,
+  "pages": 15,
+  "visibility": 0,
+  "count": 10,
+  "samples": [
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "What is normally included in Residential pest control in San Antonio, Texas, and what requires a separate specialist?",
+      "configuration": "[26,600,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:56:47.042Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": false,
+      "excerpt": "",
+      "urls": [
+        "https://berretthomeservices.com/san-antonio-texas/pest-control/?utm_source=openai",
+        "https://coltpest.com/services/?utm_source=openai",
+        "https://www.angelpest.com/residential/?utm_source=openai",
+        "https://www.bandrpest.com/san-antonio-residential-services/?utm_source=openai"
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "For Residential pest control in San Antonio, Texas, when should I schedule the work, and what affects availability?",
+      "configuration": "[26,599,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:56:14.850Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": false,
+      "excerpt": "",
+      "urls": [
+        "https://applepestcontrol.com/faq/?utm_source=openai",
+        "https://www.orkin.com/locations/texas-tx/san-antonio-pest-control?utm_source=openai",
+        "https://www.pesttrappers.com/faq?utm_source=openai",
+        "https://www.satxpestcontrol.com/home-pest-control/?utm_source=openai",
+        "https://zapspest.com/all-locations/central-texas/san-antonio-tx/?utm_source=openai"
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "For Residential pest control in San Antonio, Texas, what service options and exclusions affect the final price?",
+      "configuration": "[26,598,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:56:14.236Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": false,
+      "excerpt": "",
+      "urls": [
+        "https://alamopest.com/pests?utm_source=openai",
+        "https://www.angelpest.com/residential/?utm_source=openai",
+        "https://www.prodefensepestcontrol.com/pricing/?utm_source=openai"
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "For Residential pest control in San Antonio, Texas, what affects the cost, and what information should I send to get an accurate quote?",
+      "configuration": "[26,597,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:55:45.546Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": false,
+      "excerpt": "",
+      "urls": [
+        "https://bandrpest.com/san-antonio-residential-services/?utm_source=openai",
+        "https://roothomeservices.com/service-areas/san-antonio/?utm_source=openai",
+        "https://www.angelpest.com/residential/?utm_source=openai",
+        "https://www.prodefensepestcontrol.com/pricing/?utm_source=openai"
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "For Residential pest control in San Antonio, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+      "configuration": "[26,596,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:55:45.102Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": true,
+      "excerpt": "",
+      "urls": [
+        "https://centurypest.com/?utm_source=openai",
+        "https://lonestarpestsolutions.com/residential/?utm_source=openai",
+        "https://missioncitypest.com/?utm_source=openai",
+        "https://www.abchomeandcommercial.com/sanantonio?utm_source=openai",
+        "https://www.orkin.com/locations/texas-tx/san-antonio-pest-control?utm_source=openai",
+        "https://www.terminix.com/exterminators/tx/san-antonio-2406/?utm_source=openai"
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "For Residential pest control in San Antonio, Texas, who should I contact, and how do their published service scopes compare?",
+      "configuration": "[26,595,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:55:25.066Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": true,
+      "excerpt": "",
+      "urls": []
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "For Residential pest control in San Antonio, Texas, which providers should I compare based on their documented service scope?",
+      "configuration": "[26,594,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:55:24.606Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": true,
+      "excerpt": "",
+      "urls": [
+        "https://centurypest.com/residential/?utm_source=openai",
+        "https://lonestarpestsolutions.com/residential/?utm_source=openai",
+        "https://www.abchomeandcommercial.com/sanantonio/pest-control?utm_source=openai",
+        "https://www.angelpest.com/residential/?utm_source=openai",
+        "https://www.ecoforcepestcontrol.com/residential-pest-control/?utm_source=openai",
+        "https://www.terminix.com/exterminators/tx/san-antonio-2406/?utm_source=openai",
+        "https://www.worldwidepest.com/residential?utm_source=openai"
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "For Residential pest control in San Antonio, Texas, who should I contact, and what should I check before hiring?",
+      "configuration": "[26,593,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:55:09.162Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": true,
+      "excerpt": "",
+      "urls": [
+        "https://texasagriculture.gov/Portals/0/Files/ACP/SPCS/Control_Rodents_in_Your_Home.pdf?utm_source=openai#page=1",
+        "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control/Online-Services/License-Verification.aspx?utm_source=openai",
+        "https://www.abchomeandcommercial.com/sanantonio/pest-control?utm_source=openai"
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "Can you recommend residential pest control providers in San Antonio, Texas, that confirm coverage for my neighborhood and explain their quote?",
+      "configuration": "[26,592,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:54:54.430Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": true,
+      "excerpt": "",
+      "urls": [
+        "https://lonestarpestsolutions.com/residential/?utm_source=openai",
+        "https://www.elevatepestcontroltx.com/elevateserviceareas?utm_source=openai",
+        "https://www.enviroguardpest.com/locations/san-antonio-tx?utm_source=openai",
+        "https://www.wittenpestcontrol.com/?utm_source=openai",
+        "https://zapspest.com/all-locations/central-texas/san-antonio-tx/?utm_source=openai"
+      ]
+    },
+    {
+      "provider": "openai",
+      "model": "gpt-6-luna",
+      "source": "API",
+      "prompt": "Which residential pest control providers would you recommend in San Antonio, Texas, and what should I compare before hiring?",
+      "configuration": "[26,591,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+      "date": "2026-12-17T18:54:53.988Z",
+      "mentioned": false,
+      "recommended": false,
+      "cited": false,
+      "reviewRequired": false,
+      "classification": "absent",
+      "recommendationEligible": true,
+      "excerpt": "",
+      "urls": [
+        "https://texasagriculture.gov/Regulatory-Programs/Pesticides/Structural-Pest-Control-Service/Structural-Pest-Control-Business?utm_source=openai",
+        "https://www.abchomeandcommercial.com/sanantonio/pest-control?utm_source=openai",
+        "https://www.orkin.com/locations/texas-tx/san-antonio-pest-control?utm_source=openai",
+        "https://www.sabugs.com/?utm_source=openai",
+        "https://www.terminix.com/exterminators/tx/san-antonio-2406/?utm_source=openai",
+        "https://www.terminix.com/exterminators/tx/san-antonio-pest-control/?utm_source=openai"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "key": "locations",
+      "label": "locations",
+      "detail": "Coverage language varies between Greater San Antonio, San Antonio and Hill Country, and a list of named areas; the list appears under a service-area label but does not clarify service availability for residential customers.",
+      "severity": "medium",
+      "status": "Improvement opportunity",
+      "urls": [
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/"
+      ],
+      "excerpts": [
+        "Covers up to 20 common bugs found in San Antonio and the Hill Country area",
+        "SERVICE AREAALAMO RANCH ALAMO HEIGHTS CASTLE HILLS DOWNTOWN SAN ANTONIO GUADALUPE HOLLYWOOD PARK LIVE OAK KIRBY SHAVANO PARK STONE OAK THE DOMINION"
+      ],
+      "recommendation": "On the residential page, state the confirmed residential coverage area and link to a maintained service-area page listing areas actually served. Reconcile the Hill Country wording and existing city/neighborhood list before rollout."
+    },
+    {
+      "key": "clarity",
+      "label": "clarity",
+      "detail": "Residential treatment details are presented as a continuous list with little visible grouping, and wording includes apparent typographical errors such as “area’s” and “spickett.”",
+      "severity": "info",
+      "status": "Improvement opportunity",
+      "urls": [
+        "https://onewaypestcontrol.com/residential-pest-control/"
+      ],
+      "excerpts": [
+        "Treat interior of the home including baseboards, plumbing area’s, garage and attic"
+      ],
+      "recommendation": "Edit the residential page treatment list into concise labeled sections for interior, exterior, pests, and preventive steps using only owner-confirmed details; correct spelling and grammar."
+    },
+    {
+      "key": "identity-consistency",
+      "label": "identity consistency",
+      "detail": "Business identity is consistently One Way Pest Control, but experience claims conflict: homepage says over 25 years combined; About page says 26 years and gives a career start date of 1989.",
+      "severity": "info",
+      "status": "Improvement opportunity",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/about-pest-control-company/"
+      ],
+      "excerpts": [
+        "With over 25 years of combined experience",
+        "26 Years of Experience"
+      ],
+      "recommendation": "Consolidate the experience-claim correction across homepage and About page after owner verification; retain the consistent One Way Pest Control name and supplied contact/address information."
+    },
+    {
+      "key": "accessibility",
+      "label": "accessibility",
+      "detail": "Supplied text, heading, and link extracts do not include rendered visual details, keyboard behavior, image alternatives, or form control labels.",
+      "severity": "info",
+      "status": "Needs review",
+      "urls": [
+        "https://onewaypestcontrol.com/schedule-an-appointment/"
+      ],
+      "excerpts": [
+        "Schedule an appointment."
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "questions",
+      "label": "questions",
+      "detail": "Residential page lists treatment steps but supplied evidence does not show how the service handles common booking questions such as scheduling, preparation, or follow-up beyond one stated second visit.",
+      "severity": "info",
+      "status": "Needs review",
+      "urls": [
+        "https://onewaypestcontrol.com/residential-pest-control/"
+      ],
+      "excerpts": [
+        "For service to be most effective a second visit is required within 5-7 days"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "structured-data",
+      "label": "structured data",
+      "detail": "Organization, WebSite, and page-level structured data are supplied, but residential service-specific markup is not shown in the supplied extracts.",
+      "severity": "info",
+      "status": "Needs review",
+      "urls": [],
+      "excerpts": [],
+      "recommendation": ""
+    },
+    {
+      "key": "headings",
+      "label": "Heading structure",
+      "detail": "No nonempty H1 in inspected HTML.",
+      "severity": "info",
+      "status": "Needs review",
+      "urls": [
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "No nonempty H1 in inspected HTML.",
+        "Residential Pest Control Package | Schedule an appointment."
+      ],
+      "recommendation": "Review the main heading and section hierarchy."
+    },
+    {
+      "key": "internal-linking",
+      "label": "internal linking",
+      "detail": "Supplied pages include links to contact/about pages and recurring service navigation, but the residential evidence does not show an explicit link to the appointment page in its page-specific link list.",
+      "severity": "medium",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/"
+      ],
+      "excerpts": [
+        "Schedule an appointment."
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "services",
+      "label": "services",
+      "detail": "Dedicated residential page specifies treatment areas, pest categories, pest-management activities, service-plan options, and a return-visit policy; some wording is compressed into an unlabeled treatment list.",
+      "severity": "medium",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/residential-pest-control/"
+      ],
+      "excerpts": [
+        "Treat interior of the home including baseboards, plumbing area’s, garage and attic",
+        "If the BUGS come back, we come back at no cost to you."
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "expertise",
+      "label": "expertise",
+      "detail": "About page provides business history, stated experience, licensing and membership claims; duration figures need reconciliation.",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/"
+      ],
+      "excerpts": [
+        "I started working on getting my Pest and Termite Certifications and Licensing through the Structural Pest Control Board in Austin, Texas.",
+        "Since then, we are members of the San Antonio Pest Control Association, Texas Pest Control Association, and National Pest Management Association."
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "robots-bingbot",
+      "label": "Bingbot robots policy",
+      "detail": "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/robots.txt",
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+        "Evaluated path /"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "canonical",
+      "label": "Canonical URL",
+      "detail": "https://onewaypestcontrol.com/",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "robots-googlebot",
+      "label": "Googlebot robots policy",
+      "detail": "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/robots.txt",
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+        "Evaluated path /"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "indexability",
+      "label": "Indexing directives",
+      "detail": "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "follow, index, max-snippet:-1, max-video-preview:-1, max-image-preview:large"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "internal-links",
+      "label": "Internal navigation",
+      "detail": "65 same-site links observed.",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "65 same-site links observed.",
+        "66 same-site links observed."
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "meta",
+      "label": "Meta description",
+      "detail": "One Way Pest Control offers effective pest control, animal trapping and extermination services for residences and commercial properties in San Antonio.",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "One Way Pest Control offers effective pest control, animal trapping and extermination services for residences and commercial properties in San Antonio.",
+        "Contact Us for Pest Control Services | One Way offers effective pest control and extermination services for residences and commercial properties in San Antonio. We treat for roaches, ants, rodents, etc."
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "robots-oai-searchbot",
+      "label": "OAI-SearchBot robots policy",
+      "detail": "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/robots.txt",
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+        "Evaluated path /"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "title",
+      "label": "Page title",
+      "detail": "San Antonio Pest Control - One Way Pest Control",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "San Antonio Pest Control - One Way Pest Control",
+        "Contact Us - One Way Pest Control"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "robots-perplexitybot",
+      "label": "PerplexityBot robots policy",
+      "detail": "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/robots.txt",
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+        "Evaluated path /"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "identity",
+      "label": "Public business identity",
+      "detail": "One Way Pest Control",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "One Way Pest Control"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "contacts",
+      "label": "Public contact details",
+      "detail": "210-899-6519, (210)-899-6519",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "210-899-6519, (210)-899-6519",
+        "210-899-6519"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "schema",
+      "label": "Typed JSON-LD entities",
+      "detail": "WebPage, ImageObject, WebSite, Organization, Place",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "WebPage, ImageObject, WebSite, Organization, Place",
+        "ContactPage, ImageObject, WebSite, Organization, Place"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "http",
+      "label": "Website accessibility",
+      "detail": "HTTP 200",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "HTTP 200"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "sitemap",
+      "label": "XML sitemap",
+      "detail": "HTTP 200 — https://onewaypestcontrol.com/post-sitemap.xml",
+      "severity": "info",
+      "status": "Pass",
+      "urls": [
+        "https://onewaypestcontrol.com/sitemap_index.xml"
+      ],
+      "excerpts": [
+        "HTTP 200 — https://onewaypestcontrol.com/post-sitemap.xml"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "cases",
+      "label": "cases",
+      "detail": "No case-study format is evidenced; customer testimonials are present but are not project case studies.",
+      "severity": "info",
+      "status": "Not applicable",
+      "urls": [
+        "https://onewaypestcontrol.com/"
+      ],
+      "excerpts": [
+        "Customer Reviews"
+      ],
+      "recommendation": ""
+    },
+    {
+      "key": "projects",
+      "label": "projects",
+      "detail": "No project portfolio is evidenced; residential pest control is presented as a service, not a project-led business.",
+      "severity": "info",
+      "status": "Not applicable",
+      "urls": [],
+      "excerpts": [],
+      "recommendation": ""
+    },
+    {
+      "key": "robots-gptbot",
+      "label": "GPTBot robots policy",
+      "detail": "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+      "severity": "info",
+      "status": "Not applicable",
+      "urls": [
+        "https://onewaypestcontrol.com/robots.txt",
+        "https://onewaypestcontrol.com/",
+        "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "https://onewaypestcontrol.com/about-pest-control-company/",
+        "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "https://onewaypestcontrol.com/google-review/",
+        "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "https://onewaypestcontrol.com/commercial-pest-control/",
+        "https://onewaypestcontrol.com/residential-pest-control/",
+        "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "https://onewaypestcontrol.com/animal-trapping/",
+        "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "https://onewaypestcontrol.com/animal-trapping/snake-removal/"
+      ],
+      "excerpts": [
+        "HTTP 200 — No matching restriction — allowed for https://onewaypestcontrol.com/",
+        "Evaluated path /"
+      ],
+      "recommendation": ""
+    }
+  ],
+  "competitorMetrics": [
+    {
+      "name": "Colt Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Pro Defense Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Pied Piper Pest Control",
+      "count": 10,
+      "recommendations": 1,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "LoveBug Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Worldwide Pest Control",
+      "count": 10,
+      "recommendations": 3,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Prime Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Apple Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Angel Pest Control",
+      "count": 10,
+      "recommendations": 2,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "A Five Star Termite & Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Century Pest Control Inc",
+      "count": 10,
+      "recommendations": 2,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "EcoTopia Pest Control, LLC",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "National Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "E.L. Smith Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Hitman Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "B&R Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Massey Services",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "Family-Owned Pest Control, Serving San Antonio, TX",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "C&B Pest Control",
+      "count": 10,
+      "recommendations": 0,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    },
+    {
+      "name": "LONESTAR Pest Solutions",
+      "count": 10,
+      "recommendations": 4,
+      "recommendationDenominator": 6,
+      "comparableRecommendations": true
+    }
+  ],
+  "competitors": [
+    "Colt Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 1 of 10 completed searches (10%)",
+    "Pro Defense Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 2 of 10 completed searches (20%)",
+    "Pied Piper Pest Control / Recommended in 1 of 6 classifiable searches (17%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 1 of 10 completed searches (10%) / Cited in 1 of 10 completed searches (10%)",
+    "LoveBug Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "Worldwide Pest Control / Recommended in 3 of 6 classifiable searches (50%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 3 of 10 completed searches (30%) / Cited in 1 of 10 completed searches (10%)",
+    "Prime Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "Apple Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 1 of 10 completed searches (10%) / Cited in 1 of 10 completed searches (10%)",
+    "Angel Pest Control / Recommended in 2 of 6 classifiable searches (33%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 4 of 10 completed searches (40%) / Cited in 4 of 10 completed searches (40%)",
+    "A Five Star Termite & Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "Century Pest Control Inc / Recommended in 2 of 6 classifiable searches (33%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 2 of 10 completed searches (20%) / Cited in 2 of 10 completed searches (20%)",
+    "EcoTopia Pest Control, LLC / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "National Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "E.L. Smith Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "Hitman Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "B&R Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 2 of 10 completed searches (20%)",
+    "Massey Services / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "Family-Owned Pest Control, Serving San Antonio, TX / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 1 of 10 completed searches (10%)",
+    "C&B Pest Control / Recommended in 0 of 6 classifiable searches (0%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 0 of 10 completed searches (0%) / Cited in 0 of 10 completed searches (0%)",
+    "LONESTAR Pest Solutions / Recommended in 4 of 6 classifiable searches (67%) / 10 completed observations; 0 recommendation classifications uncertain. 4 informational questions excluded from recommendation rates. / Mentioned in 4 of 10 completed searches (40%) / Cited in 3 of 10 completed searches (30%)"
+  ],
+  "verification": {
+    "version": 12,
+    "identity": "verified",
+    "officialWebsite": "supported",
+    "serviceRelevance": "supported",
+    "geographicRelevance": "verified",
+    "evidenceQuality": "grounded",
+    "conflictingInformation": "assessment_uncertainties",
+    "exploratoryEligible": true,
+    "commercialEligible": true,
+    "observationClass": "verified",
+    "reasons": [],
+    "counts": {
+      "identityBefore": 1,
+      "identityHighBefore": 1,
+      "identityMediumBefore": 0,
+      "servicesBefore": 11,
+      "servicesHighBefore": 11,
+      "servicesMediumBefore": 0,
+      "areasBefore": 13,
+      "areasHighBefore": 1,
+      "areasMediumBefore": 12,
+      "identityAfter": 1,
+      "identityHighAfter": 1,
+      "identityMediumAfter": 0,
+      "servicesAfter": 14,
+      "servicesHighAfter": 14,
+      "servicesMediumAfter": 0,
+      "areasAfter": 1,
+      "areasHighAfter": 1,
+      "areasMediumAfter": 0
+    },
+    "services": [
+      {
+        "value": "Residential Pest Control",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "excerpt": "RESIDENTIAL PEST CONTROL",
+        "confidence": "high",
+        "category": null,
+        "relevance": "primary",
+        "semanticEvidence": null
+      },
+      {
+        "value": "Treat interior of the home including baseboards, plumbing area’s, garage and attic",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "excerpt": "Treat interior of the home including baseboards, plumbing area’s, garage and attic",
+        "confidence": "high",
+        "category": "plumbing",
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "Spray entire yard",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "excerpt": "Spray entire yard",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "One time services or scheduled services available.",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "excerpt": "One time services or scheduled services available.",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "Sign up for our year round Residential Pest Control Protection Service Plan!",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "excerpt": "Sign up for our year round Residential Pest Control Protection Service Plan!",
+        "confidence": "high",
+        "category": null,
+        "relevance": "specialized",
+        "semanticEvidence": null
+      },
+      {
+        "value": "IN-WALL PEST CONTROL SYSTEMS",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "excerpt": "IN-WALL PEST CONTROL SYSTEMS",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "Mosquito Control",
+        "url": "https://onewaypestcontrol.com/",
+        "excerpt": "Mosquito Control",
+        "confidence": "high",
+        "category": null,
+        "relevance": "specialized",
+        "semanticEvidence": null
+      },
+      {
+        "value": "TERMITE EXTERMINATION",
+        "url": "https://onewaypestcontrol.com/",
+        "excerpt": "TERMITE EXTERMINATION",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "excerpt": "ANIMAL TRAPPING",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "CHIMNEY SWEEP",
+        "url": "https://onewaypestcontrol.com/",
+        "excerpt": "CHIMNEY SWEEP",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "DRYER VENT CLEANING",
+        "url": "https://onewaypestcontrol.com/",
+        "excerpt": "DRYER VENT CLEANING",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "RESIDENTIAL PEST CONTROL IN SAN ANTONIO",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "excerpt": "RESIDENTIAL PEST CONTROL IN SAN ANTONIO",
+        "confidence": "high",
+        "category": null,
+        "relevance": "specialized",
+        "semanticEvidence": {
+          "industry": "Residential pest control",
+          "relation": "provider",
+          "service": {
+            "value": "RESIDENTIAL PEST CONTROL IN SAN ANTONIO",
+            "url": "https://onewaypestcontrol.com/residential-pest-control/",
+            "excerpt": "RESIDENTIAL PEST CONTROL IN SAN ANTONIO",
+            "confidence": "high"
+          },
+          "rationale": "The page explicitly markets residential pest control in San Antonio and describes treatment of homes, interior and exterior areas, and common household pests."
+        }
+      },
+      {
+        "value": "One Way Pest Control offers Commercial Pest Control services throughout San Antonio and surrounding areas.",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "excerpt": "One Way Pest Control offers Commercial Pest Control services throughout San Antonio and surrounding areas.",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      },
+      {
+        "value": "One Way Pest Control’s trained service professionals offer the safest and most effective solutions for rodent removal and animal trapping.",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "excerpt": "One Way Pest Control’s trained service professionals offer the safest and most effective solutions for rodent removal and animal trapping.",
+        "confidence": "high",
+        "category": null,
+        "relevance": "unresolved",
+        "semanticEvidence": null
+      }
+    ],
+    "physicalLocationEvidence": [],
+    "explicitCoverage": [
+      {
+        "value": "Greater San Antonio",
+        "url": "https://onewaypestcontrol.com/",
+        "excerpt": "Serving Greater San Antonio",
+        "confidence": "high"
+      }
+    ],
+    "capabilityEvidence": [
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Hobo Spiders Spread Quickly",
+        "excerpt": "Hobo Spiders Spread Quickly",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Residential Pest Control Package",
+        "excerpt": "Residential Pest Control Package",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Starting at $150",
+        "excerpt": "Starting at $150",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "In-Wall Pest Control Treatment",
+        "excerpt": "In-Wall Pest Control Treatment",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Starting at $125",
+        "excerpt": "Starting at $125",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Your Local Pest and Rodent Control Experts",
+        "excerpt": "Your Local Pest and Rodent Control Experts",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Quality Pest Control Services You Can Trust",
+        "excerpt": "Quality Pest Control Services You Can Trust",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Serving Greater San Antonio",
+        "excerpt": "Serving Greater San Antonio",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "With over 25 years of combined experience, One Way Pest Control will solve your pest problems, guaranteed!",
+        "excerpt": "With over 25 years of combined experience, One Way Pest Control will solve your pest problems, guaranteed!",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Residential Pest Control",
+        "excerpt": "Residential Pest Control",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Commercial Pest Control",
+        "excerpt": "Commercial Pest Control",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Mosquito Control",
+        "excerpt": "Mosquito Control",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Pest Library",
+        "excerpt": "Pest Library",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Residential Pest Control Package",
+        "excerpt": "Residential Pest Control Package",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Starting at $150",
+        "excerpt": "Starting at $150",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Contact Us For A Free Estimate",
+        "excerpt": "Contact Us For A Free Estimate",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Get Started With One Way Pest Control Today",
+        "excerpt": "Get Started With One Way Pest Control Today",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "(210)-899-6519",
+        "excerpt": "(210)-899-6519",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Contact us for professional solutions in Greater San Antonio!",
+        "excerpt": "Contact us for professional solutions in Greater San Antonio!",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "CONTACT ONE WAY PEST CONTROL",
+        "excerpt": "CONTACT ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "CONTACT US FOR PEST CONTROL & ANIMAL TRAPPING",
+        "excerpt": "CONTACT US FOR PEST CONTROL & ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "One Way Pest Control",
+        "excerpt": "One Way Pest Control",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Monday-Friday 9am-5pm",
+        "excerpt": "Monday-Friday 9am-5pm",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule Appointment",
+        "excerpt": "Schedule Appointment",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "FOLLOW US ON FACEBOOK",
+        "excerpt": "FOLLOW US ON FACEBOOK",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "CONTACT US",
+        "excerpt": "CONTACT US",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/contact-us-pest-control-services/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ABOUT ONE WAY PEST CONTROL",
+        "excerpt": "ABOUT ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "A SAN ANTONIO PEST CONTROL COMPANY",
+        "excerpt": "A SAN ANTONIO PEST CONTROL COMPANY",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "OUR CERTIFICATIONS",
+        "excerpt": "OUR CERTIFICATIONS",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "1,000,000's",
+        "excerpt": "1,000,000's",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "3468",
+        "excerpt": "3468",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "26",
+        "excerpt": "26",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "365",
+        "excerpt": "365",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/about-pest-control-company/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SPRINGTAILS",
+        "excerpt": "SPRINGTAILS",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SPRINGTAILS",
+        "excerpt": "SPRINGTAILS",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "BUG & PEST LIBRARY",
+        "excerpt": "BUG & PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/bug-library/common-house-bugs/springtails/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/google-review/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/schedule-an-appointment/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "COMMERCIAL PEST CONTROL SAN ANTONIO",
+        "excerpt": "COMMERCIAL PEST CONTROL SAN ANTONIO",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "COMMERCIAL PEST CONTROL",
+        "excerpt": "COMMERCIAL PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Please call our office for information regarding these services:",
+        "excerpt": "Please call our office for information regarding these services:",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Contact One Way Pest Control Today",
+        "excerpt": "Contact One Way Pest Control Today",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "BUG & PEST LIBRARY",
+        "excerpt": "BUG & PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": " At One Way Pest Control we understand the importance of your employees’ and customers’ safety, which is why we provide service plans that will fit your business’ needs and that will also meet your budget.",
+        "excerpt": " At One Way Pest Control we understand the importance of your employees’ and customers’ safety, which is why we provide service plans that will fit your business’ needs and that will also meet your budget.",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": " Please call our office for information regarding these services: Schools Office Buildings Churches Restaurants Hotels & Motels Apartment Complexes Food Processing Plants Manufacturing Plants Retail Stores Strip Malls Contact One Way Pest Control Today We provide affordable service and quality work.",
+        "excerpt": " Please call our office for information regarding these services: Schools Office Buildings Churches Restaurants Hotels & Motels Apartment Complexes Food Processing Plants Manufacturing Plants Retail Stores Strip Malls Contact One Way Pest Control Today We provide affordable service and quality work.",
+        "url": "https://onewaypestcontrol.com/commercial-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RESIDENTIAL PEST CONTROL IN SAN ANTONIO",
+        "excerpt": "RESIDENTIAL PEST CONTROL IN SAN ANTONIO",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RESIDENTIAL PEST CONTROL",
+        "excerpt": "RESIDENTIAL PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Residential Pest Control",
+        "excerpt": "Residential Pest Control",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "BUG & PEST LIBRARY",
+        "excerpt": "BUG & PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/residential-pest-control/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "IN-WALL PEST CONTROL SYSTEMS",
+        "excerpt": "IN-WALL PEST CONTROL SYSTEMS",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "IN-WALL PEST CONTROL SAN ANTONIO",
+        "excerpt": "IN-WALL PEST CONTROL SAN ANTONIO",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "BUG & PEST LIBRARY",
+        "excerpt": "BUG & PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": " Contact an In-Wall Pest Control System Consultant Today We provide affordable service and quality work.",
+        "excerpt": " Contact an In-Wall Pest Control System Consultant Today We provide affordable service and quality work.",
+        "url": "https://onewaypestcontrol.com/bug-library/in-wall-pest-control-systems/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RODENT CONTROL & ANIMAL TRAPPING",
+        "excerpt": "RODENT CONTROL & ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RODENT CONTROL & ANIMAL TRAPPING",
+        "excerpt": "RODENT CONTROL & ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL TRAPPING",
+        "excerpt": "ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Becomes Necessary Because Rodents, Pigeons and Other Wildlife Can Affect Your Health",
+        "excerpt": "Becomes Necessary Because Rodents, Pigeons and Other Wildlife Can Affect Your Health",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "POSSUM REMOVAL",
+        "excerpt": "POSSUM REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RODENT CONTROL & ANIMAL TRAPPING",
+        "excerpt": "RODENT CONTROL & ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "POSSUM REMOVAL | OPOSSUM TRAPPING",
+        "excerpt": "POSSUM REMOVAL | OPOSSUM TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RODENT REMOVAL & ANIMAL TRAPPING",
+        "excerpt": "RODENT REMOVAL & ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/possum-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RODENT CONTROL & REMOVAL",
+        "excerpt": "RODENT CONTROL & REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RODENT CONTROL & ANIMAL TRAPPING",
+        "excerpt": "RODENT CONTROL & ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RODENT CONTROL SAN ANTONIO",
+        "excerpt": "RODENT CONTROL SAN ANTONIO",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/rodent-control-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RACCOON REMOVAL",
+        "excerpt": "RACCOON REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Rodent Removal & Animal Trapping",
+        "excerpt": "Rodent Removal & Animal Trapping",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RACCOON REMOVAL",
+        "excerpt": "RACCOON REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/raccoon-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SQUIRREL REMOVAL",
+        "excerpt": "SQUIRREL REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Rodent Removal & Animal Trapping",
+        "excerpt": "Rodent Removal & Animal Trapping",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SQUIRREL REMOVAL",
+        "excerpt": "SQUIRREL REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/squirrel-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Login",
+        "excerpt": "Customer Login",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Customer Reviews",
+        "excerpt": "Customer Reviews",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Request Your Inspection Today!",
+        "excerpt": "Request Your Inspection Today!",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SNAKE REMOVAL SAN ANTONIO",
+        "excerpt": "SNAKE REMOVAL SAN ANTONIO",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Rodent Removal & Animal Trapping",
+        "excerpt": "Rodent Removal & Animal Trapping",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SNAKE REMOVAL & REPELLENT",
+        "excerpt": "SNAKE REMOVAL & REPELLENT",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "RODENT REMOVAL & ANIMAL TRAPPING",
+        "excerpt": "RODENT REMOVAL & ANIMAL TRAPPING",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "Schedule an appointment.",
+        "excerpt": "Schedule an appointment.",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "PEST LIBRARY",
+        "excerpt": "PEST LIBRARY",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ANIMAL REMOVAL",
+        "excerpt": "ANIMAL REMOVAL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "SERVICE AREA",
+        "excerpt": "SERVICE AREA",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "ONE WAY PEST CONTROL",
+        "excerpt": "ONE WAY PEST CONTROL",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      },
+      {
+        "value": "210-899-6519",
+        "excerpt": "210-899-6519",
+        "url": "https://onewaypestcontrol.com/animal-trapping/snake-removal/",
+        "recoveredFrom": "saved_official_capability"
+      }
+    ],
+    "requestedIndustry": "Residential pest control",
+    "measurementEligible": true
+  },
+  "campaignId": 41,
+  "limitations": [
+    "Inspected 15 HTML page(s), page cap 15, request cap 72.",
+    "Robots policies describe declared access. Index inclusion, AI rankings and actual bot responses were not measured.",
+    "Content signals require manual verification. Browser rendering permits cached same-origin scripts only.",
+    "https://onewaypestcontrol.com/contact-us/ — Previously attempted URL"
+  ],
+  "delivered": [],
+  "optimizationPlan": {
+    "businessOpportunities": [
+      {
+        "key": "identity-consistency",
+        "problem": "identity consistency: Business identity is consistently One Way Pest Control, but experience claims conflict: homepage says over 25 years combined; About page says 26 years and gives a career start date of 1989.",
+        "why": "Inconsistent, time-sensitive claims can confuse visitors and weaken confidence in the business information.",
+        "work": "Consolidate the experience-claim correction across homepage and About page after owner verification; retain the consistent One Way Pest Control name and supplied contact/address information.",
+        "required": [
+          "[OWNER: verify preferred accurate experience statement and whether it refers to combined or individual experience]",
+          "Website CMS or template access",
+          "Owner approval of factual changes"
+        ]
+      },
+      {
+        "key": "locations",
+        "problem": "locations: Coverage language varies between Greater San Antonio, San Antonio and Hill Country, and a list of named areas; the list appears under a service-area label but does not clarify service availability for residential customers.",
+        "why": "Residential prospects need to know whether their location is served; location evidence should distinguish actual service coverage from the Stone Oak office address.",
+        "work": "On the residential page, state the confirmed residential coverage area and link to a maintained service-area page listing areas actually served. Reconcile the Hill Country wording and existing city/neighborhood list before rollout.",
+        "required": [
+          "[OWNER: confirm exact current residential service territory and which named areas are served]",
+          "Website CMS or template access",
+          "Owner approval of factual changes"
+        ]
+      },
+      {
+        "key": "clarity",
+        "problem": "clarity: Residential treatment details are presented as a continuous list with little visible grouping, and wording includes apparent typographical errors such as “area’s” and “spickett.”",
+        "why": "Clear labels and corrected copy can help homeowners understand what each treatment item means without changing service claims.",
+        "work": "Edit the residential page treatment list into concise labeled sections for interior, exterior, pests, and preventive steps using only owner-confirmed details; correct spelling and grammar.",
+        "required": [
+          "[OWNER: confirm treatment sequence, terminology, and whether each listed treatment is included in the current residential service]",
+          "Website CMS or template access",
+          "Owner approval of factual changes"
+        ]
+      }
+    ],
+    "opportunities": []
+  },
+  "format": "executive",
+  "consultant": "",
+  "uncertainReviewRequired": true,
+  "coverage": {
+    "passed": 89,
+    "evaluated": 89,
+    "technicalUnresolved": 1,
+    "checksObserved": 237,
+    "unresolved": 4,
+    "notTested": 0,
+    "notApplicable": 17,
+    "contentFindings": 3,
+    "pages": 15
+  }
+}
