@@ -3,6 +3,8 @@ import {competitorResearchCandidates} from './competitorIdentity.js';
 import {initResearchBudgets,researchCommitted,researchBudgetError} from './researchBudget.js';
 import {completionStatus} from './researchReporting.js';
 import {fullResearchExport} from './fullResearchExport.js';
+import {compactResearchExport} from './compactResearchExport.js';
+import {gzipSync} from 'node:zlib';
 import {recoverSavedOperation} from './recovery.js';
 import {concurrentEach,providerReady,backoffProvider} from './concurrency.js';
 import {setImmediate as yieldWorker} from 'node:timers/promises';
@@ -14,7 +16,7 @@ import {z} from 'zod';
 import {db,parse} from './db.js';
 import {one,rows,write,strings,checkBrand,visibilityFor,classifyAnswer} from './intelligenceStore.js';
 import {parseAnalysis} from './aiResponse.js';
-import {customerQuestions,prepareGeneratedQuestions} from './customerQuestions.js';
+import {customerQuestions,prepareGeneratedQuestions,prepareCohortQuestions} from './customerQuestions.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {discoveryEstimate,discoverBusinesses,prepareMarket,readDiscoveryDiagnostics,saveDiscoveryDiagnostics} from './discovery.js';
 import {quote,execute} from './intelligence.js';
@@ -43,7 +45,7 @@ const phases=new Map<string,string>();
 const save=(op:Operation)=>{if(phases.get(op.id)!==op.phase){recordDiagnostic(op.id,'stage_transition',{stage:op.phase,requested:op.count??10,budget:op.maxBudget,coverage:op.coverage});phases.set(op.id,op.phase);}return write('INSERT INTO settings(key,value) VALUES(?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value',prefix+op.id,JSON.stringify(op));};
 function get(id:string){const row=one('SELECT value FROM settings WHERE key=?',prefix+id);if(!row)throw new Error('Research operation not found.');return JSON.parse(row.value) as Operation;}
 function committed(op:Operation){return researchCommitted(op.id);}
-const discoveryRounds=(op:Operation)=>Math.ceil((op.count??10)/10)+1;
+const discoveryRounds=(op:Operation)=>Math.min(8,Math.ceil((op.count??10)/5)+1);
 const qualifiedCount=(op:Operation)=>op.items.filter(i=>i.confirmed).length;
 function nextDiscoveryInput(op:Operation){return {industry:op.industry,location:op.location,count:op.count??10,batchSize:Math.min(10,(op.count??10)-qualifiedCount(op)),round:(op.discoveryRound??0)+1,
   excludeWebsites:op.items.map(i=>one('SELECT website FROM prospects WHERE id=?',i.id)!.website),
@@ -424,9 +426,9 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const previous=task(op,key,'additional discovery');
         if(previous.run_id&&!op.replacements?.[key]){
           const status=one('SELECT status FROM provider_responses WHERE id=?',previous.run_id)?.status;
-          if(status!=='discovered'){const d=readDiscoveryDiagnostics(previous.run_id);if(d?.category==='policy_rejection'){taskState(op,key,'failed',d.message);op.discoveryStopped=true;save(op);break;}taskState(op,key,'failed',d?.message);pause(op,'Additional discovery has an unsuccessful or uncertain saved request. Its reservation is retained; inspect diagnostics before replacement.');return;}
+          if(status!=='discovered'){const d=readDiscoveryDiagnostics(previous.run_id);taskState(op,key,'failed',d?.message);if(d?.category==='policy_rejection'){op.discoveryStopped=true;save(op);break;}op.discoveryRound=round;event(op,'Supplemental discovery did not produce usable candidates. Saved evidence and reservation retained; checking the next bounded distinct search.');save(op);continue;}
           const before=op.items.length;op.discoveryRun=previous.run_id;importDiscovered(op);op.discoveryRound=round;
-          taskState(op,key,'complete');if(op.items.length===before)op.discoveryStopped=true;save(op);break;
+          taskState(op,key,'complete');save(op);if(op.items.length===before)continue;break;
         }
         const replacement=op.replacements?.[key];
         const input=replacement?{...savedDiscoveryInput(replacement),retryOf:replacement}:nextDiscoveryInput(op);
@@ -442,7 +444,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         }
         importDiscovered(op);op.discoveryRound=round;taskState(op,key,'complete');
         event(op,`Additional discovery found ${op.items.length-before} distinct businesses.`);
-        if(op.items.length===before)op.discoveryStopped=true;save(op);break;
+        save(op);if(op.items.length===before)continue;break;
       }
       if((op.discoveryRound??0)>=discoveryRounds(op)){op.discoveryStopped=true;save(op);}
     }
@@ -475,8 +477,11 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           }
         }catch(error){validation.push({runId:id,parseFailure:(error as Error).message});}
       }
-      if(!started&&generated.length){
-        const questions=customerQuestions(op.industry,op.location,[],op.coverage??10,generated);
+      if(!started){
+        const cohort=op.items.filter(i=>i.confirmed).map(i=>{const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',i.auditId)?.findings??'{}',{});return {id:i.id,services:raw.verification?.services??raw.analysis?.services??[]};});
+        const prepared=prepareCohortQuestions(op.industry,op.location,generated.length?generated:customerQuestions(op.industry,op.location),cohort);
+        validation.push({stage:'verified_cohort',...prepared});
+        const questions=prepared.questions.slice(0,op.coverage??10);
         db.transaction(()=>{for(const g of op.groups){
           for(const id of g.versionIds)write('DELETE FROM campaign_prompts WHERE campaign_id=? AND version_id=?',g.campaignId,id);
           g.versionIds=questions.map(q=>{checkBrand(g.marketId,q.query);const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',g.marketId).lastInsertRowid;
@@ -733,9 +738,12 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   router.get('/research/:id',(req,res)=>res.json(snapshot(get(req.params.id))));
   router.get('/research/:id/export',(req,res)=>{
     const bundle=fullResearchExport(snapshot(get(req.params.id)));
+    const compact=req.query.format==='compact',compressed=req.query.compression==='gzip';
+    const payload=compact?compactResearchExport(bundle):bundle;
     res.setHeader('Cache-Control','no-store');
-    res.setHeader('Content-Disposition',`attachment; filename="prism-${bundle.researchId}-full-research.json"`);
-    res.json(bundle);
+    res.setHeader('Content-Disposition',`attachment; filename="prism-${bundle.researchId}-${compact?'compact':'full'}-research.json${compressed?'.gz':''}"`);
+    if(compressed){res.type('application/gzip').send(gzipSync(JSON.stringify(payload)));return;}
+    res.json(payload);
   });
   function analysisEstimate(op:Operation){
     if(active.has(op.id)||!['confirmation','complete','visibility_approval','interrupted'].includes(advance(op).phase))throw new Error('Wait for current work to finish.');

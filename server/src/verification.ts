@@ -4,10 +4,11 @@ import {sameArea,areaParts,placeMention,geographicRelation,serviceCategory,servi
 import {parseAnalysis} from './aiResponse.js';
 import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
+import {identityRelationships} from './businessIdentity.js';
 type Row=Record<string,any>;
-export const verificationVersion=11;
+export const verificationVersion=12;
 export function companyLabel(value:string){
-  return value.split(/\s+(?:is|are|was|provides|offers)\s+(?:a|an|the|locally|family|weekly)\b/i)[0].replace(/[.!]+$/,'').trim();
+  return value.split(/\s+(?:(?:is|are|was|provides|offers)\s+(?:a|an|the|locally|family|weekly)\b|brings\b|helps\b)/i)[0].replace(/[.!]+$/,'').trim();
 }
 const identityKey=(value:string)=>normalizeScope(companyLabel(value).replace(/,?\s+(?:LLC|Inc\.?|Ltd\.?)$/i,''));
 export {verificationReasons} from './verificationCodes.js';
@@ -45,6 +46,14 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
   if(!a.identity&&candidateIdentity){
     const value=String(candidateIdentity.value).replace(/,?\s+(?:LLC|Inc\.?|Ltd\.?)$/i,'');
     if(value!==candidateIdentity.value&&normalizeScope(candidateIdentity.excerpt).includes(normalizeScope(value))&&pages.some((p:Row)=>p.url===candidateIdentity.url&&normalizeScope(p.text).includes(normalizeScope(candidateIdentity.excerpt))))a.identity={...candidateIdentity,value};
+    // Provider labels sometimes append a trade absent from the quoted name.
+    // Recover the literal brand only when official metadata and titles agree.
+    if(!a.identity){
+      const official=pages.filter((p:Row)=>host(p.url)===host(candidateIdentity.url));
+      const names=official.map((p:Row)=>p.companyName).filter((name:unknown):name is string=>typeof name==='string'&&name.length>3);
+      const literal=names.sort((x:string,y:string)=>x.length-y.length).find((name:string)=>normalizeScope(candidateIdentity.value).startsWith(normalizeScope(name))&&normalizeScope(candidateIdentity.excerpt).includes(normalizeScope(name))&&official.some((p:Row)=>normalizeScope(p.title).includes(normalizeScope(name)))&&official.filter((p:Row)=>normalizeScope(p.companyName).startsWith(normalizeScope(name))).length>=2&&official.some((p:Row)=>p.url===candidateIdentity.url&&normalizeScope(p.text).includes(normalizeScope(candidateIdentity.excerpt))));
+      if(literal)a.identity={...candidateIdentity,value:literal,corroboration:'Literal quoted brand corroborated by official titles and repeated metadata'};
+    }
   }
   // A rejected label can be recovered from a different, explicit passage on its
   // cited page. Preserve the provider's original claim separately.
@@ -233,12 +242,15 @@ export function researchVerification(prospectId:number,campaignId:number){
 
 export function reconcileVerification(op:Row){
   let changed=false;
+  const relationships=identityRelationships(op.items.map((item:Row)=>{const p=one('SELECT * FROM prospects WHERE id=?',item.id)??{};const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{});return {id:item.id,name:p.business_name??'',website:p.website??'',pages:raw.pages};}));
+  op.identityRelationships=relationships;
   for(const item of op.items){
     try{
     const p=one('SELECT * FROM prospects WHERE id=?',item.id)??{};
     const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
     const raw=parse<Row>(audit?.findings??'{}',{});
     const v=audit?persistVerification(item.auditId,raw,p,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||''):currentVerification(raw,p,op.verificationIndustry||op.industry,op.location);
+    if(relationships.some(r=>r.businessId===item.id&&r.status==='confirmed_duplicate')){if(item.confirmed){item.confirmed=false;changed=true;}continue;}
     if(v.commercialEligible)write("UPDATE research_tasks SET state='complete',error=NULL,finished_at=coalesce(finished_at,CURRENT_TIMESTAMP) WHERE operation_id=? AND task_key=? AND state<>'complete'",op.id,'verification:'+item.id);
     if(v.identity==='verified'&&v.officialWebsite==='supported'&&raw.analysis?.identity?.value){
       const name=companyLabel(raw.analysis.identity.value);

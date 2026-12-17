@@ -141,7 +141,7 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
 export function thirdPartyService(c:Row,identity=''){
   const excerpt=String(c.excerpt||'');
   const s=excerpt.split(/(?<=[.!?])\s+/).filter(part=>clean(part).includes(clean(String(c.value||'')))).join(' ')||excerpt;
-  return /\b(?:do(?:es)? not|no longer)\s+(?:provide|offer|perform|deliver)\b|\b(?:sister company|another company|refer(?:ral|red|ring)? (?:to|work)|recommend (?:calling|contacting))\b/i.test(s)||
+  return /\b(?:do(?:es)? not|no longer)\s+(?:provide|offer|perform|deliver)\b|\b(?:sister company|another company|refer(?:ral|red|ring)? (?:to|work)|recommend (?:calling|contacting)|connect (?:you|customers) with|match (?:you|customers) with|performed by (?:our )?(?:partners|third.parties))\b/i.test(s)||
     /\b[A-Z][\w]+ [A-Z][\w]+ at [A-Z][\w]+ (?:Property|Lawn|Fence)/.test(s)||
     /\s[-–—]\s+[A-Z][\w &]+(?:Pest|Lawn|Maintenance|Fence)/.test(s)&&!clean(s.split(/\s[-–—]\s/)[1]||'').includes(clean(identity)||'__unknown__');
 }

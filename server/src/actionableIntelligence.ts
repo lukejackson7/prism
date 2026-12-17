@@ -1,7 +1,7 @@
 import {cachedTextTransform} from './textCache.js';
 import {businessSource,businessIdentity,competitorUrl} from './competitorIdentity.js';
 import {classifyAnswer} from './intelligenceStore.js';
-import {normalizeScope,sameArea} from './scope.js';
+import {normalizeScope,sameArea,placeMention} from './scope.js';
 import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
@@ -126,15 +126,20 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const cosmetic=/\b(?:founding|founded|anniversary|copyright|year[s]? in business|review count|(?:star|Google) rating|metadata|footer|differ(?:s|ing)? in emphasis)\b/i.test(o.problem)&&! /\b(?:wrong phone|wrong address|cannot contact|cannot request)\b/i.test(o.problem);
     const materialConflict=/conflict|inconsisten|different|mislead|wrong|mismatch/i.test(o.problem)&&/phone|telephone|contact|email|entit|business name|coverage|service.area|territor|licen[cs]|insurance|credential/i.test(gapText);
     const inquiryBlocker=!cosmetic&&/(?:cannot|broken|fail|inaccessible|missing).{0,45}(?:book|form|contact|request|index|crawl)|(?:blocked|disallow).{0,35}(?:crawl|index)/i.test(gapText);
-    const businessRelevant=materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&!cosmetic&&
-      /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise|warrant\w*|guarantee\w*|licen[cs]\w*|insurance|safety)\b/i.test(gapText);
+    const marketLocations=uniqueValues<string>([...obs.map(r=>r.location),raw.verification?.requestedLocation].filter(Boolean));
+    const locationPages=(o.urls??[]).map((url:string)=>(raw.pages??[]).find((p:Row)=>p.url===url)).filter(Boolean);
+    const scopedPages=locationPages.filter((p:Row)=>/\/(?:locations?|service-areas?|areas-we-serve)\//i.test(new URL(p.url).pathname));
+    const localFinding=o.key!=='locations'||!marketLocations.length||!scopedPages.length||scopedPages.every((p:Row)=>marketLocations.some(location=>placeMention(location,p.title||'')||placeMention(location,new URL(p.url).pathname.replace(/[-/]/g,' '))));
+    const businessRelevant=localFinding&&(materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&!cosmetic&&
+      /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise|warrant\w*|guarantee\w*|licen[cs]\w*|insurance|safety)\b/i.test(gapText));
     const missedQuestion=businessRelevant&&affected.some(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended);
     o.commercialRelevance=missedQuestion?'Related customer questions show a recommendation weakness':
       businessRelevant?'Business-relevant website improvement; visibility connection unmeasured':'Website maintenance; commercial AEO value unestablished';
     o.measurement={baselineResponseIds:affected.map(r=>r.id),completion:`Publish and inspect ${o.affectedUrls?.join(', ')||o.page}; verify: ${o.work}`,
       outcome:affected.length?'Repeat these exact questions with matching provider, model, channel and configuration after publication. Compare recommendation, mention and citation counts with their denominators.':'Establish a relevant approved question baseline before claiming a visibility outcome.',
       limitation:'Use repeated samples. Sampling variation, model updates and search/source changes can explain differences; no increase is guaranteed.'};
-    o.businessPriority=materialConflict?0:missedQuestion?1:businessRelevant?2:3;
+    o.marketScope=localFinding?'Researched market or shared business issue':'Location-specific evidence outside the researched market; retained for diagnostics';
+    o.businessPriority=!localFinding?3:materialConflict?0:missedQuestion?1:businessRelevant?2:3;
     const implementation=[o.problem,o.work].join(' ');
     o.implementationImpact=materialConflict?0:cosmetic?4:
       o.status==='Confirmed issue'&&['accessibility','internal-linking','structured-data'].includes(o.key)?1:

@@ -6,7 +6,7 @@ export function DiagnosticActions({researchId}:{researchId:string}){
   useEffect(()=>{setApproved(false);setUrl('');void request('/diagnostics/settings').then(setSettings).catch(()=>setSettings(undefined));},[researchId]);
   return <Stack spacing={1}>
     <Typography variant="body2">Full research downloads locally and includes public business contacts, saved AI responses and supporting evidence. Review before sharing. It is never automatically published to GitHub. No additional API cost.</Typography>
-    <Button href={'/api/research/'+researchId+'/export'} download>Export full research</Button>
+    <Stack direction="row" spacing={1}><Button href={'/api/research/'+researchId+'/export?format=compact'} download>Export compact research</Button><Button href={'/api/research/'+researchId+'/export?compression=gzip'} download>Complete evidence archive (.json.gz)</Button><Button href={'/api/research/'+researchId+'/export'} download>Full JSON</Button></Stack>
     <Stack direction="row" spacing={1}><Button href={'/api/research/'+researchId+'/diagnostics'} download>Export diagnostics</Button><Button href={'/api/research/'+researchId+'/diagnostics?format=text'} download>Diagnostic summary</Button></Stack>
     {settings?.enabled&&<details><summary>Optional private GitHub publication</summary><Typography variant="body2">Only sanitized operational metrics are published. Responses, website evidence and business or client details are excluded.</Typography>
       <FormControlLabel label={'Authorize publication of this research diagnostic bundle to '+settings.repository} control={<Checkbox checked={approved} onChange={e=>setApproved(e.target.checked)}/>}/>

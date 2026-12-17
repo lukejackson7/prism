@@ -4,6 +4,8 @@ import {fixture} from '../../scripts/research-fixture.js';
 import {one,rows,write} from './intelligenceStore.js';
 import {redactResearch} from './fullResearchExport.js';
 import {completionStatus} from './researchReporting.js';
+import {reconstructResearchExport} from './compactResearchExport.js';
+import {gunzipSync} from 'node:zlib';
 
 test('completion reporting distinguishes finished exceptions, budget and provider interruptions',()=>{
   const counts={requested:10,discovered:7,verified:4,measured:4,unresolved:3};
@@ -17,6 +19,7 @@ test('completion reporting distinguishes finished exceptions, budget and provide
 });
 
 test('full download retains saved evidence and provenance without paid calls, secrets or unrelated private records',async()=>{
+  const transport=globalThis.fetch;
   const f=await fixture();try{
     const start=await f.call('/research',{kind:'find',industry:'Roofing',location:'Austin, Texas',count:10,maxBudget:2,approved:true});
     const op=await f.wait(start.id);
@@ -44,17 +47,23 @@ test('full download retains saved evidence and provenance without paid calls, se
     assert.ok(first.requests.every((r:any)=>r.sourceId==='response:'+r.id));
     assert.ok(business.optimizationPlan.opportunities.every((o:any)=>o.findingId));
     assert.deepEqual(first.sources.map((s:any)=>s.sourceId),second.sources.map((s:any)=>s.sourceId));
+    const compact=await f.call('/research/'+op.id+'/export?format=compact');
+    const reconstructed=reconstructResearchExport(compact);delete reconstructed.exportedAt;delete reconstructed.diagnostics;
+    // Each download records fresh cache diagnostics. The saved research payload
+    // remains identical; exact reconstruction including diagnostics is tested
+    // against a single captured full export in pestReplay.test.ts.
+    const comparable=structuredClone(first);delete comparable.exportedAt;delete comparable.diagnostics;assert.deepEqual(reconstructed,comparable);
+    const archive=await transport(f.root+'/api/research/'+op.id+'/export?compression=gzip');
+    assert.equal(archive.headers.get('content-type'),'application/gzip');
+    const uncompressed=JSON.parse(gunzipSync(Buffer.from(await archive.arrayBuffer())).toString());delete uncompressed.exportedAt;delete uncompressed.diagnostics;assert.deepEqual(uncompressed,comparable);
     assert.doesNotMatch(JSON.stringify(first),/UNRELATED_PRIVATE|private-crm|PRIVATE_DELIVERABLE|PRIVATE_REPORT_NOTE|fixture-never-live/);
     assert.equal(JSON.stringify(f.calls),paid);assert.equal(JSON.stringify(rows('SELECT * FROM provider_usage ORDER BY run_id')),ledger);assert.equal(one('SELECT value FROM settings WHERE key=?','research.operation.'+op.id)!.value,saved);
     const diagnostic=await f.call('/research/'+op.id+'/diagnostics');assert.doesNotMatch(JSON.stringify(diagnostic),/public@example.com|Roof repair|Fixture batch/);
-    // An empty supplemental search stops spending. A different bounded pass can
-    // then be explicitly authorized without raising the saved budget.
+    // Empty supplemental searches recover automatically within the original
+    // bounded authorization; no routine confirmation or budget increase.
     f.setPartial();f.emptyDiscoveryRound(1);
     const partial=await f.call('/research',{kind:'find',industry:'Roofing contractor',location:'Austin, Texas',count:10,maxBudget:2,approved:true});
-    const stopped=await f.wait(partial.id);assert.equal(stopped.discoveryRound,1);assert.equal(stopped.results.length,2);assert.equal(stopped.discoveryRecovery.canRecover,true);
-    const beforeDiscovery=f.calls.discovery.length;
-    await f.call('/research/'+partial.id+'/authorize',{approved:true,maxBudget:2,recoverDiscovery:true});
-    const recovered=await f.wait(partial.id);assert.equal(recovered.results.length,3);assert.equal(new Set(recovered.results.map((r:any)=>r.id)).size,3);assert.equal(f.calls.discovery.length,beforeDiscovery+1);assert.equal(recovered.discoveryRecovery.roundsRemaining,0);assert.equal(recovered.discoveryRecovery.canRecover,false);assert.ok(recovered.committed<=2);
+    const recovered=await f.wait(partial.id);assert.equal(recovered.discoveryRound,3);assert.equal(recovered.results.length,3);assert.equal(new Set(recovered.results.map((r:any)=>r.id)).size,3);assert.equal(recovered.discoveryRecovery.roundsRemaining,0);assert.equal(recovered.discoveryRecovery.canRecover,false);assert.ok(recovered.committed<=2);
   }finally{f.close();}
 });
 

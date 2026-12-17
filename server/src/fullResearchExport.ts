@@ -81,6 +81,7 @@ export function fullResearchExport(op:Row){
       try{const data=parseAnalysis(r.answer??'') as Row;return {runId:r.id,...prepareGeneratedQuestions(op.location,data.customerQuestions??[],op.industry),application:'Diagnostic local preparation only; historical campaign questions retained.'};}
       catch(error){return {runId:r.id,parseFailure:(error as Error).message};}
     }),
+    identityRelationships:op.identityRelationships??[],
     questionPreparation:op.questionPreparation??{source:'saved_campaign',reason:'Historical measurement questions retained; local replay does not generate new paid questions.'},
     completion:op.completion,counts:op.counts,discoveryRecovery:op.discoveryRecovery,shortfall:op.shortfall,events:op.events,tasks:op.tasks,
     recoveryBaseline:parse(one('SELECT value FROM settings WHERE key=?','research.recoveryBaseline.'+op.id)?.value??'null',null),

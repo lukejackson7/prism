@@ -83,10 +83,10 @@ export function prepareGeneratedQuestions(location:string,generated:unknown[],in
 export function customerQuestions(industry:string,location:string,claims:{value:string;excerpt?:string}[]=[],coverage=10,generated:unknown[]=[]):Question[]{
   const accepted=generatedCustomerQuestions(location,generated,industry);
   if(accepted.length){
-    // Reserve three of six purchasing slots for the whole qualified cohort.
+    // Reserve four of six purchasing slots for the whole qualified cohort.
     // This only prepares new campaigns; saved question versions are immutable.
     const general=accepted.filter(q=>q.intendedPurpose==='provider_selection'&&questionScope(q.service,industry)==='general').length;
-    let missing=Math.max(0,3-general);
+    let missing=Math.max(0,4-general);
     const baseline=customerQuestions(industry,location,claims,10).filter(q=>q.intendedPurpose==='provider_selection');
     const available=baseline.filter(q=>!accepted.some(a=>a.query.toLowerCase()===q.query.toLowerCase()));
     if(available.length<missing)return customerQuestions(industry,location,claims,coverage);
@@ -114,4 +114,27 @@ export function customerQuestions(industry:string,location:string,claims:{value:
 }
 export function offeringMatches(service:string,industry:string,claims:{value:string;excerpt?:string}[]){
   return matchOffering(service,industry,claims).eligible;
+}
+
+// Run after verification and before creating any measurement request. A specialty
+// must cover a meaningful part of this cohort, not merely occur in discovery text.
+export function prepareCohortQuestions(industry:string,location:string,questions:Question[],cohort:{id:number;services:{value:string;excerpt?:string;relevance?:string}[]}[]){
+  const baseline=customerQuestions(industry,location),minimum=Math.max(1,Math.ceil(cohort.length/4));
+  const diagnostics=questions.map((question,index)=>({index,question,supportedBusinessIds:cohort.filter(b=>matchOffering(question.service,industry,b.services).eligible).map(b=>b.id)}));
+  const prepared:Question[]=[],repairs:{index:number;reason:string;replacement:Question}[]=[];
+  let general=0;
+  for(const d of diagnostics){
+    const selection=d.question.intendedPurpose==='provider_selection',specialty=questionScope(d.question.service,industry)==='specialty';
+    const slotsLeft=questions.slice(d.index).filter(q=>q.intendedPurpose==='provider_selection').length;
+    const needsGeneral=selection&&specialty&&general+slotsLeft<=4;
+    let q=d.question;
+    if(d.supportedBusinessIds.length<minimum||needsGeneral){
+      q=baseline.find(b=>b.intendedPurpose===q.intendedPurpose&&!prepared.some(p=>p.query===b.query)&&!questions.slice(d.index+1).some(p=>p.query===b.query))
+        ??baseline.find(b=>b.intendedPurpose===q.intendedPurpose&&!prepared.some(p=>p.query===b.query))!;
+      repairs.push({index:d.index,reason:needsGeneral?'Reserve four general selection questions':d.supportedBusinessIds.length?'Excessively narrow cohort coverage':'Unsupported by verified cohort',replacement:q});
+    }
+    if(selection&&questionScope(q.service,industry)==='general')general++;
+    prepared.push(q);
+  }
+  return {questions:prepared,diagnostics,repairs,minimumSupportedBusinesses:minimum};
 }

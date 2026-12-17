@@ -17,8 +17,8 @@ test('one creation request completes 10, 25 and 50 full assessments using shared
    assert.equal(f.calls.analysis+f.calls.visibility+f.calls.discovery.length,paid,'Continue does not repeat successful paid requests');
   }
   f.setPartial();const start=await f.call('/research',{kind:'find',industry:'Roofing contractor',location:'Austin',count:10,maxBudget:20,approved:true});const op=await f.wait(start.id);
-  assert.equal(op.results.length,3);assert.equal(op.counts.measured,3);assert.match(op.shortfall,/3 of 10/);assert.equal(op.discoveryRound,2);
-  const extra=f.calls.discovery.slice(-2);assert.equal(extra[0].round,1);assert.equal(extra[1].round,2);assert.ok(extra[0].excludeWebsites.length);assert.ok(extra[0].excludeSources.includes('https://directory.example/list'));
+  assert.equal(op.results.length,3);assert.equal(op.counts.measured,3);assert.match(op.shortfall,/3 of 10/);assert.equal(op.discoveryRound,3);
+  const extra=f.calls.discovery.slice(-3);assert.equal(extra[0].round,1);assert.equal(extra[1].round,2);assert.equal(extra[2].round,3);assert.ok(extra[0].excludeWebsites.length);assert.ok(extra[0].excludeSources.includes('https://directory.example/list'));
   // A paused or partial legacy operation accepts explicit advanced correction, then Continue finishes without crawling again.
   for(const phase of ['paused','partially_complete']){
    const legacy=await f.call('/research',{kind:'analyze',website:`https://${phase}.example/`,maxBudget:20});

@@ -1,0 +1,24 @@
+{
+  "researchId": "4b28b778-b23e-4b36-ba3e-8a25cb7d6366",
+  "sha256": "1225859197b0357f0e492294bfd78d855d91900dc7c31938043811196f2efc02",
+  "originalCounts": {
+    "discovered": 36,
+    "verified": 20,
+    "measured": 20,
+    "pitchable": 14,
+    "successfulSearches": 9
+  },
+  "counts": {
+    "requested": 25,
+    "discovered": 36,
+    "analyzed": 30,
+    "verified": 21,
+    "unresolved": 15,
+    "measured": 21,
+    "planned": 30,
+    "incomplete": 15
+  },
+  "externalCalls": 0,
+  "authorizationUnchanged": true,
+  "ledgerUnchanged": true
+}

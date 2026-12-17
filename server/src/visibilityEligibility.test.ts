@@ -31,7 +31,7 @@ test('new generated campaigns reserve a general purchasing baseline even for unf
  const generated=Array.from({length:10},(_,i)=>({query:i<6?`Who should I hire for specialty ${i} in Austin?`:`What affects specialty ${i} pricing in Austin?`,service:`Specialty ${i}`,intent:'Buying decision',intendedPurpose:i<6?'provider_selection':'informational',rationale:'A specific capability changes the buying decision.'}));
  const questions=customerQuestions('Photon calibration','Austin',[],10,generated);
  assert.equal(questions.length,10);assert.equal(questions.filter(q=>q.intendedPurpose==='provider_selection').length,6);
- assert.equal(questions.filter(q=>q.intendedPurpose==='provider_selection'&&questionScope(q.service,'Photon calibration')==='general').length,3);
+ assert.equal(questions.filter(q=>q.intendedPurpose==='provider_selection'&&questionScope(q.service,'Photon calibration')==='general').length,4);
  assert.deepEqual(generated.map(q=>q.service),Array.from({length:10},(_,i)=>'Specialty '+i),'Preparation does not mutate provider output');
  const mislabeled=generated.map((q,i)=>i===0?{...q,service:'Photon calibration',query:'Who should I hire for emergency ultraviolet photon calibration in Austin?'}:q);
  assert.equal(generatedCustomerQuestions('Austin',mislabeled,'Photon calibration').length,0,'A general label cannot hide an unsupported technical requirement');
@@ -86,16 +86,18 @@ test('successful searches with verified businesses and zero observations are an 
  assert.equal(completionStatus({phase:'complete',results:[]},{verified:10,requested:10,measured:10},[],[{status:'confirmed'}],false).eligibilityHealth.abnormal,false);
 });
 
-test('unsupported specialties are skipped before spending; zero-observation recovery preserves legitimate market restrictions',async()=>{
+test('unsupported specialties are replaced before spending; zero-observation recovery preserves legitimate market restrictions',async()=>{
  const generated=Array.from({length:10},(_,i)=>({query:i<6?`Who should I hire for emergency roofing in Austin (scenario ${i})?`:`What affects roof repair pricing in Austin (scenario ${i})?`,service:i<6?'Emergency roofing':'Roof repair',intent:'Buying decision',intendedPurpose:i<6?'provider_selection':'informational',rationale:'An emergency capability is distinct from ordinary repairs.'}));
  const f=await fixture({customerQuestions:generated});
  try{
   db.prepare("UPDATE intelligence_providers SET tokens=1024 WHERE provider='openai'").run();
   const start=await f.call('/research',{kind:'find',industry:'Roofing',location:'Austin',count:10,maxBudget:20,approved:true});
   const done=await f.wait(start.id);
-  assert.equal(done.counts.verified,10);assert.equal(f.calls.visibility,7,'Three unsupported specialty searches never dispatch');
+  assert.equal(done.counts.verified,10);assert.equal(f.calls.visibility,10,'Unsupported specialties are replaced locally to retain full coverage');
   const full=await f.call('/research/'+start.id+'/export');
-  for(const b of full.businesses){assert.equal(b.visibility.recommendationDenominator,3);assert.equal(b.visibility.informationalCount,4);assert.equal(b.eligibility.filter((d:any)=>d.reason==='specialty_evidence_missing').length,3);assert.ok(b.eligibility.filter((d:any)=>d.reason==='specialty_evidence_missing').every((d:any)=>d.responseId===undefined),'Skipped questions cannot invent provider response IDs');}
+  assert.ok(full.questionPreparation.validation.some((v:any)=>v.stage==='verified_cohort'&&v.repairs.length));
+  assert.ok(full.campaigns[0].questions.every((q:any)=>!/emergency/i.test(q.query)),'Unsupported emergency capabilities never dispatch');
+  for(const b of full.businesses){assert.equal(b.visibility.recommendationDenominator,6);assert.equal(b.visibility.informationalCount,4);assert.equal(b.eligibility.filter((d:any)=>d.reason==='specialty_evidence_missing').length,0);}
   const before=JSON.stringify({calls:f.calls,responses:db.prepare('SELECT * FROM provider_responses ORDER BY id').all(),usage:db.prepare('SELECT * FROM provider_usage ORDER BY run_id').all()});
   db.prepare("UPDATE prospect_market_scopes SET location='Houston' WHERE market_id=?").run(done.groups[0].marketId);
   const unresolved=await f.call('/research/'+start.id);
