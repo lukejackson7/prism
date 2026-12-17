@@ -247,6 +247,7 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
   recordDiagnostic(currentResearchId(),'request_configuration',{runId:run,businessId:prospectId,provider:'openai',model:q.c.model,tokens:q.c.tokens,inputRate:q.c.input_rate,outputRate:q.c.output_rate,reservation:q.reserve});
   try{
     const r=await withDiagnosticRun(run,()=>request(q.c.model,q.input,q.c.tokens));
+    if(one('SELECT status FROM provider_responses WHERE id=?',run)?.status!=='pending')throw new ProviderError('provider_timeout','Saved request already settled; late response ignored.',{apiSucceeded:false,completionUncertain:true});
     const estimated=r.input!=null&&r.output!=null?(r.input*q.c.input_rate+r.output*q.c.output_rate)/1e6:null;
     write('UPDATE provider_usage SET input_tokens=?,output_tokens=?,estimated=?,reported=?,reserved=max(reserved,?) WHERE run_id=?',r.input,r.output,estimated,r.reported,estimated??0,run);
     write('UPDATE provider_responses SET answer=?,model=? WHERE id=?',r.answer,r.model,run);
@@ -256,13 +257,23 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
     db.transaction(()=>{write("UPDATE provider_responses SET status='analyzed' WHERE id=?",run);
       write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','analysis.cache.'+q.cache,JSON.stringify(a));attach(q,a);})();
     return a;
-  }catch(e){if(e instanceof ProviderError&&e.category==='rate_limit')backoffProvider((e.response?.providerError?.retryAfterSeconds??2)*1000);write("UPDATE provider_responses SET status='failed',error=? WHERE id=?",(e as Error).message,run);
+  }catch(e){if(e instanceof ProviderError&&e.category==='rate_limit')backoffProvider((e.response?.providerError?.retryAfterSeconds??2)*1000);write("UPDATE provider_responses SET status='failed',error=? WHERE id=? AND status='pending'",(e as Error).message,run);
     if(e instanceof ProviderError)write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','provider.failure.'+run,JSON.stringify({category:e.category,message:e.message,...e.response}));
     throw e;}
   });
 }
 
+const planCache=new Map<string,ReturnType<typeof computeOptimizationPlan>>();
+export const planWork={computations:0,hits:0};
 export function optimizationPlan(raw:Row,visibility:Row={}){
+  const key=hash([raw,visibility,one("SELECT 1 FROM sqlite_master WHERE name='assessment_revision'")?one('SELECT revision FROM assessment_revision WHERE id=1')?.revision:undefined]);
+  const cached=planCache.get(key);if(cached){planWork.hits++;return structuredClone(cached);}
+  planWork.computations++;
+  const result=computeOptimizationPlan(raw,visibility);
+  if(planCache.size>=300)planCache.delete(planCache.keys().next().value!);
+  planCache.set(key,structuredClone(result));return result;
+}
+function computeOptimizationPlan(raw:Row,visibility:Row={}){
   // Rebuild content findings from the original saved response so recovered or
   // rejected passages cannot leave stale commercial findings in legacy audits.
   if(raw.analysis?.assessments?.length&&raw.pages?.length){

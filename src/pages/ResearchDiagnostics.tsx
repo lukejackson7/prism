@@ -16,7 +16,7 @@ export default function OperatorHome(){
   const [startOpen,setStartOpen]=useState(!selected),[analysisEstimate,setAnalysisEstimate]=useState<Row>(),[plan,setPlan]=useState<Row>();
   const current=useRef(selected);current.current=selected;
   async function refresh(){const id=current.current;const [s,list,value]=await Promise.all([request<Row>('/intelligence/settings'),request<Row[]>('/research'),id?request<Row>('/research/'+id):Promise.resolve(undefined)]);setSettings(s);setOperations(list);if(id===current.current)setOp(value);}
-  useEffect(()=>{let live=true;const load=()=>{if(live)void refresh().catch(e=>live&&setError(e.message));};load();const timer=setInterval(load,2000);return()=>{live=false;clearInterval(timer);};},[selected]);
+  useEffect(()=>{let live=true;let timer:ReturnType<typeof setTimeout>;const poll=async()=>{try{if(!document.hidden)await refresh()}catch(e){if(live)setError((e as Error).message)}finally{if(live)timer=setTimeout(()=>void poll(),5000)}};void poll();return()=>{live=false;clearTimeout(timer)}},[selected]);
   const act=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');try{await fn();await refresh();}catch(e){setError((e as Error).message);}finally{setBusy(false);}};
   function select(id:string){setSelected(id);current.current=id;localStorage.setItem('prism.research.id',id);setEstimate(undefined);setAnalysisEstimate(undefined);setOp(undefined);setStartOpen(!id);}
   async function start(body:unknown){const value=await request<Row>('/research',body);select(value.id);setOp(value);}

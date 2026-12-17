@@ -5,7 +5,7 @@ import {parseAnalysis} from './aiResponse.js';
 import {one,write,visibilityFor} from './intelligenceStore.js';
 import {parse} from './db.js';
 type Row=Record<string,any>;
-export const verificationVersion=8;
+export const verificationVersion=9;
 export function companyLabel(value:string){
   return value.split(/\s+(?:is|are|was|provides|offers)\s+(?:a|an|the|locally|family|weekly)\b/i)[0].replace(/[.!]+$/,'').trim();
 }
@@ -105,6 +105,26 @@ export function supplementMarketEvidence(raw:Row,industry:string,location:string
 
   return raw;
 }
+// Customer qualifiers narrow a market independently of its trade. Require saved
+// customer or same-page context before accepting a specialty of that trade.
+export function groundedIndustryRelation(c:Row,industry:string,analysis:Row,pages:Row[]){
+  const direct=serviceRelevance(c.value,industry);
+  if(direct!=='unresolved')return direct;
+  const segment=/\b(?:residential|commercial|industrial)\b/i.exec(industry)?.[0].toLowerCase();
+  const core=industry.replace(/\b(?:residential|commercial|industrial)\b/gi,'').trim();
+  const page=pages.find(p=>p.url===c.url);
+  const context=[c.excerpt,page?.title,...(page?.headings??[]).map((h:Row)=>h.text),...(analysis.customers??[]).filter((v:Row)=>v.confidence==='high'&&v.url===c.url).map((v:Row)=>v.excerpt)].join(' ');
+  const audience=segment==='residential'?/\b(?:residential|homeowners?|homes?|household)\b/i:segment==='commercial'?/\b(?:commercial|businesses|offices|retail)\b/i:/\b(?:industrial|factories|manufacturing)\b/i;
+  if(segment&&audience.test(context)&&['primary','specialized'].includes(serviceRelevance(c.value,core)))return 'specialized';
+  // An explicit industry heading on the service's own grounded page links an
+  // otherwise unknown specialty to an arbitrary industry, without a name list.
+  const heading=[page?.title,...(page?.headings??[]).map((h:Row)=>h.text)].join(' ');
+  const industryAt=normalizeScope(c.excerpt).indexOf(normalizeScope(industry));
+  const serviceAt=normalizeScope(c.excerpt).indexOf(normalizeScope(c.value));
+  const relationship=industryAt>=0&&serviceAt>industryAt&&/\b(?:includes?|consists? of|covers?)\b/i.test(c.excerpt);
+  if(relationship&&(' '+normalizeScope(heading)+' ').includes(' '+normalizeScope(industry)+' ')&&!thirdPartyService(c,analysis.identity?.value))return 'specialized';
+  return direct;
+}
 export function assessVerification(raw:Row,p:Row,industry:string,location:string){
   const a=raw.analysis, reasons:string[]=[],counts:Record<string,number>=a?.grounding??{};
   const identity=a?.identity;const identityState=!identity?(counts.identityBefore?'uncertain':'missing'):identity.confidence==='high'?'verified':'supported';
@@ -116,7 +136,7 @@ export function assessVerification(raw:Row,p:Row,industry:string,location:string
   if(conflicts.some((s:string)=>!/identit|website|affiliated/i.test(s)))reasons.push('material_scope_conflict');
   const services=(a?.services??[]).map((c:Row)=>{
     const semantic=(a?.industryMatches??[]).find((m:Row)=>normalizeScope(m.industry)===normalizeScope(industry)&&normalizeScope(m.service.value)===normalizeScope(c.value)&&m.service.url===c.url&&m.service.confidence==='high');
-    const lexical=industry?serviceRelevance(c.value,industry):'primary';
+    const lexical=industry?groundedIndustryRelation(c,industry,a,sourcePages(raw)):'primary';
     const relation=semantic?.relation;
     // A grounded semantic judgment can resolve unknown vocabulary; explicit role
     // exclusions and unrelated specialties cannot be overridden by a judgment.

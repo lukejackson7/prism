@@ -1,5 +1,6 @@
+import {cachedTextTransform} from './textCache.js';
 import {recommendationIntent} from '../../src/questionIntent.js';
-const clean=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const clean=cachedTextTransform((s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
 const phrase=(s:string,n:string)=>!!clean(n)&&(' '+clean(s)+' ').includes(' '+clean(n)+' ');
 const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // Attribute selection language to its object, never every name in a sentence.

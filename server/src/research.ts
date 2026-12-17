@@ -1,3 +1,4 @@
+import {recoverStaleRequests} from './staleRequests.js';
 import {competitorResearchCandidates} from './competitorIdentity.js';
 import {initResearchBudgets,researchCommitted,researchBudgetError} from './researchBudget.js';
 import {completionStatus} from './researchReporting.js';
@@ -183,6 +184,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   for(const column of ['started_at','finished_at'])if(!rows('PRAGMA table_info(research_tasks)').some(c=>c.name===column))db.exec('ALTER TABLE research_tasks ADD COLUMN '+column+' TEXT');
   initRuntimeDiagnostics();
   initResearchBudgets();
+  recoverStaleRequests();
   // A restart never grants fresh paid approval. Saved run IDs preserve uncertain charges.
   for(const row of rows("SELECT value FROM settings WHERE key LIKE 'research.operation.%'")){
     const op=JSON.parse(row.value) as Operation;
@@ -233,11 +235,11 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     }save(op);
   }
   async function autonomous(op:Operation){
-    reconcileVerification(op);
+    recoverSavedOperation(op);
     op.error=undefined;
     if(op.kind==='find'){
       prepareRequestedMarket(op);
-      const desired=op.groups.flatMap(g=>g.versionIds.map(v=>quote(g.marketId,v,'openai',g.campaignId))).reduce((n,q)=>n+(q.cached?0:q.reserve),0);
+      const desired=op.groups.flatMap(g=>g.versionIds.flatMap(v=>{try{return [quote(g.marketId,v,'openai',g.campaignId)];}catch{return [];}})).reduce((n,q)=>n+(q.cached?0:q.reserve),0);
       // Small authorizations can yield a smaller disclosed sample. Protect up to
       // half the total for measurement rather than consuming it all on websites.
       op.measurementReserve=Math.min(desired,op.maxBudget/2);save(op);
@@ -305,7 +307,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       if(!raw.analysis){
         // A reservation without a saved result is an uncertain request, never an automatic retry.
         if(t.run_id&&['pending','interrupted'].includes(one('SELECT status FROM provider_responses WHERE id=?',t.run_id)?.status)){
-          throw new Error('A previous analysis has uncertain completion or billing. Review its saved request before authorizing a replacement.');
+          item.error='A previous analysis has uncertain completion or billing. Its reservation is retained.';taskState(op,akey,'failed',item.error);continue;
         }
         if(t.state==='failed'){
           const failure=normalizeProviderFailure(parse<Row>(one('SELECT value FROM settings WHERE key=?','provider.failure.'+t.run_id)?.value??'{}',{}),t.stage);
@@ -481,7 +483,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const failure=normalizeProviderFailure(parse<Row>(one('SELECT value FROM settings WHERE key=?','provider.failure.'+r.id)?.value??'{}',{}));
         if(['invalid_credentials','access_denied','insufficient_credits','spend_limit','usage_limit','provider_configuration','unsupported_model'].includes(failure.category)){throw new Error(error);}
       }
-      }catch(e){if(/research budget/i.test((e as Error).message)){taskState(op,key,'review',(e as Error).message);return;}throw e;}
+      }catch(e){op.error=(e as Error).message;taskState(op,key,/research budget/i.test((e as Error).message)?'review':'failed',(e as Error).message);save(op);return;}
     });
     const planningCache=new Map<string,any>();
     for(const item of op.items){await yieldWorker();const key='optimization:'+item.id;task(op,key,'business-specific optimization planning',item.id);
@@ -539,7 +541,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       const job=db.transaction(()=>{const row=one("SELECT operation_id FROM research_jobs WHERE state='queued' ORDER BY updated_at LIMIT 1");if(!row)return;
         if(!write("UPDATE research_jobs SET state='running',owner=?,updated_at=CURRENT_TIMESTAMP WHERE operation_id=? AND state='queued'",owner,row.operation_id).changes)return;return row;}).immediate();
       if(!job)break;
-      const op=get(job.operation_id);recordExecutionBuild(op.id);active.add(op.id);
+      const op=get(job.operation_id);active.add(op.id);
       try{
         for(let recovery=0;;recovery++)try{await withResearchDiagnostics(op.id,()=>autonomous(op));break;}
         catch(e){
@@ -556,6 +558,10 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     }}finally{worker=false;}
   }
   const wake=()=>{const timer=setTimeout(()=>void drain(),0);timer.unref();};
+  const watchdog=setInterval(()=>{if(!db.open){clearInterval(watchdog);return;}recoverStaleRequests();
+    for(const job of rows("SELECT operation_id FROM research_jobs WHERE state='running'"))if(!active.has(job.operation_id))write("UPDATE research_jobs SET state='queued',owner=NULL WHERE operation_id=?",job.operation_id);
+    wake();
+  },5000);watchdog.unref();
   wake();
   router.post('/research/:id/authorize',(req,res)=>{
     const b=z.object({approved:z.literal(true),maxBudget:z.number().finite().positive(),coverage:z.number().int().min(4).max(10).default(10),recoverDiscovery:z.boolean().default(false)}).parse(req.body);

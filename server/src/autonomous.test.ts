@@ -83,7 +83,7 @@ test('authorized lifecycle survives absent browsers, concurrent sessions, shared
   // Persisted legacy operation with successful crawl continues without rediscovery or re-crawl.
   const legacy=await call('/research',{kind:'analyze',website:'https://legacy.example/',maxBudget:1});
   for(let n=0;n<100;n++){if((await call('/research/'+legacy.id)).phase==='confirmation')break;await new Promise(r=>setTimeout(r,10));}
-  const crawlBefore=crawls;mode='credits';await call('/research/'+legacy.id+'/authorize',{approved:true,maxBudget:1});op=await wait(legacy.id);assert.equal(op.phase,'paused');assert.match(op.error,/billing|configuration/i);assert.equal(crawls,crawlBefore);
+  const crawlBefore=crawls;mode='credits';await call('/research/'+legacy.id+'/authorize',{approved:true,maxBudget:1});op=await wait(legacy.id);assert.equal(op.phase,'partially_complete');assert.match(op.error,/billing|configuration/i);assert.equal(crawls,crawlBefore);
   mode='normal';await call('/research/'+legacy.id+'/authorize',{approved:true,maxBudget:1});op=await wait(legacy.id);assert.equal(op.phase,'complete','Known billing rejection can resume after credits are restored');
   mode='rate';searches=0;
   const rate=await call('/research',{kind:'analyze',website:'https://rate.example/',maxBudget:1});await call('/research/'+rate.id+'/authorize',{approved:true,maxBudget:1});op=await wait(rate.id);

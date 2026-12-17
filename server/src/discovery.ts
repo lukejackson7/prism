@@ -160,6 +160,7 @@ export async function discoverBusinesses(raw:unknown,deps={search:requestSearch,
   const diagnostics=newDiagnostics();saveDiscoveryDiagnostics(q.run,diagnostics);
   try{
     const r=await withDiagnosticRun(q.run,()=>deps.search('openai',q.c.model,q.prompt,q.c.tokens,true));
+    if(one('SELECT status FROM provider_responses WHERE id=?',q.run)?.status!=='pending')throw new ProviderError('provider_timeout','Saved discovery already settled; late response ignored.',{apiSucceeded:false,completionUncertain:true});
     Object.assign(diagnostics,{apiSucceeded:true,webSearchExecuted:!!r.searches,searchCalls:r.searches,sources:r.sources??[],citations:r.citations,rawOutput:r.rawOutput});
     // Save paid output before parsing or website requests so failures remain inspectable.
     write('UPDATE provider_responses SET answer=?,searches=?,model=? WHERE id=?',r.answer,r.searches,r.model,q.run);
@@ -192,7 +193,7 @@ export async function discoverBusinesses(raw:unknown,deps={search:requestSearch,
     if(e instanceof ProviderError&&e.response)Object.assign(diagnostics,e.response);
     diagnostics.category=e instanceof ProviderError?e.category:'request_failure';
     diagnostics.message=e instanceof ProviderError?e.message:'Discovery request failed'+(e instanceof Error?' ('+e.message+')':'')+'. Check backend connectivity and saved diagnostics, then review a fresh estimate before retrying.';
-    write("UPDATE provider_responses SET status='failed',error=? WHERE id=?",diagnostics.message,q.run);
+    write("UPDATE provider_responses SET status='failed',error=? WHERE id=? AND status='pending'",diagnostics.message,q.run);
   }finally{diagnostics.finishedAt=new Date().toISOString();saveDiscoveryDiagnostics(q.run,diagnostics);}
   return discoveryResult(q.run,false);
 }

@@ -1,3 +1,4 @@
+import {cachedTextTransform} from './textCache.js';
 import {businessSource,businessIdentity,competitorUrl} from './competitorIdentity.js';
 import {classifyAnswer} from './intelligenceStore.js';
 import {normalizeScope,sameArea} from './scope.js';
@@ -7,7 +8,8 @@ import {independentComparisons} from './comparativeIntelligence.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
-const clean=(value:unknown)=>String(value??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const normalizedText=cachedTextTransform((text:string)=>text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
+const clean=(value:unknown)=>normalizedText(String(value??''));
 const overlaps=(a:string,b:string)=>!!clean(b)&&(' '+clean(a)+' ').includes(' '+clean(b)+' ');
 const counts=(items:Row[])=>({completed:items.length,recommended:items.filter(o=>o.recommendationEligible!==false&&o.recommended&&!o.reviewRequired).length,
   denominator:items.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired).length,uncertain:items.filter(o=>o.recommendationEligible!==false&&o.reviewRequired).length,

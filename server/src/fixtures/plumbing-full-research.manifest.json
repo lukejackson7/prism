@@ -1,0 +1,6 @@
+{
+  "researchId": "f552fa91-c5b1-4163-aaf9-03e5f8af136c",
+  "sha256": "26b603c8f61ade0151732e5ce7986626fe93c783d7cc105b5d262d72de3e5052",
+  "bytes": 37155185,
+  "description": "Full export of the existing local plumbing operation captured during recovery. Original saved website evidence and paid responses are retained. The isolated database replay restores the observed measuring/pending request #262 checkpoint."
+}

@@ -59,6 +59,9 @@ export function initIntelligence(recover=true) {
       pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider='openai' AND model='' AND pricing_confirmed=0
       AND input_rate=0 AND output_rate=0 AND search_rate=0`,openaiPreset.model,openaiPreset.tokens,
       openaiPreset.input_rate,openaiPreset.output_rate,openaiPreset.search_rate,openaiPreset.pricing_source,openaiPreset.verified_at);
+    db.exec(`CREATE TABLE IF NOT EXISTS assessment_revision(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL);
+      INSERT OR IGNORE INTO assessment_revision VALUES(1,0);`);
+    for(const action of ['INSERT','UPDATE','DELETE'])db.exec(`CREATE TRIGGER IF NOT EXISTS assessment_audits_${action} AFTER ${action} ON audits BEGIN UPDATE assessment_revision SET revision=revision+1 WHERE id=1; END;`);
     if(recover)write("UPDATE provider_responses SET status='interrupted',error='Server stopped before completion; uncertain charges remain reserved.' WHERE status='pending'");
   })();
 }

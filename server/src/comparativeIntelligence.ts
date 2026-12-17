@@ -1,6 +1,7 @@
+import {cachedTextTransform} from './textCache.js';
 import {conceptEvidence,serviceDetails} from './serviceSemantics.js';
 type Row=Record<string,any>;
-const clean=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const clean=cachedTextTransform((s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
 // These are observable purchasing details, not purported AI ranking factors.
 const features=[
   {id:'estimate',key:'services',pattern:/\b(?:written|itemized|on-site) (?:repair )?(?:estimate|inspection|scope)|estimate includes/i,work:'Explain the inspection and written estimate process, including scope, approval steps and exclusions'},
