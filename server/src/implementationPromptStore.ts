@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {z} from 'zod';
 import {db,parse} from './db.js';
 import {generateImplementationPrompt} from './implementationPrompt.js';
-import {implementationModules} from '../../src/implementationConfiguration.js';
+import {implementationModules,servicePackages,limitLabels} from '../../src/implementationConfiguration.js';
 import type {Assessment} from './commercialReport.js';
 
 export function initImplementationPrompts(){
@@ -18,10 +18,25 @@ export function initImplementationPrompts(){
   for(const column of ['configuration','testing_markdown'])if(!columns.some(c=>c.name===column))
     db.exec(`ALTER TABLE implementation_prompts ADD COLUMN ${column} TEXT`);
 }
-const configurationSchema=z.object({
-  preset:z.enum(['standard','comprehensive','custom']),
-  modules:z.array(z.enum(implementationModules.map(m=>m.id) as [typeof implementationModules[number]['id'],...typeof implementationModules[number]['id'][]])).max(13),
+const modulesSchema=z.array(z.enum(implementationModules.map(m=>m.id) as [typeof implementationModules[number]['id'],...typeof implementationModules[number]['id'][]])).max(13);
+const limitsSchema=z.object({existingPages:z.number().int().nonnegative().nullable().optional(),contentAssets:z.number().int().nonnegative().optional(),outreachPitches:z.number().int().nonnegative().optional(),quarterlyResearchAssets:z.number().int().nonnegative().optional()}).strict();
+const recurringSchema=z.object({
+  reportingPeriod:z.string().max(6000).optional(),previousResults:z.string().max(6000).optional(),completedOptimizations:z.string().max(6000).optional(),
+  newFindings:z.string().max(6000).optional(),competitorChanges:z.string().max(6000).optional(),visibilityTrends:z.string().max(6000).optional(),outstandingOpportunities:z.string().max(6000).optional(),
+  remainingAllowances:limitsSchema.optional(),
 }).strict();
+const packageSchema=z.object({packageId:z.enum(['initial','foundation','growth','leadership']),modules:modulesSchema,limits:limitsSchema.optional(),recurring:recurringSchema.optional()}).strict().superRefine((c,ctx)=>{
+  const definition=servicePackages.find(p=>p.id===c.packageId)!;
+  for(const key of Object.keys(limitLabels) as (keyof typeof limitLabels)[]){
+    const ceiling=definition.limits[key],value=c.limits?.[key];
+    if(value!==undefined&&ceiling!==null&&(value===null||value>ceiling))ctx.addIssue({code:'custom',path:['limits',key],message:'A customization cannot expand the service package allowance.'});
+    const remaining=c.recurring?.remainingAllowances?.[key],effective=value??ceiling;
+    if(remaining!==undefined&&effective!==null&&(remaining===null||remaining>effective))ctx.addIssue({code:'custom',path:['recurring','remainingAllowances',key],message:'Remaining allowance cannot exceed the configured allowance.'});
+  }
+  if(c.packageId==='initial'&&c.recurring)ctx.addIssue({code:'custom',path:['recurring'],message:'Recurring context applies only to monthly packages.'});
+});
+// Keep legacy API callers working without modifying their saved historical rows.
+const configurationSchema=z.union([packageSchema,z.object({preset:z.enum(['standard','comprehensive','custom']),modules:modulesSchema}).strict()]);
 const serialize=(row:any)=>({...row,configuration:parse(row.configuration,null)});
 const id=z.coerce.number().int().positive();
 function fail(status:number,message:string):never{throw Object.assign(new Error(message),{status});}

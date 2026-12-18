@@ -1,7 +1,7 @@
 import type {ImplementationConfiguration, ImplementationModule} from '../../src/implementationConfiguration.js';
 
 // Immutable published version. Publish a new version when changing this methodology.
-export const implementationTemplateVersion = '2.0.0';
+export const implementationTemplateVersion = '3.0.0';
 export const implementationPlaybook = `## Standard implementation methodology
 Inspect the selected modules below, even if the assessment found no deficiency. Mandatory safety and regression checks apply regardless of module selection. Inspect first and change only what current evidence justifies. Preserve already-correct implementations. Missing sampled information and incidental branding differences are not confirmed problems.
 
@@ -103,5 +103,7 @@ export function configuredPlaybook(configuration:ImplementationConfiguration){
   return sections.filter(section=>{
     const heading=section.match(/^### (.+)/)?.[1];
     return !heading||configuration.modules.includes(sectionModules[heading]);
-  }).join('')+implementationPlaybook.slice(boundary);
+  }).join('')+('packageId' in configuration&&configuration.packageId!=='initial'
+    ?implementationPlaybook.slice(boundary).replace(/Target a nominal eight-hour, one-day engagement[\s\S]*?6\. Implement/, 'Plan work within the current reporting period and remaining deliverable allowances. Maintain correct baseline work; do not repeat it without evidence of regression or a meaningful improvement opportunity. Batch related changes and retain time for validation and reporting. Do not restart recurring activities on prompt regeneration. Identify substantial projects requiring separate approval.\n6. Implement').replace('Include deferred work and estimates beyond the initial engagement;', 'Include deferred work and estimates beyond the current reporting period;')
+    :implementationPlaybook.slice(boundary));
 }
