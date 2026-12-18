@@ -39,7 +39,9 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   await call(path,'PUT',copy);await call(path,'PUT',copy,409);
   await call(path,'PUT',{...copy,approve:true,revision:2});
   await call(path,'PUT',{...copy,revision:3},409);
-  const html=await (await fetch(base+path+'/preview')).text();
+  const preview=await fetch(base+path+'/preview');
+  assert.match(preview.headers.get('content-security-policy')??'',/default-src 'none'; img-src data:;/);
+  const html=await preview.text();
   assert.ok(html.includes(u) && html.includes('&lt;script&gt;'));assert.doesNotMatch(html,/PRIVATE SALES NOTE|private@example.org|<script>/);
   assert.match(html,/size:Letter/);assert.match(html,/AI search visibility has not been measured/);
   const pdf=await fetch(base+path+'/pdf');

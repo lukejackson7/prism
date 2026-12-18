@@ -1,7 +1,7 @@
 export const visibilityProviders = ['openai','claude','gemini'] as const;
 export type VisibilityProvider = typeof visibilityProviders[number];
 export type MeasurementPlan = {version:2;providers:VisibilityProvider[];questionCount:number};
-export const newMeasurementPlan = ():MeasurementPlan => ({version:2,providers:[...visibilityProviders],questionCount:6});
+export const newMeasurementPlan = ():MeasurementPlan => ({version:2,providers:['openai','claude'],questionCount:6});
 type Measured = {provider:string;versionId?:number;query:string;recommended:number;reviewRequired:boolean;recommendationEligible?:boolean};
 // One latest attempt per provider/question is a sample, regardless of retries.
 export function measurementCoverage(observations:Measured[],plan?:MeasurementPlan){

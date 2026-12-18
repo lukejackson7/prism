@@ -60,6 +60,8 @@ export function initIntelligence(recover=true) {
       CREATE TRIGGER IF NOT EXISTS visibility_correction_delete AFTER DELETE ON recommendation_classifications WHEN OLD.corrected=1 BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;
       CREATE TRIGGER IF NOT EXISTS visibility_correction_update AFTER UPDATE ON recommendation_classifications WHEN NEW.corrected=1 OR OLD.corrected=1 BEGIN UPDATE visibility_revision SET revision=revision+1 WHERE id=1; END;`);
     for(const [provider,p] of Object.entries(visibilityPresets))write("UPDATE intelligence_providers SET enabled=1,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider=? AND model=''",p.model,p.tokens,p.input_rate,p.output_rate,p.search_rate,p.pricing_source,'2026-12-17',provider);
+    // Pause Gemini once; keep saved measurements and permit a future explicit re-enable.
+    if(write("INSERT OR IGNORE INTO settings(key,value) VALUES('migration.gemini-paused.v1','true')").changes)write("UPDATE intelligence_providers SET enabled=0 WHERE provider='gemini'");
     // Preserve advanced configurations, including disabled providers, across restarts.
     write(`UPDATE intelligence_providers SET enabled=1,model=?,tokens=?,input_rate=?,output_rate=?,search_rate=?,
       pricing_confirmed=1,pricing_source=?,verified_at=? WHERE provider='openai' AND model='' AND pricing_confirmed=0

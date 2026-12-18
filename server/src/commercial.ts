@@ -186,7 +186,7 @@ router.put('/reports/:id',(req,res)=>{
 });
 router.get('/reports/:id/preview',(req,res)=>{
   const r=report(key.parse(req.params.id));
-  res.set('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'self'").type('html').send(reportHtml(JSON.parse(r.snapshot)));
+  res.set('Content-Security-Policy',"default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'self'").type('html').send(reportHtml(JSON.parse(r.snapshot)));
 });
 router.get('/reports/:id/pdf',async(req,res,next)=>{
   try {

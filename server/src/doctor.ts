@@ -62,7 +62,8 @@ if(process.argv.includes('--live')&&!results.some(r=>r.name==='API key availabil
   add('OpenAI model access','WARNING','Not tested. Key availability does not establish account model access.');
 }
 if(connection)for(const provider of ['claude','gemini'] as const){
-  const config=connection.prepare('SELECT model FROM intelligence_providers WHERE provider=?').get(provider) as Record<string,any>;
+  const config=connection.prepare('SELECT model,enabled FROM intelligence_providers WHERE provider=?').get(provider) as Record<string,any>;
+  if(!config.enabled){add(provider+' connectivity/model','PASS','Provider disabled; no connectivity request or measurement will be dispatched.');continue;}
   if(process.argv.includes('--live')){const result=await providerConnectivity(provider,config.model);add(provider+' connectivity/model',result.connected&&result.compatible?'PASS':'WARNING',result.detail);}
   else add(provider+' connectivity/model','WARNING','Not tested. Run npm run doctor -- --live for metadata checks without paid generation.');
 }

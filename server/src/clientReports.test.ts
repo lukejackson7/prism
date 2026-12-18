@@ -1,3 +1,4 @@
+import {measurementCoverage,newMeasurementPlan} from './measurementPlan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -67,4 +68,18 @@ test('coverage keeps perfect conclusive results while exposing unresolved checks
   const raw={pages:[{},{}],scoring:{passed:7,evaluated:7},findings:[{key:'http',details:[{key:'http',status:'Pass'},{key:'http',status:'Pass'}]},{key:'schema',status:'Needs review'},{key:'locations',status:'Improvement opportunity'},{key:'accessibility',status:'Not tested'},{key:'cases',status:'Not applicable'}]};
   const c=assessmentCoverage(raw);
   assert.equal(c.passed,7);assert.equal(c.evaluated,7);assert.equal(c.technicalUnresolved,1);assert.equal(c.unresolved,1);assert.equal(c.contentFindings,1);assert.equal(c.notTested,1);assert.equal(c.notApplicable,1);assert.equal(c.pages,2);assert.equal(c.checksObserved,6);
+});
+
+test('two-provider reports embed official wordmarks offline and retain historical coverage labels',()=>{
+ const samples=fixture.samples.filter(s=>s.recommendationEligible!==false).slice(0,6).flatMap(s=>['openai','claude'].map(provider=>({...s,provider,source:'API'})));
+ const coverage=measurementCoverage(samples.map(s=>({provider:'API / '+s.provider,query:s.prompt,recommended:Number(s.recommended),reviewRequired:!!s.reviewRequired})),newMeasurementPlan());
+ assert.equal(coverage.planned,12);assert.equal(coverage.partial,false);
+ for(const format of ['executive','proposal','monthly','comprehensive'] as const){
+  const html=reportHtml({...fixture,format,samples,measurementCoverage:coverage});
+  assert.match(html,/alt="OpenAI"/);assert.match(html,/alt="Claude"/);assert.match(html,/src="data:image\/svg\+xml;base64,/);assert.doesNotMatch(html,/<img[^>]+src="https?:/);
+  if(format!=='proposal')assert.match(html,/Complete two-provider assessment/);
+ }
+ const historical={...coverage,planned:18,valid:12,coverage:2/3,partial:true,byProvider:[...coverage.byProvider,{provider:'gemini',planned:6,valid:0,recommended:0,percentage:null}]};
+ assert.match(reportHtml({...fixture,measurementCoverage:historical}),/Partial three-provider assessment/);
+ const unmeasured=reportHtml({...fixture,samples:[],measurementCoverage:undefined});assert.doesNotMatch(unmeasured,/alt="OpenAI"|alt="Claude"/);
 });

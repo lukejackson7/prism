@@ -1,5 +1,5 @@
 import {Box,LinearProgress,Stack,Typography} from '@mui/material';
-import {metricText,observationText,metricCounts} from '../visibilityMetrics';
+import {metricText,observationText,metricCounts,providerAssessmentLabel} from '../visibilityMetrics';
 import {CompetitorIntelligence} from './BusinessIntelligence';
 type Row=Record<string,any>;
 export function VisibilityDetails({business:r}:{business:Row}){
@@ -8,7 +8,7 @@ export function VisibilityDetails({business:r}:{business:Row}){
   const sourceMatches=(host:string)=>obs.flatMap(o=>(o.citations??[]).flatMap((url:string)=>{try{return new URL(url).hostname.replace(/^www\./,'')===host?[{id:o.id,query:o.query,url}]:[];}catch{return [];}}));
   return <Stack spacing={2} sx={{overflowWrap:'anywhere'}}>
     <Typography variant="h6">Observed AI visibility</Typography>
-    {v.measurementCoverage&&<><Typography variant="body2">{v.measurementCoverage.historical?'Historical assessment':v.measurementCoverage.partial?'Partial three-provider assessment':'Complete three-provider assessment'} · {v.measurementCoverage.valid} / {v.measurementCoverage.planned} classifiable observations. {v.measurementCoverage.methodology}</Typography><Stack direction="row" gap={3}>{v.measurementCoverage.byProvider.map((p:Row)=><Typography key={p.provider} variant="body2">{p.provider}: {p.percentage==null?'Unavailable':Math.round(p.percentage)+'%'} ({p.valid}/{p.planned})</Typography>)}</Stack></>}
+    {v.measurementCoverage&&<><Typography variant="body2">{providerAssessmentLabel(v.measurementCoverage)} · {v.measurementCoverage.valid} / {v.measurementCoverage.planned} classifiable observations. {v.measurementCoverage.methodology}</Typography><Stack direction="row" gap={3}>{v.measurementCoverage.byProvider.map((p:Row)=><Typography key={p.provider} variant="body2">{p.provider}: {p.percentage==null?'Unavailable':Math.round(p.percentage)+'%'} ({p.valid}/{p.planned})</Typography>)}</Stack></>}
     <Stack direction={{xs:'column',sm:'row'}} gap={3}>{(['recommendation','mention','citation'] as const).map((kind,i)=>{const m=metricCounts(v,kind);return <Box key={kind}><Typography variant="body2">{['Recommended','Mentioned','Website cited'][i]}</Typography><Typography variant="h5">{m.rate===null?'Unavailable':Math.round(m.rate*100)+'%'}</Typography><Typography variant="caption">{m.numerator} of {m.denominator} {i===0?'classifiable searches':'eligible searches'}</Typography></Box>;})}</Stack>
     <Stack direction={{xs:'column',sm:'row'}} gap={3}>{[['Direct recommendations',v.directRecommendations],['Shortlist appearances',v.shortlistAppearances],['Neutral mentions',v.neutralMentions],['Website citations',v.citations]].map(([label,value])=><Box key={label}><Typography variant="body2">{label}</Typography><Typography variant="h5">{value??0}</Typography></Box>)}</Stack>
     <Typography variant="body2">{v.informationalCount||0} informational questions measure mentions and citations separately. Recommendation rates use only questions inviting provider selection; direct recommendations and shortlist appearances above describe all completed answers.</Typography>

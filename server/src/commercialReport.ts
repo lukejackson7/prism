@@ -1,6 +1,7 @@
+import {reportProviderLogos} from './reportProviders.js';
 import type {measurementCoverage} from './measurementPlan.js';
 import {clientReportHtml} from './clientReports.js';
-import {metricText,observationText} from '../../src/visibilityMetrics.js';
+import {metricText,observationText,providerAssessmentLabel} from '../../src/visibilityMetrics.js';
 import {consolidateFindings,findingGroups,statusRank} from '../../src/findings.js';
 import { chromium } from 'playwright';
 
@@ -72,12 +73,12 @@ export function reportHtml(a: Assessment) {
     h1{font-size:27pt;line-height:1.12;margin:14px 0}h2{font-size:15pt;margin:22px 0 8px;color:#183750;break-after:avoid}h3{margin:3px 0;font-size:12pt}p{white-space:pre-line;margin:6px 0}
     @media print{details::details-content{display:block}details>*{display:block}}article,tr{break-inside:avoid}article{padding:12px 0;border-top:1px solid #d2dbe2}a{color:#215677;font-size:9pt}li{margin-bottom:4px}
     table{width:100%;border-collapse:collapse}th,td{padding:5px;text-align:left;border-bottom:1px solid #cad6de}th{background:#eef3f6}</style>
-    <header><small>AI Search Visibility Assessment &nbsp; / &nbsp; ${esc(a.date.slice(0,10))}</small><h1>${esc(a.business)}</h1><b>${esc(a.business)}</b> · ${esc(a.website)}</header>
+    <header><small>AI Search Visibility Assessment &nbsp; / &nbsp; ${esc(a.date.slice(0,10))}</small><h1>${esc(a.business)}</h1><b>${esc(a.business)}</b> · ${esc(a.website)}${reportProviderLogos(a)}</header>
     <p>${esc(a.summary)}</p>
     <h2>Assessment measures</h2><p>Technical readiness index: ${a.technical ?? 'Unavailable'} · ${a.pages} pages observed${a.auditDate ? ' · '+esc(a.auditDate) : ''}</p>
     <p>AI recommendation frequency: ${sampleMetrics(a.samples).recommendationDenominator?Math.round(100*sampleMetrics(a.samples).recommendations/sampleMetrics(a.samples).recommendationDenominator)+'%':'Unavailable'} · ${a.count} completed observations${a.count>0 && a.count<10 ? ' · Preliminary sample' : ''}</p>
     <p>${esc(metricText(sampleMetrics(a.samples)))}. ${esc(observationText(sampleMetrics(a.samples)))} ${esc(metricText(sampleMetrics(a.samples),'mention'))}. ${esc(metricText(sampleMetrics(a.samples),'citation'))}.</p>
-    <p>${a.measurementCoverage?(a.measurementCoverage.partial?'Partial three-provider assessment':'Complete three-provider assessment')+'; '+a.measurementCoverage.valid+'/'+a.measurementCoverage.planned+' classifiable observations.':'Historical assessment; original provider scope retained.'}</p>
+    <p>${a.measurementCoverage?providerAssessmentLabel(a.measurementCoverage)+'; '+a.measurementCoverage.valid+'/'+a.measurementCoverage.planned+' classifiable observations.':'Historical assessment; original provider scope retained.'}</p>
     <p>${esc(outcomeText(a.samples))}</p>
     ${groups.size ? '<table><thead><tr><th>Provider / model / channel</th><th>Mentions</th><th>Recommendations</th><th>Citations</th></tr></thead><tbody>'+Array.from(groups,([k,g])=>{const m=sampleMetrics(g);return '<tr><td>'+esc(k)+'</td><td>'+m.mentions+'/'+m.count+'</td><td>'+(m.recommendationDenominator?Math.round(100*m.recommendations/m.recommendationDenominator)+'%':'Unavailable')+' ('+m.recommendations+'/'+m.recommendationDenominator+')</td><td>'+m.citations+'/'+m.count+'</td></tr>';}).join('')+'</tbody></table><h2>Customer-intent queries</h2>'+list([...new Set(a.samples.map(s=>s.prompt))]) : ''}
     ${a.count ? '<h2>Search evidence</h2>'+a.samples.map(s=>'<article><small>'+esc(s.source)+' · '+esc(s.provider)+' · '+esc(s.date)+'</small><h3>'+esc(s.prompt)+'</h3><p>'+esc(s.excerpt || 'No verified business mention recorded.')+'</p>'+s.urls.map(u=>'<div><a href="'+esc(publicUrl(u))+'">'+esc(u)+'</a></div>').join('')+'</article>').join('')+'<h2>Competitor observations</h2>'+(a.competitors.length ? list(a.competitors) : '<p>No eligible peer comparisons available.</p>') : ''}
