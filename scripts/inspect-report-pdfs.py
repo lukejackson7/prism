@@ -6,7 +6,7 @@ import pymupdf as fitz
 expected = {
     'one-way-executive': 2, 'one-way-proposal': 2,
     'monthly-matched-example': 2, 'monthly-no-baseline': 2,
-    'strong-visibility': 1, 'incomplete-dental': 1,
+    'strong-visibility': 2, 'incomplete-dental': 2,
     'plumbing-proposal': 2, 'zero-recommendations': 2,
     'long-names-small-sample': 2, 'unavailable-competitors': 2,
     'informational-only': 2, 'extended-consultant-note': 3,
@@ -14,6 +14,7 @@ expected = {
     'complete-platforms': 2, 'partial-platforms': 2,
     'zero-platforms': 2, 'unavailable-platforms': 2,
     'review-pending-platforms': 2,
+    'limited-findings': 2, 'illustrative-comparative-evidence': 2,
 }
 out = Path('tmp/pdfs')
 out.mkdir(parents=True, exist_ok=True)
@@ -45,6 +46,12 @@ for name, count in expected.items():
     results.append(result)
     if name == 'draft-assessment':
         assert 'DRAFT - Not approved for client delivery' in doc[0].get_text()
+    if name not in ('one-way-proposal', 'plumbing-proposal'):
+        text = ' '.join(page.get_text() for page in doc)
+        assert 'gpt-6-luna' not in text and '$350' not in text and '$750' not in text
+    if name == 'illustrative-comparative-evidence':
+        assert 'The competitor documents' in doc[1].get_text()
+        assert 'Synthetic evidence' not in ' '.join(doc[1].get_text().split())
     if name.endswith('-platforms'):
         text = ' '.join(doc[0].get_text().split())
         assert all(platform in text for platform in ('OpenAI', 'Claude', 'Gemini'))

@@ -1,3 +1,4 @@
+import {reportFilename} from './clientEvidence.js';
 import {matchedMeasurements} from './reportComparisons.js';
 import {assessmentCoverage} from './assessmentCoverage.js';
 import {defaultReportSettings} from './clientReports.js';
@@ -109,7 +110,7 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
   const delivered = db.prepare(`SELECT a.detail,coalesce(a.completed_at,a.date) AS date FROM commercial_activity a
     JOIN clients c ON c.id=a.client_id WHERE c.prospect_id=? AND (a.kind='Deliverable' OR a.completed_at IS NOT NULL)
     ORDER BY date DESC,a.id DESC`).all(id) as {detail:string;date:string}[];
-  const doc:Assessment = {business:p.business_name, website:p.website,date:new Date().toISOString(),
+  const doc:Assessment = {industry:p.industry,services:(raw.analysis?.services??[]).map((s:any)=>s.value),business:p.business_name, website:p.website,date:new Date().toISOString(),
     title:v.count ? 'AI Search Visibility Assessment' : 'Website Readiness Assessment',
     summary:v.count?`${p.business_name}: ${metricText(v)}. ${observationText(v)} ${metricText(v,'mention')}. ${metricText(v,'citation')}. ${pages} website pages were assessed. ${actions.length} evidence-supported improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} evidence-supported improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
     plan:optimization.businessOpportunities.length ? optimization.businessOpportunities.map(o=>o.work).join('\n')+' Confirm required business facts and publishing access before implementation. Record completed work and compare separately authorized follow-up measurements.' : 'No commercially meaningful AEO implementation proposal is supported yet. Review uncertainty and any website maintenance separately before agreeing a project.',
@@ -186,7 +187,7 @@ router.put('/reports/:id',(req,res)=>{
 });
 router.get('/reports/:id/preview',(req,res)=>{
   const r=report(key.parse(req.params.id));
-  res.set('Content-Security-Policy',"default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'self'").type('html').send(reportHtml(JSON.parse(r.snapshot)));
+  res.set('Content-Security-Policy',"default-src 'none'; img-src data:; style-src 'unsafe-inline'; frame-ancestors 'self'").type('html').send(reportHtml(JSON.parse(r.snapshot)).replace('</header>',r.status==='Approved'?'</header>':'</header><p class="draft-notice">DRAFT - Not approved for client delivery</p>'));
 });
 router.get('/reports/:id/pdf',async(req,res,next)=>{
   try {
@@ -195,8 +196,9 @@ router.get('/reports/:id/pdf',async(req,res,next)=>{
     const draft=r.status!=='Approved';
     if(draft&&req.query.draft!=='true') fail(409,'Review and approve this report or save a draft PDF.');
     if(req.query.revision!==undefined&&key.parse(req.query.revision)!==r.revision)fail(409,'The report changed. Reopen the latest version before saving its PDF.');
-    const pdf=await renderPdf(JSON.parse(r.snapshot),{draft});
-    res.set('Cache-Control','no-store').attachment('AI-search-visibility-assessment-'+r.id+(draft?'-draft':'')+'.pdf').type('pdf').send(pdf);
+    const assessment:Assessment=JSON.parse(r.snapshot);
+    const pdf=await renderPdf(assessment,{draft});
+    res.set('Cache-Control','no-store').attachment(reportFilename(assessment,draft)).type('pdf').send(pdf);
   } catch(e){next(e);}
 });
 const allowedStages=['Qualified','Report ready','Contacted','Responded','Meeting scheduled','Proposal sent','Won'];

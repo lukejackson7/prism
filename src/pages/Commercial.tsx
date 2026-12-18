@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import ImplementationPrompt from '../components/ImplementationPrompt';
 import { Alert, Box, Button, Checkbox, FormControlLabel, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableHead, TableRow, TextField, Typography } from '@mui/material';
 
 type Row = Record<string,any>;
@@ -110,7 +111,7 @@ function ReportEditor({id,onSave}:{id:string;onSave:()=>void}) {
       {record.snapshot.uncertainReviewRequired&&<FormControlLabel label="I reviewed uncertain findings and sample limitations against the source evidence for this version" control={<Checkbox checked={reviewedUncertain} onChange={e=>setReviewed(e.target.checked)}/>}/>}<Typography variant="body2">Save a draft PDF at any time. Review and approve the report before client delivery; draft PDFs are labeled as unapproved.</Typography>
       <Stack direction="row" spacing={1}><Button disabled={busy} onClick={()=>save(false)}>Save draft</Button>
       <Button variant="contained" disabled={busy || record.verificationReviewRequired || record.snapshot.uncertainReviewRequired&&!reviewedUncertain || summary!==record.snapshot.summary || plan!==record.snapshot.plan} onClick={()=>save(true)}>Approve reviewed version</Button></Stack></>
-      :null}<Button disabled={busy||record.verificationReviewRequired} onClick={savePdf} variant="outlined">{busy?'Preparing PDF…':'Download PDF'}</Button></>}</Panel>;
+      :null}<Button disabled={busy||record.verificationReviewRequired} onClick={savePdf} variant="outlined">{busy?'Preparing PDF…':'Download PDF'}</Button><ImplementationPrompt key={id} reportId={id} revision={record.revision} disabled={busy||summary!==record.snapshot.summary||plan!==record.snapshot.plan}/></>}</Panel>;
 }
 
 export function Sales({prospectId}:{prospectId:number}) {return <SalesForm key={prospectId} id={prospectId}/>;}

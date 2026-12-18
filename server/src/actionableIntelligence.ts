@@ -5,6 +5,7 @@ import {normalizeScope,sameArea,placeMention} from './scope.js';
 import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
+import {recommendationRejection,consolidateRecommendations} from './recommendationQuality.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -79,7 +80,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       return targetServices.length?serviceCategories([{value:competitorText}]).some(label=>targetServices.includes(label)):
         (analysis.services??[]).some((c:Row)=>overlaps(targetText,c.value)&&overlaps(competitorText,c.value));
     }).map(o=>({
-      problem:o.problem,targetEvidence:o.evidence,competitorEvidence:s.evidence,
+      key:o.key,problem:o.problem,targetEvidence:o.evidence,competitorEvidence:s.evidence,
       lesson:`Compare ${competitorName}'s documented ${s.key.replace(/-/g,' ')} with the affected page; implement: ${o.work}`,
       limitation:'This is an observed content difference, not a proven explanation of AI selection.'})));
     const comparisons:Row[]=[...new Set(compared.map(c=>c.problem))].map(problem=>{
@@ -97,11 +98,14 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     if(opportunities.some(o=>o.comparativeFeature===comparison.feature))continue;
     opportunities.push({key:comparison.key,comparativeFeature:comparison.feature,semanticStatus:comparison.semanticStatus,existingClaims:comparison.existingClaims,missingDetails:comparison.missingDetails,problem:comparison.problem,
       evidence:comparison.targetEvidence,urls:comparison.targetEvidence.map((e:Row)=>e.url),page:comparison.targetEvidence[0].url,
-      work:comparison.work,why:'Help customers assess repair scope, availability and total cost before contacting a provider.',
+      work:comparison.work,why:'Help customers understand the documented service scope and enquiry requirements before contacting the business.',
       status:'Improvement opportunity',confidence:'medium',priority:'Medium',difficulty:'Medium',required:['Owner confirmation of service details and customer value'],materials:[],
       researchScope:comparison.scope,opportunityType:'Confirmed sampled content difference',strategyType:'Implementation opportunity',
       experimentalAeoStrategy:'Test whether clearer purchasing information changes observed AI visibility; no recommendation or ranking improvement is promised.'});
   }
+  const rejectedRecommendations:Row[]=opportunities.flatMap(o=>{const reason=recommendationRejection(o,raw);return reason?[{...o,rejectionReason:reason}]:[];});
+  const rejected=new Set(rejectedRecommendations.map(o=>o.problem));
+  opportunities.splice(0,opportunities.length,...consolidateRecommendations(opportunities.filter(o=>!rejected.has(o.problem))));
   const descriptions=obs.filter(o=>o.mentioned&&o.excerpt).map(o=>({responseId:o.id,excerpt:o.excerpt,
     supportedServices:(analysis.services??[]).filter((s:Row)=>overlaps(o.excerpt,s.value)).map((s:Row)=>s.value),
     status:'Partial comparison; unsupported descriptions require review',
@@ -194,6 +198,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   }
   const initialProject={status:suitable?'Proposed scope for review':'Provisional; qualification required',
     required:prospectAssessment.feasibility.required,
+    oneDayScope:{estimatedHours:meaningful.reduce((n,o)=>n+(o.implementationPlan?.estimatedHours.max??16),0),eligible:meaningful.length>0&&meaningful.every(o=>o.implementationPlan?.oneDayEligible)&&meaningful.reduce((n,o)=>n+(o.implementationPlan?.estimatedHours.max??16),0)<=8,conditions:'Conservative combined estimate. Select and approve a smaller scope when this exceeds eight hours; access and factual approvals must be ready before the implementation day.'},
     deliverables:projects,prioritization:'Resolve material identity/contact conflicts first, then technical or inquiry blockers, supported service architecture, and consolidated decision-detail edits. Confirm scope and value before implementation.',
     completion:'Owner approves factual content; each scoped change is published and inspected; record URLs, publication dates and completed work. Visibility improvement is not a completion condition.'};
   const monthlyStrategy={status:recurring?'Monitoring and evidence-led optimization proposal for review':'Do not propose a subscription yet',
@@ -208,7 +213,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       {work:'Refine content only when new evidence supports work',output:'Specific page changes, approved facts, publication dates and completion records.'},
       {work:'Report completed work and observed changes',output:'Matched baseline counts and denominators, uncertainty, source/model changes and next decisions. If no actionable work emerges, reduce cadence or end the service.'}
     ]:[],limitation:'One-time corrections belong in the initial project. Monitoring does not guarantee continued optimization work or increased visibility.'};
-  return {questions,dimensions,sources,externalSourceReviews,competitors,descriptions,prospectAssessment,initialProject,monitoringPilot,monthlyStrategy,serviceStages:[{stage:'Initial optimization project',...initialProject},{stage:'Optional recurring monitoring pilot',...monitoringPilot},{stage:'Ongoing evidence-led optimization',...monthlyStrategy}],plausibleHypotheses,
+  return {rejectedRecommendations,questions,dimensions,sources,externalSourceReviews,competitors,descriptions,prospectAssessment,initialProject,monitoringPilot,monthlyStrategy,serviceStages:[{stage:'Initial optimization project',...initialProject},{stage:'Optional recurring monitoring pilot',...monitoringPilot},{stage:'Ongoing evidence-led optimization',...monthlyStrategy}],plausibleHypotheses,
     confirmedImplementationOpportunities:meaningful,investigationPriorities:plausibleHypotheses.filter(o=>o.businessPriority===0).map(o=>({...o,nextStep:'Resolve the cited conflict and rejected evidence before including factual changes in a proposal.'})),
     experimentalAeoStrategies:meaningful.map(o=>({key:o.key,problem:o.problem,hypothesis:o.experimentalAeoStrategy,intervention:o.work,measurement:o.measurement,status:'Unproven visibility effect; assess independently of implementation completion'})),
     evidenceGaps:uniqueValues<string>([...(!obs.length?['No eligible AI response baseline.']:[]),...(!competitors.some(c=>c.strengths.length)?['No grounded competitor advantage established; cited pages need research.']:[]),

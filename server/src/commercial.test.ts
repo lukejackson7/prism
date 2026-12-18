@@ -27,13 +27,14 @@ test('review, export, outreach, client delivery and comparable monitoring',async
     VALUES(1,'Copper Ridge','https://roof.example','roof.example',1,'Austin','["Roofing"]','Qualified','PRIVATE SALES NOTE','private@example.org')`).run();
   await call('/reports','POST',{prospectId:1},422);
   const u='https://roof.example/services';
-  const raw={pages:[{url:u}],findings:[{label:'Page title',detail:'No title was observed.',status:'Confirmed issue',severity:'medium',urls:[u],recommendation:'Add a descriptive service title.'}],limitations:['One service page was sampled.']};
+  const raw={pages:[{url:u}],findings:[{label:'Page title',detail:'No title was observed.',status:'Confirmed issue',severity:'medium',urls:[u],evidence:[{url:u,excerpt:'No title was observed.'}],recommendation:'Add a descriptive service title.'}],limitations:['One service page was sampled.']};
   db.prepare("INSERT INTO audits(id,prospect_id,url,status,score,findings,finished_at) VALUES(1,1,?,'complete',80,?,CURRENT_TIMESTAMP)").run(u,JSON.stringify(raw));
   const make=async()=> (await call('/reports','POST',{prospectId:1,auditId:1},201)).id as number;
   const id=await make();
   const path='/reports/'+id;
   const r=await call(path);assert.equal(r.snapshot.title,'Executive AI Visibility Assessment');
   assert.equal(r.snapshot.format,'executive');
+  assert.match(await (await fetch(base+path+'/preview')).text(),/DRAFT - Not approved for client delivery/);
   assert.equal((await fetch(base+path+'/pdf')).status,409);
   const copy={summary:'Assessment of the service page <script>alert(1)</script>',plan:'Update its page title.',revision:1};
   await call(path,'PUT',copy);await call(path,'PUT',copy,409);
@@ -42,10 +43,12 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   const preview=await fetch(base+path+'/preview');
   assert.match(preview.headers.get('content-security-policy')??'',/default-src 'none'; img-src data:;/);
   const html=await preview.text();
+  assert.doesNotMatch(html,/DRAFT - Not approved/);
   assert.ok(html.includes(u) && html.includes('&lt;script&gt;'));assert.doesNotMatch(html,/PRIVATE SALES NOTE|private@example.org|<script>/);
   assert.match(html,/size:Letter/);assert.match(html,/AI search visibility has not been measured/);
   const pdf=await fetch(base+path+'/pdf');
   assert.equal(pdf.status,200);assert.match(pdf.headers.get('content-type')||'',/pdf/);
+  assert.match(pdf.headers.get('content-disposition')||'',/Copper-Ridge-AI-Search-Visibility-Assessment-\d{4}-\d{2}-\d{2}\.pdf/);
   const bytes=Buffer.from(await pdf.arrayBuffer());assert.equal(bytes.subarray(0,5).toString(),'%PDF-');assert.ok(bytes.length>5000);
   if(process.env.PRISM_TEST_PDF) await writeFile(process.env.PRISM_TEST_PDF,bytes);
   const sales='/prospects/1/sales', draft=await call(sales);

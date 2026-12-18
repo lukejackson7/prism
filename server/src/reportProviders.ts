@@ -1,9 +1,15 @@
 import {readFileSync} from 'node:fs';
 type Report={measurementCoverage?:{byProvider:{provider:string}[]};samples:{provider:string;source:string}[]};
 const assets={
-  openai:{name:'OpenAI',width:56,height:56,data:readFileSync(new URL('../assets/providers/openai-blossom.svg',import.meta.url)).toString('base64')},
-  claude:{name:'Claude',width:32,height:32,data:readFileSync(new URL('../assets/providers/claude-starburst.svg',import.meta.url)).toString('base64')}
+  openai:{name:'OpenAI',width:32,height:32,data:readFileSync(new URL('../assets/providers/openai-blossom.svg',import.meta.url)).toString('base64')},
+  claude:{name:'Claude',width:32,height:32,data:readFileSync(new URL('../assets/providers/claude-starburst.svg',import.meta.url)).toString('base64')},
+  gemini:{name:'Gemini',width:32,height:32,data:readFileSync(new URL('../assets/providers/gemini-spark.svg',import.meta.url)).toString('base64')}
 };
+export function reportProviderLogo(provider:string){
+  if(!Object.hasOwn(assets,provider))return '';
+  const asset=assets[provider as keyof typeof assets];
+  return `<img alt="${asset.name}" width="24" height="24" style="object-fit:contain;flex-shrink:0" src="data:image/svg+xml;base64,${asset.data}">`;
+}
 export function reportProviderLogos(report:Report){
   const planned=report.measurementCoverage?.byProvider.map(p=>p.provider);
   const providers=new Set(planned??report.samples.filter(s=>s.source==='API').map(s=>s.provider));

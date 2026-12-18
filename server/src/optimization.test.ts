@@ -120,7 +120,7 @@ test('saved businesses support approved analysis, ledger/cache controls, bulk el
   assert.ok(copper.optimizationPlan.recurringSources.some((s:any)=>s.host==='directory.example'&&s.count===3));
   const report=await call('/reports',{prospectId:copper.id,auditId:copper.auditId,campaignId:copper.visibility.campaignId,format:'executive'});
   assert.equal(report.status,201);const snapshot=(await call('/reports/'+report.id)).snapshot;
-  assert.equal(snapshot.optimizationPlan.improvements,1);const html=reportHtml(snapshot);assert.match(html,/Recommended actions/);assert.match(html,/Reviewed /);assert.doesNotMatch(html,/Commercial assessment|Proposed headings|Proposed work|Why it matters/);
+  assert.equal(snapshot.optimizationPlan.improvements,1);const html=reportHtml(snapshot);assert.match(html,/Prioritized recommendations/);assert.match(html,/Reviewed /);assert.doesNotMatch(html,/Commercial assessment|Proposed headings|Proposed work|Why it matters/);
   // Content/model changes invalidate cache. Failed analysis retains its reservation, never becomes a zero visibility result.
   const aq=analysisQuote(copper.id,copper.auditId);db.prepare("UPDATE intelligence_providers SET model=model||'-changed'").run();assert.notEqual(analysisQuote(copper.id,copper.auditId).cache,aq.cache);
   const fresh=analysisQuote(copper.id,copper.auditId);

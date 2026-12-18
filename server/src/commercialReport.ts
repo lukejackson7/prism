@@ -17,9 +17,10 @@ export type Sample = {
   excerpt: string; urls: string[]; source: string; date: string;
 };
 export type Assessment = {
+  industry?:string;services?:string[];
   consultantSummary?:string; consultantPlan?:string; verification?:Record<string,any>;
   campaignId?:number;measurementCoverage?:ReturnType<typeof measurementCoverage>;
-  optimizationPlan?:{opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
+  optimizationPlan?:{competitors?:Record<string,any>[];maintenance?:Record<string,any>[];opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
   format?:'executive'|'proposal'|'monthly'|'comprehensive'; settings?:ReportSettings; coverage?:AssessmentCoverage; baseline?:{date:string;samples:Sample[];competitorMetrics?:Assessment['competitorMetrics']}; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;
   plan: string; pages: number; technical: number | null; auditDate: string;
@@ -107,7 +108,7 @@ export async function renderPdf(assessment: Assessment,options:{draft?:boolean}=
   try {
     const page = await browser.newPage({javaScriptEnabled:false, offline:true});
     let html=reportHtml(assessment).replace(/<details(?: open)?>/g,'<details open>');
-    if(options.draft)html=html.replace('</header>','</header><p style="padding:10px;border:1px solid #999;color:#444;font-weight:bold">DRAFT - Not approved for client delivery</p>');
+    if(options.draft)html=html.replace('</header>','</header><p style="margin:6px 0;padding:4px 0;color:#444;font-size:9pt;font-weight:bold">DRAFT - Not approved for client delivery</p>');
     await page.setContent(html);
     return await page.pdf({preferCSSPageSize:true, printBackground:true, displayHeaderFooter:true,
       headerTemplate:'<span></span>', footerTemplate:'<div style="font:9px Arial;width:100%;margin:0 18mm;color:#60605b">'+(options.draft?'DRAFT - Not approved':'AI Search Visibility Assessment')+' &nbsp; | &nbsp; <span class="pageNumber"></span> / <span class="totalPages"></span></div>'});

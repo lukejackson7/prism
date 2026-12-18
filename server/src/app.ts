@@ -10,6 +10,7 @@ import {initIntelligence,intelligenceRouter} from './intelligence.js';
 import {initCommercial,commercialRouter} from './commercial.js';
 import {diagnosticRouter} from './diagnosticExport.js';
 import {researchRouter} from './research.js';
+import {initImplementationPrompts,implementationPromptRouter} from './implementationPromptStore.js';
 import {discoverBusinesses} from './discovery.js';
 
 const text=z.string().trim().min(1).max(500);
@@ -20,7 +21,7 @@ function settings(){
 }
 type Runner=typeof auditSite;
 export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusinesses=discoverBusinesses) {
-  db.transaction(()=>{migrateCore();initProspects();initIntelligence();initCommercial()})();
+  db.transaction(()=>{migrateCore();initProspects();initIntelligence();initCommercial();initImplementationPrompts()})();
   db.prepare("UPDATE audits SET status='failed',score=NULL,finished_at=CURRENT_TIMESTAMP,findings=? WHERE status='running'").run(JSON.stringify({error:'The server stopped before the assessment completed.'}));
   const app=express();
   const hosts=new Set(['localhost','127.0.0.1','[::1]']);
@@ -31,6 +32,7 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
     next();
   });
   app.use(cors({origin:[...origins]}),express.json({limit:'2mb'}));
+  app.use('/api',implementationPromptRouter);
   app.get('/api/markets',(_,res)=>res.json((db.prepare('SELECT * FROM markets ORDER BY name').all() as any[]).map(m=>({...m,categories:parse(m.categories,[]),prompts:parse(m.prompts,[])}))));
   app.post('/api/markets',(req,res)=>{
     const m=marketInput.parse(req.body);

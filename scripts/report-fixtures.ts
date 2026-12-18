@@ -3,6 +3,7 @@ import path from 'node:path';
 import {reportHtml,renderPdf,type Assessment} from '../server/src/commercialReport.js';
 import {measurementCoverage} from '../server/src/measurementPlan.js';
 import {defaultReportSettings} from '../server/src/clientReports.js';
+import {reportFilename} from '../server/src/clientEvidence.js';
 
 const base:Assessment=JSON.parse(fs.readFileSync('server/fixtures/one-way-report.json','utf8'));
 const settings={...defaultReportSettings,consultant:'',contact:''};
@@ -31,6 +32,9 @@ fixtures['partial-platforms']=platformFixture(platformSamples.filter(s=>s.provid
 fixtures['zero-platforms']=platformFixture(platformSamples.map(s=>({...s,recommended:false})));
 fixtures['unavailable-platforms']=platformFixture([]);
 fixtures['review-pending-platforms']=platformFixture(platformSamples.map(s=>({...s,reviewRequired:true})));
+fixtures['limited-findings']={...industry,format:'executive',settings:{...settings,consultant:'Example Consultant',contact:'consultant@example.org'}};
+// Synthetic, explicitly labelled evidence exercises layout only; it is not client research.
+fixtures['illustrative-comparative-evidence']={...base,business:'Illustrative comparison fixture',settings,competitorMetrics:[{name:'Illustrative comparison competitor',count:10,recommendations:4,recommendationDenominator:6,comparableRecommendations:true}],findings:[],optimizationPlan:{opportunities:[],competitors:[{name:'Illustrative comparison competitor',comparisons:[{problem:'Illustrative target content states the service offered; the comparison page also explains information required for a quote.',targetEvidence:[{url:'https://target.example/services',excerpt:'Illustrative service information, created only for layout validation.'}],competitorEvidence:[{url:'https://competitor.example/services',excerpt:'Illustrative quote requirements: service address, requested service and preferred appointment time. Synthetic evidence for layout validation.'}]}]}]}};
 fs.mkdirSync('output/pdf',{recursive:true});
 for(const [name,a] of Object.entries(fixtures)){
   fs.writeFileSync(path.join('output/pdf',name+'.html'),reportHtml(a));
@@ -38,3 +42,5 @@ for(const [name,a] of Object.entries(fixtures)){
   console.log(name);
 }
 fs.writeFileSync(path.join('output/pdf','draft-assessment.pdf'),await renderPdf({...base,settings},{draft:true}));
+// Reviewable saved-research example remains a draft; generation does not approve a report.
+fs.copyFileSync(path.join('output/pdf','draft-assessment.pdf'),path.join('output/pdf',reportFilename(base,true)));

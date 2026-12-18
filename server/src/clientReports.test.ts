@@ -12,7 +12,7 @@ const fixture:Assessment=JSON.parse(fs.readFileSync('server/fixtures/one-way-rep
 test('saved One Way assessment presents actual counts and supported work without internal commercial labels or aggregate scores',()=>{
   const html=reportHtml(fixture);
   assert.match(html,/0 of 6/);
-  for(const phrase of ['LONESTAR Pest Solutions','4 of 6','gpt-6-luna','2026-12-17','Use a consistent business experience statement','Clarify where customers can book service'])assert.ok(html.includes(phrase),phrase);
+  for(const phrase of ['LONESTAR Pest Solutions','4 of 6','2026-12-17','Use a consistent business experience statement','Clarify where customers can book service'])assert.ok(html.includes(phrase),phrase);
   assert.doesNotMatch(html,/PRISM|Executive summary|Share of sample|Why it matters|Proposed work|Selected technical checks|Website readiness|readiness index|Visibility index|100\/100|Commercial assessment|subscription|\$750|\$350|parts availability|repair warranty/i);
   assert.equal(reportPriorities(fixture).length,3);
 });
@@ -50,7 +50,7 @@ test('report rendering preserves saved evidence and retains authored notes witho
 test('monthly report compares only fresh matching measurements and distinguishes observed change from impact',()=>{
   const next=fixture.samples.map(s=>({...s,date:'2027-01-17',recommended:s.recommendationEligible!==false}));
   const html=reportHtml({...fixture,format:'monthly',date:'2027-01-17',baseline:{date:fixture.date,samples:fixture.samples},samples:next,delivered:[]});
-  for(const phrase of ['$350.00','0/6','6/6','No completed optimization work','do not prove that website edits caused them','Comparable historical competitor results are unavailable'])assert.ok(html.includes(phrase),phrase);
+  for(const phrase of ['0/6','6/6','No completed optimization work','do not prove that website edits caused them','Comparable historical competitor results are unavailable'])assert.ok(html.includes(phrase),phrase);
   assert.equal(matchedMeasurements(fixture.samples,next).length,10);
   assert.equal(matchedMeasurements(fixture.samples,next.map(s=>({...s,configuration:'changed'}))).length,0);
   assert.equal(matchedMeasurements(fixture.samples,next.map(s=>({...s,model:'changed'}))).length,0);
@@ -77,12 +77,19 @@ test('reports embed official wordmarks offline and explain missing platform resu
  assert.equal(coverage.planned,12);assert.equal(coverage.partial,false);
  for(const format of ['executive','proposal','monthly','comprehensive'] as const){
   const html=reportHtml({...fixture,format,samples,measurementCoverage:coverage});
+  const $=load(html);
+  if(format==='proposal'){assert.equal($('img').length,0);continue;}
   assert.match(html,/alt="OpenAI"/);assert.match(html,/alt="Claude"/);assert.match(html,/src="data:image\/svg\+xml;base64,/);assert.doesNotMatch(html,/<img[^>]+src="https?:/);
-  if(format==='executive'||format==='monthly')assert.match(html,/Gemini has no recommendation results/);
+  if(format==='executive'||format==='monthly'){
+   assert.equal($('header img').length,0);
+   assert.equal($('.platform h3 img[alt="OpenAI"]').length,1);
+   assert.equal($('.platform h3 img[alt="Claude"]').length,1);
+  }
+  if(format==='executive'||format==='monthly')assert.match(html,/Not included/);
  }
  const historical={...coverage,planned:18,valid:12,coverage:2/3,partial:true,byProvider:[...coverage.byProvider,{provider:'gemini',planned:6,valid:0,recommended:0,percentage:null}]};
  assert.match(reportHtml({...fixture,measurementCoverage:historical}),/Measurement is incomplete/);
- const unmeasured=reportHtml({...fixture,samples:[],measurementCoverage:undefined});assert.doesNotMatch(unmeasured,/alt="OpenAI"|alt="Claude"/);
+ const unmeasured=load(reportHtml({...fixture,samples:[],measurementCoverage:undefined}));assert.equal(unmeasured('header img').length,0);
 });
 
 const platforms=['openai','claude','gemini'] as const;
