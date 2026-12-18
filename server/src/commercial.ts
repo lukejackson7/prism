@@ -1,3 +1,4 @@
+import {sharedComparison} from './competitorComparison.js';
 import {reportFilename} from './clientEvidence.js';
 import {matchedMeasurements} from './reportComparisons.js';
 import {assessmentCoverage} from './assessmentCoverage.js';
@@ -92,13 +93,13 @@ function sampleDetails(v:ReturnType<typeof visibilityFor>):Sample[] {
   const links=db.prepare('SELECT url FROM response_citations WHERE response_id=?');
   return v.observations.map(o=>{
     const r=config.get(o.id) as Record<string,string>;
-    return {provider:r.provider,model:r.model,source:r.channel,prompt:o.query,
+    return {responseId:o.id,provider:r.provider,model:r.model,source:r.channel,prompt:o.query,
       configuration:JSON.stringify([r.market_id,r.version_id,r.configuration||r.requested_model]),date:r.requested_at,
       mentioned:Boolean(o.mentioned),recommended:Boolean(o.recommended),cited:Boolean(o.cited),reviewRequired:Boolean(o.reviewRequired),classification:o.classification,recommendationEligible:o.recommendationEligible,
       excerpt:o.excerpt,urls:(links.pluck().all(o.id) as string[]).map(publicUrl).filter(Boolean)};
   });
 }
-function assessment(id:number,auditId?:number,campaignId?:number) {
+export function assessment(id:number,auditId?:number,campaignId?:number) {
   const p = prospect(id);
   const {audit,raw,pages} = auditData(id,auditId);
   const v = visibilityFor(id,campaignId);
@@ -117,11 +118,25 @@ function assessment(id:number,auditId?:number,campaignId?:number) {
     auditDate:pages ? audit.finished_at ?? audit.started_at : '', technical:pages ? audit.score : null,
     coverage:assessmentCoverage(raw),
     pages,measurementCoverage:v.measurementCoverage,visibility:v.recommendationRate==null?null:100*v.recommendationRate,count:v.count,samples:sampleDetails(v),findings,
-    competitorMetrics:v.competitors.filter(c=>c.count===v.count&&c.comparableRecommendations).map(c=>({name:c.name,count:c.count,recommendations:c.recommendations,recommendationDenominator:c.recommendationDenominator,comparableRecommendations:c.comparableRecommendations})),
+    comparisonSample:sharedComparison(v.observations,v.competitors),
+    competitorMetrics:v.competitors.map(c=>({name:c.name,count:c.count,recommendations:c.recommendations,recommendationDenominator:c.recommendationDenominator,comparableRecommendations:c.comparableRecommendations})),
     competitors:v.competitors.map(c=>c.name+' / '+metricText(c)+' / '+observationText(c)+' / '+metricText(c,'mention')+' / '+metricText(c,'citation')),
     verification,campaignId:v.campaignId||campaignId||0,
     limitations:[...strings(raw.limitations),...(!v.count ? ['AI search visibility has not been measured for this assessment.'] : []),...(!verification.commercialEligible?['Commercial verification remains unresolved. Website findings are retained; saved exploratory matches do not establish a verified recommendation rate.']:[])],
     delivered:delivered.map(d=>d.date+' · '+d.detail),optimizationPlan:optimization};
+  doc.competitorDiagnostics={
+    observed:new Set(v.observedCompetitors.map(c=>c.name)).size,resolved:optimization.competitors.length,verifiedRelevant:v.competitors.length,
+    withClassifiableObservations:v.competitors.filter(c=>c.recommendationDenominator>0).length,
+    commonObservationIds:doc.comparisonSample!.observationIds,
+    chartSelection:v.competitors.map(c=>({name:c.name,exclusion:!doc.comparisonSample!.denominator?'no_common_classifiable_observations':doc.comparisonSample!.peers.slice().sort((a,b)=>b.recommendations-a.recommendations||a.name.localeCompare(b.name)).slice(0,3).some(p=>p.name===c.name)?'':'outside_top_three_display_limit'})),
+    withWebsiteEvidence:optimization.competitors.filter(c=>c.identityVerified).length,
+    withSupportedInsights:optimization.competitors.filter(c=>c.qualitativeEligible&&c.comparisons.length).length,
+    businesses:optimization.competitors.map(c=>({name:c.name,identityVerified:c.identityVerified,marketRelevant:c.marketRelevant,
+      websiteEvidence:c.strengths.length,supportedComparisons:c.comparisons.length,
+      quantitativeExclusion:v.competitors.some(p=>p.name===c.name)?(doc.comparisonSample!.denominator?'':'no_common_classifiable_observations'):'not_a_verified_eligible_market_peer',
+      qualitativeExclusion:!c.identityVerified?'official_identity_or_website_evidence_unverified':!c.marketRelevant?'service_or_market_unverified':!c.comparisons.length?'no_supported_commercial_difference':''})),
+    observationExclusions:doc.comparisonSample!.exclusions
+  };
   return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review'||f.details?.some((d:any)=>d.status==='Needs review'))||v.reviewCount>0};
 }
 const router = Router();
@@ -149,7 +164,7 @@ router.post('/reports',(req,res)=>{
         const previousCount=data.doc.samples.length;
         data.doc.samples=data.doc.samples.filter(s=>s.date.slice(0,10)>=body.periodStart!&&s.date.slice(0,10)<=body.periodEnd!);
         data.doc.count=data.doc.samples.length;
-        if(data.doc.count!==previousCount)data.doc.competitorMetrics=[];
+        if(data.doc.count!==previousCount){data.doc.competitorMetrics=[];delete data.doc.comparisonSample;}
       }
       data.doc.delivered=data.doc.delivered.filter(d=>d.slice(0,10)>=body.periodStart! && d.slice(0,10)<=body.periodEnd!);
       const c=db.prepare('SELECT baseline_report_id FROM clients WHERE prospect_id=?').get(body.prospectId) as any;

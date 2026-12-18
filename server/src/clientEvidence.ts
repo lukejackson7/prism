@@ -1,4 +1,4 @@
-import {publicUrl,sampleMetrics,type Assessment} from './commercialReport.js';
+import {publicUrl,type Assessment} from './commercialReport.js';
 import {sourceKey} from './recommendationQuality.js';
 
 const esc=(s:unknown)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
@@ -15,20 +15,19 @@ function comparisonSummary(c:VerifiedComparison){
   const labels:Record<string,string>={estimate:'quote and scope approval steps',pricing:'service charges','same-day':'same-day availability',emergency:'emergency availability',warranty:'warranty terms'};
   const label=labels[c.feature];
   if(label)return `The competitor explains ${label}. ${c.missingDetails?.length?'The assessed pages do not resolve the same details: '+c.missingDetails.join(', ')+'.':'Comparable detail could not be verified in the assessed pages.'} Confirm the applicable terms with the owner, then explain them where customers enquire.`;
-  const differences:Record<string,string>={locations:'The assessed pages need a consistent explanation of where service is available.',clarity:'The assessed service information needs clearer organization for customers.',expertise:'The assessed credentials need verification before more specific claims can be published.','identity-consistency':'The assessed business statements need reconciliation before publication.'};
-  return `The competitor documents ${topic(c)}. ${differences[c.key]??compact(c.problem,220)} Opportunity: clarify the relevant information using owner-confirmed facts.`;
+
+  const action=c.work||String(c.lesson||'').split('implement: ')[1]||'Clarify the relevant information using owner-confirmed facts.';
+  return `The competitor documents ${topic(c)}. ${compact(c.problem.replace(/^\w+:\s*/,''),200)} ${compact(action,260)}`;
 }
 
 export function verifiedComparisons(a:Assessment):VerifiedComparison[]{
-  const m=sampleMetrics(a.samples);
-  return (a.competitorMetrics??[]).filter(c=>c.name.trim().toLowerCase()!==a.business.trim().toLowerCase()&&c.comparableRecommendations===true&&c.count===m.count&&(c.recommendationDenominator??c.count)===m.recommendationDenominator&&Number.isInteger(c.recommendations)&&c.recommendations>0&&c.recommendations<=m.recommendationDenominator)
-    .sort((x,y)=>y.recommendations-x.recommendations).flatMap(peer=>{
-      const saved=a.optimizationPlan?.competitors?.find(c=>c.name.trim().toLowerCase()===peer.name.trim().toLowerCase());
-      return (saved?.comparisons??[]).flatMap((c:Record<string,any>)=>{
-        const target=validEvidence(c.targetEvidence),competitor=validEvidence(c.competitorEvidence);
-        return target.length&&competitor.length&&c.problem?[{...c,name:peer.name,target,competitor}]:[];
-      });
-    });
+  const legacy=new Set((a.competitorMetrics??[]).filter(c=>c.comparableRecommendations===true).map(c=>c.name.trim().toLowerCase()));
+  return (a.optimizationPlan?.competitors??[]).filter(c=>c.name?.trim().toLowerCase()!==a.business.trim().toLowerCase()&&
+    (c.qualitativeEligible===true||c.qualitativeEligible===undefined&&legacy.has(c.name.trim().toLowerCase())))
+    .flatMap(saved=>(saved.comparisons??[]).flatMap((c:Record<string,any>)=>{
+      const target=validEvidence(c.targetEvidence),competitor=validEvidence(c.competitorEvidence);
+      return target.length&&competitor.length&&c.problem?[{...c,name:saved.name,target,competitor}]:[];
+    }));
 }
 
 // Select verbatim from completed observations; never manufacture presentation queries.
@@ -46,7 +45,7 @@ export function competitiveInsights(a:Assessment){
     const c=group[0],sources=[...new Map([c.target[0],c.competitor[0]].map(e=>[sourceKey(e.url),e])).values()];
     return `<article class="insight"><h3>${esc([...new Set(group.map(c=>c.name))].slice(0,2).join(', '))}</h3><p>${esc(comparisonSummary(c))}</p><p class="source">Representative sources: ${sources.map((e,i)=>`<a href="${esc(publicUrl(e.url))}" aria-label="Source ${i+1}: ${esc(e.url)}">${c.target.some(t=>sourceKey(t.url)===sourceKey(e.url))?'Business':'Competitor'} source ${i+1}</a>`).join(' · ')}</p></article>`;
   });
-  return `<h2>Competitive insights</h2>${comparisons.length?comparisons.join('')+'<p class="caption">These content benchmarks are not proof of service capability or reasons for AI recommendations. Unverified claims require confirmation before implementation.</p>':'<p>Saved comparative evidence is insufficient to verify differences in services, coverage, credibility or customer requirements. Recommendation frequency and cited sources alone do not explain why a competitor appeared.</p>'}`;
+  return `<h2>Competitive insights</h2>${comparisons.length?comparisons.join('')+'<p class="caption">These website content benchmarks are not proof of service capability or reasons for AI recommendations. Unverified claims require confirmation before implementation.</p>':'<p>Saved comparative evidence is insufficient to verify differences in services, coverage, credibility or customer requirements. Recommendation frequency and cited sources alone do not explain why a competitor appeared.</p>'}`;
 }
 
 export function proposedNextSteps(){

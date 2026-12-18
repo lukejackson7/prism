@@ -1,3 +1,4 @@
+import type {ComparisonObservation} from './competitorComparison.js';
 import {measurementCoverage,type MeasurementPlan} from './measurementPlan.js';
 import {visibilityPresets} from './visibilityPresets.js';
 import {extractCompetitors as observedCompetitors} from './competitorIdentity.js';
@@ -159,7 +160,7 @@ export function summarize(obs:Observation[]) {
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[],cache?:Map<string,any>):Observation[] {
   return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,...recommendationIntent(r.query),answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
 }
-export type Visibility=ReturnType<typeof summarize>&{measurementCoverage?:ReturnType<typeof measurementCoverage>;campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
+export type Visibility=ReturnType<typeof summarize>&{measurementCoverage?:ReturnType<typeof measurementCoverage>;campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean;observations:ComparisonObservation[]})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
 export function emptyVisibility():Visibility{return {...summarize([]),campaignId:0,mixedChannels:false,byChannel:[],reviewCount:0,observations:[],byProvider:[],byQuery:[],competitors:[],observedCompetitors:[],thirdPartySources:[]};}
 // Positive exploratory matches have no eligibility denominator and never enter rankings.
 export function exploratoryFor(p:Record<string,any>,marketId:number,campaignId:number,eligible:boolean){
@@ -224,7 +225,7 @@ export function visibilityFor(prospectId:number,campaignId?:number,_cache?:Map<s
     const obs=getObs(p!),ids=new Set(obs.map(o=>o.id)),comparable=ctx.data.filter(r=>ids.has(r.id));
     const groups=(key:'provider'|'query')=>[...new Set(obs.map(o=>o[key]))].map(label=>({label,...summarize(obs.filter(o=>o[key]===label))}));
     const competitors=ctx.peers.filter(q=>q.id!==p!.id).flatMap(q=>{
-      try{const peerObs=getObs(q).filter(o=>ids.has(o.id));return peerObs.length?[{id:q.id,name:q.business_name,observationIds:peerObs.map(o=>o.id),comparableRecommendations:JSON.stringify(peerObs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b))===JSON.stringify(obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b)),...summarize(peerObs)}]:[];}
+      try{const peerObs=getObs(q).filter(o=>ids.has(o.id));return peerObs.length?[{id:q.id,name:q.business_name,observations:peerObs.map(({id,recommended,reviewRequired,recommendationEligible})=>({id,recommended,reviewRequired,recommendationEligible})),observationIds:peerObs.map(o=>o.id),comparableRecommendations:JSON.stringify(peerObs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b))===JSON.stringify(obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired).map(o=>o.id).sort((a,b)=>a-b)),...summarize(peerObs)}]:[];}
       catch{recordDiagnostic(currentResearchId(),'business_failure',{businessId:q.id,campaignId:selected,category:'classification_failure'});return [];}
     });
     const observed=comparable.flatMap(r=>ctx.competitors.get(r.id)??[]).filter(c=>![p!.business_name,...strings(p!.aliases)].some(n=>clean(n)===clean(c.name)));

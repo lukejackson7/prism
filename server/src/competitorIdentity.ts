@@ -11,7 +11,7 @@ export function businessSource(value:string){
 export function businessIdentity(value:string){return clean(value).replace(/ (?:llc|inc|ltd|co|company)$/,'');}
 function nameValue(value:string){return value.replace(/\*\*/g,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/^\s*(?:#{1,6}\s+|\d+[.)]\s+|[-*+]\s+)/,'').split(/\s+[–—?]\s+|\s*\(?\d{3}\)?[- .]\d{3}[- .]\d{4}/)[0].replace(/[\s:;,.–—-]+$/,'').trim();}
 function plausible(name:string){
-  return name.length>=3&&name.length<150&&!/https?:|\.[a-z]{2,}(?:\/|$)/i.test(name)&&
+  return !/^\d+\s+.*\b(?:Lane|Street|Road|Drive|TX|Texas)\b/i.test(name)&&name.length>=3&&name.length<150&&!/https?:|\.[a-z]{2,}(?:\/|$)/i.test(name)&&
     /^(?:[\p{Lu}\d][\p{L}\p{N}'’&.,-]*)(?:\s+(?:[\p{Lu}\d][\p{L}\p{N}'’&.,-]*|of|the|and|&|N['’]?|Go))*$/u.test(name)&&
     !/^(?:Provider|Company|Business|Source|Reference|Contact|Check|What|The |A |Any |Parts |Warranty |Questions|Useful|Also worth|Verify|Before|For |Other (?:options?|providers?)|Those |Public|Austin-area providers|Texas Department|Department of|City of|County of)/i.test(name)&&
     !/^(?:Official|Website|Business website|FAQ|Repair page|Business site)$/i.test(name);

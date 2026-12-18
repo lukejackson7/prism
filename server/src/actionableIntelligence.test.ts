@@ -60,6 +60,17 @@ test('domain labels resolve to saved identities, source labels stay outside comp
   assert.match(result.externalSourceReviews[0].limitation,/does not prove/);
 });
 
+test('website benchmarks require saved service and market relevance independently of quantitative eligibility',()=>{
+  const evidence={url:'https://peer.example/repair',excerpt:'In Austin, our roof repair estimate includes an inspection and written scope before customers approve the work.'};
+  const library=[{website:'https://peer.example/',analysis:{identity:{value:'Peer Roofing'},assessments:[{key:'services',status:'Existing strength',problem:'Written estimate scope explained',evidence:[evidence]}]},pages:[{url:evidence.url,text:evidence.excerpt}]}];
+  const result=actionableIntelligence(raw,{...visibility,competitors:[]},[opportunity()],library);
+  assert.equal(result.competitors[0].qualitativeEligible,true);
+  assert.equal(result.competitors[0].identityVerified,true);
+  assert.ok(result.competitors[0].comparisons.length);
+  const unrelated=actionableIntelligence({...raw,analysis:{...raw.analysis,areas:[{value:'Seattle'}]}},{...visibility,competitors:[]},[opportunity()],library);
+  assert.equal(unrelated.competitors[0].qualitativeEligible,false);
+});
+
 test('authorized worker reuses shared competitor crawls without additional paid analysis or duplicate collection',async t=>{
   const f=await fixture();t.after(()=>f.close());
   const mocked=globalThis.fetch;

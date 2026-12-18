@@ -12,11 +12,14 @@ export type Observation = {
   recommendation: string; urls: string[]; excerpts: string[];
 };
 export type Sample = {
-  provider: string; model: string; prompt: string; configuration: string;
+  responseId?:number; provider: string; model: string; prompt: string; configuration: string;
   mentioned: boolean; recommended: boolean; cited: boolean; reviewRequired?:boolean; classification?:string; recommendationEligible?:boolean;
   excerpt: string; urls: string[]; source: string; date: string;
 };
 export type Assessment = {
+  derivedFromReportId?:number;uncertainReviewRequired?:boolean;
+  comparisonSample?:ReturnType<typeof import('./competitorComparison.js').sharedComparison>;
+  competitorDiagnostics?:Record<string,any>;
   industry?:string;services?:string[];
   consultantSummary?:string; consultantPlan?:string; verification?:Record<string,any>;
   campaignId?:number;measurementCoverage?:ReturnType<typeof measurementCoverage>;

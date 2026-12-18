@@ -61,6 +61,13 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     // Match an official domain, never a directory's domain or an ambiguous business name.
     const saved=library.filter(b=>citedUrls.some(url=>host(url)===host(b.website))&&
       (businessIdentity(b.analysis?.identity?.value||'')===businessIdentity(competitorName)||(b.pages??[]).some((p:Row)=>businessIdentity(p.companyName||'')===businessIdentity(competitorName))));
+    const measuredPeer=(visibility.competitors??[]).some((p:Row)=>businessIdentity(p.name)===businessIdentity(competitorName));
+    const relevantSite=saved.some(b=>{
+      const text=(b.pages??[]).map((p:Row)=>p.text||'').join(' ');
+      return (analysis.services??[]).some((service:Row)=>overlaps(text,service.value))&&
+        (analysis.areas??[]).some((area:Row)=>placeMention(area.value,text));
+    });
+    const qualitativeEligible=saved.length>0&&(measuredPeer||relevantSite);
     const analyzedStrengths=saved.flatMap(b=>(b.analysis?.assessments??[]).filter((a:Row)=>a.status==='Existing strength').flatMap((a:Row)=>{
       const evidence=(a.evidence??[]).filter((e:Row)=>(b.pages??[]).some((p:Row)=>p.url===e.url&&clean(p.text).includes(clean(e.excerpt))));
       return evidence.length?[{key:a.key,description:a.problem,evidence,observedAt:b.observedAt}]:[];
@@ -89,6 +96,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     });
     comparisons.push(...independentComparisons(raw,saved,competitorName));
     return {name:competitorName,...counts(classified),questions:questions.filter(o=>recommended.some(r=>r.id===o.id)).map(o=>({id:o.id,query:o.query,service:o.service,intent:o.intent,location:o.location})),
+      qualitativeEligible,identityVerified:saved.length>0,marketRelevant:measuredPeer||relevantSite,
       citedUrls,appearances,strengths,comparisons,researchStatus:saved.length?'Saved official-site evidence reused':'Cited pages need research',
       limitation:saved.length?'Only saved, grounded passages support advantages. Other services, expertise and external identity remain unverified.':'Response descriptions are unverified. No content or credibility advantage is established.'};
   }).filter(c=>c.appearances.length).sort((a,b)=>b.recommended-a.recommended||b.mentioned-a.mentioned);
