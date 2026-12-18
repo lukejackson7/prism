@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {reportHtml,renderPdf,type Assessment} from '../server/src/commercialReport.js';
+import {measurementCoverage} from '../server/src/measurementPlan.js';
 import {defaultReportSettings} from '../server/src/clientReports.js';
 
 const base:Assessment=JSON.parse(fs.readFileSync('server/fixtures/one-way-report.json','utf8'));
@@ -19,6 +20,17 @@ fixtures['long-names-small-sample']={...base,settings,business:'San Antonio Resi
 fixtures['unavailable-competitors']={...base,settings,competitorMetrics:[]};
 fixtures['informational-only']={...base,settings,samples:base.samples.filter(s=>s.recommendationEligible===false),competitorMetrics:[]};
 fixtures['extended-consultant-note']={...base,settings,consultantSummary:base.findings.filter(f=>f.status==='Improvement opportunity').map(f=>f.detail+' '+f.recommendation).join('\n\n')};
+// Illustrative platform distributions exercise presentation only; no research is executed.
+const platformSamples=base.samples.filter(s=>s.recommendationEligible!==false).slice(0,6).flatMap((s,i)=>['openai','claude','gemini'].map(provider=>({...s,provider,recommended:provider==='openai'?i<3:provider==='claude'?i<2:false,reviewRequired:false})));
+const platformPlan={version:2 as const,providers:['openai','claude','gemini'] as ('openai'|'claude'|'gemini')[],questionCount:6};
+function platformFixture(samples:Assessment['samples']):Assessment{
+  return {...base,business:'Illustrative platform assessment',settings,samples,count:samples.length,competitorMetrics:[],measurementCoverage:measurementCoverage(samples.map(s=>({provider:s.provider,query:s.prompt,recommended:Number(s.recommended),reviewRequired:!!s.reviewRequired,recommendationEligible:s.recommendationEligible})),platformPlan)};
+}
+fixtures['complete-platforms']=platformFixture(platformSamples);
+fixtures['partial-platforms']=platformFixture(platformSamples.filter(s=>s.provider==='openai'||s.provider==='claude').map((s,i)=>({...s,reviewRequired:s.provider==='claude'&&i%3===0})));
+fixtures['zero-platforms']=platformFixture(platformSamples.map(s=>({...s,recommended:false})));
+fixtures['unavailable-platforms']=platformFixture([]);
+fixtures['review-pending-platforms']=platformFixture(platformSamples.map(s=>({...s,reviewRequired:true})));
 fs.mkdirSync('output/pdf',{recursive:true});
 for(const [name,a] of Object.entries(fixtures)){
   fs.writeFileSync(path.join('output/pdf',name+'.html'),reportHtml(a));

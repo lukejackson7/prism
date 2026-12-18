@@ -57,7 +57,7 @@ test('informational visibility and uncertainty do not inflate recommendation num
   assert.equal(v.directRecommendations,1);assert.equal(v.shortlistAppearances,1);assert.equal(v.neutralMentions,1);assert.equal(v.mentions,4);assert.equal(v.citations,3);
   const metrics=sampleMetrics(obs as any);assert.equal(metrics.recommendationDenominator,2);assert.equal(metrics.recommendations,1);
   const base={business:'Atlas',website:'https://atlas.example',date:'2026-12-16',auditDate:'2026-12-16',summary:'Saved evidence',plan:'Review scope',title:'Assessment',pages:1,technical:70,visibility:50,count:5,samples:obs.map(o=>({...o,prompt:'Question',urls:[],date:'today'})),findings:[],competitors:[],limitations:[],delivered:[]} as unknown as Assessment;
-  for(const format of ['executive','comprehensive'] as const){const html=reportHtml({...base,format});if(format==='executive'){assert.match(html,/1 of 2/);assert.match(html,/2 informational answers and 1 uncertain recommendation classifications excluded/);}else{assert.match(html,/1 of 2 classifiable/);assert.match(html,/2 informational questions excluded/);}}
+  for(const format of ['executive','comprehensive'] as const){const html=reportHtml({...base,format});if(format==='executive'){assert.match(html,/1 of 2/);assert.match(html,/Recommendation percentages exclude 2 informational answers and 1 answer needing review/);}else{assert.match(html,/1 of 2 classifiable/);assert.match(html,/2 informational questions excluded/);}}
   assert.equal(visibilitySummary({visibility:{...summarize([obs[4]])}}).label,'Informational visibility only');
 });
 

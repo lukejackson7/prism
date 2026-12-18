@@ -9,5 +9,5 @@ export function reportProviderLogos(report:Report){
   const providers=new Set(planned??report.samples.filter(s=>s.source==='API').map(s=>s.provider));
   const logos=(Object.keys(assets) as (keyof typeof assets)[]).filter(p=>providers.has(p));
   if(!logos.length)return '';
-  return `<div aria-label="Measurement providers" style="margin:12px 0 4px;break-inside:avoid"><div style="font:8pt Arial,sans-serif;color:#60605b;margin-bottom:4px">Measurement providers · search-enabled API testing</div><div style="display:flex;align-items:center;gap:24px">${logos.map(p=>`<img alt="${assets[p].name}" width="${assets[p].width}" height="${assets[p].height}" style="object-fit:contain;object-position:left center" src="data:image/svg+xml;base64,${assets[p].data}">`).join('')}</div></div>`;
+  return `<div aria-label="AI platforms" style="margin:12px 0 4px;break-inside:avoid"><div style="font:8pt Arial,sans-serif;color:#60605b;margin-bottom:4px">AI platforms</div><div style="display:flex;align-items:center;gap:24px">${logos.map(p=>`<img alt="${assets[p].name}" width="${assets[p].width}" height="${assets[p].height}" style="object-fit:contain;object-position:left center" src="data:image/svg+xml;base64,${assets[p].data}">`).join('')}</div></div>`;
 }

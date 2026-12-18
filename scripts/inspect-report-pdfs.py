@@ -11,6 +11,9 @@ expected = {
     'long-names-small-sample': 2, 'unavailable-competitors': 2,
     'informational-only': 2, 'extended-consultant-note': 3,
     'draft-assessment': 2,
+    'complete-platforms': 2, 'partial-platforms': 2,
+    'zero-platforms': 2, 'unavailable-platforms': 2,
+    'review-pending-platforms': 2,
 }
 out = Path('tmp/pdfs')
 out.mkdir(parents=True, exist_ok=True)
@@ -25,6 +28,10 @@ for name, count in expected.items():
         text = page.get_text()
         assert 'prism' not in text.lower(), (name, index + 1, 'branding')
         assert 'Executive Summary' not in text and 'Share of sample' not in text
+        assert not any(term in text.lower() for term in (
+            'classifiable observations', 'confirmed classifications',
+            'eligible samples', 'provider coverage', 'highest-frequency',
+        )), (name, index + 1, 'research jargon')
         assert len(text.strip()) > 200, (name, index + 1, 'sparse or blank page')
         for block in page.get_text('blocks'):
             assert block[0] >= 35 and block[2] <= page.rect.width - 35, (name, index + 1, 'horizontal overflow', block)
@@ -38,5 +45,15 @@ for name, count in expected.items():
     results.append(result)
     if name == 'draft-assessment':
         assert 'DRAFT - Not approved for client delivery' in doc[0].get_text()
+    if name.endswith('-platforms'):
+        text = ' '.join(doc[0].get_text().split())
+        assert all(platform in text for platform in ('OpenAI', 'Claude', 'Gemini'))
+        if name in ('partial-platforms', 'unavailable-platforms', 'review-pending-platforms'):
+            assert 'Measurement is incomplete' in text and 'Unavailable' in text
+            assert 'missing results are excluded' in text
+        if name in ('unavailable-platforms', 'review-pending-platforms'):
+            assert '0%' not in text
+        if name == 'zero-platforms':
+            assert text.count('0%') >= 4 and '0 of 6 searches' in text
 Path('output/pdf/pdf-validation.json').write_text(json.dumps(results, indent=2))
 print(json.dumps(results, indent=2))
