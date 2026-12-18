@@ -1,5 +1,5 @@
 import {semanticOpportunity} from './serviceSemantics.js';
-import {recommendationRejection} from './recommendationQuality.js';
+import {optionalContentRejection,recommendationRejection} from './recommendationQuality.js';
 import {reserveResearchRequest,researchBudgetAvailability} from './researchBudget.js';
 import {limiter,providerReady,backoffProvider} from './concurrency.js';
 import {compareFindings,uniqueValues} from '../../src/findings.js';
@@ -120,9 +120,7 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
       warnings.push('Assessment '+f.key+' lacks complete source support.');
       return {...f,status:'Insufficient evidence' as const,evidence,materials:[],work:'Review additional relevant website evidence.',confidence:'medium' as const};
     }
-    // Optional formats alone are never deficiencies or established ranking factors.
-    if(['cases','projects','questions','structured-data'].includes(f.key)&&f.status==='Improvement opportunity'&&
-      /^(?:no |missing |absent |lack of )(?:faq|case stud|project|schema|structured data)/i.test(f.problem))
+    if(f.status==='Improvement opportunity'&&optionalContentRejection(f))
       return {...f,status:'Insufficient evidence' as const,materials:[],work:'Confirm customer need and business relevance before proposing optional content.'};
     if(evidence.length!==f.evidence.length){
       warnings.push('Assessment '+f.key+' retained verified passages; unsupported excerpts rejected individually. Review the finding against retained evidence.');

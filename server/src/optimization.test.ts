@@ -57,6 +57,10 @@ test('business verification and content analysis require actual excerpts, reject
     const f=fixture(),item=f.assessments.find(a=>a.key===key)!;item.status='Improvement opportunity';item.problem='Missing '+({cases:'case studies',projects:'projects',questions:'FAQ','structured-data':'structured data'}[key]);
     assert.equal(groundAnalysis(f,[p]).assessments.find(a=>a.key===key)?.status,'Insufficient evidence');
   }
+  const contextual=fixture(),schema=contextual.assessments.find(a=>a.key==='structured-data')!;
+  schema.status='Improvement opportunity';schema.problem='Missing structured data leaves the documented roof repair service disconnected from the business entity.';
+  schema.work='Connect verified roof repair services to the business entity in JSON-LD, preserving correct markup.';
+  assert.equal(groundAnalysis(contextual,[p]).assessments.find(a=>a.key==='structured-data')?.status,'Improvement opportunity');
   assert.equal(normalizeScope('Roofing repairs'),normalizeScope('Roof repair'));
   assert.equal(normalizeScope('Austin, Texas'),normalizeScope('Austin TX'));
   assert.notEqual(normalizeScope('Austin'),normalizeScope('Dallas'));

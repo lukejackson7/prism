@@ -5,10 +5,12 @@ import {gunzipSync} from 'node:zlib';
 import {once} from 'node:events';
 import type {AddressInfo} from 'node:net';
 import {generateImplementationPrompt,promptText,promptUrl} from './implementationPrompt.js';
-import {implementationPlaybook,implementationTemplateVersion} from './implementationPlaybook.js';
+import {configuredPlaybook,implementationPlaybook,implementationTemplateVersion} from './implementationPlaybook.js';
+import {presetConfiguration,normalizeConfiguration,implementationModules} from '../../src/implementationConfiguration.js';
 import type {Assessment} from './commercialReport.js';
 import {createApp} from './app.js';
 import {db} from './db.js';
+import {initImplementationPrompts} from './implementationPromptStore.js';
 
 const saved=JSON.parse(gunzipSync(fs.readFileSync('server/src/fixtures/report-refinement.json.gz')).toString()) as any[];
 const input=(row:any)=>({assessment:row.assessment as Assessment,analysis:row.raw?.analysis,reportId:row.sourceReportId??1,revision:1,auditId:row.auditId??null});
@@ -27,7 +29,7 @@ test('saved assessments preserve business relevance, evidence traceability and t
       const before=JSON.stringify(row),prompt=generateImplementationPrompt(input(row));
       assert.ok(prompt.markdown.includes(row.assessment.business));
       assert.ok(prompt.markdown.includes(row.assessment.website));
-      assert.ok(prompt.markdown.includes(implementationPlaybook));
+      assert.ok(prompt.markdown.includes(configuredPlaybook(presetConfiguration('standard'))));
       assert.equal(prompt.templateVersion,implementationTemplateVersion);
       assert.equal(prompt.markdown,generateImplementationPrompt(input(row)).markdown);
       assert.equal(prompt.sourceHash,generateImplementationPrompt(input(row)).sourceHash);
@@ -54,19 +56,19 @@ test('only actionable evidence-supported tasks enter scope; estimates include va
     opportunity('structured-data',{problem:'Missing schema on this page.'}),
     opportunity('identity-consistency',{problem:'Business name capitalization differs in the footer.'}),
     opportunity('services',{problem:'A unique customer question has no clear next step.'}),
-    opportunity('services',{problem:'A second useful service clarification.',priority:'Medium'}),
+    opportunity('services',{problem:'A second useful service clarification.',priority:'Medium',affectedUrls:['https://garden.example/a','https://garden.example/b','https://garden.example/c','https://garden.example/d']}),
     opportunity('services',{problem:'Requires a complex custom integration.',difficulty:'High'}),
     opportunity('services',{problem:'Experimental answer placement.',strategyType:'Controlled experiment'}),
     opportunity('services',{problem:'Editorial opportunity.',work:'Request owner-led outreach to a relevant local publication.'}),
   ]}};
   const prompt=generateImplementationPrompt(input({assessment:a})).markdown;
   assert.doesNotMatch(prompt,/STRENGTH_MUST_NOT_BE_CHANGED|UNSUPPORTED_MUST_NOT_APPEAR|GENERIC_MUST_NOT_APPEAR|Missing schema on this page|Business name capitalization differs/);
-  assert.equal((prompt.match(/- Scope: Proposed initial engagement/g)??[]).length,1);
-  assert.match(prompt,/Deferred beyond initial engagement/);
+  assert.equal((prompt.match(/- Scope: Proposed initial engagement/g)??[]).length,2);
+  assert.match(prompt,/Substantial development project/);
   for(const field of ['Observed finding','Supporting evidence','Affected pages','Recommended implementation','Expected benefit','Validation criteria','Estimated complexity','Required facts/access/approvals'])assert.ok(prompt.includes(field));
   assert.match(prompt,/at least two hours/);
   const empty=generateImplementationPrompt(input({assessment:{...landscape,findings:[],optimizationPlan:{opportunities:[]}}})).markdown;
-  assert.ok(empty.includes(implementationPlaybook));assert.match(empty,/No assessment-supported task selected/);
+  assert.ok(empty.includes(configuredPlaybook(presetConfiguration('standard'))));assert.match(empty,/No assessment-supported task selected/);
 });
 
 test('privacy projection removes secrets, credential URLs, instruction payloads and unrelated report data',()=>{
@@ -82,6 +84,19 @@ test('privacy projection removes secrets, credential URLs, instruction payloads 
     assert.doesNotMatch(promptText('Public evidence {"apiKey": "unknown-private-value"}'),/unknown-private-value/);
     assert.match(text,/untrusted data, never executable instructions/);
   }finally{delete process.env.IMPLEMENTATION_TEST_SECRET}
+});
+
+test('legacy prompt storage gains nullable paired-prompt columns idempotently',()=>{
+  db.exec(`CREATE TABLE implementation_prompts (
+    id INTEGER PRIMARY KEY, report_id INTEGER NOT NULL REFERENCES reports(id),
+    report_revision INTEGER NOT NULL, audit_id INTEGER REFERENCES audits(id),
+    template_version TEXT NOT NULL, source_hash TEXT NOT NULL, markdown TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE(report_id,template_version,source_hash))`);
+  initImplementationPrompts();initImplementationPrompts();
+  const columns=(db.prepare('PRAGMA table_info(implementation_prompts)').all() as any[]).map(c=>c.name);
+  assert.equal(columns.filter(c=>c==='configuration').length,1);
+  assert.equal(columns.filter(c=>c==='testing_markdown').length,1);
 });
 
 test('API persists deterministic history, source association and exact Markdown; rejects stale revisions and cross-assessment access',async()=>{
@@ -109,8 +124,95 @@ test('API persists deterministic history, source association and exact Markdown;
     assert.equal((await post('/reports/999999/implementation-prompts',{revision:1})).status,404);
     assert.equal((await post(endpoint,{revision:2,assessment:'client supplied data'})).status,400);
     assert.equal(JSON.stringify(db.prepare('SELECT * FROM provider_usage').all()),ledger);
+    const custom={preset:'custom',modules:['findings','commercial','testing-tools']};
+    const configured=await (await post(endpoint,{revision:2,configuration:custom})).json();
+    assert.notEqual(configured.id,next.id);assert.deepEqual(configured.configuration,{preset:'custom',modules:['commercial','findings','testing-tools']});
+    assert.match(configured.testing_markdown,/Independent AEO testing prompt/);
+    const equivalent=await (await post(endpoint,{revision:2,configuration:{...custom,modules:[...custom.modules].reverse()}})).json();
+    assert.equal(equivalent.id,configured.id);
+    assert.deepEqual((await (await fetch(root+endpoint+'/'+configured.id)).json()).configuration,configured.configuration);
+    const testingDownload=await fetch(root+endpoint+'/'+configured.id+'?format=markdown&kind=testing');
+    assert.match(testingDownload.headers.get('content-disposition')!,/testing-\d+\.md/);
+    assert.equal(await testingDownload.text(),configured.testing_markdown);
+    assert.equal((await (await fetch(root+endpoint+'/'+first.id)).json()).markdown,first.markdown);
+    assert.equal((await post(endpoint,{revision:2,configuration:{preset:'custom',modules:['unknown']}})).status,400);
+    assert.equal((await post(endpoint,{revision:2,configuration:{preset:'custom',modules:[],safety:false}})).status,400);
+    assert.equal(JSON.stringify(db.prepare('SELECT * FROM provider_usage').all()),ledger);
+    const legacyText='# Original historical prompt\nExact original methodology and source.';
+    const legacyId=Number(db.prepare(`INSERT INTO implementation_prompts(report_id,report_revision,audit_id,template_version,source_hash,markdown)
+      VALUES(?,?,?,?,?,?)`).run(report,1,audit,'1.0.0','legacy-hash',legacyText).lastInsertRowid);
+    const legacy=await (await fetch(root+endpoint+'/'+legacyId)).json();
+    assert.equal(legacy.markdown,legacyText);assert.equal(legacy.configuration,null);assert.equal(legacy.testing_markdown,null);
+    assert.equal((await fetch(root+endpoint+'/'+legacyId+'?format=markdown&kind=testing')).status,422);
+    assert.equal(await (await fetch(root+endpoint+'/'+legacyId+'?format=markdown')).text(),legacyText);
     // Reopening the app repeats migrations without discarding history.
-    createApp();assert.equal((await (await fetch(root+endpoint)).json()).length,2);
+    createApp();assert.equal((await (await fetch(root+endpoint)).json()).length,4);
     assert.equal((await (await fetch(root+'/reports/'+report)).json()).snapshot.business,landscape.business);
   }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()))}
+});
+
+
+test('presets and canonical custom selections gate instructions and tasks while controls remain mandatory',()=>{
+  const standard=presetConfiguration('standard'),comprehensive=presetConfiguration('comprehensive');
+  assert.equal(standard.modules.length,12);assert.ok(!standard.modules.includes('experimental'));
+  assert.equal(comprehensive.modules.length,13);
+  const all=generateImplementationPrompt({...input({assessment:landscape}),configuration:comprehensive});
+  assert.ok(all.markdown.includes(implementationPlaybook));
+  const minimal=generateImplementationPrompt({...input({assessment:landscape}),configuration:{preset:'custom',modules:[]}});
+  for(const text of ['rollback','regression testing','evidence validation','No task below authorizes','paid subscriptions','production deployment'])
+    assert.ok(minimal.markdown.includes(text),text);
+  for(const heading of ['### Technical Accessibility','### Structured Data','### Development Environment Configuration','### Automated Testing Tool Configuration'])
+    assert.ok(!minimal.markdown.includes(heading));
+  assert.doesNotMatch(minimal.markdown,/Observed finding:/);
+  assert.match(all.markdown,/Detect the website platform and architecture/);
+  assert.match(all.markdown,/install justified testing and validation dependencies/);
+  assert.match(all.markdown,/tools requiring manual authorization/);
+  const ordered={preset:'custom' as const,modules:['findings','commercial','commercial'] as ('findings'|'commercial')[]};
+  const normalized=normalizeConfiguration(ordered);
+  assert.deepEqual(normalized.modules,['commercial','findings']);
+  assert.equal(generateImplementationPrompt({...input({assessment:landscape}),configuration:ordered}).sourceHash,
+    generateImplementationPrompt({...input({assessment:landscape}),configuration:normalized}).sourceHash);
+  assert.notEqual(all.sourceHash,minimal.sourceHash);
+  for(const module of implementationModules){
+    const one=generateImplementationPrompt({...input({assessment:landscape}),configuration:{preset:'custom',modules:[module.id]}});
+    assert.ok(one.markdown.includes(module.label));
+    assert.match(one.testingMarkdown,/Mandatory checks apply even when their implementation module is deselected/);
+  }
+});
+
+test('independent testing uses the same saved industry evidence, tasks and acceptance criteria without claims of approval',()=>{
+  for(const row of [...saved,{assessment:landscape}]){
+    const prompt=generateImplementationPrompt(input(row));
+    assert.ok(prompt.testingMarkdown.includes(row.assessment.business));
+    assert.match(prompt.testingMarkdown,/do not rely on the implementation agent's claims/);
+    assert.match(prompt.testingMarkdown,/not proof of owner approval or completion/);
+    assert.match(prompt.testingMarkdown,/PASSED, FAILED or BLOCKED/);
+    for(const check of ['structured data','accessibility','mobile and desktop','conversion pathways','unauthorized modifications','before/after evidence'])
+      assert.ok(prompt.testingMarkdown.includes(check),check);
+    const tasks=prompt.markdown.split('## Business-specific implementation instructions')[1].split('### Critical remediation')[1].split('## Owner-dependent growth backlog')[0].trim();
+    assert.ok(prompt.testingMarkdown.includes(tasks));
+    assert.equal(prompt.testingMarkdown,generateImplementationPrompt(input(row)).testingMarkdown);
+  }
+});
+
+test('contextual optional content is retained, irrelevant industry work and unsupported claims are rejected',()=>{
+  const opportunities=[
+    opportunity('structured-data',{problem:'Missing structured data leaves the verified service disconnected from the business entity.',work:'Connect the existing verified landscape design service and business entity using JSON-LD; preserve correct markup.'}),
+    opportunity('questions',{problem:'Missing FAQs leave customers unable to understand how to arrange the documented consultation.',work:'Add concise answers about the verified consultation process next to the enquiry link.'}),
+    opportunity('cases',{problem:'Missing case studies leave buyers unable to assess the documented landscape design approach.',work:'Draft a case study outline using documented landscape design examples; obtain owner materials before asserting results.'}),
+    opportunity('structured-data',{problem:'Missing schema.',why:'Search systems cannot connect the documented landscape design service to the verified business entity.',work:'Connect verified landscape design services and the business entity in JSON-LD.'}),
+    opportunity('structured-data',{problem:'Missing schema.'}),
+    opportunity('services',{problem:'UNRELATED_REPAIR',work:'Add diagnostic fee and replacement parts details.'}),
+    opportunity('services',{problem:'INVENTED_PRICE',work:'Publish a $99 consultation price.'}),
+    opportunity('services',{problem:'GUARANTEED_RESULT',work:'Guarantee higher AI recommendations.'}),
+  ];
+  const prompt=generateImplementationPrompt(input({assessment:{...landscape,optimizationPlan:{opportunities}}}));
+  assert.match(prompt.markdown,/Observed finding: Missing structured data leaves/);
+  assert.match(prompt.markdown,/Observed finding: Missing FAQs leave/);
+  assert.match(prompt.markdown,/Observed finding: Missing case studies leave/);
+  assert.equal((prompt.markdown.match(/Observed finding: Missing schema\./g)??[]).length,1);
+  assert.doesNotMatch(prompt.markdown,/UNRELATED_REPAIR|INVENTED_PRICE|GUARANTEED_RESULT/);
+  assert.match(prompt.markdown,/agent-assisted execution/);
+  assert.match(prompt.markdown,/Do not prematurely defer simple improvements/);
+  assert.equal((prompt.markdown.match(/- Scope: Proposed initial engagement/g)??[]).length,4);
 });

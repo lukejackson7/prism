@@ -9,7 +9,18 @@ export function repairServiceContext(context:Row){
 const clean=(s:unknown)=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 export function sourceKey(url:string){try{const u=new URL(url);u.hash='';for(const k of [...u.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(k))u.searchParams.delete(k);return u.href.replace(/\/$/,'');}catch{return '';}}
 export function uniqueEvidence(items:Row[]=[]){return items.filter((e,i)=>e.url&&e.excerpt&&items.findIndex(p=>sourceKey(p.url)===sourceKey(e.url)&&clean(p.excerpt)===clean(e.excerpt))===i);}
+// Absence alone is insufficient; evaluate the actual customer/technical problem and work.
+export function optionalContentRejection(o:Row){
+  const problem=String(o.problem??o.finding??o.detail??'');
+  const missing=problem.match(/(?:^|:)\s*(?:no |missing |absent |lack of )(faq(?:s)?|case stud(?:y|ies)|projects?|schema|structured data)\b/i);
+  if(!missing)return '';
+  const format=/faq/i.test(missing[1])?/question|answer|faq/i:/case|project/i.test(missing[1])?/case stud|project|example|portfolio/i:/schema|structured.data|json.ld|markup/i;
+  const need=problem.slice((missing.index??0)+missing[0].length).replace(/^[\s.,:;-]*(?:on this page)?[\s.,:;-]*$/i,'').trim();
+  return [need,o.why].some(value=>String(value??'').trim().length>=30) && format.test(o.work??'') && /customer|buyer|service|business|access|understand|entity|search|crawl|render|decision|scope|proof|evidence/i.test([need,o.why].join(' '))
+    ?'':'Optional format absence lacks a specific customer or technical need and relevant implementation';
+}
 export function recommendationRejection(o:Row,context:Row){
+  const optionalRejection=optionalContentRejection(o);if(optionalRejection)return optionalRejection;
   const proposal=[o.problem,o.finding,o.work,...(o.materials??[]).map((m:Row)=>m.content)].filter(Boolean).join(' ');
   const services=(context.analysis?.services??[]).map((s:Row)=>s.value).join(' ');
   const event=/event|audiovisual|audio.visual|staging|production|sound.*lighting/i.test([context.industry,services].join(' '));
