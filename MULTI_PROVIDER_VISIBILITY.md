@@ -24,4 +24,4 @@ Targeted rendering checks distinguish HTTP availability, source text and visible
 
 `server/src/multiProvider.test.ts` covers 18 observations, 0%, partial and uncertain classifications, missing credentials, retries, checkpoints, budget exhaustion, metadata checks, native evidence and actual Chromium rendering with hidden ancestor CSS. Existing lifecycle fixtures explicitly retain historical single-provider scope.
 
-Reports identify their planned or observed providers with official OpenAI/Claude wordmarks embedded as local data URLs. They do not imply sponsorship and render in offline PDF exports. Gemini is omitted from new report samples; saved Gemini observations remain available.
+Reports identify their planned or observed providers with official OpenAI Blossom and Claude starburst symbols embedded as local data URLs. They do not imply sponsorship and render in offline PDF exports. Gemini is omitted from new report samples; saved Gemini observations remain available.
