@@ -3,7 +3,7 @@ import {Accordion,AccordionDetails,AccordionSummary,Alert,Box,Button,Checkbox,Fo
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {request} from '../api';
 
-import {implementationModules,servicePackages,packageConfiguration,normalizeConfiguration,limitLabels,recurringContextFields,type DeliverableLimits,type ImplementationConfiguration,type NormalizedConfiguration} from '../implementationConfiguration';
+import {implementationModules,servicePackages,packageConfiguration,normalizeConfiguration,limitLabels,recurringContextFields,packageAccess,supportsContentDevelopment,contentDevelopmentPolicy,type DeliverableLimits,type ImplementationConfiguration,type NormalizedConfiguration} from '../implementationConfiguration';
 
 type SavedPrompt={id:number;report_revision:number;template_version:string;created_at:string;markdown:string;testing_markdown:string|null;configuration:ImplementationConfiguration|null};
 export default function ImplementationPrompt({reportId,revision,disabled=false}:{reportId:string;revision:number;disabled?:boolean}){
@@ -24,8 +24,8 @@ export default function ImplementationPrompt({reportId,revision,disabled=false}:
   },[base]);
   const run=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');setNotice('');try{await fn()}catch(e){setError(e instanceof Error?e.message:String(e))}finally{setBusy(false)}};
   const generate=(target=kind)=>run(async()=>{
-    const {packageId,modules,limits,recurring}=configuration;
-    const saved=await request<SavedPrompt>(base,{revision,configuration:{packageId,modules,limits,recurring}});restore(saved);setKind(target);setExpanded(true);
+    const {packageId,modules,contentDevelopment,limits,recurring}=configuration;
+    const saved=await request<SavedPrompt>(base,{revision,configuration:{packageId,modules,contentDevelopment,limits,recurring}});restore(saved);setKind(target);setExpanded(true);
     setHistory(await request<SavedPrompt[]>(base));setNotice('Prompt saved. Identical assessment inputs reuse the existing version.');
   });
   return <Stack spacing={1}>
@@ -36,10 +36,18 @@ export default function ImplementationPrompt({reportId,revision,disabled=false}:
         <Typography>${p.price.toLocaleString('en-US')}{p.priceSuffix} {p.billing==='monthly'?'/month':'one-time'}</Typography>
         <Typography variant="caption">{p.cadence}</Typography>
         <Box component="ul" sx={{pl:2,my:1}}>{p.capabilities.map(c=><li key={c}><Typography variant="caption">{c}</Typography></li>)}</Box>
-        {(Object.keys(limitLabels) as (keyof DeliverableLimits)[]).map(key=><Typography key={key} display="block" variant="caption">{limitLabels[key]}: {p.limits[key]===null?'Applicable work within one day':p.limits[key]}</Typography>)}
+        {(Object.keys(limitLabels) as (keyof DeliverableLimits)[]).map(key=><Typography key={key} display="block" variant="caption">{limitLabels[key]}: {p.limits[key]===null?'Applicable work within one day':`Up to ${p.limits[key]}`}{supportsContentDevelopment(p.id)&&(key==='contentAssets'||key==='quarterlyResearchAssets')?' when Content Development is enabled; no quota':''}</Typography>)}
+        <Typography display="block" variant="caption">Minimum required access: {packageAccess.mandatory}</Typography>
+        <Typography display="block" variant="caption">Optional integrations: {packageAccess.optional}</Typography>
       </Box>)}
     </Box>
     <Typography variant="caption">Prices and limits are configurable defaults. Package selection does not establish payment, client approval or website authorization. Additional scope needs separate approval.</Typography>
+    <Typography variant="caption">Excluded from all packages: social media management, general blog management, photography, email marketing and advertising management.</Typography>
+    {supportsContentDevelopment(configuration.packageId)&&<Box>
+      <FormControlLabel label="Content Development" control={<Checkbox checked={configuration.contentDevelopment===true} disabled={busy} onChange={(_,checked)=>setConfiguration({...configuration,contentDevelopment:checked})}/>}/>
+      <Typography display="block" variant="caption">{contentDevelopmentPolicy}</Typography>
+      <Typography display="block" variant="caption">When disabled, the full technical methodology, existing content optimization, business-specific recommendations and independent testing remain in scope.</Typography>
+    </Box>}
     {prompt&&(!prompt.configuration||!('packageId' in prompt.configuration))&&<Alert severity="info">Historical prompt and configuration are preserved. The editor defaults legacy configurations to Initial Optimization and retains module selections where available. Choose the purchased package for new generation.</Alert>}
     {configuration.packageId!=='initial'&&<Accordion disableGutters defaultExpanded>
       <AccordionSummary expandIcon={<ExpandMoreIcon/>}><Typography variant="body2">Recurring implementation context</Typography></AccordionSummary>

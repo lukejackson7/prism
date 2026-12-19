@@ -61,7 +61,7 @@ export function inspectPage(url: string, response: CrawlResponse, html: string, 
   return {
     url, status: response.status, httpAvailable:response.status===200,sourceCharacters:text.length,renderingValidation:undefined as RenderValidation|undefined, rendered, scriptShell, text, title: tags('title')[0] || '',
     description: meta('description'), robots: meta('robots'), googlebot: meta('googlebot'), bingbot: meta('bingbot'),
-    xRobotsTag: String(response.headers['x-robots-tag'] || ''), headings, h1: tags('h1'), canonical,
+    xRobotsTag: Array.isArray(response.headers['x-robots-tag'])?response.headers['x-robots-tag'].join('\n'):String(response.headers['x-robots-tag'] || ''), headings, h1: tags('h1'), canonical,
     structuredData, invalidJsonLd, links: [...links], signals,
     companyName: typeof name === 'string' ? name : $('meta[property="og:site_name"]').first().attr('content') || '',
     contactEmails: unique([...mail, ...(text.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) || [])]),
@@ -69,7 +69,9 @@ export function inspectPage(url: string, response: CrawlResponse, html: string, 
   };
 }
 
-export type Page = ReturnType<typeof inspectPage>;
+export type Page = ReturnType<typeof inspectPage> & {
+  sourceIndexDirectives?:Pick<ReturnType<typeof inspectPage>,'robots'|'googlebot'|'bingbot'|'xRobotsTag'|'canonical'>;
+};
 export type Status = 'Pass' | 'Confirmed issue' | 'Improvement opportunity' | 'Needs review' | 'Not applicable' | 'Not tested';
 export type Evidence = {url: string; excerpt: string; observedAt: string; confidence: 'high' | 'medium'};
 export type Finding = {key: string; label: string; status: Status; severity: 'medium'|'info'; detail: string;

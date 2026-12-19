@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {z} from 'zod';
 import {db,parse} from './db.js';
 import {generateImplementationPrompt} from './implementationPrompt.js';
-import {implementationModules,servicePackages,limitLabels} from '../../src/implementationConfiguration.js';
+import {implementationModules,servicePackages,limitLabels,supportsContentDevelopment} from '../../src/implementationConfiguration.js';
 import type {Assessment} from './commercialReport.js';
 
 export function initImplementationPrompts(){
@@ -25,7 +25,8 @@ const recurringSchema=z.object({
   newFindings:z.string().max(6000).optional(),competitorChanges:z.string().max(6000).optional(),visibilityTrends:z.string().max(6000).optional(),outstandingOpportunities:z.string().max(6000).optional(),
   remainingAllowances:limitsSchema.optional(),
 }).strict();
-const packageSchema=z.object({packageId:z.enum(['initial','foundation','growth','leadership']),modules:modulesSchema,limits:limitsSchema.optional(),recurring:recurringSchema.optional()}).strict().superRefine((c,ctx)=>{
+const packageSchema=z.object({packageId:z.enum(['initial','foundation','growth','leadership']),modules:modulesSchema,contentDevelopment:z.boolean().optional(),limits:limitsSchema.optional(),recurring:recurringSchema.optional()}).strict().superRefine((c,ctx)=>{
+  if(c.contentDevelopment&&!supportsContentDevelopment(c.packageId))ctx.addIssue({code:'custom',path:['contentDevelopment'],message:'Content Development is available only in Growth and Category Leadership.'});
   const definition=servicePackages.find(p=>p.id===c.packageId)!;
   for(const key of Object.keys(limitLabels) as (keyof typeof limitLabels)[]){
     const ceiling=definition.limits[key],value=c.limits?.[key];

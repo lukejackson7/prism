@@ -11,6 +11,7 @@ import type {Assessment} from './commercialReport.js';
 import {createApp} from './app.js';
 import {db} from './db.js';
 import {initImplementationPrompts} from './implementationPromptStore.js';
+import {providerRegistry} from './providerRegistry.js';
 
 const saved=JSON.parse(gunzipSync(fs.readFileSync('server/src/fixtures/report-refinement.json.gz')).toString()) as any[];
 const input=(row:any)=>({assessment:row.assessment as Assessment,analysis:row.raw?.analysis,reportId:row.sourceReportId??1,revision:1,auditId:row.auditId??null});
@@ -20,6 +21,20 @@ const opportunity=(key:string,overrides:Record<string,any>={})=>({key,status:'Im
   urls:['https://garden.example/services'],evidence:[{url:'https://garden.example/services',excerpt:'Contact our team to arrange a consultation.'}],...overrides});
 const landscape:Assessment={...base,business:'Garden Fixture Landscaping',website:'https://garden.example/',industry:'Landscaping',services:['Landscape design'],samples:[],count:0,findings:[],competitorMetrics:[],
   optimizationPlan:{opportunities:[opportunity('services')]}};
+
+test('provider inspection and independent before/after matrix cannot be omitted by package or module selection',()=>{
+  for(const pkg of servicePackages){
+    const configuration={...packageConfiguration(pkg.id),modules:[]};
+    const prompt=generateImplementationPrompt({...input({assessment:landscape}),configuration});
+    for(const text of [prompt.markdown,prompt.testingMarkdown]){
+      for(const provider of providerRegistry)assert.ok(text.includes(provider.token),provider.token);
+      for(const column of ['Previous condition','Current condition','Verification method','Implemented changes','Remaining restrictions','Evidence','Limitations'])assert.ok(text.includes(column),column);
+      for(const requirement of ['simulated user-agent requests','confirmed indexing','training-only blocks are not technical deficiencies','Never trust user-agent alone','Google Search Console','Bing Webmaster Tools','IndexNow','llms.txt is experimental','missing provider/control coverage'])assert.ok(text.includes(requirement),requirement);
+      assert.ok(text.includes('no paid research requests'));assert.ok(text.includes('owner authorization'));
+    }
+    assert.doesNotMatch(prompt.markdown,/### Technical Accessibility/);
+  }
+});
 
 test('saved assessments preserve business relevance, evidence traceability and the full independent playbook without network calls',()=>{
   const transport=globalThis.fetch;
@@ -167,6 +182,17 @@ test('API persists deterministic history, source association and exact Markdown;
     assert.equal(originalConfigured.markdown,'# Original v2 implementation');assert.equal(originalConfigured.testing_markdown,'# Original v2 testing');
     // Reopening the app repeats migrations without discarding history.
     createApp();assert.equal((await (await fetch(root+endpoint)).json()).length,6);
+    for(const packageId of ['initial','foundation'])assert.equal((await post(endpoint,{revision:2,configuration:{packageId,modules:[],contentDevelopment:true}})).status,400);
+    for(const packageId of ['growth','leadership']){
+      const config={packageId,modules:['technical','commercial','findings'],contentDevelopment:true};
+      const enabled=await (await post(endpoint,{revision:2,configuration:config})).json();
+      assert.equal(enabled.configuration.contentDevelopment,true);
+      assert.equal((await (await post(endpoint,{revision:2,configuration:config})).json()).id,enabled.id);
+      const disabled=await (await post(endpoint,{revision:2,configuration:{...config,contentDevelopment:false}})).json();
+      assert.notEqual(enabled.id,disabled.id);
+      assert.equal((await (await fetch(root+endpoint+'/'+enabled.id)).json()).configuration.contentDevelopment,true);
+      assert.equal((await (await fetch(root+endpoint+'/'+disabled.id)).json()).configuration.contentDevelopment,false);
+    }
     assert.equal((await (await fetch(root+'/reports/'+report)).json()).snapshot.business,landscape.business);
   }finally{server.closeAllConnections();await new Promise<void>(resolve=>server.close(()=>resolve()))}
 });
@@ -209,7 +235,7 @@ test('independent testing uses the same saved industry evidence, tasks and accep
     assert.match(prompt.testingMarkdown,/PASSED, FAILED or BLOCKED/);
     for(const check of ['structured data','accessibility','mobile and desktop','conversion pathways','unauthorized modifications','before/after evidence'])
       assert.ok(prompt.testingMarkdown.includes(check),check);
-    const tasks=prompt.markdown.split('## Business-specific implementation instructions')[1].split('### Critical remediation')[1].split('## Owner-dependent growth backlog')[0].trim();
+    const tasks=prompt.markdown.split('## Business-specific implementation instructions')[1].split('### Critical remediation')[1].split('## Evidence-backed growth backlog')[0].trim();
     assert.ok(prompt.testingMarkdown.includes(tasks));
     assert.equal(prompt.testingMarkdown,generateImplementationPrompt(input(row)).testingMarkdown);
   }
@@ -229,12 +255,13 @@ test('contextual optional content is retained, irrelevant industry work and unsu
   const prompt=generateImplementationPrompt({...input({assessment:{...landscape,optimizationPlan:{opportunities}}}),configuration:normalizeConfiguration(presetConfiguration('standard'))});
   assert.match(prompt.markdown,/Observed finding: Missing structured data leaves/);
   assert.match(prompt.markdown,/Observed finding: Missing FAQs leave/);
-  assert.match(prompt.markdown,/Observed finding: Missing case studies leave/);
+  assert.match(prompt.markdown,/Content Development disabled; new content deferred/);
+  assert.doesNotMatch(prompt.markdown,/Observed finding: Missing case studies leave/);
   assert.equal((prompt.markdown.match(/Observed finding: Missing schema\./g)??[]).length,1);
   assert.doesNotMatch(prompt.markdown,/UNRELATED_REPAIR|INVENTED_PRICE|GUARANTEED_RESULT/);
   assert.match(prompt.markdown,/agent-assisted execution/);
   assert.match(prompt.markdown,/Do not prematurely defer simple improvements/);
-  assert.equal((prompt.markdown.match(/- Scope: Proposed initial engagement/g)??[]).length,3);assert.match(prompt.markdown,/Deferred \/ out of package/);
+  assert.equal((prompt.markdown.match(/- Scope: Proposed initial engagement/g)??[]).length,3);assert.match(prompt.markdown,/Content Development disabled/);
 });
 
 
@@ -295,4 +322,35 @@ test('disabled findings remain deferred without becoming executable scope in eit
     assert.match(markdown,/consultation steps/);
     assert.doesNotMatch(markdown,/- Recommended implementation:/);
   }
+});
+
+test('optional content preserves technical scope and gates new assets across modules without quotas or broad access',()=>{
+  const assessment={...landscape,optimizationPlan:{opportunities:[
+    opportunity('services'),
+    opportunity('services',{problem:'Buyers cannot compare the documented consultation options before requesting a quote.',work:'Create a purchasing guide using the verified consultation steps and service options.'}),
+  ]}};
+  for(const packageId of ['growth','leadership'] as const){
+    const configuration=packageConfiguration(packageId),modules=[...configuration.modules];
+    const off=generateImplementationPrompt({...input({assessment}),configuration});
+    const on=generateImplementationPrompt({...input({assessment}),configuration:{...configuration,contentDevelopment:true}});
+    assert.deepEqual(off.configuration.modules,modules);
+    assert.notEqual(off.sourceHash,on.sourceHash);
+    assert.equal(on.sourceHash,generateImplementationPrompt({...input({assessment}),configuration:{...configuration,contentDevelopment:true}}).sourceHash);
+    for(const markdown of [off.markdown,off.testingMarkdown]){
+      assert.match(markdown,/Content Development: Disabled/);
+      assert.match(markdown,/Content Development disabled; new content deferred/);
+      assert.doesNotMatch(markdown,/- Recommended implementation: Revalidate, then Create a purchasing guide/);
+      assert.match(markdown,/- Recommended implementation: Revalidate, then Add the verified consultation steps/);
+    }
+    for(const markdown of [on.markdown,on.testingMarkdown]){
+      assert.match(markdown,/Content Development: Enabled/);
+      assert.match(markdown,/- Recommended implementation: Revalidate, then Create a purchasing guide/);
+    }
+    for(const markdown of [on.markdown,on.testingMarkdown,off.markdown,off.testingMarkdown]){
+      for(const text of ['Minimum required access:','Optional integrations (not mandatory access):','read-only access or supplied exports','specific approved implementation','never a monthly production quota','Zero qualifying opportunities means zero new content','minimal client coordination','social media management, general blog management, photography, email marketing and advertising management'])assert.ok(markdown.includes(text),text);
+    }
+    assert.ok(off.markdown.includes(configuredPlaybook(configuration)));
+    assert.match(off.testingMarkdown,/Mandatory checks apply even when their implementation module is deselected/);
+  }
+  for(const packageId of ['initial','foundation'] as const)assert.equal(normalizeConfiguration({...packageConfiguration(packageId),contentDevelopment:true}).contentDevelopment,false);
 });

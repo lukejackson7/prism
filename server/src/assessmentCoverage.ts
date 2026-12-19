@@ -1,7 +1,7 @@
 import type {AssessmentCoverage} from './commercialReport.js';
 
 export const technicalKeys = new Set(['http','title','headings','schema','identity','indexability']);
-const diagnosticKeys=new Set([...technicalKeys,'meta','contacts','canonical','sitemap','invalid-schema','structured-data','accessibility','internal-links']);
+const diagnosticKeys=new Set([...technicalKeys,'meta','contacts','canonical','sitemap','sitemap-accuracy','invalid-schema','structured-data','accessibility','internal-links']);
 
 // Count page observations, not consolidated category headings. Saved scoring remains authoritative.
 export function assessmentCoverage(raw:Record<string,any>):AssessmentCoverage {
