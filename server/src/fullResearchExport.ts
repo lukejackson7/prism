@@ -55,7 +55,7 @@ export function fullResearchExport(op:Row){
     const audit=one('SELECT id,prospect_id,url,status,started_at,finished_at,score,findings,limitations FROM audits WHERE id=?',id);
     if(!audit)return {id,sourceId:'audit:'+id,unavailable:true};
     const raw=parse<Row>(audit.findings,{});
-    return {...audit,sourceId:'audit:'+id,findings:pick(raw,['url','identity','analysis','verification','findings','limitations','failure','error','analysisFingerprint','analysisSource','analysisVersion','robotsAvailable','sitemapAvailable','scoring']),
+    return {...audit,sourceId:'audit:'+id,findings:pick(raw,['url','identity','analysis','verification','findings','limitations','failure','error','analysisFingerprint','analysisSource','analysisVersion','robotsAvailable','sitemapAvailable','scoring','providerAccessibility']),
       pages:(raw.pages??[]).map((p:Row)=>({...pick(p,['url','title','text','companyName','links','signals','status','observedAt','description','headings','structuredData','rendered','httpAvailable','sourceCharacters','renderingValidation','scriptShell','robots','googlebot','bingbot','xRobotsTag','h1','canonical','invalidJsonLd','contactEmails','phones','evidenceVersions']),sourceId:`audit:${id}:page:${digest(p.url??'')}`,auditId:id})),limitations:parse(audit.limitations,[])};
   });
   const campaigns=op.groups.map((g:Row)=>({...g,questions:g.versionIds.map((id:number)=>({...one('SELECT * FROM prompt_versions WHERE id=?',id),sourceId:'question:'+id}))}));

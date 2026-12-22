@@ -15,6 +15,7 @@ import {refreshedFindings} from './crawlEvidence.js';
 import {responseFormat,parseAnalysis} from './aiResponse.js';
 import {normalizeScope,supportedPlaceLabel} from './scope.js';
 import {actionableIntelligence} from './actionableIntelligence.js';
+import {discoveryDiagnosis} from './retrievalEvidence.js';
 export {normalizeScope} from './scope.js';
 
 type Row=Record<string,any>;
@@ -337,7 +338,7 @@ function computeOptimizationPlan(raw:Row,visibility:Row={}){
     improvements:opportunities.filter((o:Row)=>o.status==='Improvement opportunity').length,
     confidence:opportunities.length?(opportunities.every((o:Row)=>o.confidence==='high')?'High':'Mixed'):'Insufficient evidence',
     nextAction:opportunities.length?'Review the proposed work, confirm access and agree scope.':!raw.analysis?'Continue research to analyze the saved website content.':!(raw.verification?.commercialEligible??raw.analysis.eligible)?'Resolve the missing or conflicting business details.':!visibility.count?'Continue research to measure relevant shared customer-intent searches.':'Review customer intent and collect evidence for a specific improvement.',
-    competitorEvidence,...intelligence,
+    competitorEvidence,...intelligence,discoveryDiagnosis:discoveryDiagnosis(raw,visibility),
     recurringSources:visibility.thirdPartySources||[],visibility: {count:visibility.count||0,recommendationRate:visibility.recommendationRate??null},
     structuredData:(raw.verification?.commercialEligible??raw.analysis?.eligible)?{'@context':'https://schema.org','@type':'Organization',name:raw.analysis.identity.value,url:raw.url||raw.pages?.[0]?.url}:null};
 }

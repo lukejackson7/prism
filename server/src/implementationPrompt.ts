@@ -1,4 +1,5 @@
 import {createHash} from 'node:crypto';
+import {diagnosisLines} from './retrievalEvidence.js';
 import type {Assessment} from './commercialReport.js';
 import {businessText} from './researchEvidence.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
@@ -118,6 +119,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       competitors:list(a.competitorMetrics).slice(0,12).map(c=>({name:promptText(c.name,200),samples:c.count,recommendations:c.recommendations,denominator:c.recommendationDenominator,comparable:c.comparableRecommendations===true})),
       limitation:'Saved sample outcomes are observations, not causal explanations. Uncertain and informational responses are not confirmed recommendation failures. Citation patterns are response-level references, not proof of every claim.'},
     competitiveInsights:list(selected.has('competitive')?plan?.competitors:[]).slice(0,6).map(c=>({name:promptText(c.name,200),comparisons:list(c.comparisons).filter(supportedComparison).slice(0,3).map(p=>({finding:promptText(p.problem),lesson:promptText(p.lesson),targetEvidence:evidence(p.targetEvidence),competitorEvidence:evidence(p.competitorEvidence)}))})),
+    discoveryEvidence:plan?.discoveryDiagnosis?diagnosisLines(plan.discoveryDiagnosis).slice(0,160).map(v=>promptText(v,1400)):['Retrieval evidence unavailable in this saved assessment; do not infer a cause.'],
+    discoveryEvidenceLimit:'Projection limited to 160 lines and 1400 characters per line. Omitted evidence is unknown. Observed facts, inferred explanations and unknowns must stay separate. Do not turn a retrieval hypothesis into an implementation task or claim citation attachment verifies factual support. Inspect actual source passages before asserting relevance, independent corroboration or stronger competitor evidence. Verify implemented deficiencies independently; recommendation changes are not proof of causation.',
     limitations:texts(a.limitations).slice(0,12).map(v=>promptText(v,500))};
   const workload=consolidatedWorkload(Object.values(groups).flat());
   const workloadMarkdown=recurring?'## Consolidated reporting-period planning\n'+JSON.stringify({batches:workload.batches,consolidatedRange:workload.consolidatedRange,estimateBasis:workload.estimateBasis},null,2)+'\nPlan against the current period and remaining allowances. Individual estimates are not additive.\n\n':'## Consolidated implementation scope\n'+JSON.stringify(workload,null,2)+'\nIndividual task estimates below are alternatives for planning, not additive. Execute only the recommended batch; optional deferred work needs separate scope. Use the single ownerConfirmationRequest above; omit optional policies from this request.\n\n';

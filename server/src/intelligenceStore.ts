@@ -1,4 +1,5 @@
 import type {ComparisonObservation} from './competitorComparison.js';
+import {retrievalTrace} from './retrievalEvidence.js';
 import {measurementCoverage,type MeasurementPlan} from './measurementPlan.js';
 import {visibilityPresets} from './visibilityPresets.js';
 import {extractCompetitors as observedCompetitors} from './competitorIdentity.js';
@@ -92,14 +93,14 @@ export function checkBrand(marketId:number,query:string) {
   }
 }
 export function evidence(marketId:number) {
-  const result = rows(`SELECT r.*,v.query,v.service,v.location,v.intent,s.status,s.model,s.answer,s.error,s.searches,
+  const result = rows(`SELECT r.*,v.query,v.service,v.location,v.intent,s.status,s.model,s.answer,s.error,s.searches,s.native_response,
     u.reserved,u.estimated,u.reported,u.input_tokens,u.output_tokens FROM market_runs r
     JOIN provider_responses s ON s.id=r.id JOIN prompt_versions v ON v.id=r.version_id
     LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.market_id=? AND r.channel NOT IN ('Discovery','Analysis') ORDER BY r.id DESC`,marketId);
   const cited = rows('SELECT c.* FROM response_citations c JOIN market_runs r ON r.id=c.response_id WHERE r.market_id=?',marketId);
   const links = new Map<number,string[]>();
   for (const c of cited) { const list = links.get(c.response_id) ?? []; list.push(c.url); links.set(c.response_id,list); }
-  return result.map(r => ({...r,citations:links.get(r.id) ?? []}) as Record<string,any>);
+  return result.map(({native_response,...r}) => ({...r,retrieval:retrievalTrace(r.provider,native_response),citations:links.get(r.id) ?? []}) as Record<string,any>);
 }
 export function eligibilityDecision(p:Record<string,any>,r:Record<string,any>,requireSuccess=true) {
   const verification:Record<string,any>|undefined=r.campaign_id?researchVerification(p.id,r.campaign_id):undefined;
@@ -158,7 +159,7 @@ export function summarize(obs:Observation[]) {
     citationRate:count?citations/count:null,score:recommendationDenominator?Math.round(50*recommendations/recommendationDenominator+30*mentions/count+20*citations/count):null,preliminary:count>0 && recommendationDenominator<10};
 }
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[],cache?:Map<string,any>):Observation[] {
-  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,...recommendationIntent(r.query),answer:r.answer,citations:r.citations,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
+  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,...recommendationIntent(r.query),answer:r.answer,citations:r.citations,retrieval:r.retrieval,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
 }
 export type Visibility=ReturnType<typeof summarize>&{measurementCoverage?:ReturnType<typeof measurementCoverage>;campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean;observations:ComparisonObservation[]})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
 export function emptyVisibility():Visibility{return {...summarize([]),campaignId:0,mixedChannels:false,byChannel:[],reviewCount:0,observations:[],byProvider:[],byQuery:[],competitors:[],observedCompetitors:[],thirdPartySources:[]};}

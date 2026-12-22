@@ -147,7 +147,7 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
     url = {openai:'https://api.openai.com/v1/responses',perplexity:'https://api.perplexity.ai/v1/agent',grok:'https://api.x.ai/v1/responses'}[provider];
     headers.Authorization = 'Bearer ' + key;
     body = {model,input:prompt,tools:[{type:'web_search'}],max_output_tokens:tokens};
-    if (provider === 'openai') Object.assign(body,{max_tool_calls:discovery?3:1,tool_choice:'required',store:false,...(discovery?{include:['web_search_call.action.sources'],text:{format:responseFormat(model,discoveryResponseSchema,'business_discovery')}}: {})});
+    if (provider === 'openai') Object.assign(body,{max_tool_calls:discovery?3:1,tool_choice:'required',store:false,include:['web_search_call.action.sources'],...(discovery?{text:{format:responseFormat(model,discoveryResponseSchema,'business_discovery')}}: {})});
     if (provider === 'openai' && model === 'gpt-6-luna') Object.assign(body,{reasoning:{effort:'none'},service_tier:'default'});
   }
   return withProviderTimeout(discovery?'discovery':'visibility',async signal=>{
