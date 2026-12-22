@@ -1,7 +1,9 @@
 import {createHash} from 'node:crypto';
 import type {Assessment} from './commercialReport.js';
 import {businessText} from './researchEvidence.js';
-import {recommendationRejection,implementationPlan} from './recommendationQuality.js';
+import {supportedComparison,validatedComparison} from './serviceSemantics.js';
+import {validatedAssessment} from './assessmentAccuracy.js';
+import {recommendationRejection,implementationPlan,consolidatedWorkload} from './recommendationQuality.js';
 import {configuredPlaybook,implementationTemplateVersion} from './implementationPlaybook.js';
 
 import {normalizeConfiguration,implementationModules,limitLabels,recurringContextFields,packageAccess,contentDevelopmentPolicy,type NormalizedConfiguration,type ImplementationConfiguration,type ImplementationModule} from '../../src/implementationConfiguration.js';
@@ -41,6 +43,7 @@ const acceptance:Record<string,string>={
 };
 const buckets=['Critical remediation','High-impact optimizations','Supporting improvements','Longer-term authority opportunities','Controlled experiments'] as const;
 export function generateImplementationPrompt(input:{assessment:Assessment;analysis?:Row;reportId:number;revision:number;auditId:number|null;configuration?:ImplementationConfiguration}) {
+  input={...input,assessment:validatedAssessment(input.assessment)};
   const {assessment:a,reportId,revision,auditId}=input,analysis=input.analysis??{};
   const configuration=normalizeConfiguration(input.configuration),selected=new Set(configuration.modules);
   if(configuration.recurring)for(const [key] of recurringContextFields)
@@ -90,13 +93,14 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       continue;
     }
     groups[category].push({id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
+      competitiveSupport:evidence(list(o.competitorEvidence).filter(supportedComparison).flatMap(c=>validatedComparison(c).competitorEvidence??[])),
       benefit:promptText(o.why)||'Improve accurate customer understanding and access to relevant commercial information; visibility impact is unproven.',
       validation:[acceptance[o.key]??'Confirm the cited problem is resolved on every affected page and the implemented work matches verified facts; preserve existing correct content and conversion paths.',
         `Verify this specific work: ${work}`, ...texts(o.implementationPlan?.validation).slice(0,2).map(v=>promptText(v))],
-      complexity:['Low','Medium','High'].includes(o.difficulty)?o.difficulty:'Medium',hours:estimate.estimatedHours,
-      module,required:texts(o.required).map(v=>promptText(v,300)),scope:!packageModules.includes(module)?'Deferred / out of package: separate scope approval required; enabled module permits assessment or planning only':category==='Longer-term authority opportunities'||category==='Controlled experiments'?(recurring?'Package planning allowance only; verify remaining budget and separate outreach, publication or experiment authorization':'Separate owner approval required; planning only in initial engagement'):substantial?'Substantial development project; reassess and identify work exceeding agreed scope':recurring?'Reporting-period candidate only; check history, prioritize within remaining deliverable allowances and verify approvals':'Proposed initial engagement, conditional on revalidation, access and approvals'});
+      complexity:['Low','Medium','High'].includes(o.difficulty)?o.difficulty:'Medium',hours:estimate.estimatedHours,difficulty:o.difficulty,comparativeFeature:o.comparativeFeature,problem:finding,
+      module,required:texts(o.required).map(v=>promptText(v,300)),scope:o.comparativeFeature?'Optional deferred benchmark; confirm actual business capability and customer value before agreeing separate scope':!packageModules.includes(module)?'Deferred / out of package: separate scope approval required; enabled module permits assessment or planning only':category==='Longer-term authority opportunities'||category==='Controlled experiments'?(recurring?'Package planning allowance only; verify remaining budget and separate outreach, publication or experiment authorization':'Separate owner approval required; planning only in initial engagement'):substantial?'Substantial development project; reassess and identify work exceeding agreed scope':recurring?'Reporting-period candidate only; check history, prioritize within remaining deliverable allowances and verify approvals':'Proposed initial engagement, conditional on revalidation, access and approvals'});
   }
-  // Stable priority ordering and shared module/template batches; no speculative hour cutoff.
+  // Stable priority ordering; shared page/template work is estimated as a batch.
   for(const tasks of Object.values(groups))tasks.sort((a,b)=>Number(b.complexity==='Low')-Number(a.complexity==='Low'));
   const samples=list(a.samples).slice(0,40).map((s,i)=>({sourceId:`assessment:${reportId}:sample:${i+1}`,question:promptText(s.prompt,500),provider:promptText(s.provider,100),model:promptText(s.model,120),date:promptText(s.date,100),
     recommended:!!s.recommended,mentioned:!!s.mentioned,cited:!!s.cited,uncertain:!!s.reviewRequired,recommendationEligible:s.recommendationEligible!==false,
@@ -113,11 +117,14 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       }),
       competitors:list(a.competitorMetrics).slice(0,12).map(c=>({name:promptText(c.name,200),samples:c.count,recommendations:c.recommendations,denominator:c.recommendationDenominator,comparable:c.comparableRecommendations===true})),
       limitation:'Saved sample outcomes are observations, not causal explanations. Uncertain and informational responses are not confirmed recommendation failures. Citation patterns are response-level references, not proof of every claim.'},
-    competitiveInsights:list(selected.has('competitive')?plan?.competitors:[]).slice(0,6).map(c=>({name:promptText(c.name,200),comparisons:list(c.comparisons).slice(0,3).map(p=>({finding:promptText(p.problem),lesson:promptText(p.lesson),targetEvidence:evidence(p.targetEvidence),competitorEvidence:evidence(p.competitorEvidence)}))})),
+    competitiveInsights:list(selected.has('competitive')?plan?.competitors:[]).slice(0,6).map(c=>({name:promptText(c.name,200),comparisons:list(c.comparisons).filter(supportedComparison).slice(0,3).map(p=>({finding:promptText(p.problem),lesson:promptText(p.lesson),targetEvidence:evidence(p.targetEvidence),competitorEvidence:evidence(p.competitorEvidence)}))})),
     limitations:texts(a.limitations).slice(0,12).map(v=>promptText(v,500))};
-  const taskMarkdown=buckets.map(category=>`### ${category}\n${groups[category].length?groups[category].map(t=>[
+  const workload=consolidatedWorkload(Object.values(groups).flat());
+  const workloadMarkdown=recurring?'## Consolidated reporting-period planning\n'+JSON.stringify({batches:workload.batches,consolidatedRange:workload.consolidatedRange,estimateBasis:workload.estimateBasis},null,2)+'\nPlan against the current period and remaining allowances. Individual estimates are not additive.\n\n':'## Consolidated implementation scope\n'+JSON.stringify(workload,null,2)+'\nIndividual task estimates below are alternatives for planning, not additive. Execute only the recommended batch; optional deferred work needs separate scope. Use the single ownerConfirmationRequest above; omit optional policies from this request.\n\n';
+  const taskMarkdown=workloadMarkdown+buckets.map(category=>`### ${category}\n${groups[category].length?groups[category].map(t=>[
     `#### ${t.id}`,`- Observed finding: ${t.finding}${t.sourceFindingId?' (saved finding: '+t.sourceFindingId+')':''}`,
     `- Supporting evidence: ${t.support.map((e:Row)=>`${e.url} — ${e.excerpt}`).join(' | ')}`,
+    ...(t.competitiveSupport.length?[`- Comparative policy evidence: ${t.competitiveSupport.map((e:Row)=>`${e.url} — ${e.excerpt}`).join(' | ')}`]:[]),
     `- Affected pages: ${t.pages.join(', ')}`,`- Recommended implementation: Revalidate, then ${t.work}`,
     `- Expected benefit: ${t.benefit}`,`- Validation criteria: ${t.validation.join(' ')}`,
     `- Estimated complexity: ${t.complexity}; ${t.hours.min}–${t.hours.max} hours (provisional).`,

@@ -38,14 +38,14 @@ test('client assessment follows the requested section order, hides model IDs and
 
 test('comparative claims require saved passages on both sides and matching measured competitors',()=>{
   const peer=base.competitorMetrics!.find(c=>c.recommendations>0)!;
-  const comparison={problem:'Illustrative service page explains the scope but omits the quote requirements.',targetEvidence:[{url:base.website,excerpt:'Illustrative target service scope.'}],competitorEvidence:[{url:'https://peer.example/quotes',excerpt:'Illustrative peer quote requirements.'}],work:'Confirm and publish the required quote information.'};
+  const comparison={problem:'Illustrative service page explains the scope but omits the quote requirements.',targetEvidence:[{url:base.website,excerpt:'Illustrative target service scope.'}],competitorEvidence:[{url:'https://peer.example/quotes',excerpt:'Send your event brief to request a quote.'}],work:'Confirm and publish the required quote information.'};
   const a:Assessment={...base,optimizationPlan:{...base.optimizationPlan!,competitors:[{name:peer.name,comparisons:[comparison]}]}};
   const html=competitiveInsights(a);
   assert.match(html,/The competitor documents/);
   assert.doesNotMatch(html,/Illustrative target service scope|Illustrative peer quote requirements/);assert.match(html,/Business source 1/);assert.match(html,/Competitor source 2/);
   assert.match(html,/not proof.*reasons for AI recommendations/);
   const comparativeScope:Assessment={...a,findings:[],optimizationPlan:{...a.optimizationPlan!,businessOpportunities:[{key:'services',comparativeFeature:'estimate',problem:comparison.problem,work:comparison.work}],competitors:[{name:peer.name,comparisons:[{...comparison,feature:'estimate'}]}]}};
-  assert.equal(reportPriorities(comparativeScope)[0].title,'Explain the quote and scope approval process');
+  assert.equal(reportPriorities(comparativeScope).length,0,'A benchmark remains in competitive insights until agreed as implementation scope');
   assert.equal(reportPriorities({...comparativeScope,competitorMetrics:[]}).length,0);
   for(const altered of [{...a,competitorMetrics:[]},{...a,optimizationPlan:{...a.optimizationPlan!,competitors:[{name:peer.name,comparisons:[{...comparison,targetEvidence:[]}]}]}},{...a,optimizationPlan:{...a.optimizationPlan!,competitors:[{name:peer.name,comparisons:[{...comparison,competitorEvidence:[{url:'javascript:alert(1)',excerpt:'Unsafe link'}]}]}]}}]){
     assert.match(competitiveInsights(altered),/insufficient/);

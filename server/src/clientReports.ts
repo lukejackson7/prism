@@ -33,7 +33,8 @@ export function reportPriorities(a:Assessment){
   });
   for(const c of verifiedComparisons(a)){
     const o=plans.find(p=>p.comparativeFeature&&p.problem===c.problem);
-    if(recommendationRejection({...o,evidence:c.target},{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}}))continue;
+    if(!(a.optimizationPlan?.initialProject?.oneDayScope?.recommended??[]).some((r:Record<string,any>)=>r.problem===o?.problem))continue;
+    if(recommendationRejection({...o,competitorEvidence:[c],evidence:c.target},{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}}))continue;
     if(!o?.work||priorities.some(p=>p.finding===o.problem)||/hypothes|partially verified/i.test(o.evidenceStatus??''))continue;
     priorities.push({priority:o.priority??'Medium',verification:'Content benchmark; owner confirmation required',key:o.key,title:comparativeTitles[c.feature]??titles[o.key??'']??'Clarify the documented service details',finding:o.problem,why:o.why??'Help customers compare the documented service details before making an enquiry.',work:o.work,urls:unique(c.target.map(e=>e.url)),evidence:c.target[0].excerpt,required:o.required??['Owner confirmation of service capability','Website publishing access']});
   }

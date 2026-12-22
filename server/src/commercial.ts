@@ -1,4 +1,5 @@
 import {sharedComparison} from './competitorComparison.js';
+import {validatedAssessment} from './assessmentAccuracy.js';
 import {reportFilename} from './clientEvidence.js';
 import {matchedMeasurements} from './reportComparisons.js';
 import {assessmentCoverage} from './assessmentCoverage.js';
@@ -57,7 +58,10 @@ function row(sql:string,...args:(string|number)[]):any {
   return db.prepare(sql).get(...args) ?? fail(404,'Record not found.');
 }
 const prospect = (id:number) => row('SELECT * FROM prospects WHERE id=?',id);
-const report = (id:number) => row('SELECT * FROM reports WHERE id=?',id);
+const report = (id:number) => {
+  const r=row('SELECT * FROM reports WHERE id=?',id);
+  return {...r,snapshot:JSON.stringify(validatedAssessment(JSON.parse(r.snapshot)))};
+};
 function reportVerification(r:any){
   const doc=JSON.parse(r.snapshot);let campaign=doc.campaignId;
   if(campaign===undefined&&doc.samples?.length){

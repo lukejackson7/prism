@@ -1,5 +1,6 @@
 import {publicUrl,type Assessment} from './commercialReport.js';
 import {sourceKey} from './recommendationQuality.js';
+import {supportedComparison,validatedComparison} from './serviceSemantics.js';
 
 const esc=(s:unknown)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 type Evidence={url:string;excerpt:string};
@@ -12,7 +13,7 @@ const topic=(c:VerifiedComparison)=>{
   return topics.filter(([pattern])=>pattern.test(text)).slice(0,2).map(([,label])=>label).join(' and ')||'the services described on its reviewed page';
 };
 function comparisonSummary(c:VerifiedComparison){
-  const labels:Record<string,string>={estimate:'quote and scope approval steps',pricing:'service charges','same-day':'same-day availability',emergency:'emergency availability',warranty:'warranty terms'};
+  const labels:Record<string,string>={estimate:'quote and scope approval steps',pricing:'service charges','same-day':'same-day availability',emergency:'emergency or around-the-clock service availability',warranty:'warranty terms'};
   const label=labels[c.feature];
   if(label)return `The competitor explains ${label}. ${c.missingDetails?.length?'The assessed pages do not resolve the same details: '+c.missingDetails.join(', ')+'.':'Comparable detail could not be verified in the assessed pages.'} Confirm the applicable terms with the owner, then explain them where customers enquire.`;
 
@@ -25,8 +26,10 @@ export function verifiedComparisons(a:Assessment):VerifiedComparison[]{
   return (a.optimizationPlan?.competitors??[]).filter(c=>c.name?.trim().toLowerCase()!==a.business.trim().toLowerCase()&&
     (c.qualitativeEligible===true||c.qualitativeEligible===undefined&&legacy.has(c.name.trim().toLowerCase())))
     .flatMap(saved=>(saved.comparisons??[]).flatMap((c:Record<string,any>)=>{
+      if(!supportedComparison(c))return [];
+      c=validatedComparison(c);
       const target=validEvidence(c.targetEvidence),competitor=validEvidence(c.competitorEvidence);
-      return target.length&&competitor.length&&c.problem?[{...c,name:saved.name,target,competitor}]:[];
+      return target.length&&competitor.length&&c.problem&&supportedComparison(c)?[{...c,name:saved.name,target,competitor}]:[];
     }));
 }
 

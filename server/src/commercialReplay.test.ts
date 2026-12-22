@@ -26,7 +26,8 @@ test('independent competitor research creates scoped opportunities from an empty
   const plan=actionableIntelligence(replay.prospect,visibility,opportunities,[replay.competitor]);
   assert.equal(plan.competitors[0].recommended,3);
   assert.ok(plan.competitors[0].comparisons.length>=3);
-  assert.ok(opportunities.length>=3);
+  assert.ok(opportunities.length>=2,'Related quotation and pricing work is consolidated');
+  assert.ok(!opportunities.some(o=>o.comparativeFeature==='warranty'),'Mentioning warranty terms does not establish contractual coverage');
   assert.equal(plan.prospectAssessment.decision,'Research further','Owner feasibility and comparison confidence require investigation');
   assert.equal(plan.monthlyStrategy.status,'Do not propose a subscription yet','One sample and one-time corrections do not independently justify recurring work');
   for(const o of opportunities){

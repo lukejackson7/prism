@@ -23,9 +23,11 @@ Mandatory regressions: missing provider/control coverage; intentional GPTBot/Cla
 `;
 
 // Immutable published version. Publish a new version when changing this methodology.
-export const implementationTemplateVersion = '5.0.0';
+export const implementationTemplateVersion = '5.0.1';
 export const implementationPlaybook = `## Standard implementation methodology
 Inspect the selected modules below, even if the assessment found no deficiency. Mandatory safety and regression checks apply regardless of module selection. Inspect first and change only what current evidence justifies. Preserve already-correct implementations. Missing sampled information and incidental branding differences are not confirmed problems.
+
+Every competitive advantage must be explicitly established by its cited passage. Distinguish service availability from product controls, response or visit commitments from completed repairs, instructional durations from response times, satisfaction promises from contractual warranty coverage, and general estimates or written visit notes from a specific quotation policy. Check the service and coverage to which a promise applies. Reject unsupported comparisons before using them in recommendations or copy. Prioritize existing verified business information; consolidate necessary factual confirmations into one request and defer optional unconfirmed capabilities.
 
 ${providerAccessibilityMethodology}
 ### Technical Accessibility

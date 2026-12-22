@@ -1,4 +1,5 @@
 import {reportProviderLogos} from './reportProviders.js';
+import {validatedAssessment} from './assessmentAccuracy.js';
 import type {measurementCoverage} from './measurementPlan.js';
 import {clientReportHtml} from './clientReports.js';
 import {metricText,observationText,providerAssessmentLabel} from '../../src/visibilityMetrics.js';
@@ -60,6 +61,7 @@ function outcomeText(samples:Sample[]){
   return `All completed answers: ${count('direct_recommendation')} direct recommendations; ${count('shortlist_inclusion')} shortlist appearances; ${count('neutral_mention')} neutral mentions; ${samples.filter(s=>s.cited).length} website citations. Uncertain recommendations are excluded from confident outcome counts.`;
 }
 export function reportHtml(a: Assessment) {
+  a=validatedAssessment(a);
   if(a.format && a.format!=='comprehensive') return clientReportHtml(a);
   const groups = new Map<string, Sample[]>();
   for (const s of a.samples) {

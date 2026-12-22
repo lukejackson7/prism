@@ -5,7 +5,8 @@ import {normalizeScope,sameArea,placeMention} from './scope.js';
 import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
-import {recommendationRejection,consolidateRecommendations} from './recommendationQuality.js';
+import {supportedComparison,validatedComparison} from './serviceSemantics.js';
+import {recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -95,6 +96,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       return {...matches[0],competitorEvidence:uniqueValues(matches.flatMap(c=>c.competitorEvidence))};
     });
     comparisons.push(...independentComparisons(raw,saved,competitorName));
+    comparisons.splice(0,comparisons.length,...comparisons.filter(supportedComparison).map(validatedComparison));
     return {name:competitorName,...counts(classified),questions:questions.filter(o=>recommended.some(r=>r.id===o.id)).map(o=>({id:o.id,query:o.query,service:o.service,intent:o.intent,location:o.location})),
       qualitativeEligible,identityVerified:saved.length>0,marketRelevant:measuredPeer||relevantSite,
       citedUrls,appearances,strengths,comparisons,researchStatus:saved.length?'Saved official-site evidence reused':'Cited pages need research',
@@ -108,7 +110,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       evidence:comparison.targetEvidence,urls:comparison.targetEvidence.map((e:Row)=>e.url),page:comparison.targetEvidence[0].url,
       work:comparison.work,why:'Help customers understand the documented service scope and enquiry requirements before contacting the business.',
       status:'Improvement opportunity',confidence:'medium',priority:'Medium',difficulty:'Medium',required:['Owner confirmation of service details and customer value'],materials:[],
-      researchScope:comparison.scope,opportunityType:'Confirmed sampled content difference',strategyType:'Implementation opportunity',
+      competitorEvidence:[comparison],researchScope:comparison.scope,opportunityType:'Confirmed sampled content difference',strategyType:'Implementation opportunity',
       experimentalAeoStrategy:'Test whether clearer purchasing information changes observed AI visibility; no recommendation or ranking improvement is promised.'});
   }
   const rejectedRecommendations:Row[]=opportunities.flatMap(o=>{const reason=recommendationRejection(o,raw);return reason?[{...o,rejectionReason:reason}]:[];});
@@ -195,8 +197,9 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     confidence:!obs.length||!meaningful.length?'Insufficient':counts(obs).denominator<10||meaningful.some(o=>o.confidence!=='high')?'Provisional':'Moderate',
     explanation:suitable?`${name||'This business'} has ${meaningful.length} supported implementation ${meaningful.length===1?'opportunity':'opportunities'}, led by ${meaningful[0].problem}. ${meaningful[0].commercialRelevance}. Confirm buyer value, access and willingness to invest before outreach.`:
       meaningful.length?`${name||'This business'} has a possible page improvement: ${meaningful[0].problem}. Confirm scope, customer value and feasibility before outreach.`:weakness.length?'Poor recommendation frequency warrants further investigation; it does not establish a website defect or disqualify the business.':incomplete?'Research remains incomplete. Insufficient evidence does not show that meaningful opportunities are absent.':'No supported implementation opportunity was found in the completed sample. Monitor relevant questions and revisit when evidence changes.'};
+  const workload=consolidatedWorkload(meaningful);
   const projects:Row[]=[];
-  for(const o of meaningful){
+  for(const o of meaningful.filter(o=>workload.recommended.some(r=>r.problem===o.problem))){
     const pages=o.affectedUrls?.length?o.affectedUrls:o.urls??[];
     const group=projects.find(p=>p.pages.some((url:string)=>pages.includes(url)));
     const deliverable={order:projects.length+1,key:o.key,problem:o.problem,work:o.work,pages,required:o.required,difficulty:o.difficulty,materials:o.materials,
@@ -205,8 +208,8 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     else projects.push(deliverable);
   }
   const initialProject={status:suitable?'Proposed scope for review':'Provisional; qualification required',
-    required:prospectAssessment.feasibility.required,
-    oneDayScope:{estimatedHours:meaningful.reduce((n,o)=>n+(o.implementationPlan?.estimatedHours.max??16),0),eligible:meaningful.length>0&&meaningful.every(o=>o.implementationPlan?.oneDayEligible)&&meaningful.reduce((n,o)=>n+(o.implementationPlan?.estimatedHours.max??16),0)<=8,conditions:'Conservative combined estimate. Select and approve a smaller scope when this exceeds eight hours; access and factual approvals must be ready before the implementation day.'},
+    required:[workload.ownerConfirmationRequest],
+    oneDayScope:workload,
     deliverables:projects,prioritization:'Resolve material identity/contact conflicts first, then technical or inquiry blockers, supported service architecture, and consolidated decision-detail edits. Confirm scope and value before implementation.',
     completion:'Owner approves factual content; each scoped change is published and inspected; record URLs, publication dates and completed work. Visibility improvement is not a completion condition.'};
   const monthlyStrategy={status:recurring?'Monitoring and evidence-led optimization proposal for review':'Do not propose a subscription yet',

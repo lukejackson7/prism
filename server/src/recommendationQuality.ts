@@ -1,5 +1,6 @@
 // Local quality gate shared by analysis, saved-research replay and report preparation.
 // Rejected proposals remain available to diagnostics; they cannot become paid scope.
+import {supportedComparison} from './serviceSemantics.js';
 type Row=Record<string,any>;
 export function repairServiceContext(context:Row){
   const services=(context.analysis?.services??[]).map((s:Row)=>s.value).join(' ');
@@ -20,6 +21,7 @@ export function optionalContentRejection(o:Row){
     ?'':'Optional format absence lacks a specific customer or technical need and relevant implementation';
 }
 export function recommendationRejection(o:Row,context:Row){
+  if(o.comparativeFeature&&!(o.competitorEvidence??[]).some((c:Row)=>supportedComparison({...c,feature:o.comparativeFeature})))return 'Comparative advantage lacks explicit policy evidence';
   const optionalRejection=optionalContentRejection(o);if(optionalRejection)return optionalRejection;
   const proposal=[o.problem,o.finding,o.work,...(o.materials??[]).map((m:Row)=>m.content)].filter(Boolean).join(' ');
   const services=(context.analysis?.services??[]).map((s:Row)=>s.value).join(' ');
@@ -58,4 +60,38 @@ export function consolidateRecommendations(items:Row[]):Row[]{
     else result.push({...o,_issue:issue});
   }
   return result.map(({_issue,...o})=>({...o,implementationPlan:implementationPlan(o)}));
+}
+
+// Shared setup and validation are charged once; overlapping pages form batches.
+export function consolidatedWorkload(items:Row[]){
+  const batches:Row[]=[];
+  for(const [index,o] of items.entries()){
+    const pages=[...new Set<string>((o.pages??o.affectedUrls??o.urls??[]).filter(Boolean))];
+    const hits=batches.filter(b=>b.pages.some((u:string)=>pages.some(v=>sourceKey(u)===sourceKey(v))));
+    const batch={taskIndexes:[index,...hits.flatMap(b=>b.taskIndexes)],pages:[...new Set([...pages,...hits.flatMap(b=>b.pages)])]};
+    for(const hit of hits)batches.splice(batches.indexOf(hit),1);
+    batches.push(batch);
+  }
+  const estimate=(chosen:Row[])=>{
+    if(!chosen.length)return {min:0,max:0};
+    const pages=new Set(chosen.flatMap(o=>o.pages??o.affectedUrls??o.urls??[]).map(sourceKey));
+    return {min:Math.ceil((2+pages.size*.35+chosen.length*.25)*2)/2,max:Math.ceil((3+pages.size*.75+chosen.length*.5)*2)/2};
+  };
+  const recommended:Row[]=[],deferred:Row[]=[];
+  for(const o of items){
+    const complex=o.difficulty==='High'||/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
+    if(complex||o.comparativeFeature||estimate([...recommended,o]).max>8)deferred.push(o);
+    else recommended.push(o);
+  }
+  const hours=estimate(recommended);
+  const complexItems=items.filter(o=>o.difficulty==='High'||/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??''));
+  const consolidatedRange=estimate(items.filter(o=>!complexItems.includes(o)));
+  consolidatedRange.min+=complexItems.length*8;consolidatedRange.max+=complexItems.length*16;
+  const required=[...new Set<string>(recommended.flatMap(o=>o.required??[]))].filter(s=>!/^Website |^Owner approval|^Approve /i.test(s));
+  return {batches,consolidatedRange,estimatedHours:hours.max,range:hours,eligible:recommended.length>0,
+    recommended:recommended.map(o=>({id:o.id,problem:o.problem,work:o.work,pages:o.pages??o.affectedUrls??o.urls??[]})),
+    deferred:deferred.map(o=>({id:o.id,problem:o.problem,work:o.work,reason:o.comparativeFeature?'Optional benchmark; confirm business capability and customer value':'Separate scope or exceeds one-day capacity'})),
+    ownerConfirmationRequest:!recommended.length?'No additional owner facts or publishing access are requested until specific work is agreed.':required.length?'Please confirm '+required.map(s=>s.replace(/\[OWNER:\s*(.*?)\]/g,'$1').replace(/^confirm\s+/i,'')).join('; ')+'. Provide publishing access and approve the consolidated draft.':'Provide publishing access and approve the consolidated draft using verified existing facts.',
+    estimateBasis:'Provisional agent-assisted existing-page edits: 2-3 shared hours for inspection, provider accessibility checks, validation and handoff; 0.35-0.75 hours per unique page plus 0.25-0.5 per task. Batch shared pages/templates and validate together. Re-estimate after CMS inspection; no new research included.',
+    conditions:'Recommended scope fits eight hours with access and necessary factual confirmations ready. Preserve verified facts; defer unconfirmed capabilities and larger projects.'};
 }
