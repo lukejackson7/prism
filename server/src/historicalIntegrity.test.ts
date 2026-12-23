@@ -5,6 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import {classifyAnswer} from './answerClassification.js';
 import {businessNameKey} from './businessIdentity.js';
 import {inlineReferences,referencePages,canonicalPageKey} from './retrievalEvidence.js';
+import {evidenceAdmission} from './evidenceAdmission.js';
 import {validatedAssessment} from './assessmentAccuracy.js';
 import {reportHtml} from './commercialReport.js';
 import {reportPriorities,clientReportHtml} from './clientReports.js';
@@ -59,7 +60,7 @@ const targets=[
  {name:"Stan's Heating, Air, Plumbing & Electrical",host:'stansac.com',labels:'SSAAASAS AASS'.replace(/ /g,'')},
  {name:'Air Conditioning Specialists',host:'aircondspecialists.com',labels:'AASASASAAAAA'},
  {name:'Blue Air Heating and Air Conditioning',host:'blueair-ac.com',labels:'SSAAAAAAAAAA'},
- {name:'Precision Heating & Air',host:'precisionheatac.com',labels:'ANAAAAASAAAS'},
+ {name:'Precision Heating & Air',host:'precisionheatac.com',labels:'ANAAAAASAAAN'},
  {name:'Service Wizard',host:'servicewizardac.com',labels:'ASAAASASAASS'},
  ...fixture.businesses.map((b:any)=>({name:b.business_name,host:new URL(b.website).hostname.replace(/^www\./,''),labels:b.business_name==='Alamo Austin Air'?'ASAAASASAAAA':'AAAAAAAAAAAA'})),
 ];
@@ -78,4 +79,29 @@ test('short aliases require local official linkage and cannot merge distinct bus
  assert.equal(classifyAnswer('Compare:\n- ATX Heating & Air Conditioning',['ATX Clima LLC'],'atxclima.com',[],'Who should I contact?').mentioned,0);
  assert.equal(classifyAnswer('Consider Austin Air Services',['Austin Air Conditioning'],'', ['Austin Air Services']).mentioned,0);
  assert.equal(classifyAnswer('| Austin Roofing | https://other-roofing.example/ |',['Austin Roofing and Construction'],'austinroofingandconstruction.com',[],'Who should I contact?').mentioned,0);
+});
+
+test('Fox source-only reference and Precision nonqualifying experience mention stay out of the shortlist',()=>{
+ const fox=fixture.responses.find((r:any)=>r.id===683);
+ const result=classifyAnswer(fox.answer,['Fox Service Company'],'foxservice.com',[],fox.query);
+ assert.equal(result.mentioned,0);assert.equal(result.recommended,0);
+ const precision=fixture.responses.find((r:any)=>r.id===692);
+ const p=classifyAnswer(precision.answer,['Precision Heating & Air'],'precisionheatac.com',[],precision.query);
+ assert.equal(p.classification,'neutral_mention');assert.equal(p.reviewRequired,false);
+});
+
+test('original ATX area nodes contradict the undercount even when the proposed problem is paraphrased',()=>{
+ const raw=fixture.businesses.find((b:any)=>b.auditId===671).raw;
+ let found:any;
+ function walk(value:any,path:(string|number)[],page:any){
+  if(!value||typeof value!=='object')return;
+  if(Array.isArray(value.areaServed)&&value.areaServed.length===23)found={page,path:[...path,'areaServed']};
+  for(const [key,child] of Object.entries(value))walk(child,[...path,Array.isArray(value)?Number(key):key],page);
+ }
+ for(const page of raw.pages)walk(page.structuredData,['structuredData'],page);
+ assert.ok(found);
+ for(const problem of ['Geographic parity needs attention','Improve coverage fidelity','Area list contains twenty entries']){
+  const result=evidenceAdmission({key:'structured-data',problem,claim:{kind:'count',url:found.page.url,path:found.path,observed:20,expected:23}},{pages:raw.pages});
+  assert.match(result,/does not match original/);
+ }
 });

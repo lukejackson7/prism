@@ -1,5 +1,7 @@
 # Prism: AI visibility strategy and third-party authority audit
 
+Current follow-up: [reliability corrections](docs/visibility-interventions/RELIABILITY.md) and [25-business intervention proposal](docs/visibility-interventions/PROPOSAL.md). The follow-up corrects Fox 683 / Precision 692 classification and Blue Premier credential interpretation, and controls current qualification. Two conditional investigations remain; zero implementation-ready $750 pilots are established.
+
 Research date: December 23, 2026 (America/Chicago). The initial audit was research only; this follow-up includes repository evidence-integrity corrections and offline regressions. Original observations, experiments, accounts and listings remain unchanged. No paid API experiment, deployment, publishing, outreach or submission was conducted. Sections 6.1–6.3 and the linked acceptance record control earlier provisional interpretations.
 
 ## 1. Decision

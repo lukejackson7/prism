@@ -70,9 +70,9 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
   for(let i=0;i<lines.length;i++){
     const original=lines[i];
     const passageNames=[...names,...(localAliases.get(original)??[])];
-    const line=original.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').replace(/https?:\/\/[^\s)\]>]+/g,'').replace(/\*\*/g,'');
+    const line=original.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').replace(/https?:\/\/[^\s)\]>]+/g,'').replace(/\b(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?/gi,'').replace(/\*\*/g,'');
     if(!line.trim())continue;
-    const heading=/^\s*#{1,6}\s/.test(line);
+    const heading=/^\s*#{1,6}\s/.test(line)||/^\s*\*\*[^*]+\*\*\s*$/.test(original);
     if(heading)section=line;
     const table=/^\s*\|/.test(line),list=/^\s*(?:\d+[.)]|[-*+•])\s/.test(line);
     const parts=table||list||heading?[line]:line.split(/(?<=[.!?])\s+(?=[A-Z])/);
@@ -102,7 +102,8 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
       // A current shortlist can disclaim endorsement while selecting candidates.
       // Explicitly rejected or historical lists still remain neutral.
       const rejectedList=/\b(?:not recommendations?|aren['’]t recommendations?|not recommended|not (?:a )?shortlist|historical|examples? only|informational (?:list|table)|public contact (?:options|details))\b/i.test(selectionContext);
-      const blocked=rejectedList||endorsementDisclaimer&&!shortlist.test(selectionContext);
+      const unmetCriterion=/\b(?:experience|scope|eligibility|qualification|coverage)\b.{0,35}\b(?:not documented|unverified|not established|not confirmed)\b/i.test(section);
+      const blocked=rejectedList||unmetCriterion||endorsementDisclaimer&&!shortlist.test(selectionContext);
       const requestedSelection=intent.recommendationEligible&&candidateEntry&&
         !/\b(?:example|illustration|historical|citation)\b/i.test(part+' '+context+' '+section);
       let classification=sentiment.negative?'negative_recommendation':

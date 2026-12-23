@@ -24,12 +24,7 @@ export function optionalContentRejection(o:Row){
 }
 export function recommendationRejection(o:Row,context:Row){
   const admission=evidenceAdmission(o,context);if(admission)return admission;
-  const absence=/\b(?:missing|absent|empty|only \d+|no |lacks?|not (?:listed|provided|present|included))\b/i.test(String(o.problem??o.finding??''));
-  if(absence&&context.pages){
-    const relevant=(context.pages as Row[]).filter(p=>(o.evidence??[]).some((e:Row)=>sourceKey(e.url)===sourceKey(p.url)));
-    if(!relevant.length||relevant.some(p=>p.evidenceProjection?.complete===false))return 'Absence claim rests on filtered or bounded evidence; original saved evidence requires review';
-    if(['structured-data','locations','services'].includes(o.key))return 'Absence of structured service or coverage information requires independent review of original saved evidence and sampling';
-  }
+  if(o.claim?.kind==='absence')return 'Absence requires independent review of original saved evidence and sampling';
   if(o.comparativeFeature&&!(o.competitorEvidence??[]).some((c:Row)=>supportedComparison({...c,feature:o.comparativeFeature})))return 'Comparative advantage lacks explicit policy evidence';
   const optionalRejection=optionalContentRejection(o);if(optionalRejection)return optionalRejection;
   const proposal=[o.problem,o.finding,o.work,...(o.materials??[]).map((m:Row)=>m.content)].filter(Boolean).join(' ');
@@ -78,6 +73,7 @@ export function inScope(scope:Row,o:Row){
 
 export function maintenanceOnly(o:Row){
   const problem=o.problem??'';
+  if(/\b(?:metadata|footer|copyright|anniversary|founding|founded|review count|star rating|experience claims|capitalization|punctuation|spelling)\b/i.test(problem)&&!o.customerImpact?.verified)return true;
   const material=/phone|telephone|e-?mail|address|contact|coverage|licen[cs]|credential|service area|booking|blocked|inaccessible/i.test(problem);
   if(material&&o.businessPriority!==3)return false;
   return o.businessPriority===3||o.implementationImpact===4||
@@ -134,4 +130,12 @@ export function consolidatedWorkload(items:Row[]){
     ownerConfirmationRequest:!recommended.length?'No additional owner facts or publishing access are requested until specific work is agreed.':required.length?'Please confirm '+required.map(s=>s.replace(/\[OWNER:\s*(.*?)\]/g,'$1').replace(/^confirm\s+/i,'')).join('; ')+'. Provide publishing access and approve the consolidated draft.':'Provide publishing access and approve the consolidated draft using verified existing facts.',
     estimateBasis:'Provisional agent-assisted existing-page edits: 2-3 shared hours for inspection, provider accessibility checks, validation and handoff; 0.35-0.75 hours per unique page plus 0.25-0.5 per task. Batch shared pages/templates and validate together. Re-estimate after CMS inspection; no new research included.',
     conditions:'Recommended scope fits eight hours with access and necessary factual confirmations ready. Preserve verified facts; defer unconfirmed capabilities and larger projects.'};
+}
+
+// Both live and historical qualification require the same executable, high-confidence task.
+export function commercialQualification(items:Row[],verified:boolean){
+ const meaningful=items.filter(o=>!maintenanceOnly(o)&&! /hypothes|partially verified/i.test(o.evidenceStatus??'')&&
+   (!o.status||['Confirmed issue','Improvement opportunity'].includes(o.status)));
+ const workload=consolidatedWorkload(meaningful);
+ return {meaningful,workload,suitable:verified&&meaningful.some(o=>o.confidence==='high'&&!o.comparativeFeature&&inScope(workload,o))};
 }

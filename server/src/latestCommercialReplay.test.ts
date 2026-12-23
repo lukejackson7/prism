@@ -95,7 +95,8 @@ test('latest commercial priorities preserve six pitchable businesses and surface
   if(!/phone|name|entity|contact|coverage|service.area|territor/i.test(first.problem)){
    // A rejected historic identity/location claim must yield to supported copy.
    assert.equal(first.key,'clarity');
-   assert.match(first.problem,/locksmith technology/);
+   assert.match(first.problem,/locksmith technology|supplied Cedar Park and Pflugerville pages/);
+   assert.ok(first.evidence.every((e:any)=>full.sources.some((s:any)=>s.pages.some((p:any)=>p.url===e.url))),'A supported copy correction retains original page provenance');
   }
   for(const o of plan.priorities)assert.ok(!plan.rejectedRecommendations.some((r:any)=>r.problem===o.problem));
  }

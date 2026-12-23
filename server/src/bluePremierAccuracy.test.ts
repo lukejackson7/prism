@@ -64,7 +64,8 @@ test('offline assessment replay preserves findings and measurements while removi
  // Different geographic lists do not establish incompatible service commitments.
  assert.ok(!plan.confirmedImplementationOpportunities.some((o:any)=>o.key==='locations'));
  assert.ok(plan.rejectedRecommendations.some((o:any)=>o.key==='locations'));
- assert.ok(plan.confirmedImplementationOpportunities.some((o:any)=>o.key==='clarity'));
+ assert.ok(!plan.confirmedImplementationOpportunities.some((o:any)=>o.key==='clarity'),'Proofreading and list formatting alone are maintenance, not paid implementation scope');
+ assert.ok(opportunities.some((o:any)=>o.key==='clarity'),'Keep the supported observation available for maintenance');
  for(const c of plan.competitors.flatMap((c:any)=>c.comparisons))assert.ok(supportedComparison(c));
  const comparisons=verifiedComparisons(a);
  assert.ok(!comparisons.some(c=>['Aqua Clear Pool Care','Hill Country Pools'].includes(c.name)&&c.feature==='emergency'));
@@ -76,7 +77,8 @@ test('offline assessment replay preserves findings and measurements while removi
  assert.doesNotMatch(prompt.markdown,/smartphone, anywhere|24-hour DIY check|Existing warranty information needs more detail/);
  assert.match(prompt.markdown,/Provider accessibility acceptance matrix/);
  assert.match(reportHtml(corrected),/Blue Premier Pools LLC/);
- assert.ok(plan.initialProject.oneDayScope.eligible);
+ assert.equal(plan.initialProject.oneDayScope.eligible,false,'No remaining noncomparative material scope is established');
+ assert.equal(plan.prospectAssessment.decision,'Research further');
  assert.ok(plan.initialProject.oneDayScope.estimatedHours<=8);
  assert.deepEqual(corrected.samples,a.samples);
  assert.deepEqual(corrected.competitorMetrics,a.competitorMetrics);

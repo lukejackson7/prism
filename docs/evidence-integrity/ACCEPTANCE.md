@@ -1,5 +1,7 @@
 # Evidence integrity acceptance — December 23, 2026
 
+Later correction: [reliability acceptance](../visibility-interventions/RELIABILITY.md) explicitly corrects the Precision 692 golden label and Fox 683 reference interpretation, shares commercial qualification, and withholds cosmetic-only scope. The [expanded proposal](../visibility-interventions/PROPOSAL.md) controls the current pilot shortlist. Original source fixtures remain unchanged.
+
 Continue point: `b41e475`. This is offline correction and planning work. Original SQLite audit, answer, report and prompt rows were not updated. No paid requests, account changes, publishing, deployments, submissions or outreach were performed. Read-only public source checks are separately identified below.
 
 ## Reproduce

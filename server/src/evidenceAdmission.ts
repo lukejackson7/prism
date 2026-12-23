@@ -1,21 +1,48 @@
-// Derived claims must survive original-evidence review; saved records stay intact.
+import {cachedTextTransform} from './textCache.js';
+import {canonicalPageKey} from './retrievalEvidence.js';
+// Validate derived claims against original saved evidence; never mutate source rows.
 type Row=Record<string,any>;
+const normalizeText=cachedTextTransform((text:string)=>text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
+const normalize=(v:unknown)=>normalizeText(String(v??''));
+const pageKey=canonicalPageKey;
+// Explicit attributes describe a checkable claim, independently of its sales wording.
+// Paths address original saved fields, never a bounded prompt projection.
+export function originalClaimValidation(claim:Row,pages:Row[]=[]):string{
+ const page=pages.find(p=>pageKey(p.url)===pageKey(claim.url));
+ if(page?.evidenceProjection)return 'Projected evidence cannot establish original saved claim values';
+ if(!page||!Array.isArray(claim.path)||!claim.path.length||!['structuredData','text','title','description','phones','contactEmails'].includes(claim.path[0]))return 'Original saved claim location is unavailable';
+ let value:any=page;
+ for(const part of claim.path){
+  if(!['string','number'].includes(typeof part)||['__proto__','constructor','prototype'].includes(String(part))||value==null||!Object.hasOwn(value,part))return 'Original saved claim path is unavailable';
+  value=value[part];
+ }
+ const observed=claim.kind==='count'?Array.isArray(value)?value.length:undefined:value;
+ if(!['count','value'].includes(claim.kind)||JSON.stringify(observed)!==JSON.stringify(claim.observed))return 'Claim does not match original saved evidence';
+ if(claim.expected===undefined||JSON.stringify(observed)===JSON.stringify(claim.expected))return 'Original evidence does not establish the proposed discrepancy';
+ if(claim.expectedApproved!==true||!claim.expectedEvidence?.url||!claim.expectedEvidence?.excerpt)return 'Expected business fact requires separate supporting evidence and factual approval';
+ const support=pages.find(p=>pageKey(p.url)===pageKey(claim.expectedEvidence.url));
+ if(!support||!normalize(support.text).includes(normalize(claim.expectedEvidence.excerpt))||!normalize(claim.expectedEvidence.excerpt).includes(normalize(claim.expected)))return 'Expected fact is not supported by the original saved passage';
+ return '';
+}
 export function evidenceAdmission(o:Row,context:Row={}){
- const problem=String(o.problem??o.detail??o.finding??'');
+ if(['Pass','Existing strength','Not applicable'].includes(o.status))return '';
  const key=o.key??'';
  const evidence=o.evidence??o.excerpts?.map((excerpt:string)=>({excerpt}))??[];
  const text=evidence.map((e:Row)=>e.excerpt??'').join(' ');
- if(/structured.data|schema|catalog|areaServed/i.test(problem)&&/empty|only \d+|\d+.?(?:versus|vs|city|cities)|lists? (?:only |a different)|do not (?:fully )?align/i.test(problem))
-   return 'Structured-data claim requires adjudication against original saved nodes; filtered projections cannot establish a defect';
- if(key==='locations'&&/broad|\bdiffer(?:s|ent|ences)?\b|enumerat|additional|also names|not (?:listed|mention)|inconsisten/i.test(problem)&&
-   !/\b(?:do not serve|does not serve|outside (?:our|the) service area|not available in|cannot (?:book|request)|wrong address)\b/i.test(text))
-   return 'Geographic lists differ without an explicit incompatible coverage commitment; service-specific scope and unsampled coverage remain unresolved';
+ if(context.pages&&['services','locations','questions','expertise','projects','cases','clarity','identity-consistency','structured-data'].includes(key)&&evidence.some((e:Row)=>{
+   const p=context.pages.find((p:Row)=>pageKey(p.url)===pageKey(e.url));
+   if(!p)return true;
+   const source=[p.text,p.title,p.description,JSON.stringify(p.structuredData??[])].join(' ');
+   return !normalize(e.excerpt)||!normalize(source).includes(normalize(e.excerpt));
+ }))return 'Supporting passage is not present in original saved evidence';
+ if(o.claim)return originalClaimValidation(o.claim,context.pages);
+ if(['structured-data','locations'].includes(key)){
+   return 'Structured service or geographic discrepancy requires structured claim attributes and original saved evidence; differing lists and bounded projections do not establish a defect';
+ }
  if(key==='identity-consistency'){
-   if(/secondary inbox|also monitored|phone roles|emergency.*main|main.*emergency/i.test(problem+' '+text)&&/does not establish|consistent as|extraction|concatenat/i.test(problem))
-     return 'Distinct labelled contact roles or extraction artifacts do not establish a conflicting public identity';
    const licenses=[...text.matchAll(/\bTACL[A-Z]*\d+[A-Z]*\b/gi)].map(m=>m[0].toUpperCase());
-   if(licenses.length>1&&new Set(licenses).size===1&&!/phone|telephone|address|email/i.test(problem))
-     return 'Identical license identifier with label or trademark variation does not establish a material identity conflict';
+   if(licenses.length>1&&new Set(licenses).size===1)return 'Identical license identifier does not establish a material identity conflict';
+   if(/secondary inbox|also monitored/i.test(text))return 'Distinct labelled contact roles do not establish a conflicting identity';
  }
  return '';
 }

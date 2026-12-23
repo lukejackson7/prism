@@ -1,5 +1,7 @@
 # Evidence corrections — implementation and offline validation
 
+Latest follow-up: [RELIABILITY.md](docs/visibility-interventions/RELIABILITY.md) supersedes wording-dependent admission and divergent historical qualification. [PROPOSAL.md](docs/visibility-interventions/PROPOSAL.md) provides the expanded 25-business screen and bounded pilot proposals.
+
 Follow-up from `b41e475`: the remaining historical admission leaks, trademark/short-name classification and canonical citation counts are addressed in [the acceptance record](docs/evidence-integrity/ACCEPTANCE.md). It includes the portable source fixture, independently reconstructed 120-observation regression, five-business before/after projections and remaining limitations. The proposed attachment was unavailable. The partial-status account below is retained as implementation history; the follow-up controls current decisions. None of the five businesses establishes a compelling $750 engagement on the available evidence alone.
 
 December 23, 2026. This is a partial implementation of AI_VISIBILITY_STRATEGY_AUDIT.md, not acceptance of the complete roadmap.

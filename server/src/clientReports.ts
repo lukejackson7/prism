@@ -3,7 +3,7 @@ import {representativeSearches,competitiveInsights,proposedNextSteps,verifiedCom
 import {diagnosisHtml} from './retrievalEvidence.js';
 import {reportProviderLogo} from './reportProviders.js';
 import {priorityFindings,businessFinding,publicUrl,sampleMetrics,type Assessment,type ReportSettings} from './commercialReport.js';
-import {inScope,recommendationRejection,sourceKey} from './recommendationQuality.js';
+import {inScope,maintenanceOnly,recommendationRejection,sourceKey} from './recommendationQuality.js';
 import {matchedMeasurements} from './reportComparisons.js';
 
 export const defaultReportSettings:ReportSettings={brand:'PRISM',consultant:'',contact:'',website:'',initialPrice:750,monthlyPrice:350};
@@ -56,7 +56,7 @@ export function reportPriorities(a:Assessment){
   });
 }
 function minorMaintenance(f:{key?:string;label:string;detail:string;recommendation:string}){
-  return /^page title$/i.test(f.label)||/^(title|description|meta-description|spelling|typo)$/.test(f.key??'') || (/spelling|typograph|cosmetic|metadata/i.test(f.detail+' '+f.label) && !/scope|coverage|contact|blocked|access|treatment (?:list|details|sequence)|experience|credential/i.test(f.detail));
+  return maintenanceOnly({...f,problem:f.detail})||/^page title$/i.test(f.label)||/^(title|description|meta-description|spelling|typo)$/.test(f.key??'') || (/spelling|typograph|cosmetic|metadata/i.test(f.detail+' '+f.label) && !/scope|coverage|contact|blocked|access|treatment (?:list|details|sequence)|experience|credential/i.test(f.detail));
 }
 function maintenance(a:Assessment){
   const items=priorityFindings(a.findings).filter(minorMaintenance);

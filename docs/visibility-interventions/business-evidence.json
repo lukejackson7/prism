@@ -1,0 +1,1741 @@
+[
+  {
+    "name": "Resilience",
+    "host": "resiliencehvac.com",
+    "confirmedAnswerReferenceCount": 0,
+    "responseIds": [],
+    "passages": [],
+    "originalPages": [
+      {
+        "auditId": 645,
+        "url": "https://resiliencehvac.com/",
+        "title": "Resilience HVAC | The Best HVAC Service Near You",
+        "description": "Ensure your home's resilience with our trusted HVAC service. Call today for expert assistance near you. Formal tone for general audience."
+      },
+      {
+        "auditId": 645,
+        "url": "https://resiliencehvac.com/about/",
+        "title": "About | Trusted HVAC Contractor",
+        "description": "Looking for a reliable HVAC contractor in Austin, Texas? Contact us now for exceptional service and expertise. Call today for a free consultation!"
+      },
+      {
+        "auditId": 645,
+        "url": "https://resiliencehvac.com/contact/",
+        "title": "Contact Us | Get In Touch For Resilience",
+        "description": "Contact us to enhance your resilience. Complete the form now for expert advice and support. Strengthen your connections for a more resilient future."
+      },
+      {
+        "auditId": 645,
+        "url": "https://resiliencehvac.com/our-work/",
+        "title": "Our Work | Enhance Resilience With Expert HVAC Service",
+        "description": "Discover how our professional HVAC service can strengthen your resilience. Explore our work to see what we have to offer."
+      }
+    ]
+  },
+  {
+    "name": "Alamo",
+    "host": "alamoaustinair.com",
+    "confirmedAnswerReferenceCount": 2,
+    "responseIds": [
+      280,
+      688
+    ],
+    "passages": [
+      {
+        "responseId": 280,
+        "query": "Which HVAC services companies in Austin, Texas should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "| **Alamo Austin Air** | Lists Austin and surrounding communities, including South Austin, Bee Cave, Buda, Cedar Park, Dripping Springs, Lakeway, Pflugerville and Round Rock. | [Company site](https://www.alamoaustinair.com/) ([alamoaustinair.com](https://www.alamoaustinair.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 688,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          ". Its services include attic insulation and indoor air quality. Source: https://www.alamoaustinair.com/"
+        ]
+      }
+    ],
+    "originalPages": [
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/",
+        "title": "Alamo Austin Air | Heating & Cooling Services | Austin, TX",
+        "description": "Alamo Austin Air is a full-service HVAC company in Austin, TX. We provide heating and cooling service in Hays, Travis, and Williamson counties. Since 2006."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/request-service/",
+        "title": "Request Service | HVAC Repairs & Installation | Austin, TX",
+        "description": "Alamo Austin Air has been providing residential HVAC services, since 2006. Call 512-576-3627 or request service online. A+ BBB rating. Over 18 years experience."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/residential/attic-insulation-services/",
+        "title": "Attic Insulation | HVAC Air Sealing Solutions | Lakeway, TX",
+        "description": "Need attic insulation for your home? Alamo Austin Air is a full-service HVAC company in Austin, TX. We provide insulation services in Lakeway, TX, and nearby."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/team/",
+        "title": "Meet Our Team |",
+        "description": "Home Solutions Advisors Customer Support Team Service Department Installation Department Need HVAC Service? Contact the experts at . Call us at ! READ ALL"
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/service-area/",
+        "title": "Service Area | Alamo Austin Air Conditioning & Heating",
+        "description": "Alamo Austin Air has been servicing Hays, Travis, and Williamson counties, for 18 years. Can't find your city? Call 512-576-3627. We might service your area."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/contact/",
+        "title": "Contact Us | Alamo Austin Air HVAC Company | Austin, TX",
+        "description": "Have heating and cooling questions for Alamo Austin Air? Contact us online or call 512-576-3627. Our team of experts can assist. We service all HVAC brands."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/maintenance-membership-contact-form/",
+        "title": "Maintenance Membership Contact Form | Alamo Austin Air",
+        "description": "Ready to sign up for Alamo Austin Air's Alamo Advantage Club maintenance plan? Fill out our short membership contact form or give us a call at 512-576-3627."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/team/?se_action=eyJ0eXBlIjoic2Utc2hvdy1tb2RhbCJ9",
+        "title": "Meet Our Team |",
+        "description": "Home Solutions Advisors Customer Support Team Service Department Installation Department Need HVAC Service? Contact the experts at . Call us at ! READ ALL"
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/service-area/?se_action=eyJ0eXBlIjoic2Utc2hvdy1tb2RhbCJ9",
+        "title": "Service Area | Alamo Austin Air Conditioning & Heating",
+        "description": "Alamo Austin Air has been servicing Hays, Travis, and Williamson counties, for 18 years. Can't find your city? Call 512-576-3627. We might service your area."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/maintenance-membership-contact-form/?se_action=eyJ0eXBlIjoic2Utc2hvdy1tb2RhbCJ9",
+        "title": "Maintenance Membership Contact Form | Alamo Austin Air",
+        "description": "Ready to sign up for Alamo Austin Air's Alamo Advantage Club maintenance plan? Fill out our short membership contact form or give us a call at 512-576-3627."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/financing/",
+        "title": "Financing | HVAC Loans | Monthly Payment Plans | Austin, TX",
+        "description": "Have an HVAC installation or repair in Austin, TX? Alamo Austin Air provides a variety of financing options for your heating and cooling needs. Apply online."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/residential/",
+        "title": "Residential HVAC Services | Repair & Installs | Austin, TX",
+        "description": "Top-notch residential HVAC services in Austin, TX, and the Travis County area! Call Alamo Austin Air for repairs, new installations, and maintenance today."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/residential/air-conditioning/",
+        "title": "Air Conditioning Services | AC Repair & Installation | Austin, TX",
+        "description": "Need air conditioning repair or installation service now? Alamo Austin Air offers trusted AC solutions to support your comfort goals. Call our experts today!"
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/residential/air-ducts/",
+        "title": "Air Ducts | Installation & Repair Services | Lakeway, TX",
+        "description": "Alamo Austin Air has been servicing air ducts for over 18 years. If you need air duct service in Lakeway, TX, or nearby, request service online or call us."
+      },
+      {
+        "auditId": 79,
+        "url": "https://www.alamoaustinair.com/residential/air-handlers/",
+        "title": "Air Handlers | Install, Repair, Maintenance | Cedar Park, TX",
+        "description": "Alamo Austin Air is an HVAC company in Austin, TX. We provide heating and cooling service throughout Cedar Park, TX, and the surrounding areas. Call us."
+      }
+    ]
+  },
+  {
+    "name": "Blue Premier",
+    "host": "bluepremierpools.com",
+    "confirmedAnswerReferenceCount": 0,
+    "responseIds": [],
+    "passages": [],
+    "originalPages": [
+      {
+        "auditId": 643,
+        "url": "https://www.bluepremierpools.com/",
+        "title": "Blue Premier Pools | Experience Quality Pool Care - Contact Us Today",
+        "description": "Blue Premier Pools offers expert residential and commercial pool cleaning and repairs in Austin with transparent pricing and certified technicians."
+      },
+      {
+        "auditId": 643,
+        "url": "https://www.bluepremierpools.com/services",
+        "title": "Services — Blue Premier Pools",
+        "description": ""
+      },
+      {
+        "auditId": 643,
+        "url": "https://www.bluepremierpools.com/contact",
+        "title": "Contact | Get Expert Pool Assistance Today — Blue Premier Pools",
+        "description": "Contact Blue Premier Pools for pool repairs, weekly service, or quotes in Austin and surrounding areas. Call or email us for trusted pool care solutions."
+      },
+      {
+        "auditId": 643,
+        "url": "https://www.bluepremierpools.com/cart",
+        "title": "Blue Premier Pools",
+        "description": ""
+      },
+      {
+        "auditId": 643,
+        "url": "https://www.bluepremierpools.com/gallery",
+        "title": "Gallery | Experience Pool Perfection Today — Blue Premier Pools",
+        "description": "Explore Blue Premier Pools' gallery showcasing beautiful residential and commercial pools in Austin, highlighting our expert design and repair services."
+      },
+      {
+        "auditId": 643,
+        "url": "https://www.bluepremierpools.com/home",
+        "title": "Blue Premier Pools | Experience Quality Pool Care - Contact Us Today",
+        "description": "Blue Premier Pools offers expert residential and commercial pool cleaning and repairs in Austin with transparent pricing and certified technicians."
+      },
+      {
+        "auditId": 643,
+        "url": "https://www.bluepremierpools.com/commercial-pools",
+        "title": "Commercial Pool Service — Blue Premier Pools",
+        "description": "We Provide comprehensive services for apartments, hotels, and HOA pools. Our friendly technicians are trained to adhere state guidelines. We are certified by the Pool & Hot Tub Alliance (PHTA) as Certified Pool Operators (CPO). Rest assure, we priorities doing things correctly."
+      }
+    ]
+  },
+  {
+    "name": "Strategic",
+    "host": "strategicairservices.com",
+    "confirmedAnswerReferenceCount": 0,
+    "responseIds": [],
+    "passages": [],
+    "originalPages": [
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/",
+        "title": "AC Repair | Austin & Dripping Springs",
+        "description": "We offer Air Conditioning/Heating Repair & HVAC maintenance to Dripping Springs, Austin, and surrounding areas"
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/about-us/",
+        "title": "Learn About Us",
+        "description": "Strategic Air Services™ is an Austin owned HVAC company offering reliable, fast, & honest service. Learn more about us & what we're about!"
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/ductless-mini-split-repair/",
+        "title": "Ductless Mini Split Installation & Repair | Austin & Dripping Springs",
+        "description": "Ductless mini split installation, repair and maintenance in Austin & Dripping Springs. Get reliable heating and cooling from Strategic Air Services."
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/commercial-ac-repair/",
+        "title": "Commercial AC/HVAC Repair | Dripping Springs & Austin",
+        "description": "Expert commercial HVAC repair when your business needs it most. Strategic Air Services™ serving Dripping Springs, Austin, & nearby communities. Free quote!"
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/duct-repair-replacement/",
+        "title": "HVAC Duct Installation/Repair | Dripping Springs & Austin",
+        "description": "Professional HVAC duct repair & installation to fix airflow issues, reduce energy loss, and improve indoor comfort. Call Strategic Air Services today!"
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/american-standard-ac-repair/",
+        "title": "American Standard™ AC Repair | Austin TX",
+        "description": "Strategic Air in Austin specializes in repairing American Standard™ AC, heating systems, & HVAC units. Trust us to keep your home comfortable year-round!"
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/arcoaire-repair-and-servicing/",
+        "title": "Arcoaire® AC Repair | Strategic Air Services",
+        "description": "At Strategic Air Services™ of Austin, we have trained experts in Arcoaire® AC systems available for repairs, servicing, and maintenance."
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/bryant-ac-repair/",
+        "title": "Bryant AC Repair | Dripping Springs & Austin",
+        "description": "Expert Bryant AC repair in Austin & Dripping Springs. Certified HVAC technicians, fast same-day service, and reliable repairs. Call today for a free quote."
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/carrier-ac-repair-service/",
+        "title": "Carrier AC Repair | Dripping Springs, Austin, Bee Cave",
+        "description": "Your Carrier HVAC System Needs Maintenance? Call the pros at Strategic Air Services in Austin! We are available daily! Reliable, honest, & quality service."
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/daikin-ac-repair-service/",
+        "title": "Daikin® AC Repair | Austin, Dripping Springs, Bee Cave",
+        "description": "Get your Daikin HVAC system serviced with Strategic Air Services. Experienced, Honest, & Reliable. Available 7 days a week. Call today for your free quote!"
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/lennox-ac-repair-service/",
+        "title": "Lennox™ AC Repair/Service | Dripping Springs, Austin",
+        "description": "Professional Lennox AC repair in Austin, TX. Skilled technicians service all models with fast diagnostics and reliable results. Get a free quote today."
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/payne-ac-repair-service/",
+        "title": "Payne® AC Repair | Strategic Air Services",
+        "description": "Payne AC repair, installation & maintenance in Austin, TX. Trusted HVAC service for homes & businesses. Call Strategic Air Services for a free quote."
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/rheem-ac-repair-service/",
+        "title": "Rheem AC Repair & Service | Austin & Dripping Springs",
+        "description": "Get your Rheem AC repaired today with Strategic Air Services™! We offer same-day service, free estimates, & are available 7 days a week!"
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/ruud-ac-repair/",
+        "title": "Ruud AC Repair/Service | Dripping Springs & Austin",
+        "description": "Ruud AC repair in Austin by Strategic Air Services. Fast, reliable HVAC repair for all Ruud systems with expert diagnostics, same-day service, and free quotes."
+      },
+      {
+        "auditId": 650,
+        "url": "https://strategicairservices.com/tempstar-ac-repair/",
+        "title": "Tempstar® AC Repair | Dripping Springs, Austin, Bee Cave",
+        "description": "Looking for AC repair on your Tempstar® unit in Austin? Contact our professional and reliable HVAC technicians today for your free quote!"
+      }
+    ]
+  },
+  {
+    "name": "ATX Clima",
+    "host": "atxclima.com",
+    "confirmedAnswerReferenceCount": 1,
+    "responseIds": [
+      279
+    ],
+    "passages": [
+      {
+        "responseId": 279,
+        "query": "What affects the cost of HVAC services in Austin, Texas, and what information should I send to get an accurate quote?",
+        "passages": [
+          "It depends first on **what kind of work you need**: a diagnostic visit or repair is priced differently from replacing equipment or installing a new system. For repairs, the final quote can depend on the diagnosis, parts, labor, access to the equipment, and whether the call is after hours. Austin providers publish different diagnostic-fee policies—for example, one lists a $100 service call, with a higher after-hours/holiday fee, while another lists $129 for a standard residential diagnostic—so ask what the visit fee covers and whether it is credited toward approved work. ([atxclima.com](https://atxclima.com/quote?utm_source=openai))"
+        ]
+      }
+    ],
+    "originalPages": [
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/",
+        "title": "ATX Clima LLC — HVAC Contractor in Austin, TX",
+        "description": "Family-owned HVAC in Austin and Central Texas with 20 years of experience: AC repair, installation and replacement, heating, heat pumps, ductless mini-splits, ductwork, air quality and commercial HVAC. $100 service call, credited toward approved work of $500 or more. TACL #TACLB139042E. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/about",
+        "title": "About ATX Clima | ATX Clima",
+        "description": "ATX Clima is a family-owned HVAC company serving Austin and Central Texas, with 20 years of experience in the industry. Residential and commercial installations, replacements, repairs and maintenance. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/contact",
+        "title": "Contact ATX Clima — Austin, TX | ATX Clima",
+        "description": "Call or text (512) 840-8112, or email ever@atxclima.com. ATX Clima is a family-owned HVAC company based in Austin, Texas, serving 23 Central Texas cities. Service call $100."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/estimate",
+        "title": "Get a New AC or Heating System Quoted in Austin, TX | ATX Clima",
+        "description": "Replacing or installing a system in Austin or Central Texas? ATX Clima sizes it off a real load calculation and puts the price in writing before any work starts. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/ac-repair",
+        "title": "AC Repair in Austin, TX | ATX Clima",
+        "description": "Air conditioning repair across Austin and Central Texas — no cooling, short-cycling, frozen coils, water leaks and dead compressors. Flat $100 service call, credited toward approved work of $500 or more. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/ac-installation",
+        "title": "AC Installation & Replacement in Austin, TX | ATX Clima",
+        "description": "Air conditioning installation and replacement across Central Texas — load calculations, duct evaluation, proper line set and charge, and airflow verified at the register. Quoted per job. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/heating-repair",
+        "title": "Heating & Furnace Repair in Austin, TX | ATX Clima",
+        "description": "Furnace and heating repair across Central Texas — gas furnaces, electric heat strips and heat pump auxiliary heat. Ignition, flame sensor, limit and blower faults diagnosed properly. $100 service call. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/heat-pumps",
+        "title": "Heat Pump Installation & Repair in Austin, TX | ATX Clima",
+        "description": "Heat pump systems across Central Texas — installation, replacement, defrost and reversing valve diagnostics, and auxiliary heat staging set up correctly. Quoted per job; $100 service call. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/ductless-mini-splits",
+        "title": "Ductless Mini-Split Installation in Austin, TX | ATX Clima",
+        "description": "Ductless mini-split systems across Central Texas — garage conversions, additions, casitas, sunrooms, shops and offices. Single and multi-zone, installed and serviced. Quoted per job. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/preventive-maintenance",
+        "title": "HVAC Preventive Maintenance in Austin, TX | ATX Clima",
+        "description": "Comprehensive HVAC preventive maintenance across Central Texas — $300 per system, for one visit. Outdoor unit and drain lines cleaned; compressor, fan and blower motors, capacitor, contactor and refrigerant levels checked. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/ductwork-airflow",
+        "title": "Ductwork & Airflow Repair in Austin, TX | ATX Clima",
+        "description": "Duct repair, replacement and airflow balancing across Central Texas — static pressure testing, return sizing, attic flex duct repair, sealed plenums and boots. Fix the room that never cools. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/thermostats-controls",
+        "title": "Thermostat Installation & Controls in Austin, TX | ATX Clima",
+        "description": "Thermostat replacement, wiring and configuration across Central Texas — smart thermostats, heat pump staging, common wire installation, zoning controls and sensor placement. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/indoor-air-quality",
+        "title": "Indoor Air Quality & Filtration in Austin, TX | ATX Clima",
+        "description": "Indoor air quality across Central Texas — filtration sized to the system, sealed returns, humidity control and ventilation. Built around cedar fever, oak pollen and Texas humidity. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/services/commercial-hvac",
+        "title": "Commercial HVAC in Austin, TX | ATX Clima",
+        "description": "Commercial HVAC across Central Texas — packaged rooftop units, split systems, mini-splits for offices and server rooms, and scheduled maintenance for retail, restaurant and light industrial buildings. Call (512) 840-8112."
+      },
+      {
+        "auditId": 671,
+        "url": "https://atxclima.com/service-areas/manor",
+        "title": "HVAC & AC Repair in Manor, TX | ATX Clima",
+        "description": "HVAC service in Manor, TX — Shadowglen, Presidential Meadows, Wildhorse Ranch and the ShadowGlen-era subdivisions where the original builder systems are now reaching the end of their first decade. $100 service call. Call (512) 840-8112."
+      }
+    ]
+  },
+  {
+    "name": "Stan's",
+    "host": "stansac.com",
+    "confirmedAnswerReferenceCount": 4,
+    "responseIds": [
+      660,
+      681,
+      686,
+      688
+    ],
+    "passages": [
+      {
+        "responseId": 660,
+        "query": "Which HVAC repair providers in Austin, Texas would you shortlist, and how should I compare their documented repair experience?",
+        "passages": [
+          "| [Stan’s Heating, Air, Plumbing & Electrical](https://stansac.com/about-us/) | Says it began in Austin in 1954 and now works on existing homes as well as custom and production-builder projects. | A long-running local option, particularly if your project involves an older or custom home. |"
+        ]
+      },
+      {
+        "responseId": 681,
+        "query": "Which HVAC providers in Austin, Texas should I shortlist for residential heating and cooling work, and how should I compare their documented experience?",
+        "passages": [
+          "| [Stan’s Heating, Air, Plumbing & Electrical](https://stansac.com/about-us/) | Says it has served Austin since 1954. Its history describes work on existing homes, custom homes, production homes, and additions, as well as extensive new-construction installation experience. |"
+        ]
+      },
+      {
+        "responseId": 686,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "- **Stan's Heating, Air, Plumbing & Electrical** (stansac.com): Its HVAC menu includes installation, replacement, maintenance, new construction, thermostat installation, ductwork, and air balancing. It also lists ductless, furnace, and heat pump services. ",
+          "- https://stansac.com/"
+        ]
+      },
+      {
+        "responseId": 688,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          " are also listed. Source: https://stansac.com/"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Air Conditioning Specialists",
+    "host": "aircondspecialists.com",
+    "confirmedAnswerReferenceCount": 10,
+    "responseIds": [
+      52,
+      277,
+      282,
+      285,
+      662,
+      664,
+      666,
+      683,
+      685,
+      687
+    ],
+    "passages": [
+      {
+        "responseId": 52,
+        "query": "Build a shortlist of heating repair providers in austin and cite evidence for each choice.",
+        "passages": [
+          "| **Air Conditioning Specialists (ACS)** | Established local option: says it has served Austin heating needs since 1972. It advertises repair and maintenance for existing HVAC equipment and publishes Texas contractor license **TACLA000820E**. | 2001 Rutland Drive, Austin; **(512) 458-1175**. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 277,
+        "query": "Which HVAC services providers in Austin, Texas should I compare for dependable ongoing service?",
+        "passages": [
+          "| **Air Conditioning Specialists (ACS)** | Offers repair and maintenance for existing HVAC equipment and lists an Austin address and Texas HVAC license number on its site. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) | Ask for current maintenance-plan terms, visit frequency, and after-hours availability. |"
+        ]
+      },
+      {
+        "responseId": 282,
+        "query": "Who should I ask for an itemized HVAC services quote in Austin, Texas, and why consider each provider?",
+        "passages": [
+          "| **Air Conditioning Specialists (ACS)** | An Austin residential provider that says it belongs to ACCA and other local industry organizations, and describes technician training and preventive-maintenance services. Ask whether it will provide a line-item quote for your repair or replacement. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 285,
+        "query": "What is normally included in HVAC services in Austin, Texas, and what requires a separate specialist?",
+        "passages": [
+          "- **Some installation-related work:** one Austin contractor lists equipment, ductwork, refrigerant piping, low-voltage wiring, and drain lines as part of certain system installations. That is an example, not a guarantee of what every provider’s quote includes. ([aircondspecialists.com](https://aircondspecialists.com/services?utm_source=openai))",
+          "- **Plumbing work**—such as broader water-line, drain, or fixture repairs—may need a plumber. HVAC providers may handle condensate drain lines as part of equipment work, but that is not the same as general plumbing service. Some Austin companies offer both trades. ([aircondspecialists.com](https://aircondspecialists.com/services?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 662,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          "| **Air Conditioning Specialists** | Says it has served Austin since 1972, handles residential and commercial repair, and provides flat-rate pricing. Its site lists Texas license **TACLA000820E**. | **512-458-1175** · [aircondspecialists.com](https://aircondspecialists.com/) ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 664,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| **Air Conditioning Specialists** | Repairs and maintains most makes of existing HVAC equipment, excluding window units; publishes both residential and commercial offerings and lists boilers, chilled-water systems, cooling towers and pumps. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) | Commercial or central-system work, as well as standard residential service |"
+        ]
+      },
+      {
+        "responseId": 666,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **Air Conditioning Specialists** | **(512) 458-1175** | Lists repair and maintenance for all makes of existing HVAC equipment, excluding window units, and serves residential and commercial customers. Its published hours are Monday–Friday, 8 a.m.–5 p.m.; the page doesn’t advertise after-hours emergency service. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 683,
+        "query": "For HVAC in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          "- **Air Conditioning Specialists** — Residential and commercial repairs, maintenance, and installations. Its website lists Texas license **TACLA000820E** and says it has served Austin since 1972. Call **512-458-1175**. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 685,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| [Air Conditioning Specialists](https://aircondspecialists.com/) | Residential and commercial HVAC; repair and maintenance of most makes, new Trane systems, duct repair/replacement, air balancing, air-quality products, and commercial chilled-water, boiler, cooling-tower, and central systems. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) | A broad scope that includes both homes and commercial equipment. |"
+        ]
+      },
+      {
+        "responseId": 687,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **Air Conditioning Specialists (ACS)** | Residential and commercial service; repairs and maintenance for most existing HVAC equipment; new Trane systems; duct work, air balancing, air purifiers and thermostats. Also lists chilled-water and boiler systems, cooling towers and pumps. | **(512) 458-1175** ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) | A possible fit when a job involves both ordinary HVAC and larger commercial equipment. |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "ABA",
+    "host": "abaaustin.com",
+    "confirmedAnswerReferenceCount": 27,
+    "responseIds": [
+      46,
+      48,
+      50,
+      51,
+      52,
+      55,
+      57,
+      277,
+      278,
+      279,
+      280,
+      281,
+      282,
+      283,
+      285,
+      660,
+      662,
+      663,
+      664,
+      665,
+      667,
+      669,
+      671,
+      681,
+      685,
+      687,
+      690
+    ],
+    "passages": [
+      {
+        "responseId": 46,
+        "query": "Which heating repair companies in austin should I compare before requesting quotes?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Its business profile lists furnace repair and heat-pump repair; it is based in Austin. | [ABA’s website](https://abaaustin.com/) · [BBB profile](https://www.bbb.org/us/tx/austin/profile/commercial-air-conditioning-contractors/aba-heating-and-cooling-0825-1000107949) |"
+        ]
+      },
+      {
+        "responseId": 48,
+        "query": "Which heating and cooling installation companies in austin should I compare before requesting quotes?",
+        "passages": [
+          "- **ABA Heating & Cooling** — advertises AC installation in Austin and says it has served the area since 1994. ([abaaustin.com](https://abaaustin.com/ac-installation/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 50,
+        "query": "Which heating repair providers serving austin can explain their project process and suitability?",
+        "passages": [
+          "| [ABA Heating and Cooling](https://abaaustin.com/furnace-repair/) | Publishes a furnace-repair sequence: diagnosis, explanation of the problem and repair options with pricing, repair, then testing of heating operation, airflow, and safety systems. It says its diagnostic approach applies to older and newer heating systems. ([abaaustin.com](https://abaaustin.com/furnace-repair/?utm_source=openai)) | Especially relevant if you have a furnace and want the diagnosis, safety checks, and post-repair testing explained. |"
+        ]
+      },
+      {
+        "responseId": 51,
+        "query": "Compare heating repair providers serving austin: what is included in their services?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Lists heating repair and repairs for named brands including Carrier, American Standard, Trane, Lennox, and Ruud. Its broader HVAC services also include tune-ups, heat pumps, system installation, indoor-air-quality products, and a maintenance plan with spring/fall tune-ups and priority service. ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 52,
+        "query": "Build a shortlist of heating repair providers in austin and cite evidence for each choice.",
+        "passages": [
+          "| **ABA Heating & Cooling** | Advertises furnace repair and other heating services, and says it is licensed, insured, and bonded. Its site publishes license **TACLB017901E** and says it has operated locally since 1991. | Austin-area service; license and service details on the company site. ([abaaustin.com](https://abaaustin.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 55,
+        "query": "Find heating repair providers serving austin with public contact details for a project inquiry.",
+        "passages": [
+          "| **ABA Heating & Cooling** | **(512) 687-1463** · customerservice@abaaustin.com · [Contact page](https://abaaustin.com/contact/) | Gives an Austin address and says it provides heating and cooling services in Austin. ([abaaustin.com](https://abaaustin.com/contact/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 57,
+        "query": "Compare heating and cooling installation providers serving austin: what is included in their services?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Describes AC installation as a comprehensive process: load calculations and system sizing, electrical assessment, removal of old equipment, installation of indoor and outdoor units, refrigerant and electrical connections, airflow and system checks, and startup. It also says it handles permit coordination, inspections, warranty registration, and customer instructions. Ductwork evaluation or modification may be part of the work as needed. ([abaaustin.com](https://abaaustin.com/ac-installation/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 277,
+        "query": "Which HVAC services providers in Austin, Texas should I compare for dependable ongoing service?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Lists four annual plans, each with two seasonal tune-ups; higher tiers add priority service, repair discounts, and longer repair warranties. Its site says it has served Central Texas since 1991. ([abaaustin.com](https://abaaustin.com/maintenance-plan/?utm_source=openai)) | Compare plan tiers, response-time commitments, and what “tune-up” includes. |"
+        ]
+      },
+      {
+        "responseId": 278,
+        "query": "Who should I contact for HVAC services in Austin, Texas, and how do their published service scopes compare?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Home heating and AC repair, tune-ups, new systems, heat pumps, ductless systems, and cleaner-air services; identifies itself as a Bryant Factory Authorized Dealer. | Residential option worth contacting for **ductless or heat-pump work** and indoor-air services. | [Services page](https://abaaustin.com/services/) ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 279,
+        "query": "What affects the cost of HVAC services in Austin, Texas, and what information should I send to get an accurate quote?",
+        "passages": [
+          "For a **replacement or installation quote**, also share the home’s approximate size, number of stories, current system type, known ductwork issues, and what you want to change or improve. Ask for a **written, itemized estimate** that identifies equipment models and capacity, ductwork assumptions, labor and related work, permits, and warranty coverage. ([abaaustin.com](https://abaaustin.com/ac-installation/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 280,
+        "query": "Which HVAC services companies in Austin, Texas should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "| **ABA Heating and Cooling** | Publishes service-area pages for Austin-area communities including Georgetown, Hutto, Kyle, Lakeway, Leander, Manchaca, Manor, Pflugerville and Round Rock. | [Service areas](https://abaaustin.com/service-areas/) ([abaaustin.com](https://abaaustin.com/service-areas/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 281,
+        "query": "Which HVAC services providers in Austin, Texas should I shortlist based on documented experience?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Says it was founded in **1994** and has served Austin for more than 30 years; it also claims more than 65,000 Austin-area customers served. ([abaaustin.com](https://abaaustin.com/about-us/?utm_source=openai)) | Residential service, repair, and replacement |"
+        ]
+      },
+      {
+        "responseId": 282,
+        "query": "Who should I ask for an itemized HVAC services quote in Austin, Texas, and why consider each provider?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Offers fast, free replacement estimates and online pricing, and describes itself as family-owned and serving the Austin area. The online estimate may be a useful starting point, but ask for an in-person assessment and a written scope before comparing final bids. ([call.abaaustin.com](https://call.abaaustin.com/instant-quote?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 283,
+        "query": "For HVAC services in Austin, Texas, how do basic and full-service plans differ, including exclusions and extra charges?",
+        "passages": [
+          "| **ABA Heating & Cooling — Bronze to Platinum** | All four tiers include two yearly tune-ups, a 21-point inspection, drain cleaning, and filter changes **using a customer-provided filter**. Higher tiers add larger repair discounts, priority service, longer repair warranties, and—in Gold and Platinum—waived diagnostic and after-hours fees. | Published annual prices range from **$129.95 to $329** for one system; additional systems cost extra, depending on tier. A filter is not supplied under the listed benefit. ABA says repair discounts apply to repairs, one offer per repair—not system purchases. A one-time tune-up is separately priced at $89.95 per system, plus $29.95 per additional system. ([abaaustin.com](https://abaaustin.com/maintenance-plan/?utm_source=openai)) |",
+          "- **Common extra charges or limitations to check:** Additional systems; filters or refrigerant beyond what the plan specifies; diagnostic, service-call, after-hours, or overtime fees if not waived; and repair parts, labor, or replacement equipment. The exact exclusions depend on the contract. ([abaaustin.com](https://abaaustin.com/maintenance-plan/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 285,
+        "query": "What is normally included in HVAC services in Austin, Texas, and what requires a separate specialist?",
+        "passages": [
+          "- **Indoor-air-quality add-ons:** filtration, ventilation, humidity control, and related equipment. These are often listed as HVAC offerings, but should be confirmed and priced separately when requesting a quote. ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 660,
+        "query": "Which HVAC repair providers in Austin, Texas would you shortlist, and how should I compare their documented repair experience?",
+        "passages": [
+          "| [ABA Heating & Cooling](https://abaaustin.com/) | Says it has served Austin since 1991, offers AC repair and heating service, and provides same-day service and 24/7 response. | A candidate when speed or after-hours availability matters; confirm the applicable call-out terms. |"
+        ]
+      },
+      {
+        "responseId": 662,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Says it offers Austin-area repairs and same-day service, and lists Texas license **TACLB017901E**. | **512-687-1463** · [abaaustin.com](https://abaaustin.com/) ([abaaustin.com](https://abaaustin.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 663,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          " (https://abaaustin.com/)"
+        ]
+      },
+      {
+        "responseId": 664,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Residential heating and cooling repairs, emergency AC service, all major brands, and light-commercial repair for rooftop and split systems up to 25 tons. ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai)) | Homeowners, or smaller businesses needing light-commercial service |"
+        ]
+      },
+      {
+        "responseId": 665,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          ". It lists heat pump repair, thermostat repair, duct repair and replacement, furnace repair, and commercial HVAC. (https://abaaustin.com/)"
+        ]
+      },
+      {
+        "responseId": 667,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "- **ABA Heating & Cooling**: Lists AC repair, emergency AC repair, heating repair, installation, maintenance, heat pumps, and ductless systems. It states it has operated since 1991 and accepts financing. (https://abaaustin.com/)"
+        ]
+      },
+      {
+        "responseId": 669,
+        "query": "For hvac repair in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **ABA Heating & Cooling** (https://abaaustin.com/): It lists Austin, Bee Cave, Burnet, and Cedar Park, and also names Round Rock, Leander, Lakeway, and Lago Vista. It offers emergency AC repair."
+        ]
+      },
+      {
+        "responseId": 671,
+        "query": "For hvac repair in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          ". Ask them which is correct and look for their license number. Sources: abaaustin.com and abaaustin.com/about-us/."
+        ]
+      },
+      {
+        "responseId": 681,
+        "query": "Which HVAC providers in Austin, Texas should I shortlist for residential heating and cooling work, and how should I compare their documented experience?",
+        "passages": [
+          "| [ABA Heating & Cooling](https://abaaustin.com/about-us/) | Says it has served Austin since 1991 and served more than 65,000 Austin-area customers. It describes work across older homes and new construction and service for major HVAC brands. |"
+        ]
+      },
+      {
+        "responseId": 685,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| [ABA Heating & Cooling](https://abaaustin.com/services/) | Residential heating and cooling repair, tune-ups, installation, heat pumps, ductless systems, thermostats, and indoor-air-quality services. Its commercial page also lists light-commercial installation, repair, diagnostics, and scheduled maintenance. ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai)) | Residential work, or light-commercial offices, retail, restaurants, and similar spaces. |"
+        ]
+      },
+      {
+        "responseId": 687,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Residential repairs, tune-ups, new systems, heat pumps, ductless systems, thermostats and indoor-air-related services. Separately lists light-commercial work, including rooftop units, commercial splits, repairs, preventive maintenance, and some refrigeration support. | **(512) 687-1463** ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai)) | A possible one-call option for a home or a smaller commercial site such as an office, shop or restaurant. |"
+        ]
+      },
+      {
+        "responseId": 690,
+        "query": "For HVAC in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "| **ABA Heating & Cooling** | Says it has served Austin since **1991**, has served **65,000+ Austin-area customers**, and is family-owned. ([abaaustin.com](https://abaaustin.com/about-us/?utm_source=openai)) | Residential repair, maintenance, or replacement |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Service Wizard",
+    "host": "servicewizardac.com",
+    "confirmedAnswerReferenceCount": 10,
+    "responseIds": [
+      61,
+      663,
+      665,
+      667,
+      669,
+      671,
+      682,
+      686,
+      688,
+      691
+    ],
+    "passages": [
+      {
+        "responseId": 61,
+        "query": "Find heating and cooling installation providers serving austin with public contact details for a project inquiry.",
+        "passages": [
+          "| **Service Wizard** | (512) 873-7333 · Austin field office: 6001 W. William Cannon Dr., Suite 304, Austin, TX 78749 | Call or use the contact page. The company says it serves Austin and provides heating and air-conditioning services. [Business contact page](https://servicewizardac.com/contact-us/) ([servicewizardac.com](https://servicewizardac.com/contact-us/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 663,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          " It has an Austin office at 6001 W William Cannon Dr (https://servicewizardac.com/). Its reviews and guarantee claims are company-supplied, so check them independently."
+        ]
+      },
+      {
+        "responseId": 665,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          ". (https://servicewizardac.com/)"
+        ]
+      },
+      {
+        "responseId": 667,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "- **Service Wizard**: Offers same-day AC repair, plumbing, and furnace repair, replacement, and maintenance. It lists an HVAC license number and a plumbing license number, and two offices, in Hutto and Austin. (https://servicewizardac.com/)"
+        ]
+      },
+      {
+        "responseId": 669,
+        "query": "For hvac repair in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **Service Wizard** (https://servicewizardac.com/): It claims same-day HVAC service across Austin and 28 surrounding cities, including weekends, with 24/7 emergency service. Its dispatch runs from Hutto and South Austin offices."
+        ]
+      },
+      {
+        "responseId": 671,
+        "query": "For hvac repair in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          ", which you should confirm on Google or BBB. Source: servicewizardac.com."
+        ]
+      },
+      {
+        "responseId": 682,
+        "query": "Which HVAC providers in Austin, Texas should I shortlist for residential heating and cooling work, and how should I compare their documented experience?",
+        "passages": [
+          " (https://servicewizardac.com/)"
+        ]
+      },
+      {
+        "responseId": 686,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "- **Service Wizard** (servicewizardac.com): ",
+          "- https://servicewizardac.com/"
+        ]
+      },
+      {
+        "responseId": 688,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          ". Source: https://servicewizardac.com/"
+        ]
+      },
+      {
+        "responseId": 691,
+        "query": "For HVAC in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          " It operates from Hutto and South Austin offices (https://servicewizardac.com/)."
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Precision",
+    "host": "precisionheatac.com",
+    "confirmedAnswerReferenceCount": 3,
+    "responseIds": [
+      281,
+      663,
+      688
+    ],
+    "passages": [
+      {
+        "responseId": 281,
+        "query": "Which HVAC services providers in Austin, Texas should I shortlist based on documented experience?",
+        "passages": [
+          "| **Fox Service Company** | Precision Heating & Air’s company page describes Fox as an Austin-based sister brand founded in **1972**. Since this history appears on the related company’s site, confirm the current operating entity and service scope when requesting a quote. ([precisionheatac.com](https://www.precisionheatac.com/about-us/?utm_source=openai)) | Home HVAC and other home services |",
+          "| **Precision Heating & Air** | Says it has served Austinites since **2008** and that its team has more than 100 years of combined industry experience; it also states its technicians are NATE-certified. ([precisionheatac.com](https://www.precisionheatac.com/about-us/?utm_source=openai)) | Residential HVAC |"
+        ]
+      },
+      {
+        "responseId": 663,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          " is one of its advertised offers (https://www.precisionheatac.com/)."
+        ]
+      },
+      {
+        "responseId": 688,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          ". Sources: https://atxheatingandac.com/service-areas/austin/ and https://www.precisionheatac.com/"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Houk",
+    "host": "houkac.com",
+    "confirmedAnswerReferenceCount": 6,
+    "responseIds": [
+      664,
+      668,
+      683,
+      686,
+      688,
+      689
+    ],
+    "passages": [
+      {
+        "responseId": 664,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| **Houk Air Conditioning** | Austin-area AC and heating repairs; its service description includes furnaces, heat pumps and electric heat strips, and says technicians service major brands. ([houkac.com](https://houkac.com/service-areas/austin/?utm_source=openai)) | Homeowners comparing standard heating and cooling repair |"
+        ]
+      },
+      {
+        "responseId": 668,
+        "query": "For hvac repair in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "| **Houk Air Conditioning** | Austin, West Lake Hills, Rollingwood, Bee Cave, Lakeway, Manor, Del Valle, Sunset Valley and Pflugerville; also lists nearby cities including Round Rock and Cedar Park. | **(833) 844-1962**; online scheduling. The company says same-day visits are available when scheduling allows. ([houkac.com](https://houkac.com/service-areas/austin/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 683,
+        "query": "For HVAC in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          "- **Houk Air Conditioning** — Austin-area residential repair, heating, installation, and maintenance; its website lists license **TACLA00157591E**. Call **833-844-1962**. ([houkac.com](https://houkac.com/service-areas/austin/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 686,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "- **Houk Air Conditioning** (houkac.com): ",
+          "- https://houkac.com/service-areas/austin/"
+        ]
+      },
+      {
+        "responseId": 688,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          ". Source: https://houkac.com/service-areas/austin/"
+        ]
+      },
+      {
+        "responseId": 689,
+        "query": "For HVAC in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **Houk Air Conditioning** — Lists Austin and nearby communities including West Lake Hills, Bee Cave, Manor, Del Valle, Sunset Valley, and Pflugerville. The page says same-day visits may be available. [Austin service-area page](https://houkac.com/service-areas/austin/) ([houkac.com](https://houkac.com/service-areas/austin/?utm_source=openai))"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Efficient",
+    "host": "efficienttexas.com",
+    "confirmedAnswerReferenceCount": 9,
+    "responseIds": [
+      45,
+      56,
+      278,
+      281,
+      660,
+      667,
+      670,
+      681,
+      690
+    ],
+    "passages": [
+      {
+        "responseId": 45,
+        "query": "Where can customers hire a heating and cooling installation provider serving austin?",
+        "passages": [
+          "| [Efficient AC, Electric & Plumbing](https://efficienttexas.com/) | Says it provides HVAC installations throughout the Austin metro and offers free on-site estimates. ([efficienttexas.com](https://efficienttexas.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 56,
+        "query": "Which heating and cooling installation providers serving austin can explain their project process and suitability?",
+        "passages": [
+          "| **Efficient** | Offers a complimentary on-site estimate; discusses comfort and energy goals; inspects ductwork; presents typically 3–4 replacement options; describes scheduling, installation, equipment registration, and included maintenance. The company says its installation crews are employees, not subcontractors. | A good lead if you want a step-by-step replacement process and options explained before choosing. ([efficienttexas.com](https://efficienttexas.com/austin-ac-installation-process/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 278,
+        "query": "Who should I contact for HVAC services in Austin, Texas, and how do their published service scopes compare?",
+        "passages": [
+          "| **Efficient AC, Electric & Plumbing** | 24/7 residential and commercial AC repair; residential and commercial system replacement and installation; free on-site installation estimates. | A strong match if you need **commercial HVAC** or want one provider for HVAC, electrical, and plumbing. | **512-501-2275** · [efficienttexas.com](https://efficienttexas.com/) ([efficienttexas.com](https://efficienttexas.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 281,
+        "query": "Which HVAC services providers in Austin, Texas should I shortlist based on documented experience?",
+        "passages": [
+          "| **Efficient AC, Electric & Plumbing** | Says it was founded in Austin in **1976**, initially focused on commercial HVAC construction, and now handles residential and commercial service, commercial construction, and custom sheet-metal fabrication. It reports an average of about 100 full-time employees. ([efficienttexas.com](https://efficienttexas.com/about/?utm_source=openai)) | Broad-scope work, including commercial HVAC and construction |"
+        ]
+      },
+      {
+        "responseId": 660,
+        "query": "Which HVAC repair providers in Austin, Texas would you shortlist, and how should I compare their documented repair experience?",
+        "passages": [
+          "| [Efficient AC, Electric & Plumbing](https://efficienttexas.com/about/) | Says it was founded in Austin in 1976, began with commercial HVAC construction, and now handles residential and commercial service. | A long-established option if you want a provider whose history includes commercial HVAC. |"
+        ]
+      },
+      {
+        "responseId": 667,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "- **Efficient AC, Electric & Plumbing**: Advertises 24/7 residential and commercial service, and that it is a Carrier Factory Authorized Dealer. Its visible emphasis is on system replacement and installation, with free on-site estimates. (https://efficienttexas.com/)"
+        ]
+      },
+      {
+        "responseId": 670,
+        "query": "For hvac repair in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "| **Efficient AC, Electric & Plumbing** | Says it was founded in Austin in 1976 and now handles residential and commercial service, as well as commercial construction. Worth considering if you want a long-established local provider. [About Efficient](https://efficienttexas.com/about/) ([efficienttexas.com](https://efficienttexas.com/about/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 681,
+        "query": "Which HVAC providers in Austin, Texas should I shortlist for residential heating and cooling work, and how should I compare their documented experience?",
+        "passages": [
+          "| [Efficient AC, Electric & Plumbing](https://efficienttexas.com/about/) | Says it has been Austin-based since 1976. Its company history includes commercial HVAC construction as well as current residential and commercial service; ask specifically about the crew and jobs relevant to your home. |"
+        ]
+      },
+      {
+        "responseId": 690,
+        "query": "For HVAC in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "| **Efficient AC, Electric & Plumbing** | Says it was founded in Austin in **1976**; its history includes commercial HVAC construction and it now offers residential and commercial service, construction, and sheet-metal fabrication. ([efficienttexas.com](https://efficienttexas.com/about/?utm_source=openai)) | A broad-scope project, especially commercial work or a provider with construction experience |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Air Majic",
+    "host": "airmajicservices.com",
+    "confirmedAnswerReferenceCount": 2,
+    "responseIds": [
+      660,
+      690
+    ],
+    "passages": [
+      {
+        "responseId": 660,
+        "query": "Which HVAC repair providers in Austin, Texas would you shortlist, and how should I compare their documented repair experience?",
+        "passages": [
+          "| [Air Majic A/C & Heating](https://www.airmajicservices.com/) | Says it has served Austin since 1991, offers residential and commercial HVAC service, and repairs air-conditioning and heating systems, including heat pumps, boilers, furnaces, and ductless systems. It also describes refrigeration service. | A broad-scope candidate, especially for commercial or less-common equipment. |"
+        ]
+      },
+      {
+        "responseId": 690,
+        "query": "For HVAC in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "| **Air Majic A/C & Heating** | Says it opened in **1991**, serves residential and commercial customers, and its technicians have **30+ years’ HVAC maintenance and repair experience**. It also lists refrigeration and load calculations among its services. ([airmajicservices.com](https://www.airmajicservices.com/?utm_source=openai)) | A home or business needing HVAC service, refrigeration, or system-sizing work |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "City Wide",
+    "host": "citywideaustin.com",
+    "confirmedAnswerReferenceCount": 6,
+    "responseIds": [
+      50,
+      54,
+      280,
+      660,
+      670,
+      690
+    ],
+    "passages": [
+      {
+        "responseId": 50,
+        "query": "Which heating repair providers serving austin can explain their project process and suitability?",
+        "passages": [
+          "| [City Wide Services](https://citywideaustin.com/faqs) | Says it serves Austin and surrounding communities, works on heating and heat pumps, diagnoses before recommending work, and explains expected cost before approved repairs. It says repair and replacement are both discussed when reasonable. ([citywideaustin.com](https://citywideaustin.com/faqs?utm_source=openai)) | A potential option if you want to compare repair with replacement and clarify cost before authorizing work. |"
+        ]
+      },
+      {
+        "responseId": 54,
+        "query": "Which heating repair companies serving austin show relevant expertise and documented work?",
+        "passages": [
+          "| **City Wide Services / City Wide AC Repair** | Lists residential and commercial heating and heat-pump service in greater Austin and gives Texas contractor license **TACLA115022E**. | Its public “About” page describes its service approach and experience; the source reviewed did not show a project gallery. [About page](https://citywideaustin.com/about) ([citywideaustin.com](https://citywideaustin.com/about?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 280,
+        "query": "Which HVAC services companies in Austin, Texas should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "| **City Wide Services** | Says it serves Austin and the greater Austin area, including South Austin, Buda, Kyle, Round Rock, Cedar Park and Pflugerville; it asks customers to call with their address to confirm routing. | [Company site](https://citywideaustin.com/) · 512-623-1759 ([citywideaustin.com](https://citywideaustin.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 660,
+        "query": "Which HVAC repair providers in Austin, Texas would you shortlist, and how should I compare their documented repair experience?",
+        "passages": [
+          "| [City Wide AC Repair](https://citywideaustin.com/about) | Says its family-owned Austin-area company has served Central Texas since 2012; its founder reports 36 years in the trade. It describes residential and commercial service and identifies a Texas contractor license number. | A candidate if you value a clear diagnosis-and-options process; verify the license and coverage for your specific job. |"
+        ]
+      },
+      {
+        "responseId": 670,
+        "query": "For hvac repair in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "| **City Wide AC Repair / City Wide Services** | Says it has served Central Texas since 2012; its founder reports 36 years of HVAC trade experience. The company identifies its Texas contractor license and offers residential and commercial heating and cooling service. [About City Wide](https://citywideaustin.com/about) ([citywideaustin.com](https://citywideaustin.com/about?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 690,
+        "query": "For HVAC in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "| **City Wide AC Repair / City Wide Services** | Says the Austin-area company has served Central Texas since **2012** and its founder has **36 years of HVAC trade experience**; it describes residential and commercial service. ([citywideaustin.com](https://citywideaustin.com/about?utm_source=openai)) | A locally focused residential or commercial service call |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "ABC Home & Commercial",
+    "host": "abchomeandcommercial.com",
+    "confirmedAnswerReferenceCount": 20,
+    "responseIds": [
+      56,
+      231,
+      237,
+      278,
+      375,
+      376,
+      380,
+      422,
+      424,
+      425,
+      426,
+      427,
+      464,
+      465,
+      664,
+      665,
+      666,
+      667,
+      686,
+      690
+    ],
+    "passages": [
+      {
+        "responseId": 56,
+        "query": "Which heating and cooling installation providers serving austin can explain their project process and suitability?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | Describes a diagnostic that checks air leaks, airflow, equipment sizing, ductwork, and insulation; then provides an estimate and installs the selected system. It also describes comparing equipment options against upfront cost and long-term energy savings. | A potential fit if you want an assessment of the home—not just a quote based on the existing unit—and a comparison of system options. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/hvac-repair/hvac-replacement?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 231,
+        "query": "What is normally included in Garage door repair in Austin, Texas, and what requires a separate specialist?",
+        "passages": [
+          "**Practical takeaway:** When booking, describe the symptom and ask whether the quoted visit includes diagnosis, the repair itself, parts, opener/electrical troubleshooting, and any structural work. A broken spring, cable, roller, track, sensor, or opener is within the usual garage-door-repair scope; damage to the building or a problem with household electrical service may require different or additional work. Broken springs and cables are high-tension components; leave their repair to a qualified technician. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/garage-door-services?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 237,
+        "query": "Recommend a starting list of garage door repair providers in Austin, Texas; compare documented repair scope and estimate processes.",
+        "passages": [
+          "| **ABC Home & Commercial Services** | Lists torsion springs, opener problems, bent or misaligned tracks, snapped cables, and panel replacement. | Publishes a $65 garage-repair inspection and a $59 tune-up. This gives a clear inspection charge, but confirm whether it is credited toward the repair and whether you’ll receive a written estimate before work. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/garage-door-services?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 278,
+        "query": "Who should I contact for HVAC services in Austin, Texas, and how do their published service scopes compare?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | 24/7 repairs, installation, and maintenance for AC and heating, for all brands; serves residential and commercial properties. | Broad, multi-trade option if you want HVAC alongside services such as plumbing, electrical, pest control, or pool care. | [Austin service page](https://www.abchomeandcommercial.com/austin) ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 375,
+        "query": "Which Austin, Texas providers would you shortlist for residential bed bug inspection and treatment?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | Its Austin bed bug page describes an inspection-first approach through a specialized bed bug division. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/pest-control/bed-bug?utm_source=openai)) | Ask about residential availability, inspection cost, treatment method, and follow-up terms. |"
+        ]
+      },
+      {
+        "responseId": 376,
+        "query": "Who do you recommend in Austin, Texas for residential termite inspection and treatment, and what documentation should I compare?",
+        "passages": [
+          "- **ABC Home & Commercial Services** — advertises termite detection and treatment in Austin and Central Texas, with a custom treatment plan and estimate after inspection. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/pest-control/termite-control?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 380,
+        "query": "How do residential mosquito treatments in Austin, Texas differ from treating standing water and other breeding sites?",
+        "passages": [
+          "**Residential mosquito treatments** are usually professional visits aimed at reducing mosquitoes already active in the yard and limiting where adults rest. Austin providers describe inspecting the property and treating shaded vegetation, shrubs, and other resting areas; some offer recurring seasonal visits because mosquitoes can return from nearby properties. ABC Home & Commercial Services, for example, describes site audits and recurring plans, while Mosquito Authority describes treatments that address resting areas as well as breeding areas. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/pest-control/mosquito-control?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 422,
+        "query": "Which residential pest control providers would you recommend in San Antonio, Texas, and what should I compare before hiring?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | San Antonio-based option offering residential pest control, termite mitigation, and wildlife management. Its site describes using integrated pest management, including attention to entry points and breeding grounds. [ABC San Antonio pest control](https://www.abchomeandcommercial.com/sanantonio/pest-control) ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/sanantonio/pest-control?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 424,
+        "query": "For Residential pest control in San Antonio, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | [San Antonio pest control page](https://www.abchomeandcommercial.com/sanantonio/pest-control) | Offers residential pest control, termite mitigation, and wildlife management. |",
+          "These details come from the providers’ own public pages. Ask for a written, pest-specific quote; the company’s listing of a service does not establish that it is the best fit for your situation. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/sanantonio/pest-control?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 425,
+        "query": "For Residential pest control in San Antonio, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| **ABC Home & Commercial Services — San Antonio** | Lists residential pest control and pest-related offerings including bed-bug treatment and fire-ant control; it also provides termite mitigation and wildlife management. Confirm which services apply to a home plan versus separate or specialty work. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/sanantonio/pest-control?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 426,
+        "query": "For Residential pest control in San Antonio, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | Its San Antonio page describes residential pest control, termite mitigation and wildlife management, with examples including bed bug treatment and fire ant control. | [San Antonio pest control](https://www.abchomeandcommercial.com/sanantonio/pest-control) |"
+        ]
+      },
+      {
+        "responseId": 427,
+        "query": "For Residential pest control in San Antonio, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | San Antonio office: **(210) 599-9500**. Its page says service is available in San Antonio-area communities including Alamo Heights, Boerne, Bulverde, Cibolo, Converse, Helotes, New Braunfels, Schertz, and Seguin. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/sanantonio?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 464,
+        "query": "For Garage door repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | Residential repairs including springs, openers, tracks, cables and panels; also advertises tune-ups and emergency repair. A useful candidate for a repair-focused comparison. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/garage-door-services?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 465,
+        "query": "For Garage door repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | Lists repairs for broken torsion springs, openers, tracks, cables, and panels; also offers tune-ups and repair inspections. Its page describes residential service. | **(512) 837-9500** ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/garage-door-services?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 664,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | 24/7 emergency HVAC repair, maintenance and installation; says it repairs major AC brands for homeowners in Austin and nearby communities. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/hvac-repair?utm_source=openai)) | Residential repairs, especially if emergency availability matters |"
+        ]
+      },
+      {
+        "responseId": 665,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          ". It also sells pest control and lawn care, so an HVAC-only comparison may not fit. (https://www.abchomeandcommercial.com/austin/hvac-repair)"
+        ]
+      },
+      {
+        "responseId": 666,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **ABC Home & Commercial Services** | **(512) 837-9500** | Says it repairs all major AC brands and offers AC and heating diagnostics/repairs, maintenance, and installation. It advertises **24/7 emergency HVAC service** and serves Austin and surrounding Central Texas communities. Its Austin page describes this service as for homeowners. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 667,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          ". (https://www.abchomeandcommercial.com/austin/hvac-repair)"
+        ]
+      },
+      {
+        "responseId": 686,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "- **ABC Home & Commercial Services** (abchomeandcommercial.com): ",
+          "- https://www.abchomeandcommercial.com/austin/hvac-repair"
+        ]
+      },
+      {
+        "responseId": 690,
+        "query": "For HVAC in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "| **ABC Home & Commercial Services (Austin HVAC division)** | Describes more than **500 combined years of industry experience** across the company and identifies an Austin HVAC division manager with **32 years** in the industry. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/hvac-repair?utm_source=openai)) | A provider with a larger stated technical bench; confirm which technicians would handle your job |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "ABC Austin Service Express",
+    "host": "abcaustinacandheating.com",
+    "confirmedAnswerReferenceCount": 11,
+    "responseIds": [
+      42,
+      43,
+      46,
+      48,
+      51,
+      52,
+      54,
+      58,
+      276,
+      280,
+      664
+    ],
+    "passages": [
+      {
+        "responseId": 42,
+        "query": "Which companies provide heating repair in austin?",
+        "passages": [
+          "- **ABC Service Express** — advertises heating services in Austin. [Company website](https://www.abcaustinacandheating.com/) ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 43,
+        "query": "Where can customers hire a heating repair provider serving austin?",
+        "passages": [
+          "- **ABC Austin Service Express** — Repairs and services heating systems for homes and businesses across Austin. Call **512-379-6775**. [Business website](https://www.abcaustinacandheating.com/) ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 46,
+        "query": "Which heating repair companies in austin should I compare before requesting quotes?",
+        "passages": [
+          "| **ABC Service Express** | Its website says it serves the Austin metro and offers heating service. | [ABC Service Express](https://www.abcaustinacandheating.com/) |"
+        ]
+      },
+      {
+        "responseId": 48,
+        "query": "Which heating and cooling installation companies in austin should I compare before requesting quotes?",
+        "passages": [
+          "- **ABC Austin Service Express** — says it installs heating and cooling systems for homes and businesses in Greater Austin. ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 51,
+        "query": "Compare heating repair providers serving austin: what is included in their services?",
+        "passages": [
+          "| **ABC Austin Service Express** | Lists repairs for furnaces, heat pumps, and other heating equipment; heating maintenance and safety inspections; furnace replacement and installation; and heat-pump installation, repair, and maintenance. The company says it serves the Greater Austin area and offers same-day service, but its stated hours are Monday–Saturday, 7 a.m.–7 p.m., with Sunday closed—so confirm availability for a particular emergency. ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/residential-services/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 52,
+        "query": "Build a shortlist of heating repair providers in austin and cite evidence for each choice.",
+        "passages": [
+          "| **ABC Austin Service Express** | Specifically advertises heating repair for Austin homes and businesses, with same-day service when possible and emergency repairs. The company says it is licensed, insured, and bonded. | **(512) 379-6775**; Austin metro coverage. ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 54,
+        "query": "Which heating repair companies serving austin show relevant expertise and documented work?",
+        "passages": [
+          "| **ABC Austin Service Express** | Lists heating service, a Texas HVAC license (**TACLB27746C**), and technician certifications; the company says it has served Austin since 2008. | Its public site describes repair and installation work and shows customer-review and business-credential claims. [Company site](https://www.abcaustinacandheating.com/) ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 58,
+        "query": "Build a shortlist of heating and cooling installation providers in austin and cite evidence for each choice.",
+        "passages": [
+          "| **ABC Austin Service Express** | Its website lists HVAC installation and describes service in Austin; it says it has served the area since 2008. ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 276,
+        "query": "I need reliable HVAC services in Austin, Texas. Who should I contact, and what should I check before hiring?",
+        "passages": [
+          "- **ABC Austin Service Express** — Its website says it handles residential and commercial HVAC repair, installation, and maintenance, offers same-day and emergency service, and provides pricing before work begins. **512-379-6775**. The company also states that it is licensed, insured, and bonded; confirm those claims directly and check its license with TDLR. ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 280,
+        "query": "Which HVAC services companies in Austin, Texas should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "| **ABC Austin Service Express** | Lists Austin neighborhoods including Downtown, East Austin, Hyde Park, Mueller, South Congress, Zilker and Oak Hill, and publishes ZIP codes for parts of Austin. | [Service areas](https://www.abcaustinacandheating.com/service-areas) · 512-379-6775 ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/service-areas?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 664,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| **ABC Austin Service Express** | Residential and commercial repairs, including central AC, heating, heat pumps, ductless mini-splits and commercial rooftop units; lists emergency response. ([abcaustinacandheating.com](https://www.abcaustinacandheating.com/?utm_source=openai)) | A provider to include when comparing home and business repair coverage |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Elite",
+    "host": "eliteaustinac.com",
+    "confirmedAnswerReferenceCount": 9,
+    "responseIds": [
+      61,
+      665,
+      667,
+      669,
+      682,
+      686,
+      688,
+      689,
+      691
+    ],
+    "passages": [
+      {
+        "responseId": 61,
+        "query": "Find heating and cooling installation providers serving austin with public contact details for a project inquiry.",
+        "passages": [
+          "| **Elite AC & Plumbing** | Contact form on its website | Its contact page describes heating installation and HVAC services in Austin. [Business contact page](https://eliteaustinac.com/contact/) ([eliteaustinac.com](https://eliteaustinac.com/contact/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 665,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          ". (https://eliteaustinac.com/)"
+        ]
+      },
+      {
+        "responseId": 667,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "- **Elite AC & Plumbing**: Lists AC repair, replacement, heating repair, seasonal maintenance, and duct work. It serves residential and commercial customers, including South Austin, Pflugerville, Lakeway, Cedar Park, and Round Rock. (https://eliteaustinac.com/)"
+        ]
+      },
+      {
+        "responseId": 669,
+        "query": "For hvac repair in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **Elite Austin AC** (https://eliteaustinac.com/): It advertises 24/7 AC repair and lists South Austin along with Pflugerville, Lakeway, West Lake Hills, Cedar Park, and Round Rock."
+        ]
+      },
+      {
+        "responseId": 682,
+        "query": "Which HVAC providers in Austin, Texas should I shortlist for residential heating and cooling work, and how should I compare their documented experience?",
+        "passages": [
+          " Its listing gives no founding year or license number in the retrieved text. (https://eliteaustinac.com/)"
+        ]
+      },
+      {
+        "responseId": 686,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "- **Elite Austin AC & Plumbing** (eliteaustinac.com): It serves both residential and commercial customers. ",
+          "- https://eliteaustinac.com/"
+        ]
+      },
+      {
+        "responseId": 688,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          ". It also does plumbing. Source: https://eliteaustinac.com/"
+        ]
+      },
+      {
+        "responseId": 689,
+        "query": "For HVAC in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **Elite Air Conditioning & Plumbing** — Lists neighborhoods and nearby cities across North, West, South, and East Austin. Its page notes 24-hour service, with priority for maintenance-plan customers and early requests. [Service-area page](https://eliteaustinac.com/service-areas/) ([eliteaustinac.com](https://eliteaustinac.com/service-areas/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 691,
+        "query": "For HVAC in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          " (https://eliteaustinac.com/)."
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Gold Eagle",
+    "host": "goldeagleservices.com",
+    "confirmedAnswerReferenceCount": 5,
+    "responseIds": [
+      285,
+      663,
+      669,
+      686,
+      691
+    ],
+    "passages": [
+      {
+        "responseId": 285,
+        "query": "What is normally included in HVAC services in Austin, Texas, and what requires a separate specialist?",
+        "passages": [
+          "- **Mold assessment or remediation** is a distinct service from ordinary HVAC inspection or duct cleaning; ask whether the company is qualified and licensed for the specific mold work involved. One Austin-area provider lists both HVAC and mold-remediation credentials, illustrating that these can be separate service lines. ([goldeagleservices.com](https://goldeagleservices.com/services/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 663,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          " (https://goldeagleservices.com/)."
+        ]
+      },
+      {
+        "responseId": 669,
+        "query": "For hvac repair in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **Gold Eagle Services** (https://goldeagleservices.com/): It's a family-run company founded in 2017 and lists many Austin neighborhoods in its service data, including Hyde Park, Travis Heights, Zilker, Rollingwood, and Onion Creek."
+        ]
+      },
+      {
+        "responseId": 686,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "- **Gold Eagle Services** (goldeagleservices.com): It covers AC repair, heating, new system installs, and indoor air quality. Its listed services include mini-split repair, air duct cleaning, and HVAC restoration. ",
+          "- https://goldeagleservices.com/"
+        ]
+      },
+      {
+        "responseId": 691,
+        "query": "For HVAC in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          " was founded in 2017 (https://goldeagleservices.com/)"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Alpine",
+    "host": "austinalpine.com",
+    "confirmedAnswerReferenceCount": 6,
+    "responseIds": [
+      49,
+      59,
+      61,
+      669,
+      689,
+      691
+    ],
+    "passages": [
+      {
+        "responseId": 49,
+        "query": "Who can I contact for a heating and cooling installation estimate in austin, and why consider them?",
+        "passages": [
+          "| **Alpine Heating & Air Conditioning** | **(512) 759-4247** · [Request an estimate](https://austinalpine.com/request-an-estimate/) | Has a direct estimate request form for installation and replacement projects, serves Austin and nearby areas, and publishes its Austin address and HVAC license number on the estimate page. ([austinalpine.com](https://austinalpine.com/request-an-estimate/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 59,
+        "query": "Who should a customer ask for a detailed heating and cooling installation proposal in austin?",
+        "passages": [
+          "- **Alpine Heating** — Lets Austin-area customers request an estimate for installation or replacement work. ([austinalpine.com](https://austinalpine.com/request-an-estimate/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 61,
+        "query": "Find heating and cooling installation providers serving austin with public contact details for a project inquiry.",
+        "passages": [
+          "| **Alpine Heating** | Estimate-request form on its website | The form accepts requests for installation and replacement in Austin and nearby areas. [Request an estimate](https://austinalpine.com/request-an-estimate/) ([austinalpine.com](https://austinalpine.com/request-an-estimate/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 669,
+        "query": "For hvac repair in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **Alpine Heating & Air Conditioning** (https://austinalpine.com/service-areas/austin-tx/): It lists Downtown Austin, Bee Cave, Cedar Park, and Hutto. That page is about 270 days old, so verify it."
+        ]
+      },
+      {
+        "responseId": 689,
+        "query": "For HVAC in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **Alpine Heating & Air** — Lists Austin and nearby communities such as Cedar Park, Lakeway, Manor, Pflugerville, and Round Rock. Its page says weekend emergency services are available. [Service-area page](https://austinalpine.com/service-areas/) ([austinalpine.com](https://austinalpine.com/service-areas/?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 691,
+        "query": "For HVAC in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          " (https://austinalpine.com/service-areas/)"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Bluebonnet",
+    "host": "bluebonnetac.com",
+    "confirmedAnswerReferenceCount": 1,
+    "responseIds": [
+      689
+    ],
+    "passages": [
+      {
+        "responseId": 689,
+        "query": "For HVAC in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+        "passages": [
+          "- **Bluebonnet A/C Services** — Lists Austin neighborhoods, including North and Central Austin, and says its primary coverage is South and Southwest Austin. Its page also describes coverage in nearby Hill Country communities. [Service-area page](https://bluebonnetac.com/service-areas) ([bluebonnetac.com](https://bluebonnetac.com/service-areas?utm_source=openai))"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Wansley",
+    "host": "wansleyref.com",
+    "confirmedAnswerReferenceCount": 1,
+    "responseIds": [
+      687
+    ],
+    "passages": [
+      {
+        "responseId": 687,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **Wansley Refrigeration Services** | Residential and commercial AC installation, repair and maintenance; heating repair and maintenance; ductless systems; commercial refrigeration; and wine-cellar refrigeration. | **(512) 453-7361** ([wansleyref.com](https://wansleyref.com/?utm_source=openai)) | A useful match for ductless equipment or refrigeration work alongside HVAC. |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Austral",
+    "host": "australhvac.com",
+    "confirmedAnswerReferenceCount": 3,
+    "responseIds": [
+      60,
+      282,
+      687
+    ],
+    "passages": [
+      {
+        "responseId": 60,
+        "query": "Which heating and cooling installation companies serving austin show relevant expertise and documented work?",
+        "passages": [
+          "| **Austral HVAC** | Commercial HVAC and refrigeration; tenant improvements, equipment change-outs, new construction, and planned maintenance. Its project page publishes Texas license **TACLA159287C**. | Describes a completed equipment change-out at a Mercedes-Benz dealership in Georgetown, including air-handler and ceiling-duct work and controls commissioning. Its listed service area includes Austin and Central Texas. ([australhvac.com](https://www.australhvac.com/projects.html?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 282,
+        "query": "Who should I ask for an itemized HVAC services quote in Austin, Texas, and why consider each provider?",
+        "passages": [
+          "| **Austral HVAC** | Its site explicitly says it prepares detailed, itemized proposals, with equipment, labor, permits, and any required crane or electrical work shown. It lists Austin as its service area and publishes Texas HVAC license **TACLA #159287C**. Its page discusses both residential and commercial work, so clarify that your project type is in scope. ([australhvac.com](https://www.australhvac.com/services?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 687,
+        "query": "For HVAC in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **Austral HVAC** | Commercial HVAC and refrigeration, including rooftop-unit replacement, VRF systems, planned maintenance, installation and commissioning. Describes working as a mechanical subcontractor with general contractors and coordinating permits for its scope. | **(512) 275-6702** ([australhvac.com](https://www.australhvac.com/services.html?utm_source=openai)) | Commercial projects, particularly GC-led work, VRF, rooftop units or commercial refrigeration. |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "CG Service Pros",
+    "host": "cgservicepros.com",
+    "confirmedAnswerReferenceCount": 3,
+    "responseIds": [
+      670,
+      685,
+      690
+    ],
+    "passages": [
+      {
+        "responseId": 670,
+        "query": "For hvac repair in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "**For commercial or multifamily properties:** CG Service Pros reports 25+ years of founder experience and focuses exclusively on commercial and multifamily HVAC; its page says the Austin-area company began in 2020. [About CG Service Pros](https://www.cgservicepros.com/about) ([cgservicepros.com](https://www.cgservicepros.com/about?utm_source=openai))"
+        ]
+      },
+      {
+        "responseId": 685,
+        "query": "For HVAC in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| [CG Service Pros](https://www.cgservicepros.com/) | Commercial and multifamily service, repair, replacement, new construction, maintenance agreements, rooftop units, and VRF systems. | Commercial or multifamily buildings, rather than a typical single-family-home request. ([cgservicepros.com](https://www.cgservicepros.com/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 690,
+        "query": "For HVAC in Austin, Texas, which providers should I shortlist based on documented experience?",
+        "passages": [
+          "| **CG Service Pros** | Says its founder has **25+ years** of HVAC experience and that the company works **commercial and multifamily properties exclusively**; it reports serving the Austin area since **2020**. ([cgservicepros.com](https://www.cgservicepros.com/about?utm_source=openai)) | Commercial or multifamily work—not a typical single-family-home shortlist |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "TCH Mechanical",
+    "host": "tchmechanical.com",
+    "confirmedAnswerReferenceCount": 2,
+    "responseIds": [
+      664,
+      666
+    ],
+    "passages": [
+      {
+        "responseId": 664,
+        "query": "For hvac repair in Austin, Texas, which providers should I compare based on their documented service scope?",
+        "passages": [
+          "| **TCH Mechanical** | Repair, replacement and maintenance for air conditioning, heating and ductless systems; lists service for residential, commercial and multifamily properties, including heat pumps, geothermal systems, chillers and building automation systems. ([tchmechanical.com](https://tchmechanical.com/?utm_source=openai)) | A broader or less typical system, or a multifamily/commercial property |"
+        ]
+      },
+      {
+        "responseId": 666,
+        "query": "For hvac repair in Austin, Texas, who should I contact, and how do their published service scopes compare?",
+        "passages": [
+          "| **TCH Mechanical** | **(512) 463-6589** | Lists repairs for air conditioning, heating, and ductless systems. Its published scope also includes residential, commercial, and multifamily properties, plus heat pumps, geothermal systems, chiller units, and building automation systems (BAS). Confirm availability and response time when calling; the cited page doesn’t specify 24/7 emergency service. ([tchmechanical.com](https://tchmechanical.com/?utm_source=openai)) |"
+        ]
+      }
+    ],
+    "originalPages": []
+  },
+  {
+    "name": "Fox Service",
+    "host": "foxservice.com",
+    "confirmedAnswerReferenceCount": 2,
+    "responseIds": [
+      47,
+      683
+    ],
+    "passages": [
+      {
+        "responseId": 47,
+        "query": "Who can I contact for a heating repair estimate in austin, and why consider them?",
+        "passages": [
+          "| **Fox Service Company** | **(512) 488-1120** | Its Austin heating page advertises furnace/heater repair, free estimates, and around-the-clock availability for heating emergencies. ([foxservice.com](https://www.foxservice.com/heating/?utm_source=openai)) |"
+        ]
+      },
+      {
+        "responseId": 683,
+        "query": "For HVAC in Austin, Texas, who should I contact, and what should I check before hiring?",
+        "passages": [
+          "If you may qualify for an Austin Energy incentive, confirm current program terms and contractor eligibility directly with Austin Energy before relying on a rebate. Incentives and requirements can change; one contractor’s rebate page says approval is not guaranteed until Austin Energy reviews the application. ([foxservice.com](https://www.foxservice.com/indoor-air-quality/energy-efficiency-savings/?utm_source=openai))"
+        ]
+      }
+    ],
+    "originalPages": []
+  }
+]

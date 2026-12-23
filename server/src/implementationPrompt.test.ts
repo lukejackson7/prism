@@ -253,15 +253,15 @@ test('contextual optional content is retained, irrelevant industry work and unsu
     opportunity('services',{problem:'GUARANTEED_RESULT',work:'Guarantee higher AI recommendations.'}),
   ];
   const prompt=generateImplementationPrompt({...input({assessment:{...landscape,optimizationPlan:{opportunities}}}),configuration:normalizeConfiguration(presetConfiguration('standard'))});
-  assert.match(prompt.markdown,/Observed finding: Missing structured data leaves/);
+  assert.doesNotMatch(prompt.markdown,/Observed finding: Missing structured data leaves/,'A plausible purpose cannot establish absence without original nodes and structured claim attributes');
   assert.match(prompt.markdown,/Observed finding: Missing FAQs leave/);
   assert.match(prompt.markdown,/Content Development disabled; new content deferred/);
   assert.doesNotMatch(prompt.markdown,/Observed finding: Missing case studies leave/);
-  assert.equal((prompt.markdown.match(/Observed finding: Missing schema\./g)??[]).length,1);
+  assert.equal((prompt.markdown.match(/Observed finding: Missing schema\./g)??[]).length,0);
   assert.doesNotMatch(prompt.markdown,/UNRELATED_REPAIR|INVENTED_PRICE|GUARANTEED_RESULT/);
   assert.match(prompt.markdown,/agent-assisted execution/);
   assert.match(prompt.markdown,/Do not prematurely defer simple improvements/);
-  assert.equal((prompt.markdown.match(/- Scope: Proposed initial engagement/g)??[]).length,3);assert.match(prompt.markdown,/Content Development disabled/);
+  assert.equal((prompt.markdown.match(/- Scope: Proposed initial engagement/g)??[]).length,1);assert.match(prompt.markdown,/Content Development disabled/);
 });
 
 

@@ -12,9 +12,11 @@ const fixture:Assessment=JSON.parse(fs.readFileSync('server/fixtures/one-way-rep
 test('saved One Way assessment presents actual counts and supported work without internal commercial labels or aggregate scores',()=>{
   const html=reportHtml(fixture);
   assert.match(html,/0 of 6/);
-  for(const phrase of ['LONESTAR Pest Solutions','4 of 6','2026-12-17','Use a consistent business experience statement','Clarify where customers can book service'])assert.ok(html.includes(phrase),phrase);
+  for(const phrase of ['LONESTAR Pest Solutions','4 of 6','2026-12-17'])assert.ok(html.includes(phrase),phrase);
   assert.doesNotMatch(html,/PRISM|Executive summary|Share of sample|Why it matters|Proposed work|Selected technical checks|Website readiness|readiness index|Visibility index|100\/100|Commercial assessment|subscription|\$750|\$350|parts availability|repair warranty/i);
-  assert.equal(reportPriorities(fixture).length,3);
+  assert.equal(reportPriorities(fixture).length,1);
+  assert.equal(reportPriorities(fixture)[0].key,'clarity');
+  assert.doesNotMatch(html,/Use a consistent business experience statement|Clarify where customers can book service/);
 });
 test('proposal freezes configurable fees, factual requirements, affected pages and measurable acceptance',()=>{
   const html=reportHtml({...fixture,format:'proposal',settings:{...defaultReportSettings,brand:'Custom Consulting',consultant:'Jane Smith',contact:'jane@example.org',initialPrice:920}});

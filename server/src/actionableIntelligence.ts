@@ -6,7 +6,7 @@ import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
-import {sourceKey,inScope,maintenanceOnly,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
+import {sourceKey,commercialQualification,inScope,maintenanceOnly,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -171,8 +171,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   const meaningful=opportunities.filter(o=>!maintenanceOnly(o)&&!plausibleHypotheses.includes(o)),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
   const verified=!!(raw.verification?.commercialEligible??analysis.eligible);
   const incomplete=!raw.pages?.length||!analysis.assessments?.length||analysis.assessments.some((a:Row)=>a.status==='Insufficient evidence')||analysis.evidenceValidation?.some((e:Row)=>e.status==='rejected');
-  const feasible=consolidatedWorkload(meaningful).recommended.length>0;
-  const suitable=verified&&feasible&&meaningful.some(o=>o.confidence==='high'&&!o.comparativeFeature);
+  const {suitable}=commercialQualification(meaningful,verified);
   const decision=suitable?'Ready to pitch':!verified||incomplete||meaningful.length||weakness.length||!counts(obs).denominator?'Research further':opportunities.length?'Low priority':'Monitoring candidate';
   // A one-time correction and repeated names in one sample do not justify a subscription.
   const monitoringReasons=obs.flatMap((o:Row)=>{

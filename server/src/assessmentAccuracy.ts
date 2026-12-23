@@ -1,6 +1,6 @@
 import type {Assessment} from './commercialReport.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
-import {inScope,maintenanceOnly,consolidatedWorkload,recommendationRejection} from './recommendationQuality.js';
+import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection} from './recommendationQuality.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 
 // Saved assessments remain immutable. Revalidate derived commercial claims when
@@ -27,16 +27,17 @@ export function validatedAssessment(a:Assessment):Assessment{
    !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}}));
  const removed=opportunities.length!==(p.opportunities??[]).length||businessOpportunities.length!==(p.businessOpportunities??opportunities).length||
    competitors.some((c,i)=>c.comparisons.length!==(p.competitors?.[i].comparisons??[]).length);
- const oneDayScope=consolidatedWorkload(businessOpportunities);
+ const qualification=commercialQualification(businessOpportunities,a.verification?.commercialEligible===true);
+ const oneDayScope=qualification.workload;
  const recommendedPlan=oneDayScope.recommended.map(o=>o.work).join('\n')||'No supported implementation scope is established. Agree specific evidence-supported work before implementation.';
  const initialProject=p.initialProject?{...p.initialProject,status:oneDayScope.eligible?'Specific proposed scope; access and factual approval required':'No supported executable scope',oneDayScope,required:[oneDayScope.ownerConfirmationRequest],
    deliverables:businessOpportunities.filter(o=>inScope(oneDayScope,o)).map((o,i)=>({...o,order:i+1,pages:o.affectedUrls??o.urls??[],required:o.required??[],validation:o.implementationPlan?.validation??[],completion:o.measurement?.completion??o.work}))}:undefined;
  const rejected=[...new Map([...(p.opportunities??[]),...(p.businessOpportunities??[])].map(withEvidence).filter(o=>!eligible(o)).map(o=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()];
- const requalified=removed||!oneDayScope.eligible;
+ const requalified=removed||!qualification.suitable||p.prospectAssessment?.decision!=='Ready to pitch';
  const discoveryDiagnosis=p.discoveryDiagnosis?{...p.discoveryDiagnosis,websiteEvidence:p.discoveryDiagnosis.websiteEvidence.filter(f=>!evidenceAdmission({...f,problem:f.observation}))}:undefined;
  return {...a,findings,...(requalified?{summary:`${a.business}: corrected evidence projection identifies ${oneDayScope.recommended.length} executable priorities. Rejected historical claims remain diagnostic; visibility outcomes are unproven.`}:{}),...(initialProject?{plan:recommendedPlan}:removed?{plan:businessOpportunities.map(o=>o.work).join('\n')||recommendedPlan}:{ }),optimizationPlan:{...p,competitors,opportunities,businessOpportunities,initialProject,discoveryDiagnosis,
    rejectedRecommendations:[...new Map([...(p.rejectedRecommendations??[]),...rejected.map(o=>({...o,rejectionReason:recommendationRejection(o,{})||'Comparative evidence no longer supports this claim'}))].map((o:Record<string,any>)=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()],
    ...{priorities:businessOpportunities.filter(o=>inScope(oneDayScope,o)).slice(0,3),confirmedImplementationOpportunities:businessOpportunities},
-   ...(p.prospectAssessment?{prospectAssessment:{...p.prospectAssessment,...(requalified?{decision:'Research further',explanation:'Historical claims were withheld or executable scope is empty. Confirm a material customer problem against original evidence before pitching.',commercialRelevance:{supported:businessOpportunities.length,status:'Revalidated current scope; buyer value requires confirmation'},opportunityQuality:{supported:businessOpportunities.length},opportunityState:businessOpportunities.length?'Scope requires review':'No supported executable opportunity'}:{}),competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:'Revalidated saved comparative evidence'}}}:{}),
+   ...(p.prospectAssessment?{prospectAssessment:{...p.prospectAssessment,...(requalified?{decision:qualification.suitable?'Ready to pitch':'Research further',explanation:qualification.suitable?'Verified business with an executable high-confidence customer opportunity; confirm buyer value, access and factual approval.':'Confirm a verified business and a material high-confidence executable customer opportunity against original evidence before pitching.',commercialRelevance:{supported:businessOpportunities.length,status:'Revalidated current scope; buyer value requires confirmation'},opportunityQuality:{supported:businessOpportunities.length},opportunityState:businessOpportunities.length?'Scope requires review':'No supported executable opportunity'}:{}),competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:'Revalidated saved comparative evidence'}}}:{}),
  }};
 }
