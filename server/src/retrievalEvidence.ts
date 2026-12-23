@@ -8,6 +8,9 @@ function host(v:unknown){try{return new URL(String(v)).hostname.toLowerCase().re
 function sameSite(a:unknown,b:unknown){const x=host(a),y=host(b);return !!x&&!!y&&(x===y||x.endsWith('.'+y));}
 function pageKey(v:unknown){try{const u=new URL(String(v));u.hash='';return u.href.replace(/\/$/,'');}catch{return '';}}
 export type RetrievalTrace={queries:string[];sources:{url:string;title:string;kind:string}[];citations:{url:string;claim:string;sourceExcerpt:string}[];availability:string;limitations:string};
+export function inlineReferences(answer:string){
+ return answer.split(/\r?\n/).flatMap(claim=>[...claim.matchAll(/https?:\/\/[^\s<>\])]+/g)].map(m=>({url:url(m[0].replace(/[.,;]+$/,'')),claim,sourceExcerpt:'',provenance:'inline answer link'}))).filter(r=>r.url);
+}
 export function retrievalTrace(provider:string,native:unknown):RetrievalTrace{
  let data:Row={};try{data=typeof native==='string'?JSON.parse(native):native&&typeof native==='object'?native as Row:{};}catch{}
  const queries:string[]=[],sources:RetrievalTrace['sources']=[],citations:RetrievalTrace['citations']=[];
@@ -45,7 +48,8 @@ export function discoveryDiagnosis(raw:Row,visibility:Row){
  const website=raw.url||raw.pages?.[0]?.url||'',pages=rows(raw.pages);
  const observations=rows(visibility.observations).map(o=>{
    const trace:RetrievalTrace=o.retrieval??retrievalTrace('',null);
-   const citations=unique([...strings(o.citations),...trace.citations.map(c=>c.url)].map(url).filter(Boolean));
+   const inline=inlineReferences(o.answer??'');
+   const citations=unique([...strings(o.citations),...trace.citations.map(c=>c.url),...inline.map(c=>c.url)].map(url).filter(Boolean));
    const targetSources=trace.sources.filter(s=>sameSite(s.url,website));
    const targetCitations=citations.filter(u=>sameSite(u,website));
    const selection=o.recommendationEligible!==false&&!o.reviewRequired&&[0,1,false,true].includes(o.recommended);

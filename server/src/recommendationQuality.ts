@@ -21,6 +21,12 @@ export function optionalContentRejection(o:Row){
     ?'':'Optional format absence lacks a specific customer or technical need and relevant implementation';
 }
 export function recommendationRejection(o:Row,context:Row){
+  const absence=/\b(?:missing|absent|empty|only \d+|no |lacks?|not (?:listed|provided|present|included))\b/i.test(String(o.problem??o.finding??''));
+  if(absence&&context.pages){
+    const relevant=(context.pages as Row[]).filter(p=>(o.evidence??[]).some((e:Row)=>sourceKey(e.url)===sourceKey(p.url)));
+    if(!relevant.length||relevant.some(p=>p.evidenceProjection?.complete===false))return 'Absence claim rests on filtered or bounded evidence; original saved evidence requires review';
+    if(['structured-data','locations','services'].includes(o.key))return 'Absence of structured service or coverage information requires independent review of original saved evidence and sampling';
+  }
   if(o.comparativeFeature&&!(o.competitorEvidence??[]).some((c:Row)=>supportedComparison({...c,feature:o.comparativeFeature})))return 'Comparative advantage lacks explicit policy evidence';
   const optionalRejection=optionalContentRejection(o);if(optionalRejection)return optionalRejection;
   const proposal=[o.problem,o.finding,o.work,...(o.materials??[]).map((m:Row)=>m.content)].filter(Boolean).join(' ');

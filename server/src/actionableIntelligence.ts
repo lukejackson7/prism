@@ -45,7 +45,11 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const pages=[...(raw.pages??[]),...library.flatMap(b=>b.pages??[])].filter(p=>p.url===source.url);
     const corroborated=pages.filter(p=>overlaps(p.text,name)&&targetHost&&
       (String(p.text||'').includes(targetHost)||(p.links??[]).some((url:string)=>host(url)===targetHost)));
+    const associations=obs.flatMap(o=>(o.retrieval?.citations??[]).filter((c:Row)=>c.url===source.url).map((c:Row)=>({responseId:o.id,claim:c.claim,sourceExcerpt:c.sourceExcerpt,
+      businesses:observed.filter((b:Row)=>b.responseId===o.id&&overlaps(c.claim,b.name)).map((b:Row)=>b.name),support:'Provider attachment; entailment and independence unverified'})));
     return {...source,status:corroborated.length?'Saved source corroborates business name and official website':'Business listing accuracy unverified',
+      representationStatus:'Unknown eligibility',existingRepresentation:corroborated.length?'Name and website located; factual accuracy requires review':'Unknown; no absence established',associations,
+      scope:'Research and planning only; no placement, account, outreach or paid implementation authorized',
       evidence:corroborated.map(p=>({url:p.url,excerpt:String(p.text).split(/\n/).find(s=>overlaps(s,name))?.slice(0,600),observedAt:p.observedAt})),
       supportedFacts:corroborated.flatMap(p=>[...(analysis.services??[]),...(analysis.areas??[])].filter((c:Row)=>overlaps(p.text,c.value)).map((c:Row)=>({value:c.value,officialEvidence:{url:c.url,excerpt:c.excerpt}}))),
       nextStep:`Locate ${name||'the business'} on this source. Verify its name, official website, service coverage and contact details against saved official passages. Record the exact listing URL and conflicting text before proposing edits; obtain listing-owner access if correction is supported.`,
@@ -167,7 +171,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   const meaningful=opportunities.filter(o=>!maintenanceOnly(o)&&!plausibleHypotheses.includes(o)),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
   const verified=!!(raw.verification?.commercialEligible??analysis.eligible);
   const incomplete=!raw.pages?.length||!analysis.assessments?.length||analysis.assessments.some((a:Row)=>a.status==='Insufficient evidence')||analysis.evidenceValidation?.some((e:Row)=>e.status==='rejected');
-  const feasible=meaningful.some(o=>o.difficulty!=='High'&&o.evidence?.length);
+  const feasible=consolidatedWorkload(meaningful).recommended.length>0;
   const suitable=verified&&feasible&&meaningful.some(o=>o.confidence==='high'&&!o.comparativeFeature);
   const decision=suitable?'Ready to pitch':!verified||incomplete||meaningful.length||weakness.length||!counts(obs).denominator?'Research further':opportunities.length?'Low priority':'Monitoring candidate';
   // A one-time correction and repeated names in one sample do not justify a subscription.

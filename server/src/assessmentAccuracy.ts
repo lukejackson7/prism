@@ -24,6 +24,6 @@ export function validatedAssessment(a:Assessment):Assessment{
    deliverables:businessOpportunities.filter(o=>inScope(oneDayScope,o)).map((o,i)=>({...o,order:i+1,pages:o.affectedUrls??o.urls??[],required:o.required??[],validation:o.implementationPlan?.validation??[],completion:o.measurement?.completion??o.work}))}:undefined;
  return {...a,...(initialProject?{plan:recommendedPlan}:removed?{plan:businessOpportunities.map(o=>o.work).join('\n')||recommendedPlan}:{ }),optimizationPlan:{...p,competitors,opportunities,businessOpportunities,initialProject,
    ...{priorities:businessOpportunities.filter(o=>inScope(oneDayScope,o)).slice(0,3),confirmedImplementationOpportunities:businessOpportunities},
-   ...(p.prospectAssessment?{prospectAssessment:{...p.prospectAssessment,competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:'Revalidated saved comparative evidence'}}}:{}),
+   ...(p.prospectAssessment?{prospectAssessment:{...p.prospectAssessment,...(!oneDayScope.eligible&&p.prospectAssessment.decision==='Ready to pitch'?{decision:'Research further'}:{}),competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:'Revalidated saved comparative evidence'}}}:{}),
  }};
 }

@@ -16,15 +16,36 @@ export function businessText(value:unknown,limit=16000):string{
 }
 
 const businessFields=new Set(['@type','name','url','description','areaServed','serviceArea','serviceType','telephone','email','address','streetAddress','addressLocality','addressRegion','postalCode','addressCountry','hasOfferCatalog','itemListElement','itemOffered','makesOffer','knowsAbout']);
-export function businessData(value:unknown,depth=0):unknown{
-  if(depth>4)return undefined;
-  if(typeof value==='string')return businessText(value,1000);
-  if(Array.isArray(value))return value.slice(0,20).map(v=>businessData(v,depth+1)).filter(v=>v!==undefined);
-  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([k])=>businessFields.has(k)).flatMap(([k,v])=>{
-    const projected=businessData(v,depth+1);return projected===undefined?[]:[[k,projected]];
-  }));
-  return undefined;
+export function projectBusinessData(value:unknown){
+  let nodes=0,characters=0;const omissions:{path:string;reason:string}[]=[];
+  const omit=(path:string,reason:string)=>{if(omissions.length<100)omissions.push({path,reason});};
+  const visit=(v:unknown,path:string,depth:number):unknown=>{
+    if(nodes>=4000||characters>=24000||depth>24){omit(path,'Projection budget reached; absence cannot be inferred');return undefined;}
+    nodes++;
+    if(typeof v==='string'){
+      const result=businessText(v,Math.min(2000,24000-characters));characters+=result.length;
+      if(result!==v)omit(path,'Text sanitized or shortened');return result;
+    }
+    if(typeof v==='number'&&Number.isFinite(v)||typeof v==='boolean')return v;
+    if(Array.isArray(v)){
+      const result:unknown[]=[];
+      for(let i=0;i<v.length;i++){
+        if(nodes>=4000||characters>=24000){omit(path+'['+i+']','Remaining array entries omitted by budget');break;}
+        const item=visit(v[i],path+'['+i+']',depth+1);if(item!==undefined)result.push(item);
+      }return result;
+    }
+    if(v&&typeof v==='object'){
+      const result:Record<string,unknown>={};
+      for(const [k,item] of Object.entries(v)){
+        if(!businessFields.has(k)&&!['@graph','@id','price','priceCurrency','availability','openingHours','openingHoursSpecification','dayOfWeek','opens','closes','hasCredential','identifier','value'].includes(k)){omit(path+'.'+k,'Field filtered');continue;}
+        const projected=visit(item,path+'.'+k,depth+1);if(projected!==undefined)result[k]=projected;
+      }return result;
+    }return undefined;
+  };
+  const data=visit(value,'$',0);
+  return {data,projection:{complete:omissions.length===0,nodes,characters,omissions,limitation:'Filtered, truncated and unsampled information is unknown, never confirmed absent.'}};
 }
+export function businessData(value:unknown,_depth=0):unknown{return projectBusinessData(value).data;}
 
 // Exact repeated spans within a page are sent once. Source text and URL remain
 // untouched in saved audits; grounding always checks the original projection.

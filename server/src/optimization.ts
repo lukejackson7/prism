@@ -8,7 +8,7 @@ import {z} from 'zod';
 import {db,parse} from './db.js';
 import {one,rows,write} from './intelligenceStore.js';
 import {normalize,providerFailure,providerFailureDetails,ProviderError,normalizeProviderFailure,type SearchResult} from './intelligenceProviders.js';
-import {businessText,businessData,promptPages} from './researchEvidence.js';
+import {businessText,projectBusinessData,promptPages} from './researchEvidence.js';
 import {withDiagnosticRun,recordDiagnostic,currentResearchId,buildIdentity} from './runtimeDiagnostics.js';
 import {withProviderTimeout,isProviderTimeout} from './providerTimeouts.js';
 import {refreshedFindings} from './crawlEvidence.js';
@@ -38,7 +38,8 @@ export function sourcePages(raw:Row){
   return (Array.isArray(raw.pages)?raw.pages:[]).filter((p:Row)=>p&&typeof p.url==='string'&&typeof p.text==='string'&&p.text.trim())
     .map((p:Row)=>({url:p.url,text:businessText(p.text),title:businessText(p.title,500),description:businessText(p.description,1000),
       headings:(Array.isArray(p.headings)?p.headings:[]).filter((h:Row)=>h&&typeof h==='object').slice(0,40).map((h:Row)=>({level:h.level,text:businessText(h.text,500)})),
-      structuredData:businessData(Array.isArray(p.structuredData)?p.structuredData:[]),
+      structuredData:projectBusinessData(Array.isArray(p.structuredData)?p.structuredData:[]).data,
+      evidenceProjection:projectBusinessData(Array.isArray(p.structuredData)?p.structuredData:[]).projection,
       links:(Array.isArray(p.links)?p.links:[]).filter((s:unknown)=>typeof s==='string'&&/^https?:\/\//.test(s)).slice(0,80),
       companyName:businessText(p.companyName,200),contactEmails:(Array.isArray(p.contactEmails)?p.contactEmails:[]).slice(0,10).map((s:unknown)=>businessText(s,200)),phones:(Array.isArray(p.phones)?p.phones:[]).slice(0,10).map((s:unknown)=>businessText(s,100))}));
 }
@@ -127,7 +128,7 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
       warnings.push('Assessment '+f.key+' retained verified passages; unsupported excerpts rejected individually. Review the finding against retained evidence.');
       return {...f,evidence,confidence:'medium' as const,materials:[],validationStatus:'Partially verified; remaining claims are hypotheses'};
     }
-    const rejection=f.status==='Improvement opportunity'?recommendationRejection({...f,evidence},{analysis:a}):'';
+    const rejection=f.status==='Improvement opportunity'?recommendationRejection({...f,evidence},{analysis:a,pages}):'';
     if(rejection){warnings.push('Assessment '+f.key+' rejected: '+rejection);return {...f,evidence,status:'Insufficient evidence' as const,materials:[],work:'Confirm a relevant, evidence-supported scope before implementation.'};}
     return {...f,evidence};
   });

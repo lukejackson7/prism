@@ -14,7 +14,7 @@ function plausible(name:string){
   return !/^\d+\s+.*\b(?:Lane|Street|Road|Drive|TX|Texas)\b/i.test(name)&&name.length>=3&&name.length<150&&!/https?:|\.[a-z]{2,}(?:\/|$)/i.test(name)&&
     /^(?:[\p{Lu}\d][\p{L}\p{N}'’&.,-]*)(?:\s+(?:[\p{Lu}\d][\p{L}\p{N}'’&.,-]*|of|the|and|&|N['’]?|Go))*$/u.test(name)&&
     !/^(?:Provider|Company|Business|Source|Reference|Contact|Check|What|The |A |Any |Parts |Warranty |Questions|Useful|Also worth|Verify|Before|For |Other (?:options?|providers?)|Those |Public|Austin-area providers|Texas Department|Department of|City of|County of)/i.test(name)&&
-    !/^(?:Official|Website|Business website|FAQ|Repair page|Business site)$/i.test(name);
+    !/^(?:Official|Website|Business website|FAQ|Repair page|Business site|Quick Shortlist|Good Starting Points|Local Options|Recommendations|Selection Criteria)$/i.test(name)&&!/[\/]|\s+(?:and|&)\s+.*(?:Services|Cooling|Heating|Air)\b.*(?:Services|Cooling|Heating|Air)\b/i.test(name);
 }
 // Keep attribution local to the provider row, list entry or named paragraph.
 export function extractCompetitors(answer:string,citations:string[],_question=''){

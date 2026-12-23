@@ -1,6 +1,6 @@
 import {cachedTextTransform} from './textCache.js';
 import {recommendationIntent} from '../../src/questionIntent.js';
-const clean=cachedTextTransform((s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
+const clean=cachedTextTransform((s:string)=>s.replace(/[???]/g,'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
 const phrase=(s:string,n:string)=>!!clean(n)&&(' '+clean(s)+' ').includes(' '+clean(n)+' ');
 const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // A caveat about a quote or appointment does not withdraw provider selection.

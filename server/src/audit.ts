@@ -98,7 +98,20 @@ export async function crawl(raw: string, options: Options, transport: Transport,
   const queue = new Set([root,...targets,...pages.flatMap(p=>p.links).filter(url=>priority(url)===0)]), visited = new Set<string>(pages.map(p=>p.url));
   let candidates = 0;
   while (queue.size && pages.length < maxPages && candidates++ < maxPages * 4 && requests < requestLimit && Date.now() < deadline) {
-    const url = [...queue].sort((a,b) => priority(a) - priority(b))[0];
+    const category=(u:string)=>{
+      const path=new URL(u).pathname;
+      if(/brand|equipment|manufacturer|carrier|trane|lennox|goodman|rheem|daikin/i.test(path))return 'equipment';
+      if(/contact|book|request|appointment/i.test(path))return 'contact';
+      if(/service.area|areas.we.serve|location|coverage/i.test(path))return 'coverage';
+      if(/pric|estimate|financ|warranty/i.test(path))return 'purchasing';
+      if(/about|credential|licens|team/i.test(path))return 'credentials';
+      return priority(u)===0?'service':'other';
+    };
+    const score=(u:string)=>{
+      const c=category(u),count=pages.filter(p=>category(p.url)===c).length;
+      return (c==='equipment'?20:c==='other'?10:0)+count*3;
+    };
+    const url = [...queue].sort((a,b) => score(a) - score(b)||a.localeCompare(b))[0];
     queue.delete(url);
     if (visited.has(url)) continue;
     try {
