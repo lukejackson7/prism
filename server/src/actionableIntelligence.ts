@@ -6,7 +6,7 @@ import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
-import {recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
+import {inScope,maintenanceOnly,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -164,7 +164,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   }
   opportunities.sort((a,b)=>Number(a.businessPriority===3)-Number(b.businessPriority===3)||Number(a.businessPriority!==0)-Number(b.businessPriority!==0)||a.implementationImpact-b.implementationImpact||a.businessPriority-b.businessPriority||({High:0,Medium:1,Low:2}[a.priority as 'High']??2)-({High:0,Medium:1,Low:2}[b.priority as 'High']??2));
   const plausibleHypotheses=opportunities.filter(o=>o.evidenceStatus.startsWith('Plausible'));
-  const meaningful=opportunities.filter(o=>o.businessPriority<3&&!plausibleHypotheses.includes(o)),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
+  const meaningful=opportunities.filter(o=>!maintenanceOnly(o)&&!plausibleHypotheses.includes(o)),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
   const verified=!!(raw.verification?.commercialEligible??analysis.eligible);
   const incomplete=!raw.pages?.length||!analysis.assessments?.length||analysis.assessments.some((a:Row)=>a.status==='Insufficient evidence')||analysis.evidenceValidation?.some((e:Row)=>e.status==='rejected');
   const feasible=meaningful.some(o=>o.difficulty!=='High'&&o.evidence?.length);
@@ -199,7 +199,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       meaningful.length?`${name||'This business'} has a possible page improvement: ${meaningful[0].problem}. Confirm scope, customer value and feasibility before outreach.`:weakness.length?'Poor recommendation frequency warrants further investigation; it does not establish a website defect or disqualify the business.':incomplete?'Research remains incomplete. Insufficient evidence does not show that meaningful opportunities are absent.':'No supported implementation opportunity was found in the completed sample. Monitor relevant questions and revisit when evidence changes.'};
   const workload=consolidatedWorkload(meaningful);
   const projects:Row[]=[];
-  for(const o of meaningful.filter(o=>workload.recommended.some(r=>r.problem===o.problem))){
+  for(const o of meaningful.filter(o=>inScope(workload,o))){
     const pages=o.affectedUrls?.length?o.affectedUrls:o.urls??[];
     const group=projects.find(p=>p.pages.some((url:string)=>pages.includes(url)));
     const deliverable={order:projects.length+1,key:o.key,problem:o.problem,work:o.work,pages,required:o.required,difficulty:o.difficulty,materials:o.materials,

@@ -4,7 +4,7 @@ import type {Assessment} from './commercialReport.js';
 import {businessText} from './researchEvidence.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
 import {validatedAssessment} from './assessmentAccuracy.js';
-import {recommendationRejection,implementationPlan,consolidatedWorkload} from './recommendationQuality.js';
+import {contentRestrictions,inScope,maintenanceOnly,recommendationRejection,implementationPlan,consolidatedWorkload} from './recommendationQuality.js';
 import {configuredPlaybook,implementationTemplateVersion} from './implementationPlaybook.js';
 
 import {normalizeConfiguration,implementationModules,limitLabels,recurringContextFields,packageAccess,contentDevelopmentPolicy,type NormalizedConfiguration,type ImplementationConfiguration,type ImplementationModule} from '../../src/implementationConfiguration.js';
@@ -57,21 +57,21 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
   });
   const verifiedIdentity=evidence([analysis.identity]).length?{value:promptText(analysis.identity.value,200),...evidence([analysis.identity])[0]}:null;
   const plan=a.optimizationPlan;
-  const candidates=[...(plan?.businessOpportunities??plan?.opportunities??[]),...(plan?.maintenance??[])];
+  const candidates=[...(plan?.businessOpportunities??plan?.opportunities??[])];
   // Legacy snapshots may predate optimization plans. Only explicitly supported issues qualify.
-  if(!candidates.length)for(const f of a.findings??[])if(['Confirmed issue','Improvement opportunity'].includes(f.status))
+  if(!candidates.length&&!plan?.initialProject&&!plan?.businessOpportunities?.length)for(const f of a.findings??[])if(['Confirmed issue','Improvement opportunity'].includes(f.status))
     candidates.push({...f,problem:f.label+': '+f.detail,work:f.recommendation,evidence:f.urls.map((url,i)=>({url,excerpt:f.excerpts[i]??f.excerpts[0]}))});
   const groups:Record<string,Row[]>=Object.fromEntries(buckets.map(k=>[k,[]]));
   const seen=new Set<string>();
   const deferred:Row[]=[];
   for(const [index,o] of candidates.entries()) {
+    if(maintenanceOnly(o)||/hypothes|partially verified/i.test(o.evidenceStatus??""))continue;
     if(o.status&&!['Confirmed issue','Improvement opportunity'].includes(o.status))continue;
     if(recommendationRejection(o,{industry:a.industry,analysis:{...analysis,services:analysis.services??a.services?.map(value=>({value}))}}))continue;
     const support=evidence(o.evidence),work=promptText(o.work),finding=promptText(o.problem??o.detail);
     if(!support.length||!work||!finding)continue;
-    if(o.key==='identity-consistency'&&/capitalization|punctuation|spelling|logo (?:color|colour|style)/i.test(finding))continue;
     const signature=JSON.stringify([finding,work,support]);if(seen.has(signature))continue;seen.add(signature);
-    const pages=uniq([...texts(o.affectedUrls??o.urls),o.page,...support.map(e=>e.url)].map(promptUrl));
+    const pages=uniq([...(texts(o.affectedUrls??o.urls).length?texts(o.affectedUrls??o.urls):[o.page,...support.map(e=>e.url)])].map(promptUrl));
     const estimate=implementationPlan({...o,urls:pages});
     const substantial=o.difficulty==='High'||/rebuild|migration|custom development|new website|complex integration|platform integration/i.test(work);
     const category=/experiment/i.test(o.strategyType??'')||o.experimentalAeoStrategy===true?'Controlled experiments':
@@ -86,14 +86,16 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       /accessibility|internal-linking|index|crawl/i.test(o.key??'')?'technical':
       /extract/i.test(o.key??'')?'extractability':
       /cases|projects|topical/i.test(o.key??'')?'topical':o.comparativeFeature?'competitive':'commercial';
-    const newContent=/\b(?:create|develop|draft|write|publish|produce|build|add|launch|expand)\b.{0,100}\b(?:new (?:page|content|FAQ)|service page expansion|(?:buyer|purchasing|quote) guide|case stud(?:y|ies)|original research|research asset|interactive tool|decision framework|service comparison|FAQ page)\b/i.test(work);
-    const substantiveExpansion=/\bexpand\b.{0,80}\bservice page\b|\b(?:create|develop|draft|write|publish|produce|build|add)\b.{0,60}\b(?:customer FAQs|FAQ section)\b/i.test(work);
-    const excluded=/\b(?:social media management|general blog management|photography|email marketing|advertising management)\b/i.test(work);
-    if(excluded||((newContent||substantiveExpansion)&&!configuration.contentDevelopment)||!selected.has('findings')||!selected.has(module)){
-      deferred.push({finding,work,support,module,reason:excluded?'Excluded service activity':(newContent||substantiveExpansion)&&!configuration.contentDevelopment?'Content Development disabled; new content deferred, existing content optimization retained':!selected.has('findings')?'Business-specific findings module disabled':!packageModules.includes(module)?'Outside selected service package; separate approval required':'Optional implementation module disabled'});
+    const {newContent,excluded}=contentRestrictions(work);
+    if(excluded||(newContent&&!configuration.contentDevelopment)||!selected.has('findings')||!selected.has(module)){
+      deferred.push({finding,work,support,module,reason:excluded?'Excluded service activity':newContent&&!configuration.contentDevelopment?'Content Development disabled; new content deferred, existing content optimization retained':!selected.has('findings')?'Business-specific findings module disabled':!packageModules.includes(module)?'Outside selected service package; separate approval required':'Optional implementation module disabled'});
       continue;
     }
-    groups[category].push({id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
+
+    const initial=plan?.initialProject?.oneDayScope;
+    const planningOnly=!packageModules.includes(module)||category==='Longer-term authority opportunities'||category==='Controlled experiments'?'Planning only; separate approval required':
+      !recurring&&initial&&!inScope(initial,o)?'Outside the assessed initial project':undefined;
+    groups[category].push({index,planningOnly,id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
       competitiveSupport:evidence(list(o.competitorEvidence).filter(supportedComparison).flatMap(c=>validatedComparison(c).competitorEvidence??[])),
       benefit:promptText(o.why)||'Improve accurate customer understanding and access to relevant commercial information; visibility impact is unproven.',
       validation:[acceptance[o.key]??'Confirm the cited problem is resolved on every affected page and the implemented work matches verified facts; preserve existing correct content and conversion paths.',
@@ -101,9 +103,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       complexity:['Low','Medium','High'].includes(o.difficulty)?o.difficulty:'Medium',hours:estimate.estimatedHours,difficulty:o.difficulty,comparativeFeature:o.comparativeFeature,problem:finding,
       module,required:texts(o.required).map(v=>promptText(v,300)),scope:o.comparativeFeature?'Optional deferred benchmark; confirm actual business capability and customer value before agreeing separate scope':!packageModules.includes(module)?'Deferred / out of package: separate scope approval required; enabled module permits assessment or planning only':category==='Longer-term authority opportunities'||category==='Controlled experiments'?(recurring?'Package planning allowance only; verify remaining budget and separate outreach, publication or experiment authorization':'Separate owner approval required; planning only in initial engagement'):substantial?'Substantial development project; reassess and identify work exceeding agreed scope':recurring?'Reporting-period candidate only; check history, prioritize within remaining deliverable allowances and verify approvals':'Proposed initial engagement, conditional on revalidation, access and approvals'});
   }
-  // Stable priority ordering; shared page/template work is estimated as a batch.
-  for(const tasks of Object.values(groups))tasks.sort((a,b)=>Number(b.complexity==='Low')-Number(a.complexity==='Low'));
-  const samples=list(a.samples).slice(0,40).map((s,i)=>({sourceId:`assessment:${reportId}:sample:${i+1}`,question:promptText(s.prompt,500),provider:promptText(s.provider,100),model:promptText(s.model,120),date:promptText(s.date,100),
+
+  const samples=list(a.samples).map((s,i)=>({sourceId:`assessment:${reportId}:sample:${i+1}`,question:promptText(s.prompt,500),provider:promptText(s.provider,100),model:promptText(s.model,120),date:promptText(s.date,100),
     recommended:!!s.recommended,mentioned:!!s.mentioned,cited:!!s.cited,uncertain:!!s.reviewRequired,recommendationEligible:s.recommendationEligible!==false,
     citations:uniq(texts(s.urls).map(promptUrl)).slice(0,8)}));
   const context={source:{reportId,revision,auditId,assessmentDate:promptText(a.date,100),auditDate:promptText(a.auditDate,100),campaignId:a.campaignId??null},
@@ -119,10 +120,16 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       competitors:list(a.competitorMetrics).slice(0,12).map(c=>({name:promptText(c.name,200),samples:c.count,recommendations:c.recommendations,denominator:c.recommendationDenominator,comparable:c.comparableRecommendations===true})),
       limitation:'Saved sample outcomes are observations, not causal explanations. Uncertain and informational responses are not confirmed recommendation failures. Citation patterns are response-level references, not proof of every claim.'},
     competitiveInsights:list(selected.has('competitive')?plan?.competitors:[]).slice(0,6).map(c=>({name:promptText(c.name,200),comparisons:list(c.comparisons).filter(supportedComparison).slice(0,3).map(p=>({finding:promptText(p.problem),lesson:promptText(p.lesson),targetEvidence:evidence(p.targetEvidence),competitorEvidence:evidence(p.competitorEvidence)}))})),
-    discoveryEvidence:plan?.discoveryDiagnosis?diagnosisLines(plan.discoveryDiagnosis).slice(0,160).map(v=>promptText(v,1400)):['Retrieval evidence unavailable in this saved assessment; do not infer a cause.'],
-    discoveryEvidenceLimit:'Projection limited to 160 lines and 1400 characters per line. Omitted evidence is unknown. Observed facts, inferred explanations and unknowns must stay separate. Do not turn a retrieval hypothesis into an implementation task or claim citation attachment verifies factual support. Inspect actual source passages before asserting relevance, independent corroboration or stronger competitor evidence. Verify implemented deficiencies independently; recommendation changes are not proof of causation.',
+    discoveryEvidence:plan?.discoveryDiagnosis?diagnosisLines(plan.discoveryDiagnosis).map(v=>promptText(v,1400)):['Retrieval evidence unavailable in this saved assessment; do not infer a cause.'],
+    discoveryEvidenceLimit:'Every saved response is represented. Up to two queries, sources, citations, competitors and uncited page examples per answer, one mapping per citation and 1400 characters per line. Omitted evidence is unknown. Observed facts, inferred explanations and unknowns must stay separate. Do not turn a retrieval hypothesis into an implementation task or claim citation attachment verifies factual support. Inspect actual source passages before asserting relevance, independent corroboration or stronger competitor evidence. Verify implemented deficiencies independently; recommendation changes are not proof of causation.',
     limitations:texts(a.limitations).slice(0,12).map(v=>promptText(v,500))};
-  const workload=consolidatedWorkload(Object.values(groups).flat());
+
+  const tasks=Object.values(groups).flat().sort((a,b)=>a.index-b.index);
+  const workload=consolidatedWorkload(tasks);
+  if(!recurring)for(const task of tasks){
+    const excluded=workload.deferred.find(d=>d.id===task.id);
+    if(excluded)task.scope='Deferred: '+excluded.reason+'. '+(task.scope.startsWith('Proposed')?'Separate approval required.':task.scope);
+  }
   const workloadMarkdown=recurring?'## Consolidated reporting-period planning\n'+JSON.stringify({batches:workload.batches,consolidatedRange:workload.consolidatedRange,estimateBasis:workload.estimateBasis},null,2)+'\nPlan against the current period and remaining allowances. Individual estimates are not additive.\n\n':'## Consolidated implementation scope\n'+JSON.stringify(workload,null,2)+'\nIndividual task estimates below are alternatives for planning, not additive. Execute only the recommended batch; optional deferred work needs separate scope. Use the single ownerConfirmationRequest above; omit optional policies from this request.\n\n';
   const taskMarkdown=workloadMarkdown+buckets.map(category=>`### ${category}\n${groups[category].length?groups[category].map(t=>[
     `#### ${t.id}`,`- Observed finding: ${t.finding}${t.sourceFindingId?' (saved finding: '+t.sourceFindingId+')':''}`,

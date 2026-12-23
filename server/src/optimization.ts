@@ -1,5 +1,5 @@
 import {semanticOpportunity} from './serviceSemantics.js';
-import {optionalContentRejection,recommendationRejection} from './recommendationQuality.js';
+import {inScope,optionalContentRejection,recommendationRejection} from './recommendationQuality.js';
 import {reserveResearchRequest,researchBudgetAvailability} from './researchBudget.js';
 import {limiter,providerReady,backoffProvider} from './concurrency.js';
 import {compareFindings,uniqueValues} from '../../src/findings.js';
@@ -334,7 +334,7 @@ function computeOptimizationPlan(raw:Row,visibility:Row={}){
   }
   const intelligence=actionableIntelligence(raw,visibility,opportunities,library);
   const businessOpportunities=intelligence.confirmedImplementationOpportunities,maintenance=opportunities.filter(o=>o.businessPriority===3);
-  return {semanticValidation:(raw.analysis?.assessments??[]).filter((a:Row)=>a.semanticValidation).map((a:Row)=>({key:a.key,problem:a.problem,...a.semanticValidation})),contactPlan:{role:'Owner or operations manager responsible for customer enquiries and website accuracy',routes:(raw.analysis?.contacts??[]).filter((c:Row)=>c.confidence==='high'),nextStep:'Use the official contact page to identify the responsible person; no named buyer is established by saved evidence.'},opportunities,businessOpportunities,maintenance,evidenceValidation:raw.analysis?.evidenceValidation??[],priorities:businessOpportunities.slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
+  return {semanticValidation:(raw.analysis?.assessments??[]).filter((a:Row)=>a.semanticValidation).map((a:Row)=>({key:a.key,problem:a.problem,...a.semanticValidation})),contactPlan:{role:'Owner or operations manager responsible for customer enquiries and website accuracy',routes:(raw.analysis?.contacts??[]).filter((c:Row)=>c.confidence==='high'),nextStep:'Use the official contact page to identify the responsible person; no named buyer is established by saved evidence.'},opportunities,businessOpportunities,maintenance,evidenceValidation:raw.analysis?.evidenceValidation??[],priorities:businessOpportunities.filter(o=>inScope(intelligence.initialProject.oneDayScope,o)).slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
     improvements:opportunities.filter((o:Row)=>o.status==='Improvement opportunity').length,
     confidence:opportunities.length?(opportunities.every((o:Row)=>o.confidence==='high')?'High':'Mixed'):'Insufficient evidence',
     nextAction:opportunities.length?'Review the proposed work, confirm access and agree scope.':!raw.analysis?'Continue research to analyze the saved website content.':!(raw.verification?.commercialEligible??raw.analysis.eligible)?'Resolve the missing or conflicting business details.':!visibility.count?'Continue research to measure relevant shared customer-intent searches.':'Review customer intent and collect evidence for a specific improvement.',

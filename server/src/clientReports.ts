@@ -2,7 +2,7 @@ import {representativeSearches,competitiveInsights,proposedNextSteps,verifiedCom
 import {diagnosisHtml} from './retrievalEvidence.js';
 import {reportProviderLogo} from './reportProviders.js';
 import {priorityFindings,businessFinding,publicUrl,sampleMetrics,type Assessment,type ReportSettings} from './commercialReport.js';
-import {recommendationRejection,sourceKey} from './recommendationQuality.js';
+import {inScope,recommendationRejection,sourceKey} from './recommendationQuality.js';
 import {matchedMeasurements} from './reportComparisons.js';
 
 export const defaultReportSettings:ReportSettings={brand:'PRISM',consultant:'',contact:'',website:'',initialPrice:750,monthlyPrice:350};
@@ -22,6 +22,14 @@ export function reportPriorities(a:Assessment){
   if(a.format==='monthly'&&a.delivered.some(d=>/^\d{4}-\d{2}-\d{2}/.test(d)&&(!a.auditDate||d.slice(0,10)>a.auditDate.slice(0,10))))return [];
   const supported=priorityFindings(a.findings).filter(f=>!minorMaintenance(f));
   const plans=a.optimizationPlan?.businessOpportunities??a.optimizationPlan?.opportunities??[];
+  const scope=a.optimizationPlan?.initialProject?.oneDayScope;
+  if(scope?.recommended)return plans.filter(o=>inScope(scope,o)).map(o=>({
+    priority:o.priority??'Medium',verification:o.status==='Confirmed issue'?'Confirmed finding':'Owner confirmation required',
+    key:o.key,title:o.key==='identity-consistency'&&!/experience|years|founding/i.test(o.problem)?'Align the public business identity and contact details':titles[o.key]??o.problem,
+    finding:o.problem,why:o.why??relevance[o.key]??o.problem,work:o.work,
+    urls:unique((o.affectedUrls??o.urls??[]).filter(publicUrl)),evidence:o.evidence?.[0]?.excerpt??'',
+    required:(o.required??[]).map((v:string)=>v.replace(/\[OWNER:\s*(.*?)\]/g,'$1')) as string[]
+  }));
   const priorities=supported.flatMap(f=>{
     const o=plans.find(p=>!p.comparativeFeature&&(p.key===f.key||p.problem?.startsWith(f.label+':')));
     if(/hypothes|partially verified/i.test(o?.evidenceStatus??'')||f.details?.some(d=>d.analysis?.validationStatus))return [];
@@ -45,11 +53,11 @@ export function reportPriorities(a:Assessment){
   });
 }
 function minorMaintenance(f:{key?:string;label:string;detail:string;recommendation:string}){
-  return /^(title|description|meta-description|spelling|typo)$/.test(f.key??'') || (/spelling|typograph|cosmetic|metadata/i.test(f.detail+' '+f.label) && !/scope|coverage|contact|blocked|access|treatment (?:list|details|sequence)|experience|credential/i.test(f.detail));
+  return /^page title$/i.test(f.label)||/^(title|description|meta-description|spelling|typo)$/.test(f.key??'') || (/spelling|typograph|cosmetic|metadata/i.test(f.detail+' '+f.label) && !/scope|coverage|contact|blocked|access|treatment (?:list|details|sequence)|experience|credential/i.test(f.detail));
 }
 function maintenance(a:Assessment){
   const items=priorityFindings(a.findings).filter(minorMaintenance);
-  return items.length?'<div class="maintenance"><h3>Minor maintenance</h3>'+bullets(items.map(f=>f.detail+' '+f.recommendation))+'</div>':'';
+  return items.length?'<div class="maintenance"><h3>Minor maintenance</h3>'+items.map(f=>paragraph(f.detail+' '+f.recommendation)+' '+f.urls.map(u=>link(u)).join(' ')).join('')+'</div>':'';
 }
 const styles=`
 @page{size:Letter;margin:17mm 18mm 19mm}*{box-sizing:border-box}body{margin:0;color:#30302e;font:10pt/1.4 Arial,sans-serif;overflow-wrap:anywhere}

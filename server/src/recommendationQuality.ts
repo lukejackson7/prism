@@ -62,6 +62,37 @@ export function consolidateRecommendations(items:Row[]):Row[]{
   return result.map(({_issue,...o})=>({...o,implementationPlan:implementationPlan(o)}));
 }
 
+
+export function inScope(scope:Row,o:Row){
+  return scope.recommended.some((r:Row)=>r.problem===o.problem&&r.work===o.work&&r.id===o.id);
+}
+
+export function maintenanceOnly(o:Row){
+  const problem=o.problem??'';
+  const material=/phone|telephone|e-?mail|address|contact|coverage|licen[cs]|credential|service area|booking|blocked|inaccessible/i.test(problem);
+  if(material&&o.businessPriority!==3)return false;
+  return o.businessPriority===3||o.implementationImpact===4||
+    /^(title|description|meta-description|spelling|typo)$/.test(o.key??'')||
+    (o.key==='identity-consistency'&&/capitalization|punctuation|spelling|logo (?:color|colour|style)/i.test(o.problem??''));
+}
+export function contentRestrictions(work:string){
+    const newContent=/\b(?:create|develop|draft|write|publish|produce|build|add|launch|expand)\b.{0,100}\b(?:new (?:pages?|content|FAQ)|service page expansion|(?:buyer|purchasing|quote) guide|case stud(?:y|ies)|original research|research asset|interactive tool|decision framework|service comparison|FAQ page)\b/i.test(work);
+    const substantiveExpansion=/\bexpand\b.{0,80}\bservice page\b|\b(?:create|develop|draft|write|publish|produce|build|add)\b.{0,60}\b(?:customer FAQs|FAQ section)\b/i.test(work);
+    const excluded=/\b(?:social media management|general blog management|photography|email marketing|advertising management)\b/i.test(work);
+    const newPages=/\b(?:create|build|publish|launch) (?:new |focused |dedicated )?(?:service |location )?pages?\b/i.test(work);
+    return {excluded,newContent:newContent||substantiveExpansion||newPages};
+}
+
+function initialDeferral(o:Row){
+  if(o.planningOnly)return o.planningOnly;
+  if(maintenanceOnly(o))return 'Routine maintenance outside commercial scope';
+  if(o.comparativeFeature)return 'Optional benchmark; confirm business capability and customer value';
+  const restrictions=contentRestrictions(o.work??'');
+  if(restrictions.excluded)return 'Excluded service activity';
+  if(restrictions.newContent)return 'Content Development disabled; new content deferred';
+  if(o.experimentalAeoStrategy===true||/experiment/i.test(o.strategyType??'')||/outreach|directory submission|create accounts|third.party approval|publish external/i.test(o.work??''))return 'Planning only; separate approval required';
+  return '';
+}
 // Shared setup and validation are charged once; overlapping pages form batches.
 export function consolidatedWorkload(items:Row[]){
   const batches:Row[]=[];
@@ -80,7 +111,7 @@ export function consolidatedWorkload(items:Row[]){
   const recommended:Row[]=[],deferred:Row[]=[];
   for(const o of items){
     const complex=o.difficulty==='High'||/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
-    if(complex||o.comparativeFeature||estimate([...recommended,o]).max>8)deferred.push(o);
+    if(initialDeferral(o)||complex||estimate([...recommended,o]).max>8)deferred.push(o);
     else recommended.push(o);
   }
   const hours=estimate(recommended);
@@ -90,7 +121,7 @@ export function consolidatedWorkload(items:Row[]){
   const required=[...new Set<string>(recommended.flatMap(o=>o.required??[]))].filter(s=>!/^Website |^Owner approval|^Approve /i.test(s));
   return {batches,consolidatedRange,estimatedHours:hours.max,range:hours,eligible:recommended.length>0,
     recommended:recommended.map(o=>({id:o.id,problem:o.problem,work:o.work,pages:o.pages??o.affectedUrls??o.urls??[]})),
-    deferred:deferred.map(o=>({id:o.id,problem:o.problem,work:o.work,reason:o.comparativeFeature?'Optional benchmark; confirm business capability and customer value':'Separate scope or exceeds one-day capacity'})),
+    deferred:deferred.map(o=>({id:o.id,problem:o.problem,work:o.work,reason:initialDeferral(o)||'Separate scope or exceeds one-day capacity'})),
     ownerConfirmationRequest:!recommended.length?'No additional owner facts or publishing access are requested until specific work is agreed.':required.length?'Please confirm '+required.map(s=>s.replace(/\[OWNER:\s*(.*?)\]/g,'$1').replace(/^confirm\s+/i,'')).join('; ')+'. Provide publishing access and approve the consolidated draft.':'Provide publishing access and approve the consolidated draft using verified existing facts.',
     estimateBasis:'Provisional agent-assisted existing-page edits: 2-3 shared hours for inspection, provider accessibility checks, validation and handoff; 0.35-0.75 hours per unique page plus 0.25-0.5 per task. Batch shared pages/templates and validate together. Re-estimate after CMS inspection; no new research included.',
     conditions:'Recommended scope fits eight hours with access and necessary factual confirmations ready. Preserve verified facts; defer unconfirmed capabilities and larger projects.'};

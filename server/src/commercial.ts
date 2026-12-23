@@ -12,7 +12,7 @@ import { visibilityFor } from './intelligence.js';
 import {optimizationPlan} from './optimization.js';
 import {refreshedFindings} from './crawlEvidence.js';
 import {currentVerification,researchVerification} from './verification.js';
-import { publicUrl, renderPdf, reportHtml, priorityFindings, sampleMetrics, type ReportSettings, type Assessment, type Observation, type Sample } from './commercialReport.js';
+import { publicUrl, renderPdf, reportHtml, sampleMetrics, type ReportSettings, type Assessment, type Observation, type Sample } from './commercialReport.js';
 
 export function initCommercial() {
   db.transaction(() => db.exec(`
@@ -111,14 +111,14 @@ export function assessment(id:number,auditId?:number,campaignId?:number) {
   const optimization=optimizationPlan({...raw,verification},v);
   if (!pages && !v.count) fail(422,'Complete a website audit or an eligible visibility test first.');
   const findings = pages ? observations(raw) : [];
-  const actions = priorityFindings(findings);
+  const actions = optimization.initialProject.oneDayScope.recommended;
   const delivered = db.prepare(`SELECT a.detail,coalesce(a.completed_at,a.date) AS date FROM commercial_activity a
     JOIN clients c ON c.id=a.client_id WHERE c.prospect_id=? AND (a.kind='Deliverable' OR a.completed_at IS NOT NULL)
     ORDER BY date DESC,a.id DESC`).all(id) as {detail:string;date:string}[];
   const doc:Assessment = {industry:p.industry,services:(raw.analysis?.services??[]).map((s:any)=>s.value),business:p.business_name, website:p.website,date:new Date().toISOString(),
     title:v.count ? 'AI Search Visibility Assessment' : 'Website Readiness Assessment',
     summary:v.count?`${p.business_name}: ${metricText(v)}. ${observationText(v)} ${metricText(v,'mention')}. ${metricText(v,'citation')}. ${pages} website pages were assessed. ${actions.length} evidence-supported improvement priorities support the proposed work. Results describe this sample and may vary in future searches.`:`This website assessment covers ${pages} sampled pages for ${p.business_name}. ${actions.length} evidence-supported improvement priorities support the proposed work. AI recommendation visibility has not been measured.`,
-    plan:optimization.businessOpportunities.length ? optimization.businessOpportunities.map(o=>o.work).join('\n')+' Confirm required business facts and publishing access before implementation. Record completed work and compare separately authorized follow-up measurements.' : 'No commercially meaningful AEO implementation proposal is supported yet. Review uncertainty and any website maintenance separately before agreeing a project.',
+    plan:actions.length ? actions.map(o=>o.work).join('\n')+' Confirm required business facts and publishing access before implementation. Record completed work and compare separately authorized follow-up measurements.' : 'No commercially meaningful AEO implementation proposal is supported yet. Review uncertainty and any website maintenance separately before agreeing a project.',
     auditDate:pages ? audit.finished_at ?? audit.started_at : '', technical:pages ? audit.score : null,
     coverage:assessmentCoverage(raw),
     pages,measurementCoverage:v.measurementCoverage,visibility:v.recommendationRate==null?null:100*v.recommendationRate,count:v.count,samples:sampleDetails(v),findings,

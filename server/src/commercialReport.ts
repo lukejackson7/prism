@@ -42,7 +42,7 @@ export function publicUrl(s: unknown) {
 }
 const list = (items: string[]) => '<ul>' + items.map(s => '<li>'+esc(s)+'</li>').join('')+'</ul>';
 function implementationHtml(a:Assessment){
-  return (a.optimizationPlan?.businessOpportunities??a.optimizationPlan?.opportunities??[]).slice(0,3).map(o=>`<article><h3>${esc(o.problem)}</h3><p>${esc(o.status)} | ${esc(o.priority)} priority | ${esc(o.confidence)} confidence | ${esc(o.difficulty)} difficulty</p><p>${esc(o.why)}</p><p><b>Exact work:</b> ${esc(o.work)}</p><p><b>Required:</b> ${esc((o.required??[]).join('; '))}</p><a href="${esc(publicUrl(o.page))}">${esc(o.page)}</a>${list((o.evidence??[]).map((e:Record<string,any>)=>e.excerpt))}${(o.materials??[]).map((m:Record<string,any>)=>'<p><b>Proposed '+esc(m.kind)+'</b></p><p>'+esc(m.content)+'</p>').join('')}</article>`).join('');
+  return (a.optimizationPlan?.initialProject?.deliverables??a.optimizationPlan?.businessOpportunities??a.optimizationPlan?.opportunities??[]) .map((o:Record<string,any>)=>`<article><h3>${esc(o.problem)}</h3><p>${esc(o.status)} | ${esc(o.priority)} priority | ${esc(o.confidence)} confidence | ${esc(o.difficulty)} difficulty</p><p>${esc(o.why)}</p><p><b>Exact work:</b> ${esc(o.work)}</p><p><b>Required:</b> ${esc((o.required??[]).join('; '))}</p><a href="${esc(publicUrl(o.page))}">${esc(o.page)}</a>${list((o.evidence??[]).map((e:Record<string,any>)=>e.excerpt))}${(o.materials??[]).map((m:Record<string,any>)=>'<p><b>Proposed '+esc(m.kind)+'</b></p><p>'+esc(m.content)+'</p>').join('')}</article>`).join('');
 }
 function serviceStrategyHtml(a:Assessment){
   const p=a.optimizationPlan,project=p?.initialProject,monthly=p?.monthlyStrategy;

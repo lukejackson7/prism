@@ -3,10 +3,12 @@ import assert from 'node:assert/strict';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
-import {retrievalTrace,discoveryDiagnosis,diagnosisLines} from './retrievalEvidence.js';
+import {retrievalTrace,discoveryDiagnosis,diagnosisHtml,diagnosisLines} from './retrievalEvidence.js';
+import {validatedAssessment} from './assessmentAccuracy.js';
+import {reportPriorities} from './clientReports.js';
 import {optimizationPlan} from './optimization.js';
 import {reportHtml} from './commercialReport.js';
-import {generateImplementationPrompt} from './implementationPrompt.js';
+import {generateImplementationPrompt,promptText} from './implementationPrompt.js';
 import {evidence,initIntelligence} from './intelligenceStore.js';
 import {db} from './db.js';
 import {requestSearch} from './intelligenceProviders.js';
@@ -68,6 +70,7 @@ test('stored native evidence reaches the local observation projection without re
 });
 test('saved full exports replay without network, retain exact hashes and quantify diagnostic missingness',t=>{
  t.mock.method(globalThis,'fetch',async()=>{throw Error('No external requests allowed');});
+ const base=JSON.parse(gunzipSync(readFileSync('server/src/fixtures/report-refinement.json.gz')).toString())[0].assessment;
  const summary:any[]=[];
  for(const name of ['latest','roofing','plumbing','pest','hvac','electrician']){
    const bytes=gunzipSync(readFileSync(`server/src/fixtures/${name}-full-research.json.gz`));
@@ -81,6 +84,22 @@ test('saved full exports replay without network, retain exact hashes and quantif
        return {...o,retrieval:retrievalTrace(r?.provider??'',r?.nativeResponse),citations:o.citations??r?.citations?.map((c:any)=>c.url)??[]};
      });
      const d=discoveryDiagnosis({...s?.findings,url:b.website,pages:s?.pages??[]},{observations:obs});
+     if(obs.length&&b.optimizationPlan?.initialProject){
+       const assessment=validatedAssessment({...base,business:b.business_name,industry:b.industry,website:b.website,
+         services:(b.analysis?.services??[]).map((v:any)=>v.value),samples:obs.map((o:any)=>({...o,prompt:o.query})),
+         optimizationPlan:{...b.optimizationPlan,discoveryDiagnosis:d}});
+       const scope=assessment.optimizationPlan!.initialProject!.oneDayScope;
+       assert.deepEqual(reportPriorities(assessment).map(p=>p.work),scope.recommended.map((r:any)=>r.work));
+       const pair=generateImplementationPrompt({assessment,analysis:b.analysis,reportId:1,revision:1,auditId:b.auditId});
+       for(const text of [pair.markdown,pair.testingMarkdown]){
+         const context=JSON.parse(text.split('## Selected business context')[1].split('```json')[1].split('```')[0]);
+         assert.equal(context.measurements.samples.length,obs.length);
+         assert.equal(context.discoveryEvidence.filter((line:string)=>line.startsWith('Observed response ')).length,obs.length);
+         for(const o of obs)assert.ok(context.discoveryEvidence.some((line:string)=>line.startsWith('Observed response '+o.id+' |')));
+         const workload=JSON.parse(text.split('## Consolidated implementation scope\n')[1].split('\nIndividual task estimates')[0]);
+         assert.deepEqual(workload.recommended.map((r:any)=>r.work),scope.recommended.map((r:any)=>promptText(r.work)),b.business_name);
+       }
+     }
      websiteDeficiencies+=d.websiteEvidence.length;
      for(const o of d.observations){observations++;withSources+=Number(o.sources.length>0);queries+=Number(o.queries.length>0);unknown+=Number(o.status==='Retrieval unknown');exposedNotRecommended+=Number(o.status==='Target source observed'&&o.observed.some(x=>x.startsWith('Target not recommended')));}
      assert.ok(d.observations.every(o=>o.citations.every(c=>c.support==='Not assessed')));
@@ -107,5 +126,27 @@ test('existing saved findings and retrieval limits flow through assessment, all 
      assert.match(text,/discoveryEvidence/);assert.match(text,/No observed citation is not proof of non-retrieval/);assert.match(text,/owner authorization/);assert.match(text,/\$750/);
    }
    assert.equal(JSON.stringify(row),before);
+ }
+});
+
+test('source-heavy answers retain later questions and the client summary separates source exposure from citations',()=>{
+ const base=JSON.parse(gunzipSync(readFileSync('server/src/fixtures/report-refinement.json.gz')).toString())[0].assessment;
+ const trace=observation.retrieval;
+ const sources=[...Array.from({length:180},(_,i)=>({...trace.sources[1],url:other+'/'+i})),trace.sources[0]];
+ const observations=Array.from({length:41},(_,i)=>({...observation,id:i+1,query:'Measured question '+(i+1),
+   retrieval:i===0?{...trace,sources}:undefined,citations:i===40?[target]:[],recommended:i===40?1:0}));
+ const d=discoveryDiagnosis({url:target},{observations});
+ const html=diagnosisHtml(d);
+ assert.match(html,/2 of 41 saved answers/);
+ assert.match(html,/<td>41<\/td><td>1<\/td><td>1<\/td><td>39<\/td>/);
+ assert.match(html,/1 recommended your business/);
+ assert.ok(!html.includes(other));
+ const assessment={...base,samples:observations.map(o=>({...o,prompt:o.query})),optimizationPlan:{opportunities:[],discoveryDiagnosis:d}};
+ const pair=generateImplementationPrompt({assessment,reportId:1,revision:1,auditId:1});
+ for(const text of [pair.markdown,pair.testingMarkdown]){
+   assert.match(text,/Observed response 41 .*Target cited.*Measured question 41/);
+   assert.match(text,/assessment:1:sample:41/);
+   assert.ok(text.includes('Source: '+target));
+   assert.ok(!text.includes(other+'/179'));
  }
 });

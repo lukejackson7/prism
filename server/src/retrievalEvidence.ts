@@ -76,26 +76,45 @@ export function discoveryDiagnosis(raw:Row,visibility:Row){
    nextSteps:'Prioritize supported access/indexability, service and geographic coverage, business identity, commercial extractability, internal discovery and actual customer-information defects. Review attributable third-party corroboration where relevant. Revalidate the specific evidence and existing scope before implementation; do not add schema, repetitive names, FAQs or content merely because absent.'};
 }
 export type DiscoveryDiagnosis=ReturnType<typeof discoveryDiagnosis>;
+
 export function diagnosisLines(d:DiscoveryDiagnosis):string[]{
+ // Bound examples within each answer. Prefer direct evidence about the business.
+ const examples=<T extends {relationship:string}>(items:T[])=>[
+   ...items.filter(i=>i.relationship==='first-party host'),
+   ...items.filter(i=>i.relationship!=='first-party host')
+ ].slice(0,2);
  return [d.limitation,...d.observations.flatMap(o=>[
-   `Observed — response ${o.responseId}; ${o.provider}; ${o.observedAt??'date unavailable'}; ${o.question}: ${o.status}. ${o.observed.join(' ')}`,
-   `Search queries exposed: ${o.queries.join(' | ')||'Unavailable'}. ${o.availability}.`,
-   ...o.sources.map(s=>`Source: ${s.url} | ${s.kind} | ${s.relationship}${s.title?' | '+s.title:''}`),
-   ...o.citations.flatMap(c=>[`Citation: ${c.url} | ${c.relationship} | factual support: ${c.support}`,...c.mappings.map(m=>`Provider citation mapping (not verified support): ${m.claim} | source excerpt: ${m.sourceExcerpt||'Unavailable'} | ${m.quoteScreen}`)]),
-   ...o.hypotheses.map(h=>'Inferred — '+h),
-   ...o.competitors.map(c=>`Competitor: ${c.name} ${c.url}; ${c.sources.length} matching source URLs. ${c.evidenceStrength}`),
-   `Sampled pages absent from citations (question relevance unassessed): ${o.sampledPagesAbsentFromCitations.map(p=>p.url).join(', ')||'None in sampled pages'}.`,
-   'Unknown — '+o.unknowns.join(' ')]),
-   ...d.websiteEvidence.map(f=>`Website evidence — ${f.key}: ${f.observation} | ${(f.urls??[]).join(', ')} | ${f.work} | ${f.limitation}`),
-   ...d.accessibility.map(a=>`Provider policy/access evidence — ${a.provider} ${a.control}: ${a.url} | robots ${a.declaredRobots} | ${a.indexingEligibility} | ${a.limitation}`),d.nextSteps];
+   'Observed response '+o.responseId+' | '+o.provider+' | '+(o.observedAt??'date unavailable')+' | '+o.status+'. '+o.observed.join(' ')+' Question: '+o.question,
+   'Search queries exposed ('+o.queries.length+'): '+o.queries.slice(0,2).join(' | ')+' '+o.availability,
+   'Sources ('+o.sources.length+'), citations ('+o.citations.length+'). Up to two examples each. Factual support unassessed.',
+   ...examples(o.sources).map(s=>'Source: '+s.url+' | '+s.kind+' | '+s.relationship),
+   ...examples(o.citations).flatMap(c=>['Citation: '+c.url+' | '+c.relationship+' | factual support: '+c.support,
+     ...c.mappings.slice(0,1).map(m=>'Provider citation mapping (not verified support): '+m.quoteScreen+' | '+m.claim.slice(0,280)+' | source excerpt: '+(m.sourceExcerpt||'Unavailable').slice(0,280))]),
+   ...o.hypotheses.map(h=>'Inferred - '+h),
+   ...o.competitors.slice(0,2).map(c=>'Competitor: '+c.name+' '+c.url+' | '+c.sources.length+' matching source URLs. '+c.evidenceStrength),
+   'Sampled pages absent from citations (relevance unassessed): '+o.sampledPagesAbsentFromCitations.length+'. '+o.sampledPagesAbsentFromCitations.slice(0,2).map(p=>p.url).join(', '),
+   'Unknown - '+o.unknowns.join(' ')]),
+   ...d.websiteEvidence.map(f=>'Website evidence - '+f.key+' | '+f.observation+' | '+(f.urls??[]).slice(0,2).join(', ')+' | '+f.limitation),
+   ...d.accessibility.map(a=>'Provider policy/access evidence - '+a.provider+' '+a.control+' | '+a.url+' | robots '+a.declaredRobots+' | '+a.indexingEligibility+' | '+a.limitation),d.nextSteps];
 }
 export function diagnosisHtml(d:DiscoveryDiagnosis|undefined){
  if(!d)return '';
  const esc=(s:string)=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
  const providers=unique(d.observations.map(o=>o.provider));
- return '<section class="page retrieval-evidence"><h2>Discovery and retrieval evidence</h2><p>'+esc(d.limitation)+'</p>'+providers.map(provider=>{
-   const obs=d.observations.filter(o=>o.provider===provider),sources=unique(obs.flatMap(o=>o.sources.map(s=>s.url+' ('+s.relationship+')'))),queries=unique(obs.flatMap(o=>o.queries));
-   const citations=unique(obs.flatMap(o=>o.citations.map(c=>c.url))),absent=unique(obs.flatMap(o=>o.sampledPagesAbsentFromCitations.map(p=>p.url)));
-   return '<article><h3>'+esc(provider)+'</h3><p>'+esc(`Observed: ${obs.length} saved answers; ${obs.filter(o=>o.status==='Target cited').length} target-cited; ${obs.filter(o=>o.status==='Target source observed').length} target-source-observed without target citation; ${obs.filter(o=>o.status==='Retrieval unknown').length} retrieval unknown. Response IDs: ${obs.map(o=>o.responseId).join(', ')}.`)+'</p><p>'+esc(`Exposed search queries (${queries.length}; up to 3 shown): ${queries.slice(0,3).join(' | ')||'Unavailable'}.`)+'</p><p>'+esc(`Source URLs (${sources.length}; up to 3 shown): ${sources.slice(0,3).join(' | ')||'Unavailable'}.`)+'</p><p>'+esc(`Citations (${citations.length}; up to 3 shown): ${citations.slice(0,3).join(' | ')||'None observed'}. Relevance and factual support unassessed.`)+'</p><p>'+esc(`Sampled pages absent from at least one answer’s citations (${absent.length}; relevance unassessed; up to 3 shown): ${absent.slice(0,3).join(' | ')||'None in sampled pages'}.`)+'</p></article>';
- }).join('')+'<p>Inferred: discovery, retrieval or selection could contribute to omissions; no cause is verified. Unknown: complete retrieval history, comparative evidence strength and factual support. Full response-level evidence is retained in the assessment; this report shows a bounded summary.</p>'+d.websiteEvidence.slice(0,3).map(f=>'<p>'+esc(`Saved website finding: ${f.observation} | ${(f.urls??[]).join(', ')}. ${f.limitation}`)+'</p>').join('')+unique(d.accessibility.map(a=>a.provider)).map(provider=>'<p>'+esc(`Provider access review - ${provider}: ${unique(d.accessibility.filter(a=>a.provider===provider).map(a=>a.control+': '+a.url+'; robots '+a.declaredRobots+'; '+a.indexingEligibility)).slice(0,3).join(' | ')}. Up to three control/URL observations shown; auditor HTTP and declared rules do not establish genuine provider access or confirmed indexing.`)+'</p>').join('')+'<p>'+esc(d.nextSteps)+'</p></section>';
+ const rows=providers.map(provider=>{
+   const answers=d.observations.filter(o=>o.provider===provider);
+   const count=(status:string)=>answers.filter(o=>o.status===status).length;
+   return '<tr><th>'+esc(provider)+'</th><td>'+answers.length+'</td><td>'+count('Target cited')+'</td><td>'+count('Target source observed')+'</td><td>'+count('Retrieval unknown')+'</td></tr>';
+ }).join('');
+ const seen=d.observations.filter(o=>o.status!=='Retrieval unknown');
+ const decisions=seen.filter(o=>o.observed.some(v=>v.startsWith('Target recommended')||v.startsWith('Target not recommended')));
+ const recommended=decisions.filter(o=>o.observed.includes('Target recommended.')).length;
+ const summary=rows?'<p>Your website appeared in citations or source records for '+seen.length+' of '+d.observations.length+' saved answers. Providers supplied source lists for '+d.observations.filter(o=>o.sources.length).length+' of '+d.observations.length+' answers.</p>'+
+   '<table><thead><tr><th>Provider</th><th>Answers</th><th>Site cited</th><th>Listed as a source only</th><th>Retrieval unknown</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+   '<p>'+(decisions.length?'Of those answers, '+decisions.length+' could be evaluated for recommendations. '+recommended+' recommended your business.':seen.length?'No recorded website references occurred in a classifiable selection answer.':'No reference to your website was recorded. The available records cannot tell us whether providers retrieved it.')+'</p>':
+   '<p>No answer-level retrieval evidence was saved for this assessment.</p>';
+ return '<section class="page retrieval-evidence"><h2>Discovery and retrieval evidence</h2>'+summary+
+   '<p>Each answer is counted once. A source listing shows that the provider recorded the site. A citation links to it. Neither establishes factual support or explains a recommendation. No observed citation is not proof of non-retrieval. Providers may expose only part of their search history.</p>'+
+   (d.accessibility.length?'<p>Access settings warrant review for '+esc(unique(d.accessibility.map(a=>a.provider)).join(', '))+'. Saved checks cannot confirm provider access or indexing.</p>':'')+
+   '<p>Use the documented website findings to decide which changes to make. These results alone do not establish a website defect.</p></section>';
 }
