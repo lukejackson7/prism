@@ -1,5 +1,7 @@
 # AI visibility intervention proposal
 
+Phase 2 follow-up: [successful-recommendation strategy](PHASE2_STRATEGY.md) and [research engine architecture proposal](PHASE2_ARCHITECTURE.md). The later proposal prioritizes a conditional Blue Premier equipment-repair experiment using already-published facts. The earlier candidates below remain historical conditional investigations; no paid implementation is ready or authorized.
+
 December 23, 2026, America/Chicago. Planning only. Phase 1 corrections accompany this proposal; Phases 2–3 introduce no production features. No paid research, outreach, account changes, publication or deployment occurred.
 
 ## Decision

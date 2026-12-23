@@ -71,14 +71,35 @@ export function inScope(scope:Row,o:Row){
   return scope.recommended.some((r:Row)=>r.problem===o.problem&&r.work===o.work&&r.id===o.id);
 }
 
+// Classify the deliverable, not the generated finding's choice of words. Older
+// records have no intervention type, so inspect their actual work too.
+export function cosmeticIntervention(o:Row){
+  const work=String(o.work??o.recommendation??'');
+  const metadata=/\b(?:metadata|meta[- ]?(?:titles?|descriptions?)|(?:page |SEO )?titles?|page descriptions?)\b/i.test(work);
+  if(['metadata-only','metadata_only','cosmetic'].includes(o.interventionType))return true;
+  // A promised benefit of metadata edits is not a second implementation action.
+  const actions=work.replace(/\b(?:to|so that|in order to) (?:clarify|help|improve|make|support|ensure|explain)\b[^.;]*/gi,'');
+  const materialCopy=/\b(?:repair|complete|restore)\b.{0,35}\b(?:incomplete|broken|truncated) (?:copy|text|instructions?|answer)\b/i.test(actions)&&/\b(?:estimate|fee|dispatch|scope|coverage|request)\b/i.test(actions);
+  const substantive=/\b(?:visible|rendered|body)\b.{0,45}\b(?:copy|text|content|instructions?|links?|phone|address)\b|\b(?:repair|restore|fix|test|connect)\b.{0,60}\b(?:form|booking|routing|crawl|index|navigation|contact link)\b|\b(?:add|group|organize|clarify|publish|rewrite)\b.{0,60}\b(?:service sections?|request instructions?|form instructions?|service scope|coverage boundaries)\b|\btreatment list\b.{0,40}\bsections\b/i.test(actions);
+  if(metadata)return !substantive&&!materialCopy;
+  if(substantive||materialCopy)return false;
+  return /^(title|description|meta-description|spelling|typo)$/.test(o.key??'')||
+    /\b(?:proofread|spelling|capitalization|punctuation|copyright|logo colou?r|founding|founded|anniversary|review count|star rating|experience[- ](?:statement|claim))\b/i.test(work);
+}
+export function verifiedCustomerImpact(o:Row){
+  const impact=o.customerImpact;
+  // A generated boolean or a claim of ranking benefit is insufficient. Require
+  // an inspectable customer consequence tied to the task's supporting evidence.
+  return impact?.verified===true&&['contact_accuracy','service_eligibility','request_completion','customer_access'].includes(impact.kind)&&
+    typeof impact.detail==='string'&&impact.detail.trim().length>0&&
+    Array.isArray(impact.evidence)&&impact.evidence.some((e:Row)=>e.url&&String(e.excerpt??'').trim()&&
+      (o.evidence??[]).some((s:Row)=>sourceKey(s.url)===sourceKey(e.url)&&clean(s.excerpt)===clean(e.excerpt)));
+}
 export function maintenanceOnly(o:Row){
-  const problem=o.problem??'';
-  if(/\b(?:metadata|footer|copyright|anniversary|founding|founded|review count|star rating|experience claims|capitalization|punctuation|spelling)\b/i.test(problem)&&!o.customerImpact?.verified)return true;
-  const material=/phone|telephone|e-?mail|address|contact|coverage|licen[cs]|credential|service area|booking|blocked|inaccessible/i.test(problem);
+  if(cosmeticIntervention(o))return !verifiedCustomerImpact(o);
+  const material=/phone|telephone|e-?mail|address|contact|coverage|licen[cs]|credential|service area|booking|blocked|inaccessible/i.test(o.work??o.recommendation??'');
   if(material&&o.businessPriority!==3)return false;
-  return o.businessPriority===3||o.implementationImpact===4||
-    /^(title|description|meta-description|spelling|typo)$/.test(o.key??'')||
-    (o.key==='identity-consistency'&&/capitalization|punctuation|spelling|logo (?:color|colour|style)/i.test(o.problem??''));
+  return o.businessPriority===3||o.implementationImpact===4;
 }
 export function contentRestrictions(work:string){
     const newContent=/\b(?:create|develop|draft|write|publish|produce|build|add|launch|expand)\b.{0,100}\b(?:new (?:pages?|content|FAQ)|service page expansion|(?:buyer|purchasing|quote) guide|case stud(?:y|ies)|original research|research asset|interactive tool|decision framework|service comparison|FAQ page)\b/i.test(work);

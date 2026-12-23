@@ -56,7 +56,7 @@ export function reportPriorities(a:Assessment){
   });
 }
 function minorMaintenance(f:{key?:string;label:string;detail:string;recommendation:string}){
-  return maintenanceOnly({...f,problem:f.detail})||/^page title$/i.test(f.label)||/^(title|description|meta-description|spelling|typo)$/.test(f.key??'') || (/spelling|typograph|cosmetic|metadata/i.test(f.detail+' '+f.label) && !/scope|coverage|contact|blocked|access|treatment (?:list|details|sequence)|experience|credential/i.test(f.detail));
+  return maintenanceOnly({...f,problem:f.detail,work:f.recommendation})||/^page title$/i.test(f.label);
 }
 function maintenance(a:Assessment){
   const items=priorityFindings(a.findings).filter(minorMaintenance);

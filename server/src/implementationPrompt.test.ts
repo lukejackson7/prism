@@ -69,7 +69,7 @@ test('only actionable evidence-supported tasks enter scope; estimates include va
     opportunity('services',{evidence:[],problem:'UNSUPPORTED_MUST_NOT_APPEAR'}),
     opportunity('services',{work:'Improve SEO.',problem:'GENERIC_MUST_NOT_APPEAR'}),
     opportunity('structured-data',{problem:'Missing schema on this page.'}),
-    opportunity('identity-consistency',{problem:'Business name capitalization differs in the footer.'}),
+    opportunity('identity-consistency',{problem:'Business name capitalization differs in the footer.',work:'Correct business-name capitalization in the footer.'}),
     opportunity('services',{problem:'A unique customer question has no clear next step.'}),
     opportunity('services',{problem:'A second useful service clarification.',priority:'Medium',affectedUrls:['https://garden.example/a','https://garden.example/b','https://garden.example/c','https://garden.example/d']}),
     opportunity('services',{problem:'Requires a complex custom integration.',difficulty:'High'}),

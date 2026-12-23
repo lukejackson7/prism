@@ -86,9 +86,14 @@ test('semantic equivalents distinguish existing claims, extra detail and true ab
  }
 });
 
-test('latest commercial priorities preserve six pitchable businesses and surface contact and entity conflicts',()=>{
+test('latest commercial priorities retain substantive work and withhold cosmetic-only historical qualification',()=>{
  const businesses=replay();
- for(const original of full.businesses.filter((b:any)=>b.confirmed&&b.optimizationPlan.prospectAssessment.decision==='Ready to pitch'))assert.equal(businesses.find((b:any)=>b.id===original.id).optimizationPlan.prospectAssessment.decision,'Ready to pitch',original.business_name);
+ const maintenanceIds=[140,145];
+ for(const original of full.businesses.filter((b:any)=>b.confirmed&&b.optimizationPlan.prospectAssessment.decision==='Ready to pitch'))assert.equal(businesses.find((b:any)=>b.id===original.id).optimizationPlan.prospectAssessment.decision,maintenanceIds.includes(original.id)?'Research further':'Ready to pitch',original.business_name);
+ for(const id of maintenanceIds){const cosmetic=businesses.find((b:any)=>b.id===id).optimizationPlan;
+ assert.ok(cosmetic.opportunities.some((o:any)=>o.key==='clarity'&&/Proofread/.test(o.work)),'Preserve the original proofreading observation');
+ assert.ok(!cosmetic.confirmedImplementationOpportunities.some((o:any)=>o.key==='clarity'),'Proofreading without verified customer impact cannot sustain paid qualification');
+ }
  for(const id of [136,144,147,148]){
   const plan=businesses.find((b:any)=>b.id===id).optimizationPlan;
   const first=[...plan.investigationPriorities,...plan.priorities][0];

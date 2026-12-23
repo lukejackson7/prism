@@ -6,7 +6,7 @@ import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
-import {sourceKey,commercialQualification,inScope,maintenanceOnly,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
+import {sourceKey,commercialQualification,inScope,maintenanceOnly,cosmeticIntervention,verifiedCustomerImpact,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -141,7 +141,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     o.experimentalAeoStrategy??='Hypothesis: the implementation may change AI visibility; evaluate with repeated matched samples, without ranking promises.';
     o.causalStatus='Hypothesis: changing this finding may help; the saved sample cannot establish causation.';
     o.competitorEvidence=competitors.flatMap(c=>c.comparisons.filter((p:Row)=>p.problem===o.problem).map((p:Row)=>({name:c.name,...p})));
-    const cosmetic=/\b(?:founding|founded|anniversary|copyright|year[s]? in business|review count|(?:star|Google) rating|metadata|footer|differ(?:s|ing)? in emphasis)\b/i.test(o.problem)&&! /\b(?:wrong phone|wrong address|cannot contact|cannot request)\b/i.test(o.problem);
+    const cosmetic=cosmeticIntervention(o)&&!verifiedCustomerImpact(o);
     const materialConflict=/conflict|inconsisten|different|mislead|wrong|mismatch/i.test(o.problem)&&/phone|telephone|contact|email|entit|business name|coverage|service.area|territor|licen[cs]|insurance|credential/i.test(gapText);
     const inquiryBlocker=!cosmetic&&/(?:cannot|broken|fail|inaccessible|missing).{0,45}(?:book|form|contact|request|index|crawl)|(?:blocked|disallow).{0,35}(?:crawl|index)/i.test(gapText);
     const marketLocations=uniqueValues<string>([...obs.map(r=>r.location),raw.verification?.requestedLocation].filter(Boolean));
@@ -149,7 +149,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const scopedPages=locationPages.filter((p:Row)=>/\/(?:locations?|service-areas?|areas-we-serve)\//i.test(new URL(p.url).pathname));
     const localFinding=o.key!=='locations'||!marketLocations.length||!scopedPages.length||scopedPages.every((p:Row)=>marketLocations.some(location=>placeMention(location,p.title||'')||placeMention(location,new URL(p.url).pathname.replace(/[-/]/g,' '))));
     const renderBarrier=o.key==='visual-rendering'&&o.status==='Confirmed issue';
-    const businessRelevant=localFinding&&(renderBarrier||materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&!cosmetic&&
+    const businessRelevant=localFinding&&!cosmetic&&(verifiedCustomerImpact(o)||renderBarrier||materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&
       /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise|warrant\w*|guarantee\w*|licen[cs]\w*|insurance|safety)\b/i.test(gapText));
     const missedQuestion=businessRelevant&&affected.some(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended);
     o.commercialRelevance=missedQuestion?'Related customer questions show a recommendation weakness':
@@ -158,9 +158,9 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       outcome:affected.length?'Repeat these exact questions with matching provider, model, channel and configuration after publication. Compare recommendation, mention and citation counts with their denominators.':'Establish a relevant approved question baseline before claiming a visibility outcome.',
       limitation:'Use repeated samples. Sampling variation, model updates and search/source changes can explain differences; no increase is guaranteed.'};
     o.marketScope=localFinding?'Researched market or shared business issue':'Location-specific evidence outside the researched market; retained for diagnostics';
-    o.businessPriority=!localFinding?3:materialConflict?0:renderBarrier?1:missedQuestion?1:businessRelevant?2:3;
+    o.businessPriority=!localFinding||cosmetic?3:materialConflict?0:renderBarrier?1:missedQuestion?1:businessRelevant?2:3;
     const implementation=[o.problem,o.work].join(' ');
-    o.implementationImpact=materialConflict?0:renderBarrier?1:cosmetic?4:
+    o.implementationImpact=cosmetic?4:materialConflict?0:renderBarrier?1:
       o.status==='Confirmed issue'&&['accessibility','internal-linking','structured-data'].includes(o.key)?1:
       /(?:cannot|broken|fail|inaccessible|missing).{0,45}(?:book|form|contact|request|index|crawl)|(?:repair|implement|connect|test).{0,45}(?:form|booking|conversion|crawl|index)/i.test(implementation)?1:
       /(?:dedicated|consolidat|architect|navigation|internal link|service.area boundary|service scope)/i.test(implementation)&&!o.comparativeFeature?2:3;

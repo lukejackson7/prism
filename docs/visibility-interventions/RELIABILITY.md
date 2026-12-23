@@ -1,5 +1,37 @@
 # Reliability correction acceptance
 
+## Phase 2: remaining audit-645 wording dependency
+
+The earlier maintenance correction still allowed audit 645's high-confidence `clarity` task to qualify because the finding described generic titles/descriptions without using the word “metadata.” Its actual work only replaces titles and descriptions. Renaming the finding had changed commercial admission. This follow-up corrects that remaining defect.
+
+`cosmeticIntervention` now checks declared intervention type and actual work, including legacy title/description edits, proofreading and cosmetic corrections. It does not read the finding's wording. Purpose clauses such as “to clarify service scope” do not create a second substantive task. Mixed work that actually repairs a request path or changes substantive visible information is evaluated separately. The shared `maintenanceOnly` gate uses the same deliverable classification in fresh qualification, saved assessment revalidation, report priorities and prompt preparation. Fresh cosmetic priority/impact annotations also remain maintenance regardless of contact-related language in the finding.
+
+An exception requires a structured customer-impact kind (`contact_accuracy`, `service_eligibility`, `request_completion` or `customer_access`), explicit verification, a nonempty consequence and source-linked supporting evidence matching the task's evidence. A bare generated `verified: true`, unsupported impact reference or recommendation/visibility impact kind cannot qualify metadata work. The prose can itself contain “metadata” or “SEO” without changing the decision. This is a structural evidence/review contract, not automatic semantic proof that an arbitrary claimed consequence is true; the reviewer still must verify it against original records. Verified impact does not override other commercial eligibility, confidence, evidence or executable-scope gates and never authorizes publication.
+
+New regressions replay original audit 645 through four finding paraphrases and four category labels, fresh plans, historical qualification, report priorities and implementation prompts. They assert no paid title/description scope, no Ready-to-pitch decision, preserved diagnostic observations and unchanged compressed fixture bytes. Original whole-audit fresh qualification no longer qualifies on the clarity task; other medium-confidence research leads can remain provisional. Positive cases preserve real mixed request-path work and a synthetic source-supported material contact correction. Existing Blue Premier proofreading/list-formatting remains maintenance; One Way's substantive treatment sections remain supported.
+
+The bounded legacy adapter is intentionally not a universal natural-language intervention classifier. Unknown or disputed work needs review; changing a claimed label or customer-impact boolean does not constitute independent evidence. No stored audit, report snapshot, provider response, historical measurement or spending record is rewritten.
+
+Phase 2 research artifacts: [ranked strategy](PHASE2_STRATEGY.md), [architecture proposal](PHASE2_ARCHITECTURE.md), [124-label evidence panel](phase2-evidence.json). The architecture is not implemented. Validation commands and final results are recorded below after execution.
+
+```powershell
+node scripts/phase2-success-evidence.mjs
+node scripts/test.mjs
+node scripts/test.mjs server/src/cosmeticQualification.test.ts server/src/commercialQualification.test.ts server/src/bluePremierAccuracy.test.ts server/src/clientReports.test.ts server/src/historicalIntegrity.test.ts server/src/intelligenceAccuracy.test.ts server/src/actionableIntelligence.test.ts
+npm.cmd run build
+git diff --check
+```
+
+The initial full run exposed the actual saved Blue Premier proofreading regression; deliverable classification was corrected to preserve its maintenance treatment. The final full and focused results supersede that intermediate run. Sandbox startup prevented tsx's Windows user-info lookup, and Vite/esbuild could not read the parent directory; approved offline test/build execution outside that filesystem sandbox used the same isolated in-memory database runner. No provider transport was authorized. No deployment occurred.
+
+The wider replay also exposes necessary historical expectation changes: Two Brothers (prospect 140) previously retained paid qualification through proofreading/list formatting after unsupported identity/location claims were withheld. Austin Garage Door Solutions (145) similarly retained proofreading/metadata work, with safety verification proposed rather than an established executable safety correction. That remaining cosmetic work now correctly requires further research; the other four previously qualified businesses retain substantive work. The original six historical decisions remain immutable. Everdoor's actual repair of incomplete fee/dispatch copy remains supported, distinct from mere proofreading. The synthetic capitalization prompt fixture now specifies actual capitalization work instead of carrying unrelated consultation instructions under a cosmetic finding.
+
+Final affected-path acceptance: **60 passed, zero failed**, including all current original-fixture, commercial replay, report and prompt checks (`tmp/phase2-acceptance-tests.log`). The last targeted replay also passed **11/11** (`tmp/phase2-replay-guard.log`). TypeScript compilation and the production build passed (`tmp/phase2-final-build.log`); `git diff --check` passed. The 11-business/124-label evidence export reproduced byte-for-byte and its saved source-ledger SHA-256 was verified. These checks establish software/evidence-export behavior, not recommendation efficacy.
+
+Full-suite coverage: the last full invocation exercised **223 tests: 222 passed and one stale historical-decision expectation failed** (`tmp/phase2-clean-tests.log`). That process loaded the commercial replay test before its final expectation-only update for prospect 145. The updated entire replay file and all other affected files subsequently passed in the 60-test acceptance run above, including both intentional cosmetic-only deferrals. No production code changed after the last full invocation started. The full invocation was not repeated after that test-only expectation update; do not describe its log as a clean 223/223 run.
+
+---
+
 December 23, 2026. Follow-up to the [earlier integrity acceptance](../evidence-integrity/ACCEPTANCE.md). Historical database rows and compressed source fixtures remain unchanged.
 
 ## Corrections
