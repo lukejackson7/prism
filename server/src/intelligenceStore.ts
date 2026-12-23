@@ -1,5 +1,5 @@
 import type {ComparisonObservation} from './competitorComparison.js';
-import {retrievalTrace,inlineReferences} from './retrievalEvidence.js';
+import {retrievalTrace,inlineReferences,referencePages} from './retrievalEvidence.js';
 import {measurementCoverage,type MeasurementPlan} from './measurementPlan.js';
 import {visibilityPresets} from './visibilityPresets.js';
 import {extractCompetitors as observedCompetitors} from './competitorIdentity.js';
@@ -100,7 +100,7 @@ export function evidence(marketId:number) {
   const cited = rows('SELECT c.* FROM response_citations c JOIN market_runs r ON r.id=c.response_id WHERE r.market_id=?',marketId);
   const links = new Map<number,string[]>();
   for (const c of cited) { const list = links.get(c.response_id) ?? []; list.push(c.url); links.set(c.response_id,list); }
-  return result.map(({native_response,...r}) => ({...r,retrieval:retrievalTrace(r.provider,native_response),citations:[...new Set([...(links.get(r.id) ?? []),...inlineReferences(r.answer??'').map(c=>c.url)])],referenceProvenance:{native:links.get(r.id)??[],inline:inlineReferences(r.answer??'')}}) as Record<string,any>);
+  return result.map(({native_response,...r}) => ({...r,retrieval:retrievalTrace(r.provider,native_response),citations:referencePages([...(links.get(r.id)??[]).map(url=>({url})),...inlineReferences(r.answer??'')]).map(p=>p.url),referenceProvenance:{native:links.get(r.id)??[],inline:inlineReferences(r.answer??'')}}) as Record<string,any>);
 }
 export function eligibilityDecision(p:Record<string,any>,r:Record<string,any>,requireSuccess=true) {
   const verification:Record<string,any>|undefined=r.campaign_id?researchVerification(p.id,r.campaign_id):undefined;

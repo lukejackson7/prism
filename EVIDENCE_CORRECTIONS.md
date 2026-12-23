@@ -1,10 +1,12 @@
-# Evidence corrections — implementation and offline validation
+# Evidence corrections â€” implementation and offline validation
+
+Follow-up from `b41e475`: the remaining historical admission leaks, trademark/short-name classification and canonical citation counts are addressed in [the acceptance record](docs/evidence-integrity/ACCEPTANCE.md). It includes the portable source fixture, independently reconstructed 120-observation regression, five-business before/after projections and remaining limitations. The proposed attachment was unavailable. The partial-status account below is retained as implementation history; the follow-up controls current decisions. None of the five businesses establishes a compelling $750 engagement on the available evidence alone.
 
 December 23, 2026. This is a partial implementation of AI_VISIBILITY_STRATEGY_AUDIT.md, not acceptance of the complete roadmap.
 
 Implemented: bounded structured-data traversal (4,000 visited nodes, 24,000 sanitized text characters per page, depth 24), explicit projection omissions, retained nested offers and larger service-area arrays, conservative absence review gates, inline answer reference projection with separate stored/inline provenance, trademark normalization, additional heading/combined-entity rejection, commercial-category crawl diversity, and empty executable-scope qualification correction. No prices, package entitlements, research authorization, provider call allowances or publishing approvals were changed.
 
-`replay.json` inventories the latest saved audits for all five requested businesses and links for responses 681–692. SQLite was opened readonly; provider modules/application initialization were not imported. Original records are untouched. Counts are repeated schema occurrences across pages, not distinct services or markets. Zero structured-data counts do not establish absence of services or purchasing information.
+`replay.json` inventories the latest saved audits for all five requested businesses and links for responses 681â€“692. SQLite was opened readonly; provider modules/application initialization were not imported. Original records are untouched. Counts are repeated schema occurrences across pages, not distinct services or markets. Zero structured-data counts do not establish absence of services or purchasing information.
 
 Confirmed false positives to reject:
 
@@ -22,7 +24,7 @@ Validation: TypeScript compilation passed. A compiled-JavaScript regression run 
 
 Material limitations / unfinished requirements:
 
-- Full independent semantic golden labels and before/after business-level measurements for every response 681–692 have not been completed. The replay exports link occurrences, not validated recommendation precision/recall.
+- Full independent semantic golden labels and before/after business-level measurements for every response 681â€“692 have not been completed. The replay exports link occurrences, not validated recommendation precision/recall.
 - The commercial gate conservatively defers structured absence claims rather than automatically proving each proposed deficiency against every original saved schema node. This can withhold valid work. Historical records are immutable, but all historical report/prompt admission paths need further original-evidence review.
 - Text/headings/link truncation outside the new structured-data projection still needs comprehensive explicit provenance. Crawl-level JSON-LD extraction limits remain. Budgeted projection can omit repeated schema occurrences; its output is never evidence of complete website coverage.
 - Crawl category scoring is heuristic; an offline link-selection comparison and recorded category omissions are still needed. No unsampled page content was fetched or inferred.

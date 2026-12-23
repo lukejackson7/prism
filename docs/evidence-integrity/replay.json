@@ -1,0 +1,3666 @@
+{
+  "method": "Read-only saved evidence export. No provider calls. Historical source rows preserved.",
+  "sourceCommit": "b41e475",
+  "businesses": [
+    {
+      "name": "Alamo Austin Air",
+      "auditId": 79,
+      "historicalAdmission": {
+        "method": "Reconstructed direct admission probe using saved analysis findings, not a persisted report or observed sale",
+        "before": "Ready to pitch",
+        "after": "Research further"
+      },
+      "sourceAssessment": "Reconstructed from saved audit; no saved report",
+      "savedDecision": "No saved report",
+      "beforeDecision": "Research further",
+      "freshDecision": "Research further",
+      "correctedDecision": "Research further",
+      "remaining": [],
+      "rejected": [
+        {
+          "problem": "locations: The visible service-area list and area references in metadata are not fully aligned: schema lists Hutto but the displayed list does not, and county-level and city-level descriptions differ.",
+          "reason": "Geographic lists differ without an explicit incompatible coverage commitment; service-specific scope and unsampled coverage remain unresolved"
+        }
+      ]
+    },
+    {
+      "name": "Blue Premier Pools LLC",
+      "auditId": 643,
+      "historicalAdmission": {
+        "method": "Reconstructed direct admission probe using saved analysis findings, not a persisted report or observed sale",
+        "before": "Ready to pitch",
+        "after": "Research further"
+      },
+      "sourceAssessment": "Saved report",
+      "savedDecision": "Ready to pitch",
+      "beforeDecision": "Ready to pitch",
+      "freshDecision": "Ready to pitch",
+      "correctedDecision": "Research further",
+      "remaining": [
+        {
+          "key": "clarity",
+          "problem": "clarity: Some supplied copy has inconsistent spelling, grammar, capitalization, and compressed list formatting, including in the service-area and commercial service content.",
+          "work": "Proofread and format the existing service and contact copy; separate service names and service-area locations into readable lists without changing claims or adding capabilities."
+        },
+        {
+          "key": "services",
+          "problem": "Sampled service content does not explain same-day details documented by Pool Checkup",
+          "work": "Explain how customers can confirm same-day repair availability, parts availability and scheduling limitations"
+        },
+        {
+          "key": "services",
+          "problem": "Existing estimate information needs more detail: written price or quote documented by Tactical Pools",
+          "work": "Expand the existing estimate explanation only with owner-confirmed written price or quote. Preserve the documented claim."
+        }
+      ],
+      "rejected": [
+        {
+          "problem": "locations: Service-area wording and lists differ across the homepage and service-page footer; several place names are inconsistently spelled or grouped.",
+          "reason": "Geographic lists differ without an explicit incompatible coverage commitment; service-specific scope and unsampled coverage remain unresolved"
+        },
+        {
+          "problem": "Sampled service content does not explain emergency details documented by Aqua Clear Pool Care",
+          "reason": "Comparative advantage lacks explicit policy evidence"
+        },
+        {
+          "problem": "Existing warranty information needs more detail: parts or labor coverage documented by Aqua Clear Pool Care",
+          "reason": "Comparative advantage lacks explicit policy evidence"
+        }
+      ]
+    },
+    {
+      "name": "Resilience Heating and Cooling, LLC",
+      "auditId": 645,
+      "historicalAdmission": {
+        "method": "Reconstructed direct admission probe using saved analysis findings, not a persisted report or observed sale",
+        "before": "Ready to pitch",
+        "after": "Research further"
+      },
+      "sourceAssessment": "Saved report",
+      "savedDecision": "Ready to pitch",
+      "beforeDecision": "Ready to pitch",
+      "freshDecision": "Ready to pitch",
+      "correctedDecision": "Research further",
+      "remaining": [
+        {
+          "key": "services",
+          "problem": "services: The homepage lists many services together, while the supplied service-page links do not provide dedicated details; the contact form includes Commercial Service without corresponding scope details.",
+          "work": "On the homepage, organize the existing service list into readable service links or sections. Create focused service pages only for offerings the owner confirms, including whether commercial work is provided. Link each to the contact page."
+        },
+        {
+          "key": "clarity",
+          "problem": "clarity: Several supplied page titles and descriptions use generic “resilience” wording rather than clearly describing the HVAC business; the contact description refers to strengthening connections.",
+          "work": "Replace the generic title and description copy on the supplied home, About, Contact, and Our Work pages with concise, accurate HVAC-specific summaries, using only verified services and coverage."
+        },
+        {
+          "key": "questions",
+          "problem": "questions: The contact form prompts for a service and preferred call time, but the supplied pages do not address common service-request questions such as what information to include when asking for help.",
+          "work": "Add a brief form instruction on the contact page stating the information the business wants customers to include; confirm requested details with the owner before publishing."
+        },
+        {
+          "key": "services",
+          "problem": "Existing estimate information needs more detail: written price or quote, approval before work documented by ABA Heating & Cooling",
+          "work": "Expand the existing estimate explanation only with owner-confirmed written price or quote, approval before work. Preserve the documented claim. Publish owner-approved diagnostic fees and explain parts, labor and after-hours charges, including what needs an inspection"
+        },
+        {
+          "key": "services",
+          "problem": "Sampled service content does not explain emergency details documented by ABA Heating & Cooling",
+          "work": "Explain only documented emergency or around-the-clock service availability, contact steps, coverage and scheduling limits using owner-confirmed facts"
+        },
+        {
+          "key": "services",
+          "problem": "Sampled service content does not explain same-day details documented by ABA Heating & Cooling",
+          "work": "Explain documented same-day response or visit availability and scheduling limits; distinguish a response or visit from completed repairs"
+        },
+        {
+          "key": "services",
+          "problem": "Existing warranty information needs more detail: exclusions or claim procedure documented by A-Plus Air Conditioning & Home Solutions",
+          "work": "Expand the existing warranty explanation only with owner-confirmed exclusions or claim procedure. Preserve the documented claim."
+        }
+      ],
+      "rejected": [
+        {
+          "problem": "locations: The two homepage coverage lists differ, and the About page describes only Austin and surrounding areas.",
+          "reason": "Geographic lists differ without an explicit incompatible coverage commitment; service-specific scope and unsampled coverage remain unresolved"
+        }
+      ]
+    },
+    {
+      "name": "Strategic Air Services™",
+      "auditId": 650,
+      "historicalAdmission": {
+        "method": "Reconstructed direct admission probe using saved analysis findings, not a persisted report or observed sale",
+        "before": "Ready to pitch",
+        "after": "Research further"
+      },
+      "sourceAssessment": "Saved report",
+      "savedDecision": "Ready to pitch",
+      "beforeDecision": "Ready to pitch",
+      "freshDecision": "Research further",
+      "correctedDecision": "Research further",
+      "remaining": [
+        {
+          "key": "services",
+          "problem": "Existing estimate information needs more detail: written price or quote, approval before work documented by ABA Heating & Cooling",
+          "work": "Expand the existing estimate explanation only with owner-confirmed written price or quote, approval before work. Preserve the documented claim. Publish owner-approved diagnostic fees and explain parts, labor and after-hours charges, including what needs an inspection"
+        },
+        {
+          "key": "services",
+          "problem": "Existing emergency information needs more detail: how to request emergency dispatch documented by ABA Heating & Cooling",
+          "work": "Expand the existing emergency explanation only with owner-confirmed how to request emergency dispatch. Preserve the documented claim."
+        },
+        {
+          "key": "services",
+          "problem": "Sampled service content does not explain warranty details documented by ABA Heating & Cooling",
+          "work": "Describe the owner-confirmed repair warranty, covered work, exclusions and claim process"
+        }
+      ],
+      "rejected": [
+        {
+          "problem": "structured data: Supplied LocalBusiness data contains a service description and areaServed list that do not fully align with the detailed service-area copy; the offer catalog contains empty items.",
+          "reason": "Structured-data claim requires adjudication against original saved nodes; filtered projections cannot establish a defect"
+        },
+        {
+          "problem": "locations: Coverage is stated in broad terms on the about page, while the mini-split page enumerates many communities and structured data lists a different locality set.",
+          "reason": "Structured-data claim requires adjudication against original saved nodes; filtered projections cannot establish a defect"
+        },
+        {
+          "problem": "identity consistency: The license label varies between “Lic.# TACLB120537E” and “TDLR #TACLB120537E”; the structured data also uses the unmarked business name while page copy uses a trademark symbol.",
+          "reason": "Identical license identifier with label or trademark variation does not establish a material identity conflict"
+        },
+        {
+          "problem": "structured data: Supplied LocalBusiness data contains a service description and areaServed list that do not fully align with the detailed service-area copy; the offer catalog contains empty items.",
+          "reason": "Structured-data claim requires adjudication against original saved nodes; filtered projections cannot establish a defect"
+        }
+      ]
+    },
+    {
+      "name": "ATX Clima LLC",
+      "auditId": 671,
+      "historicalAdmission": {
+        "method": "Reconstructed direct admission probe using saved analysis findings, not a persisted report or observed sale",
+        "before": "Ready to pitch",
+        "after": "Research further"
+      },
+      "sourceAssessment": "Reconstructed from saved audit; no saved report",
+      "savedDecision": "No saved report",
+      "beforeDecision": "Research further",
+      "freshDecision": "Research further",
+      "correctedDecision": "Research further",
+      "remaining": [],
+      "rejected": [
+        {
+          "problem": "clarity: Several supplied service-page excerpts contain visibly truncated or malformed fragments in repeated service-call sections, such as incomplete sentences and stray 'visit' text.",
+          "reason": "Proposed price lacks supporting evidence; obtain the actual owner-approved price first"
+        },
+        {
+          "problem": "clarity: Several supplied service-page excerpts contain visibly truncated or malformed fragments in repeated service-call sections, such as incomplete sentences and stray 'visit' text.",
+          "reason": "Proposed price lacks supporting evidence; obtain the actual owner-approved price first"
+        },
+        {
+          "problem": "identity consistency: The principal identity is consistent as ATX Clima LLC, but supplied structured data uses ever@atxclima.com while public copy also identifies info@atxclima.com as a monitored secondary inbox. Supplied extraction includes concatenated email artifacts that are not clean contact records.",
+          "reason": "Distinct labelled contact roles or extraction artifacts do not establish a conflicting public identity"
+        }
+      ]
+    }
+  ],
+  "classifications": [
+    {
+      "id": 681,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "| Stan’s Heating, Air, Plumbing & Electrical | Says it has served Austin since 1954. Its history describes work on existing homes, custom homes, production homes, and additions, as well as extensive new-construction installation experience. |",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "| Blue Ribbon Cooling and Heating (formerly Blue Air) | Its site says Blue Air provided residential heating and cooling in the Austin area since 1995 and describes homeowner education and maintenance services. The site says the business is now Blue Ribbon Cooling and Heating; confirm the current contracting entity and warranty terms. |",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://stansac.com/about-us",
+          "references": [
+            {
+              "url": "https://stansac.com/about-us/",
+              "claim": "| [Stan’s Heating, Air, Plumbing & Electrical](https://stansac.com/about-us/) | Says it has served Austin since 1954. Its history describes work on existing homes, custom homes, production homes, and additions, as well as extensive new-construction installation experience. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://abaaustin.com/about-us",
+          "references": [
+            {
+              "url": "https://abaaustin.com/about-us/",
+              "claim": "| [ABA Heating & Cooling](https://abaaustin.com/about-us/) | Says it has served Austin since 1991 and served more than 65,000 Austin-area customers. It describes work across older homes and new construction and service for major HVAC brands. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://efficienttexas.com/about",
+          "references": [
+            {
+              "url": "https://efficienttexas.com/about/",
+              "claim": "| [Efficient AC, Electric & Plumbing](https://efficienttexas.com/about/) | Says it has been Austin-based since 1976. Its company history includes commercial HVAC construction as well as current residential and commercial service; ask specifically about the crew and jobs relevant to your home. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.aplusac.com/about-us",
+          "references": [
+            {
+              "url": "https://www.aplusac.com/about-us/",
+              "claim": "| [A-Plus Air Conditioning & Home Solutions](https://www.aplusac.com/about-us/) | Says it has been locally owned and operated since 1977 and serves Austin residential and commercial customers. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.blueair-ac.com",
+          "references": [
+            {
+              "url": "https://www.blueair-ac.com/",
+              "claim": "| [Blue Ribbon Cooling and Heating (formerly Blue Air)](https://www.blueair-ac.com/) | Its site says Blue Air provided residential heating and cooling in the Austin area since 1995 and describes homeowner education and maintenance services. The site says the business is now Blue Ribbon Cooling and Heating; confirm the current contracting entity and warranty terms. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://generationshvac.com/about-us",
+          "references": [
+            {
+              "url": "https://generationshvac.com/about-us/",
+              "claim": "| [Generations HVAC](https://generationshvac.com/about-us/) | Says the family business started in 2007. The owners describe hands-on experience spanning residential and commercial work, new construction, and remodels; the page lists Texas license TACLA27594C. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 682,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- Alamo Austin Air and Stan's Heating & Air: Both appear repeatedly in directories. Stan's is described as",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- Austin Refrigeration & Air Conditioning: A directory listing describes it as",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- BlueAir Heating and Cooling (since 1995):",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "neutral_mention",
+          "mentioned": 1,
+          "recommended": 0,
+          "classification": "neutral_mention",
+          "excerpt": "Other names that appear in rankings: The Coolest, McCullough Heating & Air, Precision Heating & Air, Champion Cooling, Heating & Plumbing, and The Chill Brothers.",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://eliteaustinac.com",
+          "references": [
+            {
+              "url": "https://eliteaustinac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://eliteaustinac.com/",
+              "claim": " Its listing gives no founding year or license number in the retrieved text. (https://eliteaustinac.com/)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://servicewizardac.com",
+          "references": [
+            {
+              "url": "https://servicewizardac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://servicewizardac.com/",
+              "claim": " (https://servicewizardac.com/)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://thechillbrothers.com/best-rated-hvac-companies-in-austin-tx",
+          "references": [
+            {
+              "url": "https://thechillbrothers.com/best-rated-hvac-companies-in-austin-tx/",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://www.expertise.com/home-improvement/hvac/texas/austin",
+          "references": [
+            {
+              "url": "https://www.expertise.com/home-improvement/hvac/texas/austin",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.expertise.com/home-improvement/hvac/texas/austin",
+              "claim": " (https://www.expertise.com/home-improvement/hvac/texas/austin)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://www.expertise.com/home-improvement/hvac/texas/austin",
+              "claim": " (https://www.expertise.com/home-improvement/hvac/texas/austin)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.goettl.com/location/austin-texas",
+          "references": [
+            {
+              "url": "https://www.goettl.com/location/austin-texas/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.goettl.com/location/austin-texas/",
+              "claim": ". (https://www.goettl.com/location/austin-texas/)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.yelp.com/search?cflt=hvac&find_loc=Austin%2C+TX",
+          "references": [
+            {
+              "url": "https://www.yelp.com/search?cflt=hvac&find_loc=Austin%2C+TX",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.yelp.com/search?cflt=hvac&find_loc=Austin%2C+TX",
+              "claim": ", which is a notably lower rating than the others. (https://www.yelp.com/search?cflt=hvac&find_loc=Austin%2C+TX)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 683,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "Incentives and requirements can change; one contractor’s rebate page says approval is not guaranteed until Austin Energy reviews the application. (foxservice.com)",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- Air Conditioning Specialists — Residential and commercial repairs, maintenance, and installations. Its website lists Texas license TACLA000820E and says it has served Austin since 1972. Call 512-458-1175. (aircondspecialists.com)",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://aircondspecialists.com",
+          "references": [
+            {
+              "url": "https://aircondspecialists.com/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://aircondspecialists.com/?utm_source=openai",
+              "claim": "- **Air Conditioning Specialists** — Residential and commercial repairs, maintenance, and installations. Its website lists Texas license **TACLA000820E** and says it has served Austin since 1972. Call **512-458-1175**. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://houkac.com/service-areas/austin",
+          "references": [
+            {
+              "url": "https://houkac.com/service-areas/austin/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://houkac.com/service-areas/austin/?utm_source=openai",
+              "claim": "- **Houk Air Conditioning** — Austin-area residential repair, heating, installation, and maintenance; its website lists license **TACLA00157591E**. Call **833-844-1962**. ([houkac.com](https://houkac.com/service-areas/austin/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://totallycoolac.com",
+          "references": [
+            {
+              "url": "https://totallycoolac.com/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://totallycoolac.com/?utm_source=openai",
+              "claim": "- **Totally Cool Heating & Air** — Residential and commercial heating and cooling; its website lists license **TACLB863607E**. Call **512-467-2689**. ([totallycoolac.com](https://totallycoolac.com/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.bbb.org/us/tx/austin/profile/commercial-air-conditioning-contractors/elite-air-conditioning-and-plumbing-0825-1000104436",
+          "references": [
+            {
+              "url": "https://www.bbb.org/us/tx/austin/profile/commercial-air-conditioning-contractors/elite-air-conditioning-and-plumbing-0825-1000104436?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.bbb.org/us/tx/austin/profile/commercial-air-conditioning-contractors/elite-air-conditioning-and-plumbing-0825-1000104436?utm_source=openai",
+              "claim": "For a commercial project, you could also consider **Elite Air Conditioning and Plumbing**. Its BBB profile lists commercial HVAC services and an A+ BBB rating; that rating is not a substitute for checking references, licensing, or the actual proposal. ([bbb.org](https://www.bbb.org/us/tx/austin/profile/commercial-air-conditioning-contractors/elite-air-conditioning-and-plumbing-0825-1000104436?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.foxservice.com/indoor-air-quality/energy-efficiency-savings",
+          "references": [
+            {
+              "url": "https://www.foxservice.com/indoor-air-quality/energy-efficiency-savings/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.foxservice.com/indoor-air-quality/energy-efficiency-savings/?utm_source=openai",
+              "claim": "If you may qualify for an Austin Energy incentive, confirm current program terms and contractor eligibility directly with Austin Energy before relying on a rebate. Incentives and requirements can change; one contractor’s rebate page says approval is not guaranteed until Austin Energy reviews the application. ([foxservice.com](https://www.foxservice.com/indoor-air-quality/energy-efficiency-savings/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.tdlr.texas.gov/acr",
+          "references": [
+            {
+              "url": "https://www.tdlr.texas.gov/acr/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.tdlr.texas.gov/acr/?utm_source=openai",
+              "claim": "1. **Verify the license.** Texas requires contractors who install, repair, or maintain air-conditioning, refrigeration, or heating systems to have a TDLR license. Look up the contractor through [TDLR License Search](https://www.tdlr.texas.gov/LicenseSearch/) and make sure the license is current and matches the business or person you’re hiring. ([tdlr.texas.gov](https://www.tdlr.texas.gov/acr/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.tdlr.texas.gov/media/pressrelease/2021-02-09-ACR%20permanent%20injunction%20february.pdf",
+          "references": [
+            {
+              "url": "https://www.tdlr.texas.gov/media/pressrelease/2021-02-09-ACR%20permanent%20injunction%20february.pdf?utm_source=openai#page=2",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.tdlr.texas.gov/media/pressrelease/2021-02-09-ACR%20permanent%20injunction%20february.pdf?utm_source=openai#page=2",
+              "claim": "2. **Confirm insurance.** Ask for current proof of liability insurance and, where relevant, workers’ compensation. TDLR specifically advises consumers to check licensing and notes contractors are required to have liability insurance. ([tdlr.texas.gov](https://www.tdlr.texas.gov/media/pressrelease/2021-02-09-ACR%20permanent%20injunction%20february.pdf?utm_source=openai#page=2))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.tdlr.texas.gov/LicenseSearch",
+          "references": [
+            {
+              "url": "https://www.tdlr.texas.gov/LicenseSearch/",
+              "claim": "1. **Verify the license.** Texas requires contractors who install, repair, or maintain air-conditioning, refrigeration, or heating systems to have a TDLR license. Look up the contractor through [TDLR License Search](https://www.tdlr.texas.gov/LicenseSearch/) and make sure the license is current and matches the business or person you’re hiring. ([tdlr.texas.gov](https://www.tdlr.texas.gov/acr/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 684,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://abaaustin.com/blog/choose-ac-contractor",
+          "references": [
+            {
+              "url": "https://abaaustin.com/blog/choose-ac-contractor/",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://austinairpros.com/blog/how-to-choose-hvac-contractor-austin-tx",
+          "references": [
+            {
+              "url": "https://austinairpros.com/blog/how-to-choose-hvac-contractor-austin-tx",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://callateamtoday.com/how-to-verify-a-contractors-license-in-texas",
+          "references": [
+            {
+              "url": "https://callateamtoday.com/how-to-verify-a-contractors-license-in-texas/",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://thecompanychronicle.com/guides/ac-repair/texas/austin",
+          "references": [
+            {
+              "url": "https://thecompanychronicle.com/guides/ac-repair/texas/austin",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://uhire.com/texas/austin/hvac-contractors",
+          "references": [
+            {
+              "url": "https://uhire.com/texas/austin/hvac-contractors",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://www.austinaccontractor.com/post/what-questions-should-i-ask-before-hiring-an-hvac-contractor",
+          "references": [
+            {
+              "url": "https://www.austinaccontractor.com/post/what-questions-should-i-ask-before-hiring-an-hvac-contractor",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://www.consumeraffairs.com/homeowners/hvac-repair-austin.html",
+          "references": [
+            {
+              "url": "https://www.consumeraffairs.com/homeowners/hvac-repair-austin.html",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://www.homeservicespros.com/tx/austin/hvac-contractors/best-hvac-contractors-austin",
+          "references": [
+            {
+              "url": "https://www.homeservicespros.com/tx/austin/hvac-contractors/best-hvac-contractors-austin",
+              "provenance": "saved citation"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 685,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "| Air Conditioning Specialists | Residential and commercial HVAC; repair and maintenance of most makes, new Trane systems, duct repair/replacement, air balancing, air-quality products, and commercial chilled-water, boiler, cooling-tower, and central systems. (aircondspecialists.com) | A broad scope that includes both homes and commercial equipment. |",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://abaaustin.com/services",
+          "references": [
+            {
+              "url": "https://abaaustin.com/services/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://abaaustin.com/services/",
+              "claim": "| [ABA Heating & Cooling](https://abaaustin.com/services/) | Residential heating and cooling repair, tune-ups, installation, heat pumps, ductless systems, thermostats, and indoor-air-quality services. Its commercial page also lists light-commercial installation, repair, diagnostics, and scheduled maintenance. ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai)) | Residential work, or light-commercial offices, retail, restaurants, and similar spaces. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://abaaustin.com/services/?utm_source=openai",
+              "claim": "| [ABA Heating & Cooling](https://abaaustin.com/services/) | Residential heating and cooling repair, tune-ups, installation, heat pumps, ductless systems, thermostats, and indoor-air-quality services. Its commercial page also lists light-commercial installation, repair, diagnostics, and scheduled maintenance. ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai)) | Residential work, or light-commercial offices, retail, restaurants, and similar spaces. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://aircondspecialists.com",
+          "references": [
+            {
+              "url": "https://aircondspecialists.com/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://aircondspecialists.com/",
+              "claim": "| [Air Conditioning Specialists](https://aircondspecialists.com/) | Residential and commercial HVAC; repair and maintenance of most makes, new Trane systems, duct repair/replacement, air balancing, air-quality products, and commercial chilled-water, boiler, cooling-tower, and central systems. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) | A broad scope that includes both homes and commercial equipment. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://aircondspecialists.com/?utm_source=openai",
+              "claim": "| [Air Conditioning Specialists](https://aircondspecialists.com/) | Residential and commercial HVAC; repair and maintenance of most makes, new Trane systems, duct repair/replacement, air balancing, air-quality products, and commercial chilled-water, boiler, cooling-tower, and central systems. ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) | A broad scope that includes both homes and commercial equipment. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://mendservices.com/hvac",
+          "references": [
+            {
+              "url": "https://mendservices.com/hvac/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://mendservices.com/hvac/",
+              "claim": "| [Mend Services](https://mendservices.com/hvac/) | Residential and commercial installation, repair, maintenance, change-outs, retrofits, heat pumps, boilers, zoning, controls, filtration, duct cleaning, and emergency service. ([mendservices.com](https://mendservices.com/hvac/?utm_source=openai)) | Comparing broad residential/commercial coverage and system upgrades. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://mendservices.com/hvac/?utm_source=openai",
+              "claim": "| [Mend Services](https://mendservices.com/hvac/) | Residential and commercial installation, repair, maintenance, change-outs, retrofits, heat pumps, boilers, zoning, controls, filtration, duct cleaning, and emergency service. ([mendservices.com](https://mendservices.com/hvac/?utm_source=openai)) | Comparing broad residential/commercial coverage and system upgrades. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://teamservicestx.com/locations/austin",
+          "references": [
+            {
+              "url": "https://teamservicestx.com/locations/austin/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://teamservicestx.com/locations/austin/",
+              "claim": "| [Team Services](https://teamservicestx.com/locations/austin/) | Commercial HVAC plus building automation, plumbing, and electrical; lists healthcare, education, commercial real estate, industrial, government, retail, data centers, and other facility types. ([teamservicestx.com](https://teamservicestx.com/locations/austin/?utm_source=openai)) | Commercial facilities needing HVAC alongside building systems. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://teamservicestx.com/locations/austin/?utm_source=openai",
+              "claim": "| [Team Services](https://teamservicestx.com/locations/austin/) | Commercial HVAC plus building automation, plumbing, and electrical; lists healthcare, education, commercial real estate, industrial, government, retail, data centers, and other facility types. ([teamservicestx.com](https://teamservicestx.com/locations/austin/?utm_source=openai)) | Commercial facilities needing HVAC alongside building systems. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.cgservicepros.com",
+          "references": [
+            {
+              "url": "https://www.cgservicepros.com/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.cgservicepros.com/",
+              "claim": "| [CG Service Pros](https://www.cgservicepros.com/) | Commercial and multifamily service, repair, replacement, new construction, maintenance agreements, rooftop units, and VRF systems. | Commercial or multifamily buildings, rather than a typical single-family-home request. ([cgservicepros.com](https://www.cgservicepros.com/?utm_source=openai)) |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://www.cgservicepros.com/?utm_source=openai",
+              "claim": "| [CG Service Pros](https://www.cgservicepros.com/) | Commercial and multifamily service, repair, replacement, new construction, maintenance agreements, rooftop units, and VRF systems. | Commercial or multifamily buildings, rather than a typical single-family-home request. ([cgservicepros.com](https://www.cgservicepros.com/?utm_source=openai)) |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.mechanicalgroup.us/locations/central-texas",
+          "references": [
+            {
+              "url": "https://www.mechanicalgroup.us/locations/central-texas?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.mechanicalgroup.us/locations/central-texas",
+              "claim": "| [Mechanical Group](https://www.mechanicalgroup.us/locations/central-texas) | Commercial and industrial HVAC/refrigeration, including chillers, boilers, preventive maintenance, design, installation, and repair. ([mechanicalgroup.us](https://www.mechanicalgroup.us/locations/central-texas?utm_source=openai)) | Larger or more specialized commercial/industrial systems. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://www.mechanicalgroup.us/locations/central-texas?utm_source=openai",
+              "claim": "| [Mechanical Group](https://www.mechanicalgroup.us/locations/central-texas) | Commercial and industrial HVAC/refrigeration, including chillers, boilers, preventive maintenance, design, installation, and repair. ([mechanicalgroup.us](https://www.mechanicalgroup.us/locations/central-texas?utm_source=openai)) | Larger or more specialized commercial/industrial systems. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 686,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- Stan's Heating, Air, Plumbing & Electrical (stansac.com): Its HVAC menu includes installation, replacement, maintenance, new construction, thermostat installation, ductwork, and air balancing. It also lists ductless, furnace, and heat pump services.",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- Cool HVAC, Totally Cool, Go Green Heating & Cooling, Austin Refrigeration (listed on Expertise.com): Cool HVAC focuses on energy-efficient solutions and",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://eliteaustinac.com",
+          "references": [
+            {
+              "url": "https://eliteaustinac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://eliteaustinac.com/",
+              "claim": "- https://eliteaustinac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://goldeagleservices.com",
+          "references": [
+            {
+              "url": "https://goldeagleservices.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://goldeagleservices.com/",
+              "claim": "- https://goldeagleservices.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://houkac.com/service-areas/austin",
+          "references": [
+            {
+              "url": "https://houkac.com/service-areas/austin/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://houkac.com/service-areas/austin/",
+              "claim": "- https://houkac.com/service-areas/austin/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://servicewizardac.com",
+          "references": [
+            {
+              "url": "https://servicewizardac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://servicewizardac.com/",
+              "claim": "- https://servicewizardac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://stansac.com",
+          "references": [
+            {
+              "url": "https://stansac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://stansac.com/",
+              "claim": "- https://stansac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.abchomeandcommercial.com/austin/hvac-repair",
+          "references": [
+            {
+              "url": "https://www.abchomeandcommercial.com/austin/hvac-repair",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.abchomeandcommercial.com/austin/hvac-repair",
+              "claim": "- https://www.abchomeandcommercial.com/austin/hvac-repair",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.consumeraffairs.com/homeowners/hvac-repair-austin.html",
+          "references": [
+            {
+              "url": "https://www.consumeraffairs.com/homeowners/hvac-repair-austin.html",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.consumeraffairs.com/homeowners/hvac-repair-austin.html",
+              "claim": "- https://www.consumeraffairs.com/homeowners/hvac-repair-austin.html",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.expertise.com/home-improvement/hvac/texas/austin",
+          "references": [
+            {
+              "url": "https://www.expertise.com/home-improvement/hvac/texas/austin",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.expertise.com/home-improvement/hvac/texas/austin",
+              "claim": "- https://www.expertise.com/home-improvement/hvac/texas/austin",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.forbes.com/home-improvement/hvac/local-hvac/hvac-austin-tx",
+          "references": [
+            {
+              "url": "https://www.forbes.com/home-improvement/hvac/local-hvac/hvac-austin-tx/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.forbes.com/home-improvement/hvac/local-hvac/hvac-austin-tx/",
+              "claim": "- https://www.forbes.com/home-improvement/hvac/local-hvac/hvac-austin-tx/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 687,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "| Air Conditioning Specialists (ACS) | Residential and commercial service; repairs and maintenance for most existing HVAC equipment; new Trane systems; duct work, air balancing, air purifiers and thermostats. Also lists chilled-water and boiler systems, cooling towers and pumps. | (512) 458-1175 (aircondspecialists.com) | A possible fit when a job involves both ordinary HVAC and larger commercial equipment. |",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "direct_recommendation",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "direct_recommendation",
+          "excerpt": "- For a home: Contact Air Comfort Systems, ACS, Wansley or ABA, depending on the equipment and service needed.",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://abaaustin.com/services",
+          "references": [
+            {
+              "url": "https://abaaustin.com/services/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://abaaustin.com/services/?utm_source=openai",
+              "claim": "| **ABA Heating & Cooling** | Residential repairs, tune-ups, new systems, heat pumps, ductless systems, thermostats and indoor-air-related services. Separately lists light-commercial work, including rooftop units, commercial splits, repairs, preventive maintenance, and some refrigeration support. | **(512) 687-1463** ([abaaustin.com](https://abaaustin.com/services/?utm_source=openai)) | A possible one-call option for a home or a smaller commercial site such as an office, shop or restaurant. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://aircondspecialists.com",
+          "references": [
+            {
+              "url": "https://aircondspecialists.com/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://aircondspecialists.com/?utm_source=openai",
+              "claim": "| **Air Conditioning Specialists (ACS)** | Residential and commercial service; repairs and maintenance for most existing HVAC equipment; new Trane systems; duct work, air balancing, air purifiers and thermostats. Also lists chilled-water and boiler systems, cooling towers and pumps. | **(512) 458-1175** ([aircondspecialists.com](https://aircondspecialists.com/?utm_source=openai)) | A possible fit when a job involves both ordinary HVAC and larger commercial equipment. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://wansleyref.com",
+          "references": [
+            {
+              "url": "https://wansleyref.com/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://wansleyref.com/?utm_source=openai",
+              "claim": "| **Wansley Refrigeration Services** | Residential and commercial AC installation, repair and maintenance; heating repair and maintenance; ductless systems; commercial refrigeration; and wine-cellar refrigeration. | **(512) 453-7361** ([wansleyref.com](https://wansleyref.com/?utm_source=openai)) | A useful match for ductless equipment or refrigeration work alongside HVAC. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.aircomfortaustin.com/services",
+          "references": [
+            {
+              "url": "https://www.aircomfortaustin.com/services/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.aircomfortaustin.com/services/?utm_source=openai",
+              "claim": "| **Air Comfort Systems** | Residential AC and furnace repair; new AC, heat-pump and furnace systems; maintenance; duct work; thermostats; insulation and weather stripping. Advertises 24/7 emergency service, with an after-hours fee. | **(512) 909-1235** ([aircomfortaustin.com](https://www.aircomfortaustin.com/services/?utm_source=openai)) | Homeowners looking for a broad residential service menu or emergency help. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.australhvac.com/services.html",
+          "references": [
+            {
+              "url": "https://www.australhvac.com/services.html?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.australhvac.com/services.html?utm_source=openai",
+              "claim": "| **Austral HVAC** | Commercial HVAC and refrigeration, including rooftop-unit replacement, VRF systems, planned maintenance, installation and commissioning. Describes working as a mechanical subcontractor with general contractors and coordinating permits for its scope. | **(512) 275-6702** ([australhvac.com](https://www.australhvac.com/services.html?utm_source=openai)) | Commercial projects, particularly GC-led work, VRF, rooftop units or commercial refrigeration. |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 688,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- Broadest single-call scope (HVAC plus plumbing): Stan's lists",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "Precision Heating & Air says its licensed technicians",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://altruisticac.com",
+          "references": [
+            {
+              "url": "https://altruisticac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://altruisticac.com/",
+              "claim": ". Source: https://altruisticac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://atxheatingandac.com/service-areas/austin",
+          "references": [
+            {
+              "url": "https://atxheatingandac.com/service-areas/austin/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://atxheatingandac.com/service-areas/austin/",
+              "claim": ". Sources: https://atxheatingandac.com/service-areas/austin/ and https://www.precisionheatac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://eliteaustinac.com",
+          "references": [
+            {
+              "url": "https://eliteaustinac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://eliteaustinac.com/",
+              "claim": ". It also does plumbing. Source: https://eliteaustinac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://houkac.com/service-areas/austin",
+          "references": [
+            {
+              "url": "https://houkac.com/service-areas/austin/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://houkac.com/service-areas/austin/",
+              "claim": ". Source: https://houkac.com/service-areas/austin/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://servicewizardac.com",
+          "references": [
+            {
+              "url": "https://servicewizardac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://servicewizardac.com/",
+              "claim": ". Source: https://servicewizardac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://stansac.com",
+          "references": [
+            {
+              "url": "https://stansac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://stansac.com/",
+              "claim": " are also listed. Source: https://stansac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.alamoaustinair.com",
+          "references": [
+            {
+              "url": "https://www.alamoaustinair.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.alamoaustinair.com/",
+              "claim": ". Its services include attic insulation and indoor air quality. Source: https://www.alamoaustinair.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.arrowsvccenter.com",
+          "references": [
+            {
+              "url": "https://www.arrowsvccenter.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.arrowsvccenter.com/",
+              "claim": ". Its page is about 637 days old, so confirm current details. Source: https://www.arrowsvccenter.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.forbes.com/home-improvement/hvac/local-hvac/hvac-austin-tx",
+          "references": [
+            {
+              "url": "https://www.forbes.com/home-improvement/hvac/local-hvac/hvac-austin-tx/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.forbes.com/home-improvement/hvac/local-hvac/hvac-austin-tx/",
+              "claim": ". Source: https://www.forbes.com/home-improvement/hvac/local-hvac/hvac-austin-tx/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.precisionheatac.com",
+          "references": [
+            {
+              "url": "https://www.precisionheatac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.precisionheatac.com/",
+              "claim": ". Sources: https://atxheatingandac.com/service-areas/austin/ and https://www.precisionheatac.com/",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 689,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://austinalpine.com/service-areas",
+          "references": [
+            {
+              "url": "https://austinalpine.com/service-areas/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://austinalpine.com/service-areas/",
+              "claim": "- **Alpine Heating & Air** — Lists Austin and nearby communities such as Cedar Park, Lakeway, Manor, Pflugerville, and Round Rock. Its page says weekend emergency services are available. [Service-area page](https://austinalpine.com/service-areas/) ([austinalpine.com](https://austinalpine.com/service-areas/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://austinalpine.com/service-areas/?utm_source=openai",
+              "claim": "- **Alpine Heating & Air** — Lists Austin and nearby communities such as Cedar Park, Lakeway, Manor, Pflugerville, and Round Rock. Its page says weekend emergency services are available. [Service-area page](https://austinalpine.com/service-areas/) ([austinalpine.com](https://austinalpine.com/service-areas/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://austinhvactx.com/pages/locations",
+          "references": [
+            {
+              "url": "https://austinhvactx.com/pages/locations?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://austinhvactx.com/pages/locations",
+              "claim": "- **Austin HVAC** — Lists communities in Travis and Williamson counties, including Austin, Del Valle, Lakeway, Pflugerville, Cedar Park, Georgetown, and Leander; invites customers outside the listed areas to ask. [Locations and contact page](https://austinhvactx.com/pages/locations) ([austinhvactx.com](https://austinhvactx.com/pages/locations?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://austinhvactx.com/pages/locations?utm_source=openai",
+              "claim": "- **Austin HVAC** — Lists communities in Travis and Williamson counties, including Austin, Del Valle, Lakeway, Pflugerville, Cedar Park, Georgetown, and Leander; invites customers outside the listed areas to ask. [Locations and contact page](https://austinhvactx.com/pages/locations) ([austinhvactx.com](https://austinhvactx.com/pages/locations?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://bluebonnetac.com/service-areas",
+          "references": [
+            {
+              "url": "https://bluebonnetac.com/service-areas?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://bluebonnetac.com/service-areas",
+              "claim": "- **Bluebonnet A/C Services** — Lists Austin neighborhoods, including North and Central Austin, and says its primary coverage is South and Southwest Austin. Its page also describes coverage in nearby Hill Country communities. [Service-area page](https://bluebonnetac.com/service-areas) ([bluebonnetac.com](https://bluebonnetac.com/service-areas?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://bluebonnetac.com/service-areas?utm_source=openai",
+              "claim": "- **Bluebonnet A/C Services** — Lists Austin neighborhoods, including North and Central Austin, and says its primary coverage is South and Southwest Austin. Its page also describes coverage in nearby Hill Country communities. [Service-area page](https://bluebonnetac.com/service-areas) ([bluebonnetac.com](https://bluebonnetac.com/service-areas?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://eliteaustinac.com/service-areas",
+          "references": [
+            {
+              "url": "https://eliteaustinac.com/service-areas/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://eliteaustinac.com/service-areas/",
+              "claim": "- **Elite Air Conditioning & Plumbing** — Lists neighborhoods and nearby cities across North, West, South, and East Austin. Its page notes 24-hour service, with priority for maintenance-plan customers and early requests. [Service-area page](https://eliteaustinac.com/service-areas/) ([eliteaustinac.com](https://eliteaustinac.com/service-areas/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://eliteaustinac.com/service-areas/?utm_source=openai",
+              "claim": "- **Elite Air Conditioning & Plumbing** — Lists neighborhoods and nearby cities across North, West, South, and East Austin. Its page notes 24-hour service, with priority for maintenance-plan customers and early requests. [Service-area page](https://eliteaustinac.com/service-areas/) ([eliteaustinac.com](https://eliteaustinac.com/service-areas/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://houkac.com/service-areas/austin",
+          "references": [
+            {
+              "url": "https://houkac.com/service-areas/austin/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://houkac.com/service-areas/austin/",
+              "claim": "- **Houk Air Conditioning** — Lists Austin and nearby communities including West Lake Hills, Bee Cave, Manor, Del Valle, Sunset Valley, and Pflugerville. The page says same-day visits may be available. [Austin service-area page](https://houkac.com/service-areas/austin/) ([houkac.com](https://houkac.com/service-areas/austin/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            },
+            {
+              "url": "https://houkac.com/service-areas/austin/?utm_source=openai",
+              "claim": "- **Houk Air Conditioning** — Lists Austin and nearby communities including West Lake Hills, Bee Cave, Manor, Del Valle, Sunset Valley, and Pflugerville. The page says same-day visits may be available. [Austin service-area page](https://houkac.com/service-areas/austin/) ([houkac.com](https://houkac.com/service-areas/austin/?utm_source=openai))",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 690,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "| Air Majic A/C & Heating | Says it opened in 1991, serves residential and commercial customers, and its technicians have 30+ years’ HVAC maintenance and repair experience. It also lists refrigeration and load calculations among its services. (airmajicservices.com) | A home or business needing HVAC service, refrigeration, or system-sizing work |",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://abaaustin.com/about-us",
+          "references": [
+            {
+              "url": "https://abaaustin.com/about-us/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://abaaustin.com/about-us/?utm_source=openai",
+              "claim": "| **ABA Heating & Cooling** | Says it has served Austin since **1991**, has served **65,000+ Austin-area customers**, and is family-owned. ([abaaustin.com](https://abaaustin.com/about-us/?utm_source=openai)) | Residential repair, maintenance, or replacement |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://citywideaustin.com/about",
+          "references": [
+            {
+              "url": "https://citywideaustin.com/about?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://citywideaustin.com/about?utm_source=openai",
+              "claim": "| **City Wide AC Repair / City Wide Services** | Says the Austin-area company has served Central Texas since **2012** and its founder has **36 years of HVAC trade experience**; it describes residential and commercial service. ([citywideaustin.com](https://citywideaustin.com/about?utm_source=openai)) | A locally focused residential or commercial service call |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://efficienttexas.com/about",
+          "references": [
+            {
+              "url": "https://efficienttexas.com/about/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://efficienttexas.com/about/?utm_source=openai",
+              "claim": "| **Efficient AC, Electric & Plumbing** | Says it was founded in Austin in **1976**; its history includes commercial HVAC construction and it now offers residential and commercial service, construction, and sheet-metal fabrication. ([efficienttexas.com](https://efficienttexas.com/about/?utm_source=openai)) | A broad-scope project, especially commercial work or a provider with construction experience |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.abchomeandcommercial.com/austin/hvac-repair",
+          "references": [
+            {
+              "url": "https://www.abchomeandcommercial.com/austin/hvac-repair?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.abchomeandcommercial.com/austin/hvac-repair?utm_source=openai",
+              "claim": "| **ABC Home & Commercial Services (Austin HVAC division)** | Describes more than **500 combined years of industry experience** across the company and identifies an Austin HVAC division manager with **32 years** in the industry. ([abchomeandcommercial.com](https://www.abchomeandcommercial.com/austin/hvac-repair?utm_source=openai)) | A provider with a larger stated technical bench; confirm which technicians would handle your job |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.airmajicservices.com",
+          "references": [
+            {
+              "url": "https://www.airmajicservices.com/?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.airmajicservices.com/?utm_source=openai",
+              "claim": "| **Air Majic A/C & Heating** | Says it opened in **1991**, serves residential and commercial customers, and its technicians have **30+ years’ HVAC maintenance and repair experience**. It also lists refrigeration and load calculations among its services. ([airmajicservices.com](https://www.airmajicservices.com/?utm_source=openai)) | A home or business needing HVAC service, refrigeration, or system-sizing work |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.cgservicepros.com/about",
+          "references": [
+            {
+              "url": "https://www.cgservicepros.com/about?utm_source=openai",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.cgservicepros.com/about?utm_source=openai",
+              "claim": "| **CG Service Pros** | Says its founder has **25+ years** of HVAC experience and that the company works **commercial and multifamily properties exclusively**; it reports serving the Austin area since **2020**. ([cgservicepros.com](https://www.cgservicepros.com/about?utm_source=openai)) | Commercial or multifamily work—not a typical single-family-home shortlist |",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 691,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- Stan's Heating, Air, Plumbing & Electrical states it",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://atxheatingandac.com/service-areas/austin",
+          "references": [
+            {
+              "url": "https://atxheatingandac.com/service-areas/austin/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://atxheatingandac.com/service-areas/austin/",
+              "claim": " (https://atxheatingandac.com/service-areas/austin/)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://austinalpine.com/service-areas",
+          "references": [
+            {
+              "url": "https://austinalpine.com/service-areas/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://austinalpine.com/service-areas/",
+              "claim": " (https://austinalpine.com/service-areas/)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://eliteaustinac.com",
+          "references": [
+            {
+              "url": "https://eliteaustinac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://eliteaustinac.com/",
+              "claim": " (https://eliteaustinac.com/).",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://goldeagleservices.com",
+          "references": [
+            {
+              "url": "https://goldeagleservices.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://goldeagleservices.com/",
+              "claim": " was founded in 2017 (https://goldeagleservices.com/)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://servicewizardac.com",
+          "references": [
+            {
+              "url": "https://servicewizardac.com/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://servicewizardac.com/",
+              "claim": " It operates from Hutto and South Austin offices (https://servicewizardac.com/).",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.tycoonstory.com/top-7-hvac-companies-serving-austin-cedar-park-round-rock-pflugerville-leander-and-central-texas",
+          "references": [
+            {
+              "url": "https://www.tycoonstory.com/top-7-hvac-companies-serving-austin-cedar-park-round-rock-pflugerville-leander-and-central-texas/",
+              "provenance": "saved citation"
+            },
+            {
+              "url": "https://www.tycoonstory.com/top-7-hvac-companies-serving-austin-cedar-park-round-rock-pflugerville-leander-and-central-texas/",
+              "claim": " (https://www.tycoonstory.com/top-7-hvac-companies-serving-austin-cedar-park-round-rock-pflugerville-leander-and-central-texas/, a third-party roundup)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://advancedairconditioningandheating.com/service-areas",
+          "references": [
+            {
+              "url": "https://advancedairconditioningandheating.com/service-areas",
+              "claim": "- **Advanced Air Conditioning & Heating** lists service areas by city and neighborhood, including NW Austin's Steiner Ranch area, and offers 24/7 emergency service (https://advancedairconditioningandheating.com/service-areas)",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://beaverac.com/best-hvac-companies-austin-tx",
+          "references": [
+            {
+              "url": "https://beaverac.com/best-hvac-companies-austin-tx/",
+              "claim": "- **Radiant Plumbing & Air Conditioning** has been in business for decades and runs service pages across the metro's suburbs (https://beaverac.com/best-hvac-companies-austin-tx/, a third-party comparison).",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.angi.com/companylist/us/tx/austin/hvac.htm",
+          "references": [
+            {
+              "url": "https://www.angi.com/companylist/us/tx/austin/hvac.htm",
+              "claim": "- Angi's Austin HVAC list includes companies such as Aire Serv of South Austin and Heating and Air Paramedics of Austin (https://www.angi.com/companylist/us/tx/austin/hvac.htm).",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        },
+        {
+          "url": "https://www.yelp.com/search?cflt=hvac&find_loc=Austin%2C+TX",
+          "references": [
+            {
+              "url": "https://www.yelp.com/search?cflt=hvac&find_loc=Austin%2C+TX",
+              "claim": "- Yelp's Austin HVAC results show companies that serve Pflugerville, Round Rock, Cedar Park, Leander, Georgetown, and North Austin (https://www.yelp.com/search?cflt=hvac&find_loc=Austin%2C+TX).",
+              "sourceExcerpt": "",
+              "provenance": "inline answer link"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 692,
+      "peers": [
+        {
+          "name": "Stan's Heating, Air, Plumbing & Electrical",
+          "before": "absent",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "2. Stan's Heating & Air: Several sources describe a long history. One says",
+          "reviewRequired": false
+        },
+        {
+          "name": "Fox Service Company",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Refrigeration & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Blue Air Heating and Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Runs Air Conditioning, Heating and Plumbing",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Masters HVAC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Services",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Precision Heating & Air",
+          "before": "shortlist_inclusion",
+          "mentioned": 1,
+          "recommended": 1,
+          "classification": "shortlist_inclusion",
+          "excerpt": "- Precision Heating & Air:",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Conditioning Specialists",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Majic A/C & Heating",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "TCH Mechanical",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Grande Air Solutions",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Austin Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Strand Brothers Service Experts",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Air Comfort Systems",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Croaker Heating & Air",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Capitol Cooling, LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Schlueter Air Conditioning & Refrigeration LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "Johnny Romero Heating & Air Conditioning",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        },
+        {
+          "name": "ATX Clima LLC",
+          "before": "absent",
+          "mentioned": 0,
+          "recommended": 0,
+          "classification": "absent",
+          "excerpt": "",
+          "reviewRequired": false
+        }
+      ],
+      "references": [
+        {
+          "url": "https://siftpros.com/austin/hvac",
+          "references": [
+            {
+              "url": "https://siftpros.com/austin/hvac",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://siftpros.com/blog/best-hvac-austin-2026",
+          "references": [
+            {
+              "url": "https://siftpros.com/blog/best-hvac-austin-2026",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://thechillbrothers.com/best-rated-hvac-companies-in-austin-tx",
+          "references": [
+            {
+              "url": "https://thechillbrothers.com/best-rated-hvac-companies-in-austin-tx/",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://www.atxhvac.info/blog/best-hvac-companies-austin-2026",
+          "references": [
+            {
+              "url": "https://www.atxhvac.info/blog/best-hvac-companies-austin-2026",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://www.homeadvisor.com/tloc/Red-rock-TX/Geo-Thermal-Heating-or-Cooling-System-Install",
+          "references": [
+            {
+              "url": "https://www.homeadvisor.com/tloc/Red-rock-TX/Geo-Thermal-Heating-or-Cooling-System-Install",
+              "provenance": "saved citation"
+            }
+          ]
+        },
+        {
+          "url": "https://www.homeservicespros.com/tx/austin/hvac-contractors/best-hvac-contractors-austin",
+          "references": [
+            {
+              "url": "https://www.homeservicespros.com/tx/austin/hvac-contractors/best-hvac-contractors-austin",
+              "provenance": "saved citation"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

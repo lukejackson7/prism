@@ -61,7 +61,9 @@ test('offline assessment replay preserves findings and measurements while removi
  const opportunities=structuredClone(a.optimizationPlan.opportunities.filter((o:any)=>!o.comparativeFeature));
  const plan=actionableIntelligence(raw,visibility,opportunities,library);
  const corrected={...a,optimizationPlan:{...a.optimizationPlan,...plan,businessOpportunities:plan.confirmedImplementationOpportunities,opportunities}};
- assert.ok(plan.confirmedImplementationOpportunities.some((o:any)=>o.key==='locations'));
+ // Different geographic lists do not establish incompatible service commitments.
+ assert.ok(!plan.confirmedImplementationOpportunities.some((o:any)=>o.key==='locations'));
+ assert.ok(plan.rejectedRecommendations.some((o:any)=>o.key==='locations'));
  assert.ok(plan.confirmedImplementationOpportunities.some((o:any)=>o.key==='clarity'));
  for(const c of plan.competitors.flatMap((c:any)=>c.comparisons))assert.ok(supportedComparison(c));
  const comparisons=verifiedComparisons(a);

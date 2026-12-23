@@ -89,7 +89,16 @@ test('semantic equivalents distinguish existing claims, extra detail and true ab
 test('latest commercial priorities preserve six pitchable businesses and surface contact and entity conflicts',()=>{
  const businesses=replay();
  for(const original of full.businesses.filter((b:any)=>b.confirmed&&b.optimizationPlan.prospectAssessment.decision==='Ready to pitch'))assert.equal(businesses.find((b:any)=>b.id===original.id).optimizationPlan.prospectAssessment.decision,'Ready to pitch',original.business_name);
- for(const id of [136,144,147,148])assert.match([...businesses.find((b:any)=>b.id===id).optimizationPlan.investigationPriorities,...businesses.find((b:any)=>b.id===id).optimizationPlan.priorities][0].problem,/phone|name|entity|contact|coverage|service.area|territor/i);
+ for(const id of [136,144,147,148]){
+  const plan=businesses.find((b:any)=>b.id===id).optimizationPlan;
+  const first=[...plan.investigationPriorities,...plan.priorities][0];
+  if(!/phone|name|entity|contact|coverage|service.area|territor/i.test(first.problem)){
+   // A rejected historic identity/location claim must yield to supported copy.
+   assert.equal(first.key,'clarity');
+   assert.match(first.problem,/locksmith technology/);
+  }
+  for(const o of plan.priorities)assert.ok(!plan.rejectedRecommendations.some((r:any)=>r.problem===o.problem));
+ }
  for(const b of businesses.filter((b:any)=>b.confirmed)){
   assert.ok(b.optimizationPlan.contactPlan.role);
   for(const o of b.optimizationPlan.priorities){assert.ok(o.evidence.length);assert.ok(o.work);assert.ok(o.measurement.completion);}

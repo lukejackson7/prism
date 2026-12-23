@@ -5,7 +5,7 @@ import {request} from '../api';
 
 import {implementationModules,servicePackages,packageConfiguration,normalizeConfiguration,limitLabels,recurringContextFields,packageAccess,supportsContentDevelopment,contentDevelopmentPolicy,type DeliverableLimits,type ImplementationConfiguration,type NormalizedConfiguration} from '../implementationConfiguration';
 
-type SavedPrompt={id:number;report_revision:number;template_version:string;created_at:string;markdown:string;testing_markdown:string|null;configuration:ImplementationConfiguration|null};
+type SavedPrompt={historical?:boolean;executionStatus?:string;id:number;report_revision:number;template_version:string;created_at:string;markdown:string;testing_markdown:string|null;configuration:ImplementationConfiguration|null};
 export default function ImplementationPrompt({reportId,revision,disabled=false}:{reportId:string;revision:number;disabled?:boolean}){
   const [history,setHistory]=useState<SavedPrompt[]>([]),[prompt,setPrompt]=useState<SavedPrompt>(),[expanded,setExpanded]=useState(false);
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
@@ -98,6 +98,7 @@ export default function ImplementationPrompt({reportId,revision,disabled=false}:
         <TextField select label="Saved prompt history" value={history.some(p=>p.id===prompt.id)?prompt.id:''} disabled={busy} onChange={e=>void run(async()=>restore(await request<SavedPrompt>(base+'/'+e.target.value)))}>
           {history.map(p=><MenuItem key={p.id} value={p.id}>#{p.id} · {p.created_at} UTC · Assessment revision {p.report_revision} · Template {p.template_version}</MenuItem>)}
         </TextField>
+        {prompt.historical&&<Alert severity="warning">Historical evidence interpretation. Generate a new version before implementation or testing. This original remains available for audit history.</Alert>}
         <TextField label={kind==='testing'?'Generated testing prompt (Markdown)':'Generated implementation prompt (Markdown)'} multiline minRows={12} maxRows={30} value={kind==='testing'?prompt.testing_markdown??'This historical version has no testing prompt. Generate a new version from the saved assessment.':prompt.markdown} slotProps={{input:{readOnly:true,sx:{fontFamily:'monospace',fontSize:13}}}} fullWidth/>
       </Stack></AccordionDetails>
     </Accordion>}

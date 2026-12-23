@@ -25,7 +25,7 @@ export type Assessment = {
   industry?:string;services?:string[];
   consultantSummary?:string; consultantPlan?:string; verification?:Record<string,any>;
   campaignId?:number;measurementCoverage?:ReturnType<typeof measurementCoverage>;
-  optimizationPlan?:{discoveryDiagnosis?:DiscoveryDiagnosis;competitors?:Record<string,any>[];maintenance?:Record<string,any>[];opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
+  optimizationPlan?:{rejectedRecommendations?:Record<string,any>[];discoveryDiagnosis?:DiscoveryDiagnosis;competitors?:Record<string,any>[];maintenance?:Record<string,any>[];opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
   format?:'executive'|'proposal'|'monthly'|'comprehensive'; settings?:ReportSettings; coverage?:AssessmentCoverage; baseline?:{date:string;samples:Sample[];competitorMetrics?:Assessment['competitorMetrics']}; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;
   plan: string; pages: number; technical: number | null; auditDate: string;

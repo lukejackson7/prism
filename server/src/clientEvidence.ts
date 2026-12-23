@@ -1,6 +1,7 @@
 import {publicUrl,type Assessment} from './commercialReport.js';
 import {sourceKey} from './recommendationQuality.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
+import {evidenceAdmission} from './evidenceAdmission.js';
 
 const esc=(s:unknown)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 type Evidence={url:string;excerpt:string};
@@ -26,7 +27,7 @@ export function verifiedComparisons(a:Assessment):VerifiedComparison[]{
   return (a.optimizationPlan?.competitors??[]).filter(c=>c.name?.trim().toLowerCase()!==a.business.trim().toLowerCase()&&
     (c.qualitativeEligible===true||c.qualitativeEligible===undefined&&legacy.has(c.name.trim().toLowerCase())))
     .flatMap(saved=>(saved.comparisons??[]).flatMap((c:Record<string,any>)=>{
-      if(!supportedComparison(c))return [];
+      if(!supportedComparison(c)||evidenceAdmission(c))return [];
       c=validatedComparison(c);
       const target=validEvidence(c.targetEvidence),competitor=validEvidence(c.competitorEvidence);
       return target.length&&competitor.length&&c.problem&&supportedComparison(c)?[{...c,name:saved.name,target,competitor}]:[];

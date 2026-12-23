@@ -1,6 +1,7 @@
 import {cachedTextTransform} from './textCache.js';
 import {recommendationIntent} from '../../src/questionIntent.js';
-const clean=cachedTextTransform((s:string)=>s.replace(/[???]/g,'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
+import {normalizeTrademark} from './businessIdentity.js';
+const clean=cachedTextTransform((s:string)=>normalizeTrademark(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
 const phrase=(s:string,n:string)=>!!clean(n)&&(' '+clean(s)+' ').includes(' '+clean(n)+' ');
 const escape=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 // A caveat about a quote or appointment does not withdraw provider selection.
@@ -15,7 +16,7 @@ function selectionUncertain(text:string){
 }
 // Attribute selection language to its object, never every name in a sentence.
 function selection(text:string,names:string[]){
-  let s=text.toLowerCase().replace(/[’‘]/g,"'").replace(/\b(?:don't|doesn't|didn't)\b/g,'do not').replace(/\b(?:wouldn't|couldn't|can't|cannot)\b/g,'cannot').replace(/\b(?:isn't|wasn't|aren't)\b/g,'is not');
+  let s=normalizeTrademark(text).toLowerCase().replace(/[’‘]/g,"'").replace(/\b(?:don't|doesn't|didn't)\b/g,'do not').replace(/\b(?:wouldn't|couldn't|can't|cannot)\b/g,'cannot').replace(/\b(?:isn't|wasn't|aren't)\b/g,'is not');
   for(const n of [...names].sort((a,b)=>b.length-a.length))s=s.replace(new RegExp('\\b'+escape(n)+'(?=$|[^\\p{L}\\p{N}])','giu'),' TARGET ');
   s=s.replace(/\bcannot recommend\s+TARGET\s+(?:highly\s+)?enough\b/gi,'recommend TARGET');
   const verbs='(?:recommend|suggest|consider|hire|choose|contact|start with)';
@@ -47,16 +48,28 @@ function selection(text:string,names:string[]){
 // named businesses. Official links and the longest known identity disambiguate it.
 export function classifyAnswer(answer:string,names:string[],host='',otherNames:string[]=[],question=''){
   const intent=recommendationIntent(question);
+  names=names.map(normalizeTrademark);otherNames=otherNames.map(normalizeTrademark);
   names=[...new Set(names.flatMap(n=>[n,n.replace(/,?\s+(?:LLC|Inc\.?|Ltd\.?)$/i,'')]))];
+  const fullNames=[...names];
   names=[...new Set(names.flatMap(n=>{
     const short=n.split(/\s+/).slice(0,2).join(' ');
-    return n.split(/\s+/).length>=3&&phrase(answer,n)&&!otherNames.some(other=>clean(other)===clean(short))?[n,short]:[n];
+    const joined=short.replace(/\s+/g,'');
+    return n.split(/\s+/).length>=3&&clean(short).length>=6&&!otherNames.some(other=>phrase(other,short)||clean(other).replace(/ /g,'').startsWith(clean(joined)))?[n,short,joined]:[n];
   }))];
-  const shortlist=/\b(?:shortlist|starting list)\b|providers? (?:to (?:consider|compare|check|contact)|worth comparing)|(?:businesses|providers?|companies) worth contacting|options? to (?:compare|check|contact|consider)/i;
+  const shortlist=/\b(?:shortlist|starting list|who to contact)\b|providers? (?:to (?:consider|compare|check|contact)|worth comparing)|(?:businesses|providers?|companies) worth contacting|options? to (?:compare|check|contact|consider)/i;
+  // A shortened brand is resolved only inside a block with its official domain.
+  const localAliases=new Map<string,string[]>();
+  for(const block of answer.split(/\n(?=\s*(?:[-*+]\s|\d+[.)]\s|#{1,6}\s|\*\*))/)){
+    const official=!!host&&[...block.matchAll(/https?:\/\/([^/\s)]+)/g)].some(m=>m[1].replace(/^www\./,'').toLowerCase()===host);
+    if(!official)continue;
+    const aliases=names.map(n=>n.split(/\s+/)[0]).filter(n=>clean(n).length>=4&&phrase(block.replace(/https?:\/\/\S+/g,''),n)&&!otherNames.some(other=>phrase(other,n)));
+    for(const line of block.split(/\r?\n/))localAliases.set(line,aliases);
+  }
   const lines=answer.split(/\r?\n/);let context='',section='',excerpt='',kind='absent',uncertain=false;
   const hits:{text:string;kind:string;reason:string}[]=[];
   for(let i=0;i<lines.length;i++){
     const original=lines[i];
+    const passageNames=[...names,...(localAliases.get(original)??[])];
     const line=original.replace(/\[([^\]]+)\]\(https?:\/\/[^)]+\)/g,'$1').replace(/https?:\/\/[^\s)\]>]+/g,'').replace(/\*\*/g,'');
     if(!line.trim())continue;
     const heading=/^\s*#{1,6}\s/.test(line);
@@ -67,8 +80,11 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
       // Suppress a shorter name only where a longer distinct identity occurs.
       const distinct=[...otherNames,...names.flatMap(n=>[n+' Co.',n+' Company'])];
       const masked=distinct.filter(n=>!names.some(own=>phrase(own,n))).sort((a,b)=>b.length-a.length).reduce((s,n)=>s.replace(new RegExp('\\b'+escape(n)+'(?=$|[^\\p{L}\\p{N}])','giu'),' OTHER '),part);
-      const nameHit=names.some(n=>phrase(masked,n));
       const officialLink=!!host&&[...original.matchAll(/https?:\/\/([^/\s)]+)/g)].some(m=>m[1].replace(/^www\./,'').toLowerCase()===host);
+      const foreignCandidateLink=table&&!!host&&!officialLink&&/https?:\/\//.test(original);
+      // An abbreviated table entry linked to another site cannot establish
+      // this business's identity (e.g. similarly named contractors).
+      const nameHit=passageNames.some(n=>phrase(masked,n))&&(!foreignCandidateLink||fullNames.some(n=>phrase(masked,n)));
       if(!nameHit&&!officialLink)continue;
       // A bare URL is citation evidence, not a prose mention.
       const label=table?part.split('|')[1]?.trim():original.match(/\*\*([^*]+)\*\*/)?.[1];
@@ -77,10 +93,10 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
       const source=/^\s*(?:\[\d+\]|sources?\s*:|references?\s*:)/i.test(part)||/^(?:#{1,6}\s*)?(?:sources?|references?|citations?)\s*:?$/i.test((section||context).trim());
       if(source){if(kind==='absent')kind='citation';hits.push({text:part.trim(),kind:'citation',reason:'Business appears in the sources or references section'});continue;}
       const scope=part+(heading?' '+(lines[i+1]??''):'');
-      const sentiment=selection(masked,nameHit?names:[label!]);
+      const sentiment=selection(masked,nameHit?passageNames:[label!]);
       const unrelated=sentiment.unrelated;
-      const candidateEntry=table?names.some(n=>phrase(part.split('|')[1]||'',n))||linkedIdentity:
-        (list||heading)&&names.some(n=>clean(part.replace(/^\s*(?:#{1,6}|\d+[.)]|[-*+•])\s*/,'' )).startsWith(clean(n)));
+      const candidateEntry=!!localAliases.get(original)?.length&&nameHit|| (list&&!!label&&passageNames.some(n=>phrase(label,n)))|| (table?names.some(n=>phrase(part.split('|')[1]||'',n))||linkedIdentity:
+        (list||heading)&&names.some(n=>clean(part.replace(/^\s*(?:#{1,6}|\d+[.)]|[-*+•])\s*/,'' )).startsWith(clean(n))));
       const selectionContext=context+' '+section;
       const endorsementDisclaimer=/\bnot an? endorsement\b/i.test(selectionContext);
       // A current shortlist can disclaim endorsement while selecting candidates.

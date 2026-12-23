@@ -20,8 +20,8 @@ function fixture(site=url,name='Copper Ridge'){
   const claim=(value:string,excerpt=value)=>({value,url:site,excerpt,confidence:'high'});
   return {identity:claim(name),services:[claim('Roof repair',passage)],areas:[claim('Austin, Texas','Serving Austin, Texas homeowners.')],
     customers:[claim('homeowners','Serving Austin, Texas homeowners.')],differentiators:[],contacts:[claim('public@copper.example','Email public@copper.example')],conflicts:[],
-    assessments:keys.map(key=>({key,status:key==='services'?'Improvement opportunity':'Insufficient evidence',problem:key==='services'?'The repair page gives no process or next-step detail.':'Scope requires more evidence.',
-      why:'Customers need to understand the repair process before requesting an estimate.',work:'Add a repair process section and explain how to request an estimate.',difficulty:'Low',priority:'High',confidence:'high',
+    assessments:keys.map(key=>({key,status:key==='services'?'Improvement opportunity':'Insufficient evidence',problem:key==='services'?'The repair service and call instructions are combined in a short paragraph.':'Scope requires more evidence.',
+      why:'Customers need to distinguish service scope from the next step before requesting an estimate.',work:'Format the existing repair service and call instructions under separate labels without adding unsupported process claims.',difficulty:'Low',priority:'High',confidence:'high',
       evidence:[{url:site,excerpt:passage}],required:['CMS access','Owner confirmation of repair process'],materials:key==='services'?[{kind:'headings',content:'Roof repair\n[OWNER: repair assessment process]\nRequest an estimate'}]:[]}))};
 }
 
@@ -60,7 +60,8 @@ test('business verification and content analysis require actual excerpts, reject
   const contextual=fixture(),schema=contextual.assessments.find(a=>a.key==='structured-data')!;
   schema.status='Improvement opportunity';schema.problem='Missing structured data leaves the documented roof repair service disconnected from the business entity.';
   schema.work='Connect verified roof repair services to the business entity in JSON-LD, preserving correct markup.';
-  assert.equal(groundAnalysis(contextual,[p]).assessments.find(a=>a.key==='structured-data')?.status,'Improvement opportunity');
+  // A plausible mechanism does not establish an independently reviewed absence.
+  assert.equal(groundAnalysis(contextual,[p]).assessments.find(a=>a.key==='structured-data')?.status,'Insufficient evidence');
   assert.equal(normalizeScope('Roofing repairs'),normalizeScope('Roof repair'));
   assert.equal(normalizeScope('Austin, Texas'),normalizeScope('Austin TX'));
   assert.notEqual(normalizeScope('Austin'),normalizeScope('Dallas'));

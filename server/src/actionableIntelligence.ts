@@ -6,7 +6,7 @@ import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
-import {inScope,maintenanceOnly,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
+import {sourceKey,inScope,maintenanceOnly,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -37,15 +37,15 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   const questions:Row[]=obs.map(o=>({...o,outcome:o.reviewRequired?'Uncertain':o.classification?.replace(/_/g,' ')|| (o.recommended?'Recommended':o.mentioned?'Mentioned':o.cited?'Cited':'Absent in saved response'),
     competitors:observed.filter((c:Row)=>c.responseId===o.id).map((c:Row)=>({name:c.name,url:c.url,...classifyAnswer(o.answer||'',c.aliases,'',[],o.query)}))}));
   const dimensions=Object.fromEntries(['service','intent','location'].map(key=>[key,[...new Set<string>(obs.map(o=>o[key]||'Unspecified'))].map(label=>({label,...counts(obs.filter(o=>(o[key]||'Unspecified')===label))}))]));
-  const sources=[...new Set<string>(obs.flatMap(o=>o.citations??[]))].map(url=>({url,host:host(url),
-    responseIds:obs.filter(o=>(o.citations??[]).includes(url)).map(o=>o.id),
-    recommendationResponseIds:obs.filter(o=>o.recommended&&!o.reviewRequired&&(o.citations??[]).includes(url)).map(o=>o.id),
+  const sources=[...new Set<string>(obs.flatMap(o=>o.citations??[]).map(sourceKey))].filter(Boolean).map(url=>({url,host:host(url),
+    responseIds:obs.filter(o=>(o.citations??[]).some((u:string)=>sourceKey(u)===url)).map(o=>o.id),
+    recommendationResponseIds:obs.filter(o=>o.recommended&&!o.reviewRequired&&(o.citations??[]).some((u:string)=>sourceKey(u)===url)).map(o=>o.id),
     attribution:'Citation belongs to the response; it does not by itself support every business claim.'}));
   const externalSourceReviews=sources.filter(s=>s.host!==targetHost).map(source=>{
-    const pages=[...(raw.pages??[]),...library.flatMap(b=>b.pages??[])].filter(p=>p.url===source.url);
+    const pages=[...(raw.pages??[]),...library.flatMap(b=>b.pages??[])].filter(p=>sourceKey(p.url)===source.url);
     const corroborated=pages.filter(p=>overlaps(p.text,name)&&targetHost&&
       (String(p.text||'').includes(targetHost)||(p.links??[]).some((url:string)=>host(url)===targetHost)));
-    const associations=obs.flatMap(o=>(o.retrieval?.citations??[]).filter((c:Row)=>c.url===source.url).map((c:Row)=>({responseId:o.id,claim:c.claim,sourceExcerpt:c.sourceExcerpt,
+    const associations=obs.flatMap(o=>(o.retrieval?.citations??[]).filter((c:Row)=>sourceKey(c.url)===source.url).map((c:Row)=>({responseId:o.id,originalUrl:c.url,claim:c.claim,sourceExcerpt:c.sourceExcerpt,
       businesses:observed.filter((b:Row)=>b.responseId===o.id&&overlaps(c.claim,b.name)).map((b:Row)=>b.name),support:'Provider attachment; entailment and independence unverified'})));
     return {...source,status:corroborated.length?'Saved source corroborates business name and official website':'Business listing accuracy unverified',
       representationStatus:'Unknown eligibility',existingRepresentation:corroborated.length?'Name and website located; factual accuracy requires review':'Unknown; no absence established',associations,

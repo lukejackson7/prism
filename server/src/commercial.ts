@@ -1,3 +1,4 @@
+import {evidenceAdmission} from './evidenceAdmission.js';
 import {sharedComparison} from './competitorComparison.js';
 import {validatedAssessment} from './assessmentAccuracy.js';
 import {reportFilename} from './clientEvidence.js';
@@ -141,7 +142,7 @@ export function assessment(id:number,auditId?:number,campaignId?:number) {
       qualitativeExclusion:!c.identityVerified?'official_identity_or_website_evidence_unverified':!c.marketRelevant?'service_or_market_unverified':!c.comparisons.length?'no_supported_commercial_difference':''})),
     observationExclusions:doc.comparisonSample!.exclusions
   };
-  return {doc,auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review'||f.details?.some((d:any)=>d.status==='Needs review'))||v.reviewCount>0};
+  return {doc:validatedAssessment(doc),auditId:pages ? Number(audit.id) : null,uncertainReviewRequired:findings.some(f=>f.status==='Needs review'||f.details?.some((d:any)=>d.status==='Needs review'))||v.reviewCount>0};
 }
 const router = Router();
 export const commercialRouter = router;
@@ -226,7 +227,7 @@ function sales(id:number) {
   const p=prospect(id);
   const saved=db.prepare('SELECT * FROM commercial_sales WHERE prospect_id=?').get(id) as any;
   const {raw,pages}=auditData(id);
-  const points=pages ? observations(raw).filter(f=>f.recommendation && f.urls.length) : [];
+  const points=pages ? observations(raw).filter(f=>!evidenceAdmission({...f,problem:f.detail})&&f.recommendation && f.urls.length) : [];
   const v=visibilityFor(id);
   const peer=v.competitors.find(c=>c.count===v.count && c.comparableRecommendations && c.recommendationDenominator===v.recommendationDenominator && (c.recommendationRate??0)>(v.recommendationRate??0));
   const gap=v.count&&v.byChannel.length===1&&peer ? ` In the shared ${v.byChannel[0].label} sample: ${p.business_name}: ${metricText(v)}. ${peer.name}: ${metricText(peer)}. ${observationText(v)} This comparison uses matching classifiable questions and is limited to the tested prompts and dates.`:'';

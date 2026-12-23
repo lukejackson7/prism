@@ -1,4 +1,5 @@
 // Local projections only. Provider metadata is partial evidence, never a crawl log.
+import {evidenceAdmission} from './evidenceAdmission.js';
 type Row=Record<string,any>;
 const rows=(v:unknown):Row[]=>Array.isArray(v)?v.filter(x=>x&&typeof x==='object'):[];
 const strings=(v:unknown):string[]=>Array.isArray(v)?v.filter(x=>typeof x==='string'):[];
@@ -6,7 +7,13 @@ const unique=(v:string[])=>[...new Set(v)];
 function url(v:unknown){try{const u=new URL(String(v));return /^https?:$/.test(u.protocol)&&!u.username&&!u.password?u.href:'';}catch{return '';}}
 function host(v:unknown){try{return new URL(String(v)).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}}
 function sameSite(a:unknown,b:unknown){const x=host(a),y=host(b);return !!x&&!!y&&(x===y||x.endsWith('.'+y));}
-function pageKey(v:unknown){try{const u=new URL(String(v));u.hash='';return u.href.replace(/\/$/,'');}catch{return '';}}
+export function canonicalPageKey(v:unknown){try{const u=new URL(String(v));u.hash='';for(const k of [...u.searchParams.keys()])if(/^utm_|^(?:fbclid|gclid|dclid|msclkid|gbraid|wbraid|mc_cid|mc_eid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return u.href.replace(/\/$/,'');}catch{return '';}}
+const pageKey=canonicalPageKey;
+export function referencePages(references:{url:string;[key:string]:any}[]){
+ const pages=new Map<string,{url:string;references:typeof references}>();
+ for(const reference of references){const key=pageKey(reference.url);if(!key)continue;const page=pages.get(key)??{url:key,references:[]};page.references.push({...reference});pages.set(key,page);}
+ return [...pages.values()];
+}
 export type RetrievalTrace={queries:string[];sources:{url:string;title:string;kind:string}[];citations:{url:string;claim:string;sourceExcerpt:string}[];availability:string;limitations:string};
 export function inlineReferences(answer:string){
  return answer.split(/\r?\n/).flatMap(claim=>[...claim.matchAll(/https?:\/\/[^\s<>\])]+/g)].map(m=>({url:url(m[0].replace(/[.,;]+$/,'')),claim,sourceExcerpt:'',provenance:'inline answer link'}))).filter(r=>r.url);
@@ -49,7 +56,8 @@ export function discoveryDiagnosis(raw:Row,visibility:Row){
  const observations=rows(visibility.observations).map(o=>{
    const trace:RetrievalTrace=o.retrieval??retrievalTrace('',null);
    const inline=inlineReferences(o.answer??'');
-   const citations=unique([...strings(o.citations),...trace.citations.map(c=>c.url),...inline.map(c=>c.url)].map(url).filter(Boolean));
+   const references=referencePages([...strings(o.citations).map(url=>({url,provenance:'saved reference'})),...trace.citations.map(c=>({...c,provenance:'native citation'})),...inline]);
+   const citations=references.map(r=>r.url);
    const targetSources=trace.sources.filter(s=>sameSite(s.url,website));
    const targetCitations=citations.filter(u=>sameSite(u,website));
    const selection=o.recommendationEligible!==false&&!o.reviewRequired&&[0,1,false,true].includes(o.recommended);
@@ -67,10 +75,11 @@ export function discoveryDiagnosis(raw:Row,visibility:Row){
      queries:trace.queries,availability:trace.availability,
      sources:trace.sources.map(s=>({...s,relationship:sameSite(s.url,website)?'first-party host':/vertexaisearch\.cloud\.google\.com/.test(host(s.url))?'unresolved grounding redirect':'third-party host; independence unverified'})),
      citations:citations.map(u=>({url:u,relationship:sameSite(u,website)?'first-party host':'third-party or unresolved host',support:'Not assessed',
-       mappings:trace.citations.filter(c=>c.url===u).map(c=>({...c,quoteScreen:c.sourceExcerpt&&pages.some(p=>pageKey(p.url)===pageKey(u)&&String(p.text??'').replace(/\s+/g,' ').includes(c.sourceExcerpt.replace(/\s+/g,' ')))?'Provider quote located on saved page; claim entailment unassessed':'Source quotation not verified against saved page'}))})),competitors,
+       references:references.find(r=>r.url===u)!.references,
+       mappings:trace.citations.filter(c=>pageKey(c.url)===pageKey(u)).map(c=>({...c,quoteScreen:c.sourceExcerpt&&pages.some(p=>pageKey(p.url)===pageKey(u)&&String(p.text??'').replace(/\s+/g,' ').includes(c.sourceExcerpt.replace(/\s+/g,' ')))?'Provider quote located on saved page; claim entailment unassessed':'Source quotation not verified against saved page'}))})),competitors,
      sampledPagesAbsentFromCitations:pages.filter(p=>!citations.some(u=>pageKey(u)===pageKey(p.url))).map(p=>({url:p.url,title:p.title??'',relevance:'Not assessed for this question; absence is citation-only evidence'}))};
  });
- const websiteEvidence=rows(raw.findings).filter(f=>['Confirmed issue','Improvement opportunity'].includes(f.status)&&f.evidence?.length&&
+ const websiteEvidence=rows(raw.findings).filter(f=>!evidenceAdmission({...f,problem:f.detail})&&['Confirmed issue','Improvement opportunity'].includes(f.status)&&f.evidence?.length&&
    /access|crawl|index|robots|render|canonical|sitemap|services|locations|identity|clarity|internal-link|questions|extract/i.test(f.key??'')).map(f=>({key:f.key,observation:f.detail,urls:f.urls,evidence:f.evidence,
      work:f.recommendation,limitation:'Saved website assessment finding; revalidate its evidence before implementation. Its effect on provider retrieval or recommendations is unverified.'}));
  const accessibility=rows(raw.providerAccessibility).filter(a=>a.status==='Needs review').map(a=>({provider:a.provider,control:a.control,url:a.url,declaredRobots:a.declaredRobots,

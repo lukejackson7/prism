@@ -1,6 +1,8 @@
 // Local quality gate shared by analysis, saved-research replay and report preparation.
 // Rejected proposals remain available to diagnostics; they cannot become paid scope.
 import {supportedComparison} from './serviceSemantics.js';
+import {evidenceAdmission} from './evidenceAdmission.js';
+import {canonicalPageKey} from './retrievalEvidence.js';
 type Row=Record<string,any>;
 export function repairServiceContext(context:Row){
   const services=(context.analysis?.services??[]).map((s:Row)=>s.value).join(' ');
@@ -8,7 +10,7 @@ export function repairServiceContext(context:Row){
   return /\b(?:repair|plumbing|plumber|HVAC|electrical|electrician)\b/i.test(context.industry??'')||/\b(?:repairs?|plumbing services?|plumbers?|HVAC|garage door|electrical services?|electricians?)\b/i.test(services);
 }
 const clean=(s:unknown)=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
-export function sourceKey(url:string){try{const u=new URL(url);u.hash='';for(const k of [...u.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(k))u.searchParams.delete(k);return u.href.replace(/\/$/,'');}catch{return '';}}
+export const sourceKey=canonicalPageKey;
 export function uniqueEvidence(items:Row[]=[]){return items.filter((e,i)=>e.url&&e.excerpt&&items.findIndex(p=>sourceKey(p.url)===sourceKey(e.url)&&clean(p.excerpt)===clean(e.excerpt))===i);}
 // Absence alone is insufficient; evaluate the actual customer/technical problem and work.
 export function optionalContentRejection(o:Row){
@@ -21,6 +23,7 @@ export function optionalContentRejection(o:Row){
     ?'':'Optional format absence lacks a specific customer or technical need and relevant implementation';
 }
 export function recommendationRejection(o:Row,context:Row){
+  const admission=evidenceAdmission(o,context);if(admission)return admission;
   const absence=/\b(?:missing|absent|empty|only \d+|no |lacks?|not (?:listed|provided|present|included))\b/i.test(String(o.problem??o.finding??''));
   if(absence&&context.pages){
     const relevant=(context.pages as Row[]).filter(p=>(o.evidence??[]).some((e:Row)=>sourceKey(e.url)===sourceKey(p.url)));

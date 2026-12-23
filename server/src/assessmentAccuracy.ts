@@ -1,29 +1,42 @@
 import type {Assessment} from './commercialReport.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
 import {inScope,maintenanceOnly,consolidatedWorkload,recommendationRejection} from './recommendationQuality.js';
+import {evidenceAdmission} from './evidenceAdmission.js';
 
 // Saved assessments remain immutable. Revalidate derived commercial claims when
 // reading them, so a historical keyword match cannot become current paid scope.
 export function validatedAssessment(a:Assessment):Assessment{
- const p=a.optimizationPlan;if(!p)return a;
- const competitors=(p.competitors??[]).map(c=>({...c,comparisons:(c.comparisons??[]).filter(supportedComparison).map(validatedComparison)}));
- const eligible=(o:Record<string,any>)=>!o.comparativeFeature||
-   competitors.some(c=>c.comparisons.some((v:Record<string,any>)=>v.feature===o.comparativeFeature&&v.problem===o.problem))&&
+ const findings=(a.findings??[]).map(f=>evidenceAdmission({...f,problem:f.detail,evidence:(f.excerpts??[]).map(excerpt=>({excerpt}))})?{...f,status:'Needs review',detail:'Historical claim withheld from current qualification: original evidence and customer impact require review.',recommendation:'Review original saved evidence before proposing work.',details:[],excerpts:[]}:f);
+ const p=a.optimizationPlan;if(!p)return {...a,findings,...(findings.some((f,i)=>f!==a.findings[i])?{plan:'Historical claims require original-evidence review before implementation.',summary:'Corrected historical projection; withheld claims do not establish paid scope.'}:{})};
+ // Older plans stored their supporting passages only in report findings.
+ // Recover matching saved evidence; never invent a passage to fill that gap.
+ const withEvidence=(o:Record<string,any>)=>{
+   if(o.evidence?.length)return o;
+   const f=(a.findings??[]).find(f=>f.key===o.key&&(o.problem===f.detail||o.problem===f.label+': '+f.detail));
+   return f?{...o,evidence:(f.excerpts??[]).map((excerpt,i)=>({url:f.urls[i]??f.urls[0],excerpt})),urls:o.urls??f.urls}:o;
+ };
+ const competitors=(p.competitors??[]).map(c=>({...c,comparisons:(c.comparisons??[]).filter((v:Record<string,any>)=>supportedComparison(v)&&!evidenceAdmission(v)).map(validatedComparison)}));
+ const eligible=(o:Record<string,any>)=>(!o.comparativeFeature||
+   competitors.some(c=>c.comparisons.some((v:Record<string,any>)=>v.feature===o.comparativeFeature&&v.problem===o.problem)))&&
    !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}});
- const opportunities=(p.opportunities??[]).filter(eligible);
+ const opportunities=(p.opportunities??[]).map(withEvidence).filter(eligible);
 
- const businessOpportunities=(p.businessOpportunities??opportunities).filter(o=>eligible(o)&&(!p.initialProject||(!maintenanceOnly(o)&&
+ const businessOpportunities=(p.businessOpportunities??opportunities).map(withEvidence).filter(o=>eligible(o)&&!maintenanceOnly(o)&&
    !/hypothes|partially verified/i.test(o.evidenceStatus??'')&&
    (!o.status||['Confirmed issue','Improvement opportunity'].includes(o.status))&&
-   !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}}))));
+   !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}}));
  const removed=opportunities.length!==(p.opportunities??[]).length||businessOpportunities.length!==(p.businessOpportunities??opportunities).length||
    competitors.some((c,i)=>c.comparisons.length!==(p.competitors?.[i].comparisons??[]).length);
  const oneDayScope=consolidatedWorkload(businessOpportunities);
  const recommendedPlan=oneDayScope.recommended.map(o=>o.work).join('\n')||'No supported implementation scope is established. Agree specific evidence-supported work before implementation.';
- const initialProject=p.initialProject?{...p.initialProject,oneDayScope,required:[oneDayScope.ownerConfirmationRequest],
+ const initialProject=p.initialProject?{...p.initialProject,status:oneDayScope.eligible?'Specific proposed scope; access and factual approval required':'No supported executable scope',oneDayScope,required:[oneDayScope.ownerConfirmationRequest],
    deliverables:businessOpportunities.filter(o=>inScope(oneDayScope,o)).map((o,i)=>({...o,order:i+1,pages:o.affectedUrls??o.urls??[],required:o.required??[],validation:o.implementationPlan?.validation??[],completion:o.measurement?.completion??o.work}))}:undefined;
- return {...a,...(initialProject?{plan:recommendedPlan}:removed?{plan:businessOpportunities.map(o=>o.work).join('\n')||recommendedPlan}:{ }),optimizationPlan:{...p,competitors,opportunities,businessOpportunities,initialProject,
+ const rejected=[...new Map([...(p.opportunities??[]),...(p.businessOpportunities??[])].map(withEvidence).filter(o=>!eligible(o)).map(o=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()];
+ const requalified=removed||!oneDayScope.eligible;
+ const discoveryDiagnosis=p.discoveryDiagnosis?{...p.discoveryDiagnosis,websiteEvidence:p.discoveryDiagnosis.websiteEvidence.filter(f=>!evidenceAdmission({...f,problem:f.observation}))}:undefined;
+ return {...a,findings,...(requalified?{summary:`${a.business}: corrected evidence projection identifies ${oneDayScope.recommended.length} executable priorities. Rejected historical claims remain diagnostic; visibility outcomes are unproven.`}:{}),...(initialProject?{plan:recommendedPlan}:removed?{plan:businessOpportunities.map(o=>o.work).join('\n')||recommendedPlan}:{ }),optimizationPlan:{...p,competitors,opportunities,businessOpportunities,initialProject,discoveryDiagnosis,
+   rejectedRecommendations:[...new Map([...(p.rejectedRecommendations??[]),...rejected.map(o=>({...o,rejectionReason:recommendationRejection(o,{})||'Comparative evidence no longer supports this claim'}))].map((o:Record<string,any>)=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()],
    ...{priorities:businessOpportunities.filter(o=>inScope(oneDayScope,o)).slice(0,3),confirmedImplementationOpportunities:businessOpportunities},
-   ...(p.prospectAssessment?{prospectAssessment:{...p.prospectAssessment,...(!oneDayScope.eligible&&p.prospectAssessment.decision==='Ready to pitch'?{decision:'Research further'}:{}),competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:'Revalidated saved comparative evidence'}}}:{}),
+   ...(p.prospectAssessment?{prospectAssessment:{...p.prospectAssessment,...(requalified?{decision:'Research further',explanation:'Historical claims were withheld or executable scope is empty. Confirm a material customer problem against original evidence before pitching.',commercialRelevance:{supported:businessOpportunities.length,status:'Revalidated current scope; buyer value requires confirmation'},opportunityQuality:{supported:businessOpportunities.length},opportunityState:businessOpportunities.length?'Scope requires review':'No supported executable opportunity'}:{}),competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:'Revalidated saved comparative evidence'}}}:{}),
  }};
 }

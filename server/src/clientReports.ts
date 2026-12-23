@@ -1,3 +1,4 @@
+import {validatedAssessment} from './assessmentAccuracy.js';
 import {representativeSearches,competitiveInsights,proposedNextSteps,verifiedComparisons} from './clientEvidence.js';
 import {diagnosisHtml} from './retrievalEvidence.js';
 import {reportProviderLogo} from './reportProviders.js';
@@ -19,6 +20,7 @@ const comparativeTitles:Record<string,string>={estimate:'Explain the quote and s
 
 // A proposal must trace back to a supported site finding. Comparative hypotheses alone are not implementation scope.
 export function reportPriorities(a:Assessment){
+  a=validatedAssessment(a);
   if(a.format==='monthly'&&a.delivered.some(d=>/^\d{4}-\d{2}-\d{2}/.test(d)&&(!a.auditDate||d.slice(0,10)>a.auditDate.slice(0,10))))return [];
   const supported=priorityFindings(a.findings).filter(f=>!minorMaintenance(f));
   const plans=a.optimizationPlan?.businessOpportunities??a.optimizationPlan?.opportunities??[];
@@ -32,6 +34,7 @@ export function reportPriorities(a:Assessment){
   }));
   const priorities=supported.flatMap(f=>{
     const o=plans.find(p=>!p.comparativeFeature&&(p.key===f.key||p.problem?.startsWith(f.label+':')));
+    if(a.optimizationPlan?.businessOpportunities&&!o)return [];
     if(/hypothes|partially verified/i.test(o?.evidenceStatus??'')||f.details?.some(d=>d.analysis?.validationStatus))return [];
     const b=businessFinding(f);
     const urls=unique(((f as any).affectedUrls??f.urls).filter(publicUrl));
@@ -130,4 +133,4 @@ function monthly(a:Assessment,s:ReportSettings){
   const peers=whole?(a.competitorMetrics??[]).flatMap(c=>{const b=a.baseline?.competitorMetrics?.find(b=>b.name===c.name);return b&&b.comparableRecommendations===true&&c.comparableRecommendations===true&&b.count===before.count&&c.count===after.count&&b.recommendationDenominator===before.recommendationDenominator&&c.recommendationDenominator===after.recommendationDenominator?[{name:c.name,before:b,after:c}]:[];}):[];
   return `<section class="page"><header><span class="eyebrow">AI Search Visibility Assessment</span><h1>${esc(a.business)}</h1><p>${esc(a.period??'Reporting period not supplied')}</p><p class="caption">Baseline ${esc(a.baseline?.date.slice(0,10)??'unavailable')} | Current ${esc(a.date.slice(0,10))}</p></header><h2>Recommendation trends</h2><p class="caption">Measurement dates: baseline ${esc(dateRange(matches.flatMap(m=>m.samplesBefore)))} | current ${esc(dateRange(matches.flatMap(m=>m.samplesAfter)))}</p>${matches.length?`<table><thead><tr><th>Measure</th><th>Baseline</th><th>Current</th></tr></thead><tbody>${[['Recommendations',ratio(before.recommendations,before.recommendationDenominator),ratio(after.recommendations,after.recommendationDenominator)],['Business mentions',ratio(before.mentions,before.count),ratio(after.mentions,after.count)],['Website citations',ratio(before.citations,before.count),ratio(after.citations,after.count)]].map(row=>'<tr>'+row.map(v=>'<td>'+esc(v)+'</td>').join('')+'</tr>').join('')}</tbody></table>`:paragraph('No comparable follow-up searches are available. No measured trend can be reported.')}${reportPlatformResults(a)}<h2>Competitor changes</h2>${peers.length?bullets(peers.sort((x,y)=>Math.abs(y.after.recommendations/y.after.recommendationDenominator!-y.before.recommendations/y.before.recommendationDenominator!)-Math.abs(x.after.recommendations/x.after.recommendationDenominator!-x.before.recommendations/x.before.recommendationDenominator!)).slice(0,3).map(p=>`${p.name}: ${ratio(p.before.recommendations,p.before.recommendationDenominator!)} to ${ratio(p.after.recommendations,p.after.recommendationDenominator!)} recommendations.`)):paragraph('Comparable historical competitor results are unavailable.')}</section><section class="page"><h2>Completed work</h2>${a.delivered.length?bullets(a.delivered):paragraph('No completed optimization work was recorded for this period.')}<h2>Next steps</h2>${a.delivered.some(d=>/^\d{4}-\d{2}-\d{2}/.test(d)&&(!a.auditDate||d.slice(0,10)>a.auditDate.slice(0,10)))?paragraph('The website review predates completed work. Review the updated pages before recommending further edits.'):''}${evidenceCards(a)}${customSummary(a)}${method(a)}${contact(a,s)}</section>`;
 }
-export function clientReportHtml(a:Assessment){const s={...defaultReportSettings,...a.settings};return `<!doctype html><html lang="en"><meta charset="utf-8"><title>AI Search Visibility Assessment</title><style>${styles}</style><body${!reportPriorities(a).length&&!a.consultantSummary&&!a.consultantPlan?' class="compact"':''}>${a.format==='proposal'?proposal(a,s):a.format==='monthly'?monthly(a,s):executive(a,s)}${diagnosisHtml(a.optimizationPlan?.discoveryDiagnosis)}</body></html>`;}
+export function clientReportHtml(a:Assessment){a=validatedAssessment(a);const s={...defaultReportSettings,...a.settings};return `<!doctype html><html lang="en"><meta charset="utf-8"><title>AI Search Visibility Assessment</title><style>${styles}</style><body${!reportPriorities(a).length&&!a.consultantSummary&&!a.consultantPlan?' class="compact"':''}>${a.format==='proposal'?proposal(a,s):a.format==='monthly'?monthly(a,s):executive(a,s)}${diagnosisHtml(a.optimizationPlan?.discoveryDiagnosis)}</body></html>`;}

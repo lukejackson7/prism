@@ -23,7 +23,7 @@ Mandatory regressions: missing provider/control coverage; intentional GPTBot/Cla
 `;
 
 // Immutable published version. Publish a new version when changing this methodology.
-export const implementationTemplateVersion = '5.0.3';
+export const implementationTemplateVersion = '5.0.4';
 export const implementationPlaybook = `## Standard implementation methodology
 Inspect the selected modules below, even if the assessment found no deficiency. Mandatory safety and regression checks apply regardless of module selection. Inspect first and change only what current evidence justifies. Preserve already-correct implementations. Missing sampled information and incidental branding differences are not confirmed problems.
 

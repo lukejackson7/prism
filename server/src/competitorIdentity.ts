@@ -1,5 +1,6 @@
 import {publicUrl} from './intelligenceProviders.js';
-const clean=(s:string)=>s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+import {normalizeTrademark} from './businessIdentity.js';
+const clean=(s:string)=>normalizeTrademark(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 export function competitorUrl(value:string){
   const safe=publicUrl(value);if(!safe)return '';
   const u=new URL(safe);u.hash='';for(const key of [...u.searchParams.keys()])if(/^(utm_|gclid$|fbclid$|msclkid$)/i.test(key))u.searchParams.delete(key);

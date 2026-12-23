@@ -1,3 +1,4 @@
+import {implementationTemplateVersion} from './implementationPlaybook.js';
 import {Router} from 'express';
 import {z} from 'zod';
 import {db,parse} from './db.js';
@@ -38,7 +39,7 @@ const packageSchema=z.object({packageId:z.enum(['initial','foundation','growth',
 });
 // Keep legacy API callers working without modifying their saved historical rows.
 const configurationSchema=z.union([packageSchema,z.object({preset:z.enum(['standard','comprehensive','custom']),modules:modulesSchema}).strict()]);
-const serialize=(row:any)=>({...row,configuration:parse(row.configuration,null)});
+const serialize=(row:any)=>({...row,historical:row.template_version!==implementationTemplateVersion,executionStatus:row.template_version!==implementationTemplateVersion?'Historical evidence interpretation; regenerate before implementation or testing':'Current evidence projection; factual and publishing approval still required',configuration:parse(row.configuration,null)});
 const id=z.coerce.number().int().positive();
 function fail(status:number,message:string):never{throw Object.assign(new Error(message),{status});}
 function report(key:unknown){return db.prepare('SELECT * FROM reports WHERE id=?').get(id.parse(key)) as any??fail(404,'Assessment not found.');}

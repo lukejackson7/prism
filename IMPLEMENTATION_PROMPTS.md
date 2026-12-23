@@ -1,5 +1,7 @@
 # AEO implementation and independent testing prompts
 
+Evidence-integrity follow-up: template 5.0.4 revalidates current assessment work and discovery-evidence context before generating either prompt. Rejected historical schema, geographic and cosmetic identity claims cannot become implementation tasks or testing expectations. Older saved text remains immutable and is labelled historical in the API and editor; regenerate before execution. Prices, package definitions, spending approval and one-day delivery requirements are unchanged. See [the acceptance record](docs/evidence-integrity/ACCEPTANCE.md).
+
 Open a saved business assessment under Reports. The compact configuration and **Generate Implementation Prompt** / **Generate Testing Prompt** actions appear beneath **Download PDF**. Save assessment edits before generating. Both prompts support clipboard copy, exact Markdown download, regeneration and saved history. Generation uses deterministic local templates without network or paid AI requests.
 
 Select one of four service package cards. Initial Optimization ($750 one-time) is the default for a new assessment; Foundation ($350/month), Growth ($750/month), and Category Leadership ($2,000+/month) provide recurring scope. Cards show capabilities, cadence and limits. Prices are configurable reference defaults, never proof of payment, approval or website authorization.
