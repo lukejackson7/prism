@@ -1,3 +1,4 @@
+import {independentCompletion} from './completionIdentity.js';
 type Row=Record<string,any>;
 const config=(v:unknown)=>{try{return JSON.stringify(typeof v==='string'?JSON.parse(v):v);}catch{return String(v??'');}};
 const conditionKey=(r:Row)=>JSON.stringify([r.provider,r.model,r.channel,r.version_id??r.versionId,r.query,r.service,r.location,r.intent,config(r.configuration)]);
@@ -8,7 +9,7 @@ export function freezeMeasurement(runs:Row[],design:Row):Row&{version:1;conditio
       answer:r.answer,citations:r.citations??[],classification:r.classification??null,recommended:r.recommended??null,mentioned:r.mentioned??null,cited:r.cited??null,reviewRequired:r.reviewRequired??false,
       eligibilitySnapshotBasis:r.eligibilitySnapshotBasis??'Supplied evidence snapshot',factualAccuracy:r.factualAccuracy??'unreviewed'}));
   return {version:1 as const,createdAt:new Date().toISOString(),...design,conditions,attempts:runs.map(r=>({responseId:r.id,status:r.status,eligibility:r.eligibility,model:r.model,channel:r.channel,requestedAt:r.requested_at})),
-    implementationStatus:design.independentCompletionEvidence&&design.implementationEvidence&&design.liveAt?'independently_recorded':'not_independently_recorded',
+    implementationStatus:independentCompletion(design)?'independently_recorded':'not_independently_recorded',
     paidAuthorization:'Separate existing estimate and explicit approval required; no automatic dispatch',limitation:'Completion does not demonstrate improvement. Preserve null/adverse outcomes, missingness and provider/source drift.'};
 }
 export function compareFrozenMeasurement(plan:ReturnType<typeof freezeMeasurement>,observations:Row[]){
@@ -24,5 +25,5 @@ export function compareFrozenMeasurement(plan:ReturnType<typeof freezeMeasuremen
       sourceChanges:after.map(r=>({responseId:r.id,added:(r.citations??[]).filter((u:string)=>!before.citations.includes(u)),removed:before.citations.filter((u:string)=>!(r.citations??[]).includes(u))})),
       outcome:measured.length?'Observed matched outcomes; causal effect unestablished':'No eligible matched follow-up'};
   });
-  return {comparisons,implementationStatus:plan.implementationStatus,visibilityImprovement:'unestablished',limitation:plan.limitation};
+  return {comparisons,implementationStatus:independentCompletion(plan)?'independently_recorded':'not_independently_recorded',visibilityImprovement:'unestablished',limitation:plan.limitation};
 }

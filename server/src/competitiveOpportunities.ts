@@ -4,6 +4,7 @@ import {purchasingEligibility} from './purchasingIntelligence.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
 import {sameArea} from './scope.js';
 import {verifiedCustomerImpact,maintenanceOnly} from './recommendationQuality.js';
+import {interventionTargets} from './interventionTargeting.js';
 
 type Row=Record<string,any>;
 const digest=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
@@ -12,6 +13,7 @@ export type OpportunityReview={opportunityId:string;revision:string;reviewer:str
   customerImpact:{url:string;excerpt:string;detail:string};ownerApprovalArtifact:string;accessArtifact:string;approvedFactsArtifact:string;independentReviewArtifact:string;comparatorEligibilityArtifact:string;scope:'existing_page'|'new_content'|'external';};
 
 export function competitiveOpportunities(raw:Row,visibility:Row,items:Row[]=[],library:Row[]=[],reviews:OpportunityReview[]=[]){
+  raw={...raw,pages:[...(raw.pages??[])].sort((a:Row,b:Row)=>a.url.localeCompare(b.url)||String(a.text).localeCompare(String(b.text)))};
   const sources=competitiveSources(visibility,library),analysis=raw.analysis??{},website=raw.url||raw.pages?.[0]?.url||'';
   const observations:Row[]=visibility.observations??[];
   const candidates:Row[]=[],researchGaps:Row[]=[];
@@ -40,19 +42,17 @@ export function competitiveOpportunities(raw:Row,visibility:Row,items:Row[]=[],l
       researchGaps.push({responseId:observation.id,question:observation.query,status:'not assessed',candidateUrls:links,
         nextStep:'Inspect the already-linked coverage candidates within the existing crawl budget before alleging a website deficiency. Unvisited content is unknown.'});continue;
     }
-    const pageCandidates=(raw.pages??[]).filter((p:Row)=>sourceHost(p.url)===sourceHost(website));
-    const servicePage=pageCandidates.find((p:Row)=>['repair service','service information'].includes(pageType(p.url)));
-    const requestPage=pageCandidates.find((p:Row)=>pageType(p.url)==='request route');
-    const existingPages=[...new Set([servicePage,requestPage].filter(Boolean))] as Row[];
+    const existingPages=interventionTargets(raw,observation);
     if(!facts.length||!existingPages.length)continue;
     const matched=items.filter(o=>!maintenanceOnly(o)&&o.relatedQuestions?.some((q:Row)=>q.responseId===observation.id));
-    const candidate=matched.find(o=>verifiedCustomerImpact(o));
+    const candidate=matched.filter(o=>verifiedCustomerImpact(o)&&existingPages.some(p=>p.url===o.page)).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))[0];
     const evidence=candidate?.evidence??facts;
     candidates.push({version:1,business:analysis.identity?.value||website,question:observation.query,responseIds:[observation.id],eligibility:{...eligibility,state:'eligible'},
       disadvantage:'Business absent from this eligible saved selection answer; selected peers have attributable purchasing-information URLs.',
       competitorEvidence:peers,customerEvidence:evidence,counterevidence:facts,
       mechanism:'A clearer route to verified purchase-critical facts may help buyers and retrieval systems assess fit. Citation frequency does not establish why a provider was selected.',
       affectedPages:existingPages.map((p:Row)=>p.url),
+      targetingEvidence:existingPages,
       implementation:candidate?.work||`Test the buying task "${observation.query}" on ${existingPages.map((p:Row)=>p.url).join(', ')}. Only if independent testing demonstrates difficulty, label the existing ${observation.service} section, group its already-published scope and commercial terms, and link to the existing request route. Preserve current facts and service limits. Scope is limited to these existing pages.`,
       contentBoundary:'Additional pages and substantive original content require separately enabled Content Development and separate scope.',
       type:candidate?'existing_page_information':'request_path',lane:'experimental_hypothesis',

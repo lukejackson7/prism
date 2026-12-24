@@ -35,7 +35,7 @@ test('opportunity review and matched-repeat APIs preserve snapshots, enforce fro
     db.prepare("INSERT INTO provider_responses(id,model,status,answer) VALUES(1,?,'confirmed',?)").run(provider.model,'Providers to compare:\n- **Peer Pools** — Repairs pumps. [Repair](https://peer.example/services/pool-repair/)');
     const snapshot=JSON.stringify({campaignId:1,samples:[{responseId:1,classification:'absent',recommended:false,mentioned:false,cited:false,eligibility:{eligible:true,evidence:[{url,excerpt}]}}]});
     db.prepare('INSERT INTO reports(id,prospect_id,audit_id,snapshot) VALUES(1,1,1,?)').run(snapshot);
-    const plan=optimizationPlan(raw,visibilityFor(1,1)),candidate=plan.competitiveIntelligence.opportunities[0];assert.ok(candidate);
+    const plan=optimizationPlan(raw,visibilityFor(1,1)),candidate=plan.competitiveIntelligence.opportunities[0];assert.ok(candidate,JSON.stringify(visibilityFor(1,1).observations));
     const review={opportunityId:candidate.id,revision:candidate.revision,reviewer:'Owner',independentReviewer:'Independent tester',
       customerImpact:{url,excerpt,detail:'The independent buyer task documented that the service navigation did not expose the existing repair form.'},
       ownerApprovalArtifact:'records/owner-approval.json',accessArtifact:'records/access-review.json',approvedFactsArtifact:'records/facts-approval.json',
@@ -46,6 +46,15 @@ test('opportunity review and matched-repeat APIs preserve snapshots, enforce fro
     assert.equal(reviewed.competitiveIntelligence.opportunities[0].state,'qualified');
     assert.ok(reviewed.initialProject.deliverables.some((d:any)=>d.phase2OpportunityId===candidate.id),JSON.stringify({message:'Qualified work must reach the executable one-day batch',project:reviewed.initialProject,opportunities:reviewed.opportunities,rejected:reviewed.rejectedRecommendations}));
     const frozen=await call('/reports/1/measurement-plans','POST',{outcomeWindow:'14–28 days after verified publication',stopRule:'One separately approved panel; retain null and adverse outcomes'},201);
+    const design={outcomeWindow:'14-28 days after publication',stopRule:'One approved repeat'};
+    const completionEvidence={implementationEvidence:'records/approved-diff.json',independentCompletionEvidence:'records/acceptance.json',liveAt:'2026-12-22T12:00:00Z'};
+    await call('/reports/1/measurement-plans','POST',{...design,...completionEvidence},409);
+    await call('/reports/1/measurement-plans','POST',{...design,...completionEvidence,implementer:'Alice',independentReviewer:' ALICE '},409);
+    const direct=await call('/reports/1/measurement-plans','POST',{...design,...completionEvidence,implementer:'Alice',independentReviewer:'Bob'},201);
+    assert.equal(direct.implementationStatus,'independently_recorded');
+    await call('/measurement-plans/'+frozen.id+'/completion','POST',{...completionEvidence,implementer:'Alice',independentReviewer:' alice '},409);
+    db.prepare("INSERT INTO matched_research_reviews(plan_id,kind,record) VALUES(?,'completion',?)").run(frozen.id,JSON.stringify(completionEvidence));
+    assert.equal((await call('/measurement-plans/'+frozen.id)).comparison.implementationStatus,'not_independently_recorded');
     assert.equal(frozen.conditions.length,1);assert.equal(frozen.conditions[0].classification,'absent');
     db.prepare('INSERT INTO settings(key,value) VALUES(?,?)').run('research.marketCampaign.1','authorized-operation');
     const operation=JSON.stringify({id:'authorized-operation',industry:'pool care',location:'Austin, Texas',maxBudget:1,groups:[{campaignId:1,marketId:1,prospectIds:[1]}],items:[{id:1,confirmed:true,auditId:1}]});

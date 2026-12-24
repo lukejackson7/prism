@@ -6,6 +6,7 @@ import {visibilityFor,eligibilityDecision,evidence} from './intelligenceStore.js
 import type {OpportunityReview} from './competitiveOpportunities.js';
 import {freezeMeasurement,compareFrozenMeasurement} from './matchedResearch.js';
 import {researchForCampaign} from './researchBudget.js';
+import {independentCompletion} from './completionIdentity.js';
 
 type Row=Record<string,any>;
 export function initPhase2(){
@@ -40,7 +41,8 @@ phase2Router.post('/audits/:id/opportunity-reviews',(req,res)=>{
 phase2Router.post('/reports/:id/measurement-plans',(req,res)=>{
   const report=db.prepare('SELECT * FROM reports WHERE id=?').get(positive.parse(req.params.id)) as Row|undefined;
   if(!report)fail('Report not found.');
-  const body=z.object({outcomeWindow:text,stopRule:text,implementationEvidence:artifact.optional(),independentCompletionEvidence:artifact.optional(),liveAt:z.string().datetime().optional()}).strict().parse(req.body);
+  const body=z.object({outcomeWindow:text,stopRule:text,implementer:text.optional(),independentReviewer:text.optional(),implementationEvidence:artifact.optional(),independentCompletionEvidence:artifact.optional(),liveAt:z.string().datetime().optional()}).strict().parse(req.body);
+  if(body.independentCompletionEvidence&&!independentCompletion(body))fail('Completion requires distinct implementer and independent reviewer identities and complete publication evidence.');
   const doc=JSON.parse(report!.snapshot),p=db.prepare('SELECT * FROM prospects WHERE id=?').get(report!.prospect_id) as Row;
   const runs=evidence(p.market_id).filter(r=>doc.campaignId&&r.campaign_id===doc.campaignId||doc.samples.some((s:Row)=>s.responseId===r.id));
   const snapshot=freezeMeasurement(runs.map(r=>{const saved=doc.samples.find((s:Row)=>s.responseId===r.id);
@@ -58,17 +60,17 @@ phase2Router.get('/measurement-plans/:id',(req,res)=>{
   const p=db.prepare('SELECT * FROM prospects WHERE id=?').get(plan!.prospect_id) as Row;
   const snapshot=JSON.parse(plan!.snapshot);
   const reviews=(db.prepare('SELECT kind,record FROM matched_research_reviews WHERE plan_id=? ORDER BY id DESC').all(plan!.id) as Row[]).map(r=>({kind:r.kind,...JSON.parse(r.record)}));
-  const completion=reviews.find(r=>r.kind==='completion');
+  const completion=reviews.find(r=>r.kind==='completion'&&independentCompletion(r));
   const accuracy=(responseId:number)=>reviews.find(r=>r.kind==='accuracy'&&r.responseId===responseId)?.state;
   const observed=visibilityFor(p.id,plan!.repeat_campaign_id??0).observations.map(o=>({...o,factualAccuracy:accuracy(o.id)??'unreviewed'}));
-  const projection={...snapshot,conditions:snapshot.conditions.map((c:Row)=>({...c,factualAccuracy:accuracy(c.responseId)??c.factualAccuracy})),...(completion?{liveAt:completion.liveAt,implementationStatus:'independently_recorded'}:{})};
+  const projection={...snapshot,implementationStatus:independentCompletion(snapshot)?'independently_recorded':'not_independently_recorded',conditions:snapshot.conditions.map((c:Row)=>({...c,factualAccuracy:accuracy(c.responseId)??c.factualAccuracy})),...(completion?{...completion,implementationStatus:'independently_recorded'}:{})};
   res.json({id:plan!.id,snapshot,reviews,repeatCampaignId:plan!.repeat_campaign_id,comparison:compareFrozenMeasurement(projection,observed)});
 });
 phase2Router.post('/measurement-plans/:id/completion',(req,res)=>{
   const id=positive.parse(req.params.id);
   if(!db.prepare('SELECT 1 FROM matched_research_plans WHERE id=?').get(id))fail('Measurement plan not found.');
   const body=z.object({implementer:text,independentReviewer:text,implementationEvidence:artifact,independentCompletionEvidence:artifact,liveAt:z.string().datetime()}).strict().parse(req.body);
-  if(body.implementer===body.independentReviewer)fail('Completion requires a separate independent reviewer.');
+  if(!independentCompletion(body))fail('Completion requires a separate independent reviewer.');
   db.prepare("INSERT INTO matched_research_reviews(plan_id,kind,record) VALUES(?,'completion',?)").run(id,JSON.stringify({...body,recordedAt:new Date().toISOString()}));
   res.status(201).json({implementationStatus:'independently_recorded',visibilityImprovement:'unestablished'});
 });
