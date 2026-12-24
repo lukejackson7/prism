@@ -89,9 +89,11 @@ test('review, export, outreach, client delivery and comparable monitoring',async
   const fullHtml=await (await fetch(base+'/reports/'+full.id+'/preview')).text();assert.match(fullHtml,/Customer-intent queries/);assert.match(fullHtml,/No AI|No rankings/);assert.doesNotMatch(fullHtml,/Private receipt|PRIVATE SALES NOTE/);
   const defaults=await call('/report-settings');assert.equal(defaults.initialPrice,750);assert.equal(defaults.monthlyPrice,350);
   await call('/report-settings','PUT',{brand:'Copper Consulting',consultant:'Consultant',contact:'hello@consultant.example',website:'https://consultant.example',initialPrice:825,monthlyPrice:375});
-  const proposal=await call('/reports','POST',{prospectId:1,format:'proposal'},201);
-  const proposalDoc=(await call('/reports/'+proposal.id)).snapshot;
-  assert.equal(proposalDoc.settings.initialPrice,825);assert.equal(proposalDoc.settings.brand,'Copper Consulting');
+  const reportsBeforeProposal=db.prepare('SELECT count(*) FROM reports').pluck().get();
+  await call('/reports','POST',{prospectId:1,format:'proposal'},422);
+  assert.equal(db.prepare('SELECT count(*) FROM reports').pluck().get(),reportsBeforeProposal,'Unqualified proposals never create actionable offers');
+  const configured=await call('/report-settings');
+  assert.equal(configured.initialPrice,825);assert.equal(configured.brand,'Copper Consulting');
   await call('/reports','POST',{prospectId:1,format:'monthly'},422);
   const monthly=await call('/reports','POST',{prospectId:1,format:'monthly',periodStart:'2026-12-12',periodEnd:'2026-12-31'},201);
   const monthlyDoc=(await call('/reports/'+monthly.id)).snapshot;

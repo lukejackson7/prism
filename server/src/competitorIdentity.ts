@@ -30,7 +30,7 @@ export function extractCompetitors(answer:string,citations:string[],_question=''
     for(let i=0;i<identities.length;i++){
       const name=nameValue(identities[i].value);if(!plausible(name))continue;
       const segment=table?line:line.slice(identities[i].end,identities[i+1]?.start);
-      const links=[...segment.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g)].map(m=>competitorUrl(m[2])).filter(u=>u&&businessSource(u));
+      const links=[...segment.matchAll(/https?:\/\/[^\s<>\])]+/g)].map(m=>competitorUrl(m[0].replace(/[.,;]+$/,''))).filter(u=>u&&businessSource(u));
       // A directory citation cannot establish the official website of the named business.
       const url=links[0]??'';
       if(!url&&/https?:\/\//.test(segment))continue;

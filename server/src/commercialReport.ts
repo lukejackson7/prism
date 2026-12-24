@@ -1,5 +1,7 @@
 import {reportProviderLogos} from './reportProviders.js';
 import {diagnosisHtml,type DiscoveryDiagnosis} from './retrievalEvidence.js';
+import type {competitiveOpportunities} from './competitiveOpportunities.js';
+import {opportunitiesHtml} from './opportunityPresentation.js';
 import {validatedAssessment} from './assessmentAccuracy.js';
 import type {measurementCoverage} from './measurementPlan.js';
 import {clientReportHtml} from './clientReports.js';
@@ -14,6 +16,7 @@ export type Observation = {
   recommendation: string; urls: string[]; excerpts: string[];
 };
 export type Sample = {
+  eligibility?:Record<string,any>;service?:string;location?:string;intent?:string;versionId?:number;
   responseId?:number; provider: string; model: string; prompt: string; configuration: string;
   mentioned: boolean; recommended: boolean; cited: boolean; reviewRequired?:boolean; classification?:string; recommendationEligible?:boolean;
   excerpt: string; urls: string[]; source: string; date: string;
@@ -25,7 +28,7 @@ export type Assessment = {
   industry?:string;services?:string[];
   consultantSummary?:string; consultantPlan?:string; verification?:Record<string,any>;
   campaignId?:number;measurementCoverage?:ReturnType<typeof measurementCoverage>;
-  optimizationPlan?:{rejectedRecommendations?:Record<string,any>[];discoveryDiagnosis?:DiscoveryDiagnosis;competitors?:Record<string,any>[];maintenance?:Record<string,any>[];opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
+  optimizationPlan?:{competitiveIntelligence?:ReturnType<typeof competitiveOpportunities>;rejectedRecommendations?:Record<string,any>[];discoveryDiagnosis?:DiscoveryDiagnosis;competitors?:Record<string,any>[];maintenance?:Record<string,any>[];opportunities:Record<string,any>[];businessOpportunities?:Record<string,any>[];prospectAssessment?:Record<string,any>;initialProject?:Record<string,any>;monthlyStrategy?:Record<string,any>;monitoringPilot?:Record<string,any>;evidenceGaps?:string[]};
   format?:'executive'|'proposal'|'monthly'|'comprehensive'; settings?:ReportSettings; coverage?:AssessmentCoverage; baseline?:{date:string;samples:Sample[];competitorMetrics?:Assessment['competitorMetrics']}; consultant?:string; period?:string; history?:string[];
   business: string; website: string; date: string; title: string; summary: string;
   plan: string; pages: number; technical: number | null; auditDate: string;
@@ -90,7 +93,7 @@ export function reportHtml(a: Assessment) {
     ${groups.size ? '<table><thead><tr><th>Provider / model / channel</th><th>Mentions</th><th>Recommendations</th><th>Citations</th></tr></thead><tbody>'+Array.from(groups,([k,g])=>{const m=sampleMetrics(g);return '<tr><td>'+esc(k)+'</td><td>'+m.mentions+'/'+m.count+'</td><td>'+(m.recommendationDenominator?Math.round(100*m.recommendations/m.recommendationDenominator)+'%':'Unavailable')+' ('+m.recommendations+'/'+m.recommendationDenominator+')</td><td>'+m.citations+'/'+m.count+'</td></tr>';}).join('')+'</tbody></table><h2>Customer-intent queries</h2>'+list([...new Set(a.samples.map(s=>s.prompt))]) : ''}
     ${a.count ? '<h2>Search evidence</h2>'+a.samples.map(s=>'<article><small>'+esc(s.source)+' · '+esc(s.provider)+' · '+esc(s.date)+'</small><h3>'+esc(s.prompt)+'</h3><p>'+esc(s.excerpt || 'No verified business mention recorded.')+'</p>'+s.urls.map(u=>'<div><a href="'+esc(publicUrl(u))+'">'+esc(u)+'</a></div>').join('')+'</article>').join('')+'<h2>Competitor observations</h2>'+(a.competitors.length ? list(a.competitors) : '<p>No eligible peer comparisons available.</p>') : ''}
     <h2>Website evidence and priorities</h2>${findings || '<p>No website findings available.</p>'}
-    ${diagnosisHtml(a.optimizationPlan?.discoveryDiagnosis)}<h2>Proposed implementation plan</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}${serviceStrategyHtml(a)}
+    ${opportunitiesHtml(a.optimizationPlan?.competitiveIntelligence)}${diagnosisHtml(a.optimizationPlan?.discoveryDiagnosis)}<h2>Proposed implementation plan</h2><p>${esc(a.plan)}</p>${implementationHtml(a)}${serviceStrategyHtml(a)}
     ${a.delivered.length ? '<h2>Recorded deliverables</h2>'+list(a.delivered) : ''}
     ${a.period?'<h2>Reporting period</h2><p>'+esc(a.period)+'</p><h2>Comparable baseline observations</h2>'+list(a.history??['No comparable historical observations available.']):''}
     <h2>Methodology and limitations</h2><p>Assessment indices summarize sampled observations; they are not rankings. Website accessibility alone cannot establish indexing. Search responses vary by query, provider, configuration and date. Search-enabled API testing does not directly measure every consumer-facing AI product. No rankings or recommendations are guaranteed.</p>${list(a.limitations)}<p>${esc(a.consultant)}</p></html>`;

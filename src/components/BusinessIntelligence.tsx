@@ -4,6 +4,7 @@ export function ExecutiveAssessment({plan}:{plan:Row}){
   const a=plan.prospectAssessment;
   if(!a)return null;
   return <Stack spacing={1}>
+    {plan.competitiveIntelligence&&<CompetitivePurchasingOpportunities engine={plan.competitiveIntelligence}/>}
     <Typography variant="h6">Executive assessment</Typography><Typography fontWeight={600}>{a.decision}</Typography>
     <Typography>{a.explanation}</Typography>
     {plan.contactPlan&&<Typography><strong>Who to contact:</strong> {plan.contactPlan.role}. {plan.contactPlan.routes.map((c:Row)=>c.value+' ('+c.url+')').join('; ')||plan.contactPlan.nextStep}</Typography>}
@@ -11,6 +12,31 @@ export function ExecutiveAssessment({plan}:{plan:Row}){
     <Typography variant="body2">{a.visibilityWeakness.explanation} {a.opportunityQuality.supported} business {a.opportunityQuality.supported===1?'opportunity':'opportunities'}; {a.opportunityQuality.maintenanceOnly} maintenance items. Assessment confidence: {a.confidence}.</Typography>
     <Typography variant="body2">{a.feasibility.difficulty}. {a.ongoingPotential}.</Typography>
     <details><summary>Evidence still needed</summary>{plan.evidenceGaps.map((s:string)=><Typography key={s} variant="body2">{s}</Typography>)}</details>
+  </Stack>;
+}
+export function CompetitivePurchasingOpportunities({engine}:{engine:Row}){
+  return <Stack spacing={1}>
+    <Typography variant="h6">Competitive purchasing opportunities</Typography>
+    {!engine.topThree?.length&&<Typography>No supported competitive intervention is established from eligible purchasing answers.</Typography>}
+    {!!engine.researchGaps?.length&&<details><summary>Research sampling still needed</summary>{engine.researchGaps.map((g:Row)=><Typography key={g.responseId} variant="body2">{g.question}: {g.nextStep} {g.candidateUrls.join(', ')}</Typography>)}</details>}
+    {engine.topThree?.map((o:Row)=><Box key={o.id} sx={{overflowWrap:'anywhere'}}>
+      <Typography fontWeight={600}>{o.question}</Typography>
+      <Typography variant="body2">{({executable_initial:'Reviewed initial work',optional_content:'Optional content development',external_authority:'External authority opportunity',experimental_hypothesis:'Experiment requiring review'} as Row)[o.lane]} · {o.state.replace(/_/g,' ')}</Typography>
+      <Typography>{o.implementation}</Typography>
+      <details><summary>Evidence, scope and measurement</summary>
+        <Typography>{o.disadvantage} Responses: {o.responseIds.join(', ')}.</Typography>
+        {o.competitorEvidence.map((e:Row,i:number)=><Typography key={i} variant="body2">{e.name}: <a href={e.url} target="_blank" rel="noreferrer">Exact source</a> · response {e.responseId} · {e.excerpt} · {e.sourceStatus}</Typography>)}
+        <Typography fontWeight={600}>Existing customer evidence and counterevidence</Typography>
+        {o.counterevidence.map((e:Row,i:number)=><Typography key={i} variant="body2"><a href={e.url} target="_blank" rel="noreferrer">Saved page</a>: {e.excerpt}</Typography>)}
+        <Typography variant="body2">Mechanism hypothesis: {o.mechanism}</Typography>
+        <Typography variant="body2">Permissions: {o.permissions.join('; ')}</Typography>
+        <Typography variant="body2">Workload: {o.workload.minHours}–{o.workload.maxHours} hours. {o.workload.basis}</Typography>
+        <Typography variant="body2">Independent completion: {o.completion.join(' ')}</Typography>
+        <Typography variant="body2">Future visibility measurement: {o.measurement.outcome} {o.measurement.paidAuthorization}.</Typography>
+        <Typography variant="body2">{o.blockedReasons.join(' ')} {o.confounders.join(' ')}</Typography>
+      </details>
+    </Box>)}
+    <Typography variant="body2">{engine.limitation}</Typography>
   </Stack>;
 }
 export function CompetitorIntelligence({plan}:{plan:Row}){

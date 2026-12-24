@@ -19,10 +19,14 @@ test('saved One Way assessment presents actual counts and supported work without
   assert.doesNotMatch(html,/Use a consistent business experience statement|Clarify where customers can book service/);
 });
 test('proposal freezes configurable fees, factual requirements, affected pages and measurable acceptance',()=>{
-  const html=reportHtml({...fixture,format:'proposal',settings:{...defaultReportSettings,brand:'Custom Consulting',consultant:'Jane Smith',contact:'jane@example.org',initialPrice:920}});
+  // Synthetic reviewed qualification tests fee rendering. The untouched legacy
+  // fixture lacks confidence review and must not acquire paid-scope approval.
+  assert.doesNotMatch(reportHtml({...fixture,format:'proposal'}),/One-time project fee|\$750/);
+  const reviewed={...fixture,optimizationPlan:{...fixture.optimizationPlan!,businessOpportunities:fixture.optimizationPlan!.businessOpportunities!.map(o=>({...o,confidence:'high'}))}};
+  const html=reportHtml({...reviewed,format:'proposal',settings:{...defaultReportSettings,brand:'Custom Consulting',consultant:'Jane Smith',contact:'jane@example.org',initialPrice:920}});
   for(const phrase of ['$920.00','Jane Smith','jane@example.org','Owner requirements','Affected pages','Exclusions','Completion:','not guaranteed'])assert.ok(html.includes(phrase),phrase);
   assert.doesNotMatch(html,/parts availability|repair warranty|Commercial assessment|subscription/i);
-  assert.match(reportHtml({...fixture,format:'proposal',settings:{...defaultReportSettings,initialPrice:0}}),/\$0.00/);
+  assert.match(reportHtml({...reviewed,format:'proposal',settings:{...defaultReportSettings,initialPrice:0}}),/\$0.00/);
 });
 
 test('comparison keeps the business first, sorts peers, and scales empty and full bars to the eligible sample',()=>{

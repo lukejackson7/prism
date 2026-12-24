@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {diagnosisLines} from './retrievalEvidence.js';
+import {opportunityLines} from './competitiveOpportunities.js';
 import type {Assessment} from './commercialReport.js';
 import {businessText} from './researchEvidence.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
@@ -120,6 +121,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       competitors:list(a.competitorMetrics).slice(0,12).map(c=>({name:promptText(c.name,200),samples:c.count,recommendations:c.recommendations,denominator:c.recommendationDenominator,comparable:c.comparableRecommendations===true})),
       limitation:'Saved sample outcomes are observations, not causal explanations. Uncertain and informational responses are not confirmed recommendation failures. Citation patterns are response-level references, not proof of every claim.'},
     competitiveInsights:list(selected.has('competitive')?plan?.competitors:[]).slice(0,6).map(c=>({name:promptText(c.name,200),comparisons:list(c.comparisons).filter(supportedComparison).slice(0,3).map(p=>({finding:promptText(p.problem),lesson:promptText(p.lesson),targetEvidence:evidence(p.targetEvidence),competitorEvidence:evidence(p.competitorEvidence)}))})),
+    purchasingOpportunities:opportunityLines(plan?.competitiveIntelligence).map(v=>promptText(v,16000)),
+    opportunityScopeRule:'Only qualified executable_initial records can support an initial implementation task. Experimental hypotheses, optional content and external authority require separate review and scope. Inspect the full evidence revision before any change; blocked records are research context. Independent completion and visibility improvement are separate.',
     discoveryEvidence:plan?.discoveryDiagnosis?diagnosisLines(plan.discoveryDiagnosis).map(v=>promptText(v,1400)):['Retrieval evidence unavailable in this saved assessment; do not infer a cause.'],
     discoveryEvidenceLimit:'Every saved response is represented. Up to two queries, sources, citations, competitors and uncited page examples per answer, one mapping per citation and 1400 characters per line. Omitted evidence is unknown. Observed facts, inferred explanations and unknowns must stay separate. Do not turn a retrieval hypothesis into an implementation task or claim citation attachment verifies factual support. Inspect actual source passages before asserting relevance, independent corroboration or stronger competitor evidence. Verify implemented deficiencies independently; recommendation changes are not proof of causation.',
     limitations:texts(a.limitations).slice(0,12).map(v=>promptText(v,500))};

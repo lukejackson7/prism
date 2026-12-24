@@ -229,7 +229,13 @@ export function researchVerification(prospectId:number,campaignId:number){
   const op=JSON.parse(saved.value),item=op.items.find((i:Row)=>i.id===prospectId);
   if(!item)return {commercialEligible:false,measurementEligible:false};
   const p=one('SELECT * FROM prospects WHERE id=?',prospectId)??{};
-  const measurementEligible=!!item.confirmed&&op.groups.some((g:Row)=>g.campaignId===campaignId&&(g.prospectIds?g.prospectIds.includes(prospectId):p.market_id===g.marketId));
+  // A prepared repeat inherits only the original cohort, without joining the
+  // autonomous operation's groups (which would queue unwanted paid searches).
+  const parent=one('SELECT value FROM settings WHERE key=?','phase2.parentCampaign.'+campaignId);
+  const parentCampaign=parent?Number(parent.value):campaignId;
+  const parentOwner=parent?(one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+parentCampaign)??one('SELECT value FROM settings WHERE key=?','research.verificationCampaign.'+parentCampaign)):link;
+  const scopedCampaign=parent&&(!parentOwner||parentOwner.value===link?.value)?parentCampaign:campaignId;
+  const measurementEligible=!!item.confirmed&&op.groups.some((g:Row)=>g.campaignId===scopedCampaign&&(g.prospectIds?g.prospectIds.includes(prospectId):p.market_id===g.marketId));
   const findings=one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}';
   const signature=JSON.stringify([findings,p.website,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||'']);
   const key=prospectId+':'+campaignId,cached=campaignVerificationCache.get(key);

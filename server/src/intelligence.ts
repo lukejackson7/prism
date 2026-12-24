@@ -172,6 +172,13 @@ const hash=(value:unknown)=>createHash('sha256').update(JSON.stringify(value)).d
 export function quote(marketId:number,versionId:number,provider:Provider,campaignId?:number,retryOf?:number) {
   const v=measurement(marketId,versionId,campaignId),cid=campaign(marketId,campaignId,v.id);
   const c=one('SELECT * FROM intelligence_providers WHERE provider=?',provider)!;
+  const frozen=one('SELECT value FROM settings WHERE key=?','phase2.frozenCampaign.'+cid);
+  if(frozen){
+    const condition=JSON.parse(frozen.value).find((r:Record<string,any>)=>r.version_id===versionId&&r.provider===provider);
+    const configuration=JSON.stringify([provider,c.model,c.tokens,c.input_rate,c.output_rate,c.search_rate]);
+    if(!condition||condition.channel!=='API'||condition.configuration!==configuration||condition.query!==v.query||condition.service!==v.service||condition.location!==v.location)
+      throw new Error('Frozen measurement conditions do not match the active provider or question. Restore the recorded configuration or establish a new baseline.');
+  }
   if(retryOf && !one("SELECT r.id FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.id=? AND r.market_id=? AND r.version_id=? AND r.provider=? AND r.campaign_id IS ? AND s.status IN ('failed','interrupted','incomplete','unconfirmed')",retryOf,marketId,versionId,provider,cid)) throw new Error('Only a failed or interrupted matching measurement can be retried.');
   if(retryOf){const failure=normalizeProviderFailure(parse<Record<string,any>>(one('SELECT value FROM settings WHERE key=?','provider.failure.'+retryOf)?.value??'{}',{}));
     if(failure.category==='policy_rejection')throw new ProviderError('policy_rejection','AI visibility measurement: this request was declined for policy reasons. Review the affected search scope or skip this task; the rejected request cannot be resubmitted.');}

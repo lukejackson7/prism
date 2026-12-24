@@ -1,4 +1,5 @@
 import {renderingSuspicious} from './renderValidation.js';
+import {commercialPageCategory,commercialPageScore} from './pageSelection.js';
 import {assessmentCoverage} from './assessmentCoverage.js';
 import {inspectProviderAccessibility,type ProviderAccessibility} from './providerAccessibility.js';
 import {consolidateFindings} from '../../src/findings.js';
@@ -15,7 +16,7 @@ const bounded = (n: unknown, fallback: number, min: number, max: number) =>
 const pause = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 const redirect = (status: number) => [301,302,303,307,308].includes(status);
 const message = (error: unknown) => error instanceof Error ? error.message : String(error);
-const priority = (url: string) => /\b(service|repair|spring|opener|emergency|pricing|estimate|warranty|solution|location|about|contact|portfolio|project|case-stud|faq|our-work|team|expertise)/i.test(new URL(url).pathname) ? 0 : 1;
+const priority = (url: string) => /\b(service|repair|spring|opener|emergency|pricing|estimate|warranty|solution|location|about|contact|request|book|coverage|areas-we-serve|portfolio|project|case-stud|faq|our-work|team|expertise)/i.test(new URL(url).pathname) ? 0 : 1;
 
 export function auditSite(url: string, options: Options = {}) {
   return crawl(url, options, pinnedRequest, renderShell);
@@ -96,24 +97,16 @@ export async function crawl(raw: string, options: Options, transport: Transport,
   const targets=options.verification?['/services','/service-areas','/locations','/contact','/about'].map(path=>new URL(path,root).href):[];
   for(const page of pages)await recordProviderAccess(page.url,page);
   const queue = new Set([root,...targets,...pages.flatMap(p=>p.links).filter(url=>priority(url)===0)]), visited = new Set<string>(pages.map(p=>p.url));
+  const pageSelection:{url:string;category:string;state:string;reason:string}[]=[];
   let candidates = 0;
   while (queue.size && pages.length < maxPages && candidates++ < maxPages * 4 && requests < requestLimit && Date.now() < deadline) {
-    const category=(u:string)=>{
-      const path=new URL(u).pathname;
-      if(/brand|equipment|manufacturer|carrier|trane|lennox|goodman|rheem|daikin/i.test(path))return 'equipment';
-      if(/contact|book|request|appointment/i.test(path))return 'contact';
-      if(/service.area|areas.we.serve|location|coverage/i.test(path))return 'coverage';
-      if(/pric|estimate|financ|warranty/i.test(path))return 'purchasing';
-      if(/about|credential|licens|team/i.test(path))return 'credentials';
-      return priority(u)===0?'service':'other';
-    };
-    const score=(u:string)=>{
-      const c=category(u),count=pages.filter(p=>category(p.url)===c).length;
-      return (c==='equipment'?20:c==='other'?10:0)+count*3;
-    };
-    const url = [...queue].sort((a,b) => score(a) - score(b)||a.localeCompare(b))[0];
+    const url = [...queue].sort((a,b) => commercialPageScore(a,pages) - commercialPageScore(b,pages)||a.localeCompare(b))[0];
     queue.delete(url);
     if (visited.has(url)) continue;
+    if(commercialPageCategory(url)==='equipment'&&pages.filter(p=>commercialPageCategory(p.url)==='equipment').length>=2){
+      pageSelection.push({url,category:'equipment',state:'not assessed',reason:'Two equipment/brand pages already sampled; preserve representative commercial coverage.'});continue;
+    }
+    pageSelection.push({url,category:commercialPageCategory(url),state:'selected',reason:'Category coverage within the existing page/request/deadline budget; fetched content is recorded separately.'});
     try {
       const r = await read(url, visited);
       if (r.status !== 200 || !/^(text\/html|application\/xhtml\+xml)\b/i.test(String(r.headers['content-type'])))
@@ -143,12 +136,13 @@ export async function crawl(raw: string, options: Options, transport: Transport,
       }
       if (!p.text) findings.push(finding('source-content','Extractable source content','Confirmed issue',[evidence(r.url,'HTTP 200 with no extractable main text.')],'Publish readable service content and verify this exact URL in a normal browser.'));
       pages.push(p);
+      pageSelection[pageSelection.length-1].state=p.rendered?'fetched; rendered extraction':'fetched; raw extraction';
       findings.push(...pageChecks(p, observedAt));
       for (const link of p.links) {
         if (queue.size < 1000 && !visited.has(link) && !/\.(?:pdf|png|svg|jpg|jpeg|gif|webp|zip|xml|css|js|mp4)$/i.test(new URL(link).pathname)) queue.add(link);
       }
       await recordProviderAccess(r.url,p);
-    } catch (error) { failures.push(url + ' — ' + message(error)); await recordProviderAccess(url,undefined,message(error)); }
+    } catch (error) { pageSelection[pageSelection.length-1].state='fetch failed; not assessed';failures.push(url + ' — ' + message(error)); await recordProviderAccess(url,undefined,message(error)); }
   }
   if (!pages.length) throw new Error('No successfully crawled pages. ' + failures.join(' | '));
   const first = pages[0];
@@ -182,7 +176,7 @@ export async function crawl(raw: string, options: Options, transport: Transport,
   const scored = findings.filter(f => scoringKeys.has(f.key) && (f.status === 'Pass' || f.status === 'Confirmed issue'));
   const passed = scored.filter(f => f.status === 'Pass').length;
   const score = Math.round(100 * passed / scored.length);
-  return {url: root, score, pages, providerAccessibility, findings:consolidateFindings(findings), robotsAvailable: robots.available, sitemapAvailable,
+  return {url: root, score, pages, pageSelection:[...pageSelection,...[...queue].filter(url=>!visited.has(url)).map(url=>({url,category:commercialPageCategory(url),state:'not assessed',reason:'Not selected within existing crawl bounds; no page content or deficiency inferred.'}))],providerAccessibility, findings:consolidateFindings(findings), robotsAvailable: robots.available, sitemapAvailable,
     coverage: assessmentCoverage({pages,findings}),
     scoring: {passed, evaluated: scored.length, method:'Percentage of conclusive technical checks passed across inspected pages.'},
     identity: {companyName: pages.find(p => p.companyName)?.companyName || '',

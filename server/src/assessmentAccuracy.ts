@@ -16,7 +16,7 @@ export function validatedAssessment(a:Assessment):Assessment{
    return f?{...o,evidence:(f.excerpts??[]).map((excerpt,i)=>({url:f.urls[i]??f.urls[0],excerpt})),urls:o.urls??f.urls}:o;
  };
  const competitors=(p.competitors??[]).map(c=>({...c,comparisons:(c.comparisons??[]).filter((v:Record<string,any>)=>supportedComparison(v)&&!evidenceAdmission(v)).map(validatedComparison)}));
- const eligible=(o:Record<string,any>)=>(!o.comparativeFeature||
+ const eligible=(o:Record<string,any>)=>(!o.phase2OpportunityId||p.competitiveIntelligence?.opportunities.some(c=>c.id===o.phase2OpportunityId&&c.revision===o.phase2Revision&&c.state==='qualified'&&c.lane==='executable_initial'))&&(!o.comparativeFeature||
    competitors.some(c=>c.comparisons.some((v:Record<string,any>)=>v.feature===o.comparativeFeature&&v.problem===o.problem)))&&
    !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}});
  const opportunities=(p.opportunities??[]).map(withEvidence).filter(eligible);

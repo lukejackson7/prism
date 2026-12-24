@@ -5,6 +5,7 @@ import {reportFilename} from './clientEvidence.js';
 import {matchedMeasurements} from './reportComparisons.js';
 import {assessmentCoverage} from './assessmentCoverage.js';
 import {defaultReportSettings} from './clientReports.js';
+import {qualifiedProposal} from './clientReports.js';
 import {metricText,observationText} from '../../src/visibilityMetrics.js';
 import { Router } from 'express';
 import { z } from 'zod';
@@ -100,6 +101,7 @@ function sampleDetails(v:ReturnType<typeof visibilityFor>):Sample[] {
     const r=config.get(o.id) as Record<string,string>;
     return {responseId:o.id,provider:r.provider,model:r.model,source:r.channel,prompt:o.query,
       configuration:JSON.stringify([r.market_id,r.version_id,r.configuration||r.requested_model]),date:r.requested_at,
+      eligibility:(o as any).eligibility,service:o.service,location:o.location,intent:o.intent,versionId:o.versionId,
       mentioned:Boolean(o.mentioned),recommended:Boolean(o.recommended),cited:Boolean(o.cited),reviewRequired:Boolean(o.reviewRequired),classification:o.classification,recommendationEligible:o.recommendationEligible,
       excerpt:o.excerpt,urls:(links.pluck().all(o.id) as string[]).map(publicUrl).filter(Boolean)};
   });
@@ -159,6 +161,7 @@ router.post('/reports',(req,res)=>{
   if((body.periodStart||body.periodEnd) && (!body.periodStart||!body.periodEnd||body.periodStart>body.periodEnd)) fail(422,'Choose an ordered reporting period.');
   const id=db.transaction(()=>{
     const data=assessment(body.prospectId,body.auditId,body.campaignId);
+    if(body.format==='proposal'&&!qualifiedProposal(data.doc))fail(422,'No commercially qualified implementation scope. Create an assessment and review the supported evidence before preparing an offer.');
     data.doc.format=body.format;data.doc.settings={...savedReportSettings(),...body.settings};
     data.doc.title=body.format==='proposal'?'Initial Optimization Proposal':body.format==='monthly'?'Monthly Performance Report':body.format==='executive'?'Executive AI Visibility Assessment':data.doc.title;data.doc.consultant=body.consultant||data.doc.settings.consultant;
     data.doc.settings.consultant=data.doc.consultant;

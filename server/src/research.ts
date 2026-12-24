@@ -19,6 +19,7 @@ import {db,parse} from './db.js';
 import {one,rows,write,strings,checkBrand,visibilityFor,classifyAnswer} from './intelligenceStore.js';
 import {parseAnalysis} from './aiResponse.js';
 import {customerQuestions,prepareGeneratedQuestions,prepareCohortQuestions} from './customerQuestions.js';
+import {allocatePurchasingQuestions} from './purchasingIntelligence.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {discoveryEstimate,discoverBusinesses,prepareMarket,readDiscoveryDiagnostics,saveDiscoveryDiagnostics} from './discovery.js';
 import {quote,execute} from './intelligence.js';
@@ -498,11 +499,13 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const cohort=op.items.filter(i=>i.confirmed).map(i=>{const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',i.auditId)?.findings??'{}',{});return {id:i.id,services:raw.verification?.services??raw.analysis?.services??[]};});
         const prepared=prepareCohortQuestions(op.industry,op.location,generated.length?generated:customerQuestions(op.industry,op.location),cohort);
         validation.push({stage:'verified_cohort',...prepared});
-        const questions=op.measurementPlan?prepared.questions.filter(q=>recommendationIntent(q.query).recommendationEligible).slice(0,6):prepared.questions.slice(0,op.coverage??10);
+        const allocation=allocatePurchasingQuestions(op.industry,op.location,prepared.questions,cohort);
+        validation.push({stage:'purchasing_allocation',...allocation});
+        const questions=op.measurementPlan?allocation.questions.filter(q=>recommendationIntent(q.query).recommendationEligible).slice(0,6):allocation.questions.slice(0,op.coverage??10);
         db.transaction(()=>{for(const g of op.groups){
           for(const id of g.versionIds)write('DELETE FROM campaign_prompts WHERE campaign_id=? AND version_id=?',g.campaignId,id);
           g.versionIds=questions.map(q=>{checkBrand(g.marketId,q.query);const pid=write('INSERT INTO market_prompts(market_id) VALUES(?)',g.marketId).lastInsertRowid;
-            const id=Number(write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent) VALUES(?,?,?,?,?)',pid,q.query,q.service,q.location,q.intent).lastInsertRowid);
+            const id=Number(write('INSERT INTO prompt_versions(prompt_id,query,service,location,intent,purchasing) VALUES(?,?,?,?,?,?)',pid,q.query,q.service,q.location,q.intent,JSON.stringify(q.purchasing)).lastInsertRowid);
             write('INSERT INTO campaign_prompts VALUES(?,?)',g.campaignId,id);return id;});
         }})();
       }

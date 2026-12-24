@@ -1,0 +1,27 @@
+{
+  "sha256": "113c33c1020221449062c15f5b1ea28c1b3cb73c3c8f7ff90a75da064de13fac",
+  "responseIds": [
+    543,
+    550,
+    587,
+    588,
+    593,
+    595,
+    647,
+    650,
+    681,
+    682,
+    683,
+    684,
+    685,
+    686,
+    687,
+    688,
+    689,
+    690,
+    691,
+    692
+  ],
+  "bytes": 551627,
+  "origin": "Saved answer-ledger records, archived 2026-12-23; reproduction uses this committed fixture."
+}

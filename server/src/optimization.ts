@@ -16,6 +16,8 @@ import {responseFormat,parseAnalysis} from './aiResponse.js';
 import {normalizeScope,supportedPlaceLabel} from './scope.js';
 import {actionableIntelligence} from './actionableIntelligence.js';
 import {discoveryDiagnosis} from './retrievalEvidence.js';
+import {competitiveOpportunities} from './competitiveOpportunities.js';
+import {savedOpportunityReviews} from './phase2Store.js';
 export {normalizeScope} from './scope.js';
 
 type Row=Record<string,any>;
@@ -272,6 +274,7 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
 const planCache=new Map<string,ReturnType<typeof computeOptimizationPlan>>();
 export const planWork={computations:0,hits:0,diskHits:0};
 export function optimizationPlan(raw:Row,visibility:Row={}):ReturnType<typeof computeOptimizationPlan>{
+  raw={...raw,opportunityReviews:savedOpportunityReviews(raw.url||raw.pages?.[0]?.url||'')};
   const source=buildIdentity().sourceFingerprint;
   const key=hash([source,raw,visibility,one("SELECT 1 FROM sqlite_master WHERE name='assessment_revision'")?one('SELECT revision FROM assessment_revision WHERE id=1')?.revision:undefined]);
   const cached=planCache.get(key);if(cached){planWork.hits++;return structuredClone(cached);}
@@ -333,13 +336,20 @@ function computeOptimizationPlan(raw:Row,visibility:Row={}){
     const saved=match?one('SELECT findings,finished_at FROM audits WHERE id=?',match.id):undefined;
     if(saved)library.push({...parse<Row>(saved.findings,{}),website:url,observedAt:saved.finished_at});
   }
+  const competitiveIntelligence=competitiveOpportunities(raw,visibility,opportunities,library,raw.opportunityReviews??[]);
+  for(const o of competitiveIntelligence.opportunities.filter(o=>o.state==='qualified')){
+    opportunities.push({key:'internal-linking',problem:o.disadvantage,work:o.implementation,why:o.mechanism,evidence:[o.review!.customerImpact,...o.customerEvidence],
+      urls:o.affectedPages,page:o.affectedPages[0],required:o.permissions,status:'Improvement opportunity',confidence:'high',priority:'High',difficulty:'Medium',
+      phase2OpportunityId:o.id,phase2Revision:o.revision,customerImpact:{verified:true,kind:'request_completion',detail:o.review!.customerImpact.detail,evidence:[o.review!.customerImpact]},
+      materials:[],independentAcceptance:o.completion});
+  }
   const intelligence=actionableIntelligence(raw,visibility,opportunities,library);
   const businessOpportunities=intelligence.confirmedImplementationOpportunities,maintenance=opportunities.filter(o=>o.businessPriority===3);
   return {semanticValidation:(raw.analysis?.assessments??[]).filter((a:Row)=>a.semanticValidation).map((a:Row)=>({key:a.key,problem:a.problem,...a.semanticValidation})),contactPlan:{role:'Owner or operations manager responsible for customer enquiries and website accuracy',routes:(raw.analysis?.contacts??[]).filter((c:Row)=>c.confidence==='high'),nextStep:'Use the official contact page to identify the responsible person; no named buyer is established by saved evidence.'},opportunities,businessOpportunities,maintenance,evidenceValidation:raw.analysis?.evidenceValidation??[],priorities:businessOpportunities.filter(o=>inScope(intelligence.initialProject.oneDayScope,o)).slice(0,3),technicalDeficiencies:opportunities.filter((o:Row)=>o.status==='Confirmed issue').length,
     improvements:opportunities.filter((o:Row)=>o.status==='Improvement opportunity').length,
     confidence:opportunities.length?(opportunities.every((o:Row)=>o.confidence==='high')?'High':'Mixed'):'Insufficient evidence',
     nextAction:opportunities.length?'Review the proposed work, confirm access and agree scope.':!raw.analysis?'Continue research to analyze the saved website content.':!(raw.verification?.commercialEligible??raw.analysis.eligible)?'Resolve the missing or conflicting business details.':!visibility.count?'Continue research to measure relevant shared customer-intent searches.':'Review customer intent and collect evidence for a specific improvement.',
-    competitorEvidence,...intelligence,discoveryDiagnosis:discoveryDiagnosis(raw,visibility),
+    competitorEvidence,...intelligence,competitiveIntelligence,discoveryDiagnosis:discoveryDiagnosis(raw,visibility),
     recurringSources:visibility.thirdPartySources||[],visibility: {count:visibility.count||0,recommendationRate:visibility.recommendationRate??null},
     structuredData:(raw.verification?.commercialEligible??raw.analysis?.eligible)?{'@context':'https://schema.org','@type':'Organization',name:raw.analysis.identity.value,url:raw.url||raw.pages?.[0]?.url}:null};
 }

@@ -7,6 +7,7 @@ import {classifyAnswer} from './answerClassification.js';
 import {recommendationIntent} from '../../src/questionIntent.js';
 import {offeringMatches} from './customerQuestions.js';
 import {matchOffering} from './serviceMatching.js';
+import {purchasingEligibility} from './purchasingIntelligence.js';
 import {createHash} from 'node:crypto';
 import {db} from './db.js';
 import {keyNames, publicUrl} from './intelligenceProviders.js';
@@ -46,6 +47,7 @@ export function initIntelligence(recover=true) {
     add('provider_responses','request_id','TEXT');
     add('market_runs','campaign_id','INTEGER REFERENCES measurement_campaigns(id)');
     add('market_runs','configuration',"TEXT NOT NULL DEFAULT ''");
+    add('prompt_versions','purchasing',"TEXT NOT NULL DEFAULT ''");
     add('intelligence_providers','pricing_confirmed','INTEGER NOT NULL DEFAULT 0');
     add('intelligence_providers','pricing_source',"TEXT NOT NULL DEFAULT ''");
     add('intelligence_providers','verified_at',"TEXT NOT NULL DEFAULT ''");
@@ -93,7 +95,7 @@ export function checkBrand(marketId:number,query:string) {
   }
 }
 export function evidence(marketId:number) {
-  const result = rows(`SELECT r.*,v.query,v.service,v.location,v.intent,s.status,s.model,s.answer,s.error,s.searches,s.native_response,
+  const result = rows(`SELECT r.*,v.query,v.service,v.location,v.intent,v.purchasing,s.status,s.model,s.answer,s.error,s.searches,s.native_response,
     u.reserved,u.estimated,u.reported,u.input_tokens,u.output_tokens FROM market_runs r
     JOIN provider_responses s ON s.id=r.id JOIN prompt_versions v ON v.id=r.version_id
     LEFT JOIN provider_usage u ON u.run_id=r.id WHERE r.market_id=? AND r.channel NOT IN ('Discovery','Analysis') ORDER BY r.id DESC`,marketId);
@@ -110,6 +112,8 @@ export function eligibilityDecision(p:Record<string,any>,r:Record<string,any>,re
   const services=strings(scope?.services??p.service_categories);
   const location=scope?.location??p.location??'';
   const match=matchOffering(r.service,industry,verification?.services?[...verification.services,...(verification.capabilityEvidence??[])]:services.map(value=>({value})));
+  let purchasing;try{purchasing=JSON.parse(r.purchasing||'null');}catch{}
+  const purchase=purchasing?purchasingEligibility(industry,location,verification?.services??services.map(value=>({value})),{service:r.service,location:r.location,purchasing}):undefined;
   let reason=match.reason;
   if(verification?.measurementEligible===false)reason='business_not_verified';
   else if(r.campaign_id&&one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+r.campaign_id)&&!scope)reason='outside_campaign';
@@ -117,7 +121,8 @@ export function eligibilityDecision(p:Record<string,any>,r:Record<string,any>,re
   else if([p.business_name,...strings(p.aliases),domain(p.website)].some(n=>n&&phrase(r.query,n)))reason='branded_question';
   else if(!services.some(s=>normalizeScope(s)===normalizeScope(industry)||offeringMatches(r.service,industry,[{value:s}])))reason='outside_service_scope';
   else if(match.eligible&&requireSuccess&&r.status!=='confirmed')reason='unsuccessful_response';
-  return {businessId:p.id,versionId:r.version_id??r.id,responseId:r.version_id&&r.status&&r.status!=='planned'?r.id:undefined,eligible:reason=== 'supported_industry'||reason==='supported_capability',reason,scope:match.scope,required:match.required,evidence:match.evidence};
+  if(purchase&&purchase.state!=='eligible')reason='purchasing_eligibility_'+purchase.state;
+  return {businessId:p.id,versionId:r.version_id??r.id,responseId:r.version_id&&r.status&&r.status!=='planned'?r.id:undefined,eligible:reason=== 'supported_industry'||reason==='supported_capability',reason,scope:match.scope,required:match.required,evidence:match.evidence,purchasingEligibility:purchase};
 }
 function relevant(p:Record<string,any>,r:Record<string,any>){return eligibilityDecision(p,r).eligible;}
 // Citation syntax is excluded from prose, but remains independent citation evidence.
@@ -159,7 +164,7 @@ export function summarize(obs:Observation[]) {
     citationRate:count?citations/count:null,score:recommendationDenominator?Math.round(50*recommendations/recommendationDenominator+30*mentions/count+20*citations/count):null,preliminary:count>0 && recommendationDenominator<10};
 }
 function observations(p:Record<string,any>,data:Record<string,any>[],peers:Record<string,any>[],cache?:Map<string,any>):Observation[] {
-  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,...recommendationIntent(r.query),answer:r.answer,citations:r.citations,retrieval:r.retrieval,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
+  return data.filter(r=>relevant(p,r)).map(r=>({id:r.id,service:r.service,location:r.location,intent:r.intent,purchasing:r.purchasing,eligibility:eligibilityDecision(p,r),versionId:r.version_id,configuration:r.configuration,model:r.model,channel:r.channel,provider:r.channel+' / '+r.provider,query:r.query,...recommendationIntent(r.query),answer:r.answer,citations:r.citations,retrieval:r.retrieval,observedAt:r.requested_at,...classify(p,r,peers,cache)}) as Observation);
 }
 export type Visibility=ReturnType<typeof summarize>&{measurementCoverage?:ReturnType<typeof measurementCoverage>;campaignId:number;mixedChannels:boolean;byChannel:any[];reviewCount:number;observations:Observation[];byProvider:any[];byQuery:any[];competitors:(ReturnType<typeof summarize>&{id:number;name:string;observationIds:number[];comparableRecommendations:boolean;observations:ComparisonObservation[]})[];observedCompetitors:any[];thirdPartySources:{host:string;count:number}[]};
 export function emptyVisibility():Visibility{return {...summarize([]),campaignId:0,mixedChannels:false,byChannel:[],reviewCount:0,observations:[],byProvider:[],byQuery:[],competitors:[],observedCompetitors:[],thirdPartySources:[]};}
