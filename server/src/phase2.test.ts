@@ -99,12 +99,12 @@ test('frozen measurement rejects model, channel, configuration, eligibility and 
   assert.equal(compareFrozenMeasurement(frozen,[fresh]).visibilityImprovement,'unestablished');assert.equal(JSON.stringify(frozen),before);
 });
 
-test('blocked opportunities have client summaries and retain all evidence in both internal prompts, with no empty priced proposal',()=>{
+test('blocked opportunities have client summaries and concise traceable investigation context, with no empty priced proposal',()=>{
   const fixture=JSON.parse(gunzipSync(readFileSync('server/src/fixtures/integrity-replay.json.gz')).toString());
   const b=fixture.businesses.find((b:any)=>b.auditId===643);
   const engine=competitiveOpportunities(raw,visibility);
   const assessment={...b.assessment,optimizationPlan:{opportunities:[],businessOpportunities:[],competitiveIntelligence:engine}};
   for(const format of ['executive','proposal','comprehensive'] as const){const html=reportHtml({...assessment,format});assert.match(html,/Competitive purchasing opportunities/);assert.doesNotMatch(html,/Future measurement:|revision [a-f0-9]{64}|Permissions\/resources|Customer evidence:|Counterevidence \(already published\)/);if(format==='proposal')assert.doesNotMatch(html,/\$750|One-time project fee|Delivery agreement/);}
   const pair=generateImplementationPrompt({assessment,analysis:raw.analysis,reportId:1,revision:1,auditId:643});
-  for(const prompt of [pair.markdown,pair.testingMarkdown]){assert.match(prompt,/Permissions\/resources/);assert.match(prompt,/Future measurement/);assert.match(prompt,/experimental_hypothesis/);assert.match(prompt,/source content|Answer attribution/);}
+  for(const prompt of [pair.markdown,pair.testingMarkdown]){assert.match(prompt,/permissions/);assert.match(prompt,/futureMeasurement/);assert.match(prompt,/experimental_hypothesis/);assert.match(prompt,/source content|Answer attribution/);assert.match(prompt,/evidenceSources/);assert.match(prompt,/No qualified implementation scope/);}
 });

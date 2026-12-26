@@ -71,9 +71,9 @@ test('offline assessment replay preserves findings and measurements while removi
  assert.ok(!comparisons.some(c=>['Aqua Clear Pool Care','Hill Country Pools'].includes(c.name)&&c.feature==='emergency'));
  assert.ok(!reportPriorities(a).some(p=>/warranty|emergency/i.test(p.title)));
  const prompt=generateImplementationPrompt({assessment:corrected,analysis:raw.analysis,reportId:24,revision:2,auditId:643});
- assert.match(prompt.markdown,/Consolidated implementation scope/);
- assert.match(prompt.markdown,/Comparative policy evidence:/);
- assert.match(prompt.markdown,/Written quote before work starts/i);
+ assert.equal(prompt.mode,'investigation_only');assert.match(prompt.markdown,/Investigation scope/);
+ assert.match(prompt.markdown,/evidenceSources/);
+ assert.doesNotMatch(prompt.markdown,/Recommended implementation:/); // Withheld comparisons remain historical evidence, not current work.
  assert.doesNotMatch(prompt.markdown,/smartphone, anywhere|24-hour DIY check|Existing warranty information needs more detail/);
  assert.match(prompt.markdown,/Provider accessibility acceptance matrix/);
  assert.match(reportHtml(corrected),/Blue Premier Pools LLC/);

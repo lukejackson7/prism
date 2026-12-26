@@ -24,7 +24,7 @@ export function independentComparisons(raw:Row,saved:Row[],competitorName:string
   const target=pages.filter(p=>related(p.text));
   if(!target.length)return [];
   return features.flatMap(feature=>{
-    const targetClaims=pages.flatMap(p=>conceptEvidence(p.text,feature.id).map(excerpt=>({url:p.url,excerpt})));
+    const targetClaims=[...pages,...Object.values(raw.analysis??{}).flatMap(v=>Array.isArray(v)?v:[])].flatMap((p:Row)=>conceptEvidence(p.text??p.excerpt??'',feature.id).map(excerpt=>({url:p.url,excerpt})));
     const evidence=uniqueEvidence(saved.flatMap(b=>(b.pages??[]).filter((p:Row)=>related(p.text)).flatMap((p:Row)=>
       String(p.text).split(/(?<=[.!?])\s+|\n/).filter(s=>conceptEvidence(s,feature.id).length&&s.length>=35&&
         (feature.id!=='warranty'||related(s)||domainWords.some(w=>scopeConcepts(s).includes(w)))&&

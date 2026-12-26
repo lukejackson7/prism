@@ -1,3 +1,4 @@
+import {serviceCategories} from '../../src/serviceCategories.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -44,15 +45,16 @@ test('saved assessments preserve business relevance, evidence traceability and t
       const before=JSON.stringify(row),prompt=generateImplementationPrompt(input(row));
       assert.ok(prompt.markdown.includes(row.assessment.business));
       assert.ok(prompt.markdown.includes(row.assessment.website));
-      assert.ok(prompt.markdown.includes(configuredPlaybook(packageConfiguration())));
+      if(prompt.mode==='implementation')assert.ok(prompt.markdown.includes(configuredPlaybook(packageConfiguration())));
+      else assert.match(prompt.markdown,/Investigation-only technical inspection/);
       assert.equal(prompt.templateVersion,implementationTemplateVersion);
       assert.equal(prompt.markdown,generateImplementationPrompt(input(row)).markdown);
       assert.equal(prompt.sourceHash,generateImplementationPrompt(input(row)).sourceHash);
       assert.equal(JSON.stringify(row),before);
-      for(const c of (row.raw?.analysis?.services??[]).slice(0,10))assert.ok(prompt.markdown.includes(promptText(c.value,200)));
+      for(const c of (row.raw?.analysis?.services??[]).slice(0,10))for(const value of serviceCategories([c]))assert.ok(prompt.markdown.includes(value));
       assert.ok(prompt.markdown.includes('assessment:'+input(row).reportId));
       const body=prompt.markdown.split('## Business-specific implementation instructions')[1];
-      for(const field of ['Critical remediation','High-impact optimizations','Supporting improvements','Longer-term authority opportunities','Controlled experiments'])assert.ok(body.includes(field));
+      if(prompt.mode==='implementation')for(const field of ['Critical remediation','High-impact optimizations','Supporting improvements','Longer-term authority opportunities','Controlled experiments'])assert.ok(body.includes(field));
       if(row.assessment.industry==='event production')assert.doesNotMatch(body,/repair warranty|replacement parts|diagnostic fee/i);
       if(row.assessment===landscape){assert.match(body,/consultation steps/);assert.doesNotMatch(body,/garage door|pest control|audio visual/i);}
     }
@@ -83,7 +85,7 @@ test('only actionable evidence-supported tasks enter scope; estimates include va
   for(const field of ['Observed finding','Supporting evidence','Affected pages','Recommended implementation','Expected benefit','Validation criteria','Estimated complexity','Required facts/access/approvals'])assert.ok(prompt.includes(field));
   assert.match(prompt,/at least two hours/);
   const empty=generateImplementationPrompt(input({assessment:{...landscape,findings:[],optimizationPlan:{opportunities:[]}}})).markdown;
-  assert.ok(empty.includes(configuredPlaybook(packageConfiguration())));assert.match(empty,/No assessment-supported task selected/);
+  assert.match(empty,/Investigation-only technical inspection/);assert.doesNotMatch(empty,/Target a nominal eight-hour/);assert.match(empty,/No assessment-supported task selected/);
 });
 
 test('privacy projection removes secrets, credential URLs, instruction payloads and unrelated report data',()=>{
@@ -235,7 +237,7 @@ test('independent testing uses the same saved industry evidence, tasks and accep
     assert.match(prompt.testingMarkdown,/PASSED, FAILED or BLOCKED/);
     for(const check of ['structured data','accessibility','mobile and desktop','conversion pathways','unauthorized modifications','before/after evidence'])
       assert.ok(prompt.testingMarkdown.includes(check),check);
-    const tasks=prompt.markdown.split('## Business-specific implementation instructions')[1].split('### Critical remediation')[1].split('## Evidence-backed growth backlog')[0].trim();
+    const tasks=prompt.mode==='investigation_only'?prompt.markdown.split('## Investigation scope')[1].trim():prompt.markdown.split('## Business-specific implementation instructions')[1].split('### Critical remediation')[1].split('## Evidence-backed growth backlog')[0].trim();
     assert.ok(prompt.testingMarkdown.includes(tasks));
     assert.equal(prompt.testingMarkdown,generateImplementationPrompt(input(row)).testingMarkdown);
   }
@@ -349,7 +351,7 @@ test('optional content preserves technical scope and gates new assets across mod
     for(const markdown of [on.markdown,on.testingMarkdown,off.markdown,off.testingMarkdown]){
       for(const text of ['Minimum required access:','Optional integrations (not mandatory access):','read-only access or supplied exports','specific approved implementation','never a monthly production quota','Zero qualifying opportunities means zero new content','minimal client coordination','social media management, general blog management, photography, email marketing and advertising management'])assert.ok(markdown.includes(text),text);
     }
-    assert.ok(off.markdown.includes(configuredPlaybook(configuration)));
+    if(off.mode==='implementation')assert.ok(off.markdown.includes(configuredPlaybook(configuration)));else assert.match(off.markdown,/Investigation-only technical inspection/);
     assert.match(off.testingMarkdown,/Mandatory checks apply even when their implementation module is deselected/);
   }
   for(const packageId of ['initial','foundation'] as const)assert.equal(normalizeConfiguration({...packageConfiguration(packageId),contentDevelopment:true}).contentDevelopment,false);

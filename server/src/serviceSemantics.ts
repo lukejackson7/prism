@@ -9,9 +9,14 @@ export const serviceConcepts=[
 ];
 export function conceptEvidence(text:string,feature:string){
  const concept=serviceConcepts.find(c=>c.id===feature);if(!concept)return [];
- return text.split(/(?<=[.!?])\s+|\n/).filter(s=>(concept.claim.test(s)||feature==='estimate'&&/\b(?:send|provide|submit)\b.{0,80}\b(?:brief|photos?|address|details|scope)\b.{0,60}\bquote\b/i.test(s))&&explicitServiceClaim(s,feature)&&
+ const sentences=text.split(/(?<=[.!?])\s+|\n/);
+ const anchor=feature==='warranty'?sentences.find(s=>explicitServiceClaim(s,feature)&&concept.claim.test(s)&&!/\?|^\s*(?:Do|Does|Can|Will|What|Ask)\b/i.test(s)):undefined;
+ return sentences.flatMap(s=>{
+  if(anchor&&s!==anchor&&/^\s*(?:our|the|this) warranty\b/i.test(s)&&/\b(?:claim process|claim procedure|exclusions?)\b/i.test(s)&&!/\?|\b(?:ask|may|might|could|not|never)\b/i.test(s))return [`${anchor} ${s}`];
+  return (concept.claim.test(s)||feature==='estimate'&&/\b(?:send|provide|submit)\b.{0,80}\b(?:brief|photos?|address|details|scope)\b.{0,60}\bquote\b/i.test(s))&&explicitServiceClaim(s,feature)&&
   !/\b(?:do not|does not|no longer|not available|never|no warranty|no guarantee)\b/i.test(s)&&
-  !/^(?:Do |Does |Can |Will |What |Ask (?:if|whether))/i.test(s.trim()));
+  !/^(?:Do |Does |Can |Will |What |Ask (?:if|whether))/i.test(s.trim())?[s]:[];
+ });
 }
 // Qualify the relationship, not just the keyword. A product, instruction or
 // purchasing question cannot establish a provider's service policy.
@@ -25,7 +30,8 @@ function explicitServiceClaim(s:string,feature:string){
  }
  if(feature==='same-day')return !/same day (?:each|every)|same weekday|fixed weekly/i.test(s)&&/\b(?:same.day|same afternoon)\b.{0,60}\b(?:repair|service|appointment|dispatch|respond|response|technician|visit)|\b(?:repair|service|appointment|dispatch|respond\w*|response|technician|visit)\b.{0,60}\b(?:same.day|same afternoon)\b/i.test(s)&&!/\b(?:DIY|test|wait|evaporation)\b/i.test(s);
  if(feature==='warranty'){
-   const scope=/\b(?:parts?|labor|workmanship|repairs?|equipment|installation)\b/i.test(s);
+   if(/\b(?:some|many|other|most)\b[^.!?]{0,40}\b(?:companies|contractors|providers|remodelers)|\b(?:may|might|could)\b/i.test(s))return false;
+   const scope=/\b(?:parts?|labor|workmanship|repairs?|equipment|installation|services?|work|remodeling|projects?)\b/i.test(s);
    const warranty=/\b(?:provid\w*|offer\w*|includ\w*|carry|carries|backed|covered)\b.{0,65}\bwarrant(?:y|ies)\b|\bwarrant(?:y|ies)\b.{0,65}\b(?:covers?|protects?|includes?|provided|offered)\b|\b(?:one|two|\d+)[- ]?(?:years?|months?)\b.{0,20}\bwarrant(?:y|ies)\b|\bwarrant(?:y|ies)\b.{0,20}\b(?:one|two|\d+)[- ]?(?:years?|months?)\b/i.test(s)&&!/\b(?:voided|voiding|risk)\b/i.test(s);
    const guarantee=/\bguarantee(?:d|s)? (?:our |the |all |your )?(?:workmanship|parts?|labor|repairs?|installation)\b|\b(?:workmanship|parts?|labor|repairs?) (?:is |are )?guarantee(?:d|s)?\b/i.test(s)&&/\b(?:years?|months?|lifetime|cover\w*|replac\w*|remed\w*|correct\w*)\b/i.test(s);
    return scope&&(warranty||guarantee)&&!/\b(?:compar\w*|ask about|consider|lowest price)\b/i.test(s);
@@ -40,7 +46,7 @@ export function supportedComparison(c:Record<string,any>){
  const feature=c.feature??c.comparativeFeature??serviceConcepts.find(s=>s.pattern.test(c.problem??''))?.id;
  if(!feature)return true;
  if(!serviceConcepts.some(s=>s.id===feature))return false;
- const claims=(c.competitorEvidence??[]).flatMap((e:Record<string,any>)=>conceptEvidence(e.excerpt??'',feature));
+ const claims=(c.competitorEvidence??[]).filter((e:Record<string,any>)=>{try{const u=new URL(e.url);return /^https?:$/.test(u.protocol)&&!u.username&&!u.password;}catch{return false;}}).flatMap((e:Record<string,any>)=>conceptEvidence(e.excerpt??'',feature));
  if(!claims.length)return false;
  if(c.semanticStatus==='needs_detail'&&!(c.targetEvidence??[]).some((e:Record<string,any>)=>conceptEvidence(e.excerpt??'',feature).length))return false;
  return !(c.missingDetails??[]).some((label:string)=>{
@@ -72,5 +78,26 @@ export const serviceDetails:Record<string,{label:string;pattern:RegExp}[]>={
  pricing:[{label:'diagnostic or call-out fee',pattern:/\b(?:diagnostic|call.out|service.call|trip)\b.{0,40}\bfee|\b\$\d+/i},{label:'after-hours charges',pattern:/after.hours|nights? and weekends?/i}],
  emergency:[{label:'how to request emergency dispatch',pattern:/\bcall|contact|dispatch|confirm\b/i}],
  'same-day':[{label:'parts and scheduling conditions',pattern:/\bparts|stock|schedul\w*|depend\w*|when available/i}],
- warranty:[{label:'duration of coverage',pattern:/\b\d+\s*(?:years?|months?)|\blifetime\b/i},{label:'parts or labor coverage',pattern:/\b(?:parts?|labor|workmanship)\b.{0,45}\b(?:cover\w*|warrant\w*|guarantee\w*)|\b(?:cover\w*|warrant\w*|guarantee\w*)\b.{0,45}\b(?:parts?|labor|workmanship)\b/i},{label:'exclusions or claim procedure',pattern:/\bexclu\w*|claim process|claim procedure/i}]
+ warranty:[{label:'duration of coverage',pattern:/\b(?:one|two|three|five|ten|\d+)[- ]*(?:years?|months?)|\blifetime\b/i},{label:'parts or labor coverage',pattern:/\b(?:parts?|labor|workmanship)\b.{0,45}\b(?:cover\w*|warrant\w*|guarantee\w*)|\b(?:cover\w*|warrant\w*|guarantee\w*)\b.{0,45}\b(?:parts?|labor|workmanship)\b/i},{label:'exclusions or claim procedure',pattern:/\bexclu\w*|claim process|claim procedure/i}]
 };
+
+// Reconcile policy differences against the complete available target record.
+// Positive competitor claims establish published details, never better service.
+export function reconcileComparison(c:Record<string,any>,targetEvidence:Record<string,any>[]=[]){
+ const feature=c.feature??c.comparativeFeature??serviceConcepts.find(s=>s.pattern.test(c.problem??''))?.id;
+ if(!feature)return supportedComparison(c)?c:undefined;
+ const existing=[...targetEvidence,...(c.targetEvidence??[]),...(c.existingClaims??[])].flatMap(e=>
+   conceptEvidence(e.excerpt??e.text??'',feature).map(excerpt=>({url:e.url,excerpt})));
+ if(!existing.length)return supportedComparison(c)?validatedComparison(c):undefined;
+ // An absence claim is contradicted by any saved affirmative target passage.
+ // A narrower detail gap must be explicitly named and supported on both sides.
+ if(!c.missingDetails?.length)return undefined;
+ const missingDetails=c.missingDetails.filter((label:string)=>{
+   const detail=serviceDetails[feature]?.find(d=>d.label===label);
+   return detail&&!existing.some(e=>detail.pattern.test(e.excerpt));
+ });
+ if(!missingDetails.length)return undefined;
+ const result={...c,semanticStatus:'needs_detail',missingDetails,existingClaims:existing,targetEvidence:existing,
+   problem:`Existing ${feature} information needs more detail: ${missingDetails.join(', ')}`};
+ return supportedComparison(result)?validatedComparison(result):undefined;
+}

@@ -58,7 +58,7 @@ implementationPromptRouter.post('/reports/:id/implementation-prompts',(req,res)=
     if(!assessment?.business||!assessment.website)fail(422,'This saved assessment is missing business information.');
     const audit=r.audit_id?db.prepare('SELECT findings FROM audits WHERE id=? AND prospect_id=?').get(r.audit_id,r.prospect_id) as any:undefined;
     const raw=parse<Record<string,any>>(audit?.findings??'{}',{});
-    const prompt=generateImplementationPrompt({assessment,analysis:raw.analysis,reportId:r.id,revision:r.revision,auditId:r.audit_id,configuration:body.configuration});
+    const prompt=generateImplementationPrompt({assessment,analysis:raw.analysis,pages:raw.pages,reportId:r.id,revision:r.revision,auditId:r.audit_id,configuration:body.configuration});
     db.prepare(`INSERT OR IGNORE INTO implementation_prompts(report_id,report_revision,audit_id,template_version,source_hash,markdown,configuration,testing_markdown)
       VALUES(?,?,?,?,?,?,?,?)`).run(r.id,r.revision,r.audit_id,prompt.templateVersion,prompt.sourceHash,prompt.markdown,JSON.stringify(prompt.configuration),prompt.testingMarkdown);
     return db.prepare('SELECT * FROM implementation_prompts WHERE report_id=? AND template_version=? AND source_hash=?').get(r.id,prompt.templateVersion,prompt.sourceHash);

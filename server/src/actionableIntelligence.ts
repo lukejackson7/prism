@@ -5,7 +5,7 @@ import {normalizeScope,sameArea,placeMention} from './scope.js';
 import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
-import {supportedComparison,validatedComparison} from './serviceSemantics.js';
+import {reconcileComparison} from './serviceSemantics.js';
 import {sourceKey,commercialQualification,inScope,maintenanceOnly,cosmeticIntervention,verifiedCustomerImpact,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
 
 type Row=Record<string,any>;
@@ -100,7 +100,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       return {...matches[0],competitorEvidence:uniqueValues(matches.flatMap(c=>c.competitorEvidence))};
     });
     comparisons.push(...independentComparisons(raw,saved,competitorName));
-    comparisons.splice(0,comparisons.length,...comparisons.filter(supportedComparison).map(validatedComparison));
+    comparisons.splice(0,comparisons.length,...comparisons.flatMap(c=>{const v=reconcileComparison(c,[...(raw.pages??[]),...Object.values(analysis).flatMap(v=>Array.isArray(v)?v:[])]);return v?[v]:[];}));
     return {name:competitorName,...counts(classified),questions:questions.filter(o=>recommended.some(r=>r.id===o.id)).map(o=>({id:o.id,query:o.query,service:o.service,intent:o.intent,location:o.location})),
       qualitativeEligible,identityVerified:saved.length>0,marketRelevant:measuredPeer||relevantSite,
       citedUrls,appearances,strengths,comparisons,researchStatus:saved.length?'Saved official-site evidence reused':'Cited pages need research',

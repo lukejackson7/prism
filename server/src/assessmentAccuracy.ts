@@ -1,11 +1,11 @@
 import type {Assessment} from './commercialReport.js';
-import {supportedComparison,validatedComparison} from './serviceSemantics.js';
+import {reconcileComparison} from './serviceSemantics.js';
 import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection} from './recommendationQuality.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 
 // Saved assessments remain immutable. Revalidate derived commercial claims when
 // reading them, so a historical keyword match cannot become current paid scope.
-export function validatedAssessment(a:Assessment):Assessment{
+export function validatedAssessment(a:Assessment,targetEvidence:Record<string,any>[] = []):Assessment{
  const findings=(a.findings??[]).map(f=>evidenceAdmission({...f,problem:f.detail,evidence:(f.excerpts??[]).map(excerpt=>({excerpt}))})?{...f,status:'Needs review',detail:'Historical claim withheld from current qualification: original evidence and customer impact require review.',recommendation:'Review original saved evidence before proposing work.',details:[],excerpts:[]}:f);
  const p=a.optimizationPlan;if(!p)return {...a,findings,...(findings.some((f,i)=>f!==a.findings[i])?{plan:'Historical claims require original-evidence review before implementation.',summary:'Corrected historical projection; withheld claims do not establish paid scope.'}:{})};
  // Older plans stored their supporting passages only in report findings.
@@ -15,9 +15,11 @@ export function validatedAssessment(a:Assessment):Assessment{
    const f=(a.findings??[]).find(f=>f.key===o.key&&(o.problem===f.detail||o.problem===f.label+': '+f.detail));
    return f?{...o,evidence:(f.excerpts??[]).map((excerpt,i)=>({url:f.urls[i]??f.urls[0],excerpt})),urls:o.urls??f.urls}:o;
  };
- const competitors=(p.competitors??[]).map(c=>({...c,comparisons:(c.comparisons??[]).filter((v:Record<string,any>)=>supportedComparison(v)&&!evidenceAdmission(v)).map(validatedComparison)}));
+ const official=(url:unknown)=>{try{const host=new URL(String(url)).hostname.replace(/^www\./,'');const target=new URL(a.website).hostname.replace(/^www\./,'');return host===target||host.endsWith('.'+target);}catch{return false;}};
+ targetEvidence=[...targetEvidence,...(a.findings??[]).flatMap(f=>(f.excerpts??[]).map((excerpt,i)=>({url:f.urls?.[i]??f.urls?.[0],excerpt})))].filter(e=>official(e.url));
+ const competitors=(p.competitors??[]).map(c=>({...c,comparisons:(c.comparisons??[]).flatMap((v:Record<string,any>)=>{const reconciled=reconcileComparison(v,targetEvidence);return reconciled&&!evidenceAdmission(reconciled)?[reconciled]:[];})}));
  const eligible=(o:Record<string,any>)=>(!o.phase2OpportunityId||p.competitiveIntelligence?.opportunities.some(c=>c.id===o.phase2OpportunityId&&c.revision===o.phase2Revision&&c.state==='qualified'&&c.lane==='executable_initial'))&&(!o.comparativeFeature||
-   competitors.some(c=>c.comparisons.some((v:Record<string,any>)=>v.feature===o.comparativeFeature&&v.problem===o.problem)))&&
+   competitors.some(c=>c.comparisons.some((v:Record<string,any>)=>v.feature===o.comparativeFeature&&(v.problem===o.problem||v.missingDetails?.length&&o.missingDetails?.every((d:string)=>v.missingDetails.includes(d))))))&&
    !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}});
  const opportunities=(p.opportunities??[]).map(withEvidence).filter(eligible);
 

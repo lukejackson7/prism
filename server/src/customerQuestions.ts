@@ -17,6 +17,8 @@ export function validateGeneratedQuestions(location:string,generated:unknown[],i
     for(const [field,max] of [['query',600],['service',150],['intent',100],['rationale',16000]] as const)
       if(typeof raw?.[field]!=='string'||!raw[field].trim()||raw[field].length>max)fail(index,'invalid_'+field,`Expected nonempty ${field} up to ${max} characters.`);
     if(failures.length>start)return;
+    if(/\b(?:our|we|team|highly|proud|surrounding)\b|[.!?]/i.test(raw.service))fail(index,'marketing_service','Use a concise service label, never scraped prose.');
+    if(/\b(?:our team|we (?:offer|provide|are)|highly knowledgeable|family owned|surrounding areas)\b/i.test(raw.query))fail(index,'marketing_query','Target marketing wording is not an unbranded purchasing question.');
     if(!raw.query.trim().endsWith('?'))fail(index,'question_punctuation','Query must end with a question mark.');
     if(!normalizeScope(raw.query).includes(normalizeScope(location)))fail(index,'location_missing','Query must include the requested location.');
     if(/\b(?:a an|an a|the the|for for|in in)\b/i.test(raw.query))fail(index,'grammar','Repeated or conflicting function words.');
@@ -63,7 +65,7 @@ export function prepareGeneratedQuestions(location:string,generated:unknown[],in
     let q=validation.questions.find(q=>q.query===(raw as any)?.query?.trim());
     if(failures.length||!q){
       const scoped=typeof (raw as any)?.service==='string'&&(raw as any).service.trim()&&(raw as any).service.length<=150&&
-        !failures.some(f=>['unrelated_service','unlabeled_specialty','invalid_service','duplicate_query','brand_reference'].includes(f.code));
+        !failures.some(f=>['unrelated_service','unlabeled_specialty','invalid_service','duplicate_query','brand_reference','marketing_service','marketing_query'].includes(f.code));
       q=scoped?{service:(raw as any).service.trim(),location,intent:expected==='provider_selection'?'Provider comparison':'Buying information',intendedPurpose:expected,
         query:expected==='provider_selection'?`For ${(raw as any).service.trim()} in ${location}, which providers should I contact and compare?`:`For ${(raw as any).service.trim()} in ${location}, what should I confirm about scope, pricing and scheduling?`}:undefined;
       if(!q||questions.some(a=>a.query===q!.query))q=baseline.find(q=>q.intendedPurpose===expected&&!questions.some(a=>a.query===q.query));
@@ -98,6 +100,22 @@ export function customerQuestions(industry:string,location:string,claims:{value:
     return [...generalFirst,...prepared.filter(q=>!generalFirst.includes(q))].slice(0,coverage);
   }
 
+  if(/remodel|renovat/i.test(industry)){
+    const selection=[
+      `Which home remodeling contractors in ${location} should I contact for my renovation?`,
+      `Which remodeling companies in ${location} should I compare for a project involving several rooms?`,
+      `Who should I hire for home remodeling in ${location}, and how should I compare the scope of their estimates?`,
+      `Which remodeling contractors serve ${location}, and who should I contact about project availability?`,
+      `Which home remodeling contractors in ${location} should I shortlist based on similar completed projects?`,
+      `Who should I ask for a remodeling estimate in ${location}, and what should I check before signing a contract?`];
+    const information=[
+      `What information should I prepare for a home remodeling estimate in ${location}?`,
+      `How should I compare remodeling estimates, allowances and change orders in ${location}?`,
+      `What should I confirm about permits and project timelines before remodeling a home in ${location}?`,
+      `What should a remodeling contract in ${location} say about payment milestones and warranty coverage?`];
+    return [...selection.map((query,i)=>({query,service:industry,location,intent:['Hiring','Provider comparison','Scope fit','Local selection','Experience selection','Quote selection'][i],intendedPurpose:'provider_selection' as const})),
+      ...information.map(query=>({query,service:industry,location,intent:'Remodel planning',intendedPurpose:'informational' as const}))].slice(0,coverage);
+  }
   const specialties=serviceCategories(claims).filter(s=>normalizeScope(s)!==normalizeScope(industry)&&['primary','specialized'].includes(serviceRelevance(s,industry)));
   const q=(service:string,intent:string,query:string)=>({service,intent,location,query,intendedPurpose:(['Hiring','Provider comparison','Scope fit','Local selection','Experience selection','Quote selection'].includes(intent)?'provider_selection':'informational') as Question['intendedPurpose']});
   // Six independent selection prompts and four informational prompts at full
