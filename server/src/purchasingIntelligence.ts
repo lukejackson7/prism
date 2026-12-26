@@ -1,6 +1,6 @@
-import {serviceCategories} from '../../src/serviceCategories.js';
+import {serviceCategories,purchasingServiceLabel} from '../../src/serviceCategories.js';
 import {createHash} from 'node:crypto';
-import {customerQuestions,type Question} from './customerQuestions.js';
+import {customerQuestions,industryQuestion,type Question} from './customerQuestions.js';
 import {matchOffering,questionScope} from './serviceMatching.js';
 import {normalizeScope,sameArea} from './scope.js';
 
@@ -20,9 +20,10 @@ export function allocatePurchasingQuestions(industry:string,location:string,ques
     .sort((a,b)=>(remodeling?Number(/kitchen|bathroom/i.test(b.value))-Number(/kitchen|bathroom/i.test(a.value)):Number(/repair|diagnos|emergency/i.test(b.value))-Number(/repair|diagnos|emergency/i.test(a.value)))||a.value.localeCompare(b.value)).slice(0,2);
   const baseline=customerQuestions(industry,location);
   const prepared=questions.map((q,index)=>{
-    const labels=serviceCategories([{value:q.service}]);
-    const unsafe=labels.length!==1||/\b(?:our|we|team|highly|surrounding)\b|[.!?]/i.test(q.service)||q.service.split(/\s+/).length>7||/\b(?:our team|highly knowledgeable|family owned|surrounding areas)\b/i.test(q.query);
-    return unsafe?(baseline.filter(b=>b.intendedPurpose===q.intendedPurpose)[questions.slice(0,index).filter(b=>b.intendedPurpose===q.intendedPurpose).length]??q):q;
+    const label=purchasingServiceLabel(q.service);
+    const unsafe=!label||q.service.split(/\s+/).length>7||/\b(?:our team|highly knowledgeable|family owned|surrounding areas)\b/i.test(q.query);
+    if(unsafe)return baseline.filter(b=>b.intendedPurpose===q.intendedPurpose)[questions.slice(0,index).filter(b=>b.intendedPurpose===q.intendedPurpose).length]??q;
+    return {...q,service:label!,query:industryQuestion(q.query,industry)};
   });
   const result:PurchasingQuestion[]=prepared.map(q=>({...q,purchasing:{version:1,panel:questionScope(q.service,industry)==='specialty'?'specialty':'core',decisionKey:key(q.query),requirements:[q.service],demandBasis:'Existing purchasing question; demand volume unknown.'}}));
   // Keep four selection anchors, replacing the overlapping scope comparison and
@@ -32,7 +33,7 @@ export function allocatePurchasingQuestions(industry:string,location:string,ques
   const slots=[...new Set([...(remodeling?selection.filter(i=>result[i].purchasing?.panel==='specialty'):[]),selection[2],selection[5],...general.slice().reverse()])].filter((i):i is number=>i!==undefined&&(remodeling||general.includes(i)));
   const replacements=remodeling?Math.min(2,Math.max(0,selection.length-4)):Math.max(0,Math.min(2-specialty,general.length-4));
   supported.filter(c=>remodeling||!result.some(q=>q.purchasing?.panel==='specialty'&&normalizeScope(q.service)===normalizeScope(c.value))).slice(0,replacements).forEach((c,i)=>{
-    const subject=c.value;
+    const subject=`${c.value} (${industry})`;
     const query=remodeling&&/kitchen/i.test(c.value)?`Who should I hire for kitchen remodeling in ${location}, and how should I compare their estimates for cabinets, countertops and layout changes?`:
       remodeling&&/bathroom/i.test(c.value)?`Which bathroom remodeling contractors in ${location} should I shortlist, and what should I ask about tile work, waterproofing and project timelines?`:i===0&&/repair|diagnos/i.test(c.value)&&/pool|hvac|heating|garage|plumb|electri|appliance/i.test(industry)?`For ${subject} in ${location}, which providers should I contact about a failure, and what diagnostic or service-call terms should I confirm?`:
       `Who should I hire for ${subject.toLowerCase()} in ${location}, and how should I compare the scope, cost and timing of their proposals?`;

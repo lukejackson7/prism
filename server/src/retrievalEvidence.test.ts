@@ -94,10 +94,14 @@ test('saved full exports replay without network, retain exact hashes and quantif
        for(const text of [pair.markdown,pair.testingMarkdown]){
          const context=JSON.parse(text.split('## Selected business context')[1].split('```json')[1].split('```')[0]);
          assert.equal(context.measurements.samples.length,obs.length);
-         assert.equal(context.discoveryEvidence.filter((line:string)=>line.startsWith('Observed response ')).length,obs.length);
-         for(const o of obs)assert.ok(context.discoveryEvidence.some((line:string)=>line.startsWith('Observed response '+o.id+' |')));
-         const workload=JSON.parse(text.split('## Consolidated implementation scope\n')[1].split('\nIndividual task estimates')[0]);
-         assert.deepEqual(workload.recommended.map((r:any)=>r.work),scope.recommended.map((r:any)=>promptText(r.work)),b.business_name);
+         assert.equal(context.discoveryEvidence.length,obs.length);
+         for(const o of obs)assert.ok(context.discoveryEvidence.some((record:any)=>record.responseId===o.id));
+         if(pair.mode==='investigation_only'){
+           assert.equal(scope.recommended.length,0);assert.match(text,/No qualified implementation scope is selected/);
+         }else{
+           const workload=JSON.parse(text.split('## Consolidated implementation scope\n')[1].split('\nIndividual task estimates')[0]);
+           assert.deepEqual(workload.recommended.map((r:any)=>r.work),scope.recommended.map((r:any)=>promptText(r.work)),b.business_name);
+         }
        }
      }
      websiteDeficiencies+=d.websiteEvidence.length;
@@ -141,12 +145,16 @@ test('source-heavy answers retain later questions and the client summary separat
  assert.match(html,/<td>41<\/td><td>1<\/td><td>1<\/td><td>39<\/td>/);
  assert.match(html,/1 recommended your business/);
  assert.ok(!html.includes(other));
- const assessment={...base,samples:observations.map(o=>({...o,prompt:o.query})),optimizationPlan:{opportunities:[],discoveryDiagnosis:d}};
+ const assessment={...base,samples:observations.map(o=>({...o,responseId:o.id,prompt:o.query})),optimizationPlan:{opportunities:[],discoveryDiagnosis:d}};
  const pair=generateImplementationPrompt({assessment,reportId:1,revision:1,auditId:1});
  for(const text of [pair.markdown,pair.testingMarkdown]){
-   assert.match(text,/Observed response 41 .*Target cited.*Measured question 41/);
-   assert.match(text,/assessment:1:sample:41/);
-   assert.ok(text.includes('Source: '+target));
+   const context=JSON.parse(text.split('## Selected business context')[1].split('```json')[1].split('```')[0]);
+   const record=context.discoveryEvidence.find((r:any)=>r.responseId===41);
+   assert.equal(record.status,'Target cited');assert.equal(record.sampleSourceId,'assessment:1:sample:41');
+   const sample=context.measurements.samples.find((s:any)=>s.sourceId===record.sampleSourceId);
+   assert.equal(context.measurements.questionSources.find((q:any)=>q.sourceId===sample.questionSourceId).question,'Measured question 41');
+   assert.ok(record.citations.some((c:any)=>c.url===target));
+   assert.ok(context.discoveryEvidence[0].sources.some((s:any)=>s.url===target),'Prioritize first-party sources within each bounded record');
    assert.ok(!text.includes(other+'/179'));
  }
 });

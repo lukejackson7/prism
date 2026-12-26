@@ -40,7 +40,11 @@ test('saved discoveries expose precise failures and repair only affected questio
   assert.equal(result.questions.length,10);
   assert.equal(result.questions.filter(q=>q.intendedPurpose==='provider_selection').length,6);
   assert.equal(result.questions.filter(q=>q.intendedPurpose==='informational').length,4);
-  if(id===312){assert.equal(result.validation.valid,true);assert.equal(result.repairs.length,0);assert.deepEqual(result.questions.map(q=>q.query),generated.map((q:any)=>q.query));}
+  if(id===312){
+    assert.equal(result.validation.valid,true);assert.equal(result.repairs.length,0);
+    assert.deepEqual(result.questions.map(q=>q.query),generated.map((q:any,i:number)=>i===8?'For Residential electricians, '+q.query[0].toLowerCase()+q.query.slice(1):q.query),
+      'Only the ambiguous surge-protection question gains industry context; existing electrical questions retain their wording');
+  }
   if(id===319)assert.ok(result.validation.failures.some(f=>f.index===2&&f.code==='purpose_mismatch'));
   if(id===323){assert.ok(result.validation.failures.some(f=>f.code==='question_count'));assert.ok(result.validation.failures.some(f=>f.code==='purpose_balance'));}
   assert.ok(result.questions.some(q=>/charger|panel|rewir/i.test(q.query)));

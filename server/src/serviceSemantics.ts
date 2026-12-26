@@ -37,6 +37,8 @@ function explicitServiceClaim(s:string,feature:string){
    return scope&&(warranty||guarantee)&&!/\b(?:compar\w*|ask about|consider|lowest price)\b/i.test(s);
  }
 
+ if(feature==='pricing')return /\b(?:fees?|charges?|pricing|costs?|prices?)\b|\$\s*\d/i.test(s)&&
+   !/\b(?:ask (?:if|whether|about)|compare providers|may|might|could)\b/i.test(s);
  if(feature==='estimate')return /\b(?:estimat\w*|quot\w*|price|pricing|invoice)\b/i.test(s)&&!/\b(?:ask (?:if|whether)|compare providers)\b/i.test(s);
  return true;
 }
@@ -74,7 +76,7 @@ export function semanticOpportunity(finding:Record<string,any>,pages:Record<stri
   ...(detail?{problem:`Existing ${concept.id} information needs more detail: ${finding.problem}`,researchScope:{absence:'The basic claim is already documented; verify the specific missing detail before changing it.'}}:{status:'Existing strength'})};
 }
 export const serviceDetails:Record<string,{label:string;pattern:RegExp}[]>={
- estimate:[{label:'written price or quote',pattern:/\b(?:written|in writing|itemized)\s+(?:repair )?(?:price|quote|estimate)|\b(?:price|quote|estimate)\s+(?:(?:is|will be|provided|supplied|delivered)\s+)?in writing\b/i},{label:'itemized parts and labor',pattern:/\bitemiz\w*|\bparts and labor\b/i},{label:'approval before work',pattern:/\bapprov\w*|before (?:work|repair)/i}],
+ estimate:[{label:'written price or quote',pattern:/\b(?:written|in writing|itemized)\s+(?:repair )?(?:price|quote|estimate)|\b(?:price|quote|estimate)\s+(?:(?:is|will be|provided|supplied|delivered)\s+)?in writing\b/i},{label:'itemized parts and labor',pattern:/\b(?:itemiz\w*|separat\w*|breaks? down)\s+(?:(?:the|both)\s+)?(?:parts\s*(?:and|&)\s*labor|labor\s*(?:and|&)\s*parts)\s+(?:costs?|charges?|prices?|pricing)\b|\b(?:itemiz\w*|separat\w*|breakdown of)\s+(?:costs?|charges?|prices?|pricing)\s+(?:for|of)\s+(?:parts\s*(?:and|&)\s*labor|labor\s*(?:and|&)\s*parts)\b|\b(?:parts\s*(?:and|&)\s*labor|labor\s*(?:and|&)\s*parts)\s+(?:costs?|charges?|prices?|pricing)\s+(?:(?:are|is|will|be|listed|shown|quoted|provided)\s+)*(?:itemiz\w*|separat\w*)\b/i},{label:'approval before work',pattern:/\bapprov\w*|before (?:work|repair)/i}],
  pricing:[{label:'diagnostic or call-out fee',pattern:/\b(?:diagnostic|call.out|service.call|trip)\b.{0,40}\bfee|\b\$\d+/i},{label:'after-hours charges',pattern:/after.hours|nights? and weekends?/i}],
  emergency:[{label:'how to request emergency dispatch',pattern:/\bcall|contact|dispatch|confirm\b/i}],
  'same-day':[{label:'parts and scheduling conditions',pattern:/\bparts|stock|schedul\w*|depend\w*|when available/i}],

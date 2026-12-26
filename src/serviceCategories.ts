@@ -22,7 +22,22 @@ export function serviceCategories(claims:{value:string;excerpt?:string;url?:stri
     if(matched.length)return matched.map(([label])=>label==='Fence construction'&&/only in January/i.test(c.excerpt||c.value)?'Fence construction (January only)':label);
     // An unknown industry keeps short literal labels; prose is never displayed
     // as an invented service category.
-    if(c.value.split(/\s+/).length<=7&&c.value.length<=65&&!/[.!?]|\b(?:our|we|each|provides?|includes?)\b/i.test(c.value))return [c.value];
+    const value=c.value.replace(/\s+/g,' ').trim();
+    if(value.split(/\s+/).length<=7&&value.length<=65&&!/[.!?]|\b(?:our|we|each|provides?|includes?|team|highly|proud|surrounding|trusted|best|premier|expert|solutions|comfort|high[- ]quality)\b|^quality\b/i.test(value)&&
+      !/^(?:(?:general|professional|residential|commercial|home|full|complete|comprehensive|affordable)\s+)*(?:services?|repairs?|installation|maintenance|care|work)$/i.test(value))return [value];
     return [];
   }))];
+}
+
+// Used only for new purchasing questions; saved questions remain verbatim.
+export function purchasingServiceLabel(value:string){
+  if(/\b(?:our|we|team|highly|proud|surrounding|trusted|best|premier|expert|solutions|comfort|high[- ]quality)\b|^\s*quality\b|[.!?]/i.test(value))return undefined;
+  const labels=serviceCategories([{value}]);
+  if(labels.length===1)return labels[0];
+  // A qualified multi-part scope can be specific without being a short category.
+  // Keep its requirements together rather than silently dropping a subtype.
+  const literal=value.replace(/\s+/g,' ').trim();
+  return !labels.length&&(literal.length>65||literal.split(' ').length>7)&&literal.length<=150&&literal.split(' ').length<=18&&
+    /\b(?:repair|replacement|installation|assessment|coordination|troubleshooting|rewiring|upgrades?|protection|safety response)\b/i.test(literal)&&
+    !/\b(?:you|your|they|their|offers?|provides?|includes?|can|will|should)\b/i.test(literal)?literal:undefined;
 }

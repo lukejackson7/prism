@@ -48,7 +48,7 @@ export function competitiveOpportunities(raw:Row,visibility:Row,items:Row[]=[],l
     const candidate=matched.filter(o=>verifiedCustomerImpact(o)&&existingPages.some(p=>p.url===o.page)).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))[0];
     const evidence=candidate?.evidence??facts;
     candidates.push({version:1,business:analysis.identity?.value||website,question:observation.query,responseIds:[observation.id],eligibility:{...eligibility,state:'eligible'},
-      disadvantage:'Business absent from this eligible saved selection answer; selected peers have attributable purchasing-information URLs.',
+      disadvantage:'Business not recommended in the identified eligible saved selection responses; selected peers have attributable purchasing-information URLs. Mentions and citations are separate outcomes.',
       competitorEvidence:peers,customerEvidence:evidence,counterevidence:facts,
       mechanism:'A clearer route to verified purchase-critical facts may help buyers and retrieval systems assess fit. Citation frequency does not establish why a provider was selected.',
       affectedPages:existingPages.map((p:Row)=>p.url),
@@ -74,6 +74,11 @@ export function competitiveOpportunities(raw:Row,visibility:Row,items:Row[]=[],l
     else grouped.set(k,{...c,measurements:[c.measurement]});
   }
   const opportunities:Row[]=[...grouped.values()].map((c):Row=>{
+    const outcomes=observations.filter(o=>o.query===c.question).map(o=>({responseId:o.id,provider:o.provider||'Unknown provider',
+      model:o.model,channel:o.channel,recommended:!!o.recommended,mentioned:!!o.mentioned,cited:o.cited===undefined?
+        (o.citations??[]).some((u:string|Row)=>sourceHost(typeof u==='string'?u:u.url)===sourceHost(website)):!!o.cited,
+      reviewRequired:!!o.reviewRequired,recommendationEligible:o.recommendationEligible!==false}));
+    c={...c,outcomes};
     const id=digest([website,c.question,c.implementation]).slice(0,24),revision=digest([c,raw.pages,raw.analysis]);
     const review=reviews.find(r=>r.opportunityId===id&&r.revision===revision);
     // A review is invalidated by any evidence/scope change. A boolean cannot
@@ -98,6 +103,7 @@ export function opportunityLines(engine:ReturnType<typeof competitiveOpportuniti
   return [engine.limitation,...engine.researchGaps.map(g=>`Research sampling gap | response ${g.responseId} | ${g.question} | candidate URLs (content unknown): ${g.candidateUrls.join(', ')} | ${g.nextStep}`),...engine.topThree.flatMap(o=>[
     `Opportunity ${o.id} revision ${o.revision} | ${o.state} | ${o.lane} | Question: ${o.question}`,
     `Observed disadvantage: ${o.disadvantage} Responses: ${o.responseIds.join(', ')}`,
+    ...(o.outcomes??[]).map((r:Row)=>`Saved outcome | ${r.provider} | response ${r.responseId} | ${r.reviewRequired?'recommendation uncertain':!r.recommendationEligible?'informational; recommendation not scored':r.recommended?'recommended':'not recommended'} | ${r.mentioned?'mentioned':'not mentioned'} | ${r.cited?'website cited':'website not cited'}`),
     ...o.competitorEvidence.map((e:Row)=>`Competitor ${e.name} | ${e.url} | response ${e.responseId} | ${e.excerpt} | ${e.sourceStatus}`),
     ...o.customerEvidence.map((e:Row)=>`Customer evidence: ${e.url} | ${e.excerpt}`),
     ...o.counterevidence.map((e:Row)=>`Counterevidence (already published): ${e.url} | ${e.excerpt}`),

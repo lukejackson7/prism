@@ -43,7 +43,16 @@ test('all saved businesses produce identical work and revisions after crawl reor
     assert.ok(!targets.some((url:string)=>/attic-insulation|ductless-mini-split|service-areas\/manor/.test(url)),b.name);
     if(b.auditId===643)assert.deepEqual([...new Set(targets)].sort(),['https://www.bluepremierpools.com/contact','https://www.bluepremierpools.com/services']);
     if(b.auditId===645)assert.equal(targets.length,0);
-    if(b.auditId===79)assert.ok(targets.includes('https://www.alamoaustinair.com/service-area/'));
+    if(b.auditId===79){
+      assert.ok(targets.includes('https://www.alamoaustinair.com/service-area/'));
+      const mixed=b.engine.opportunities.find((o:any)=>o.responseIds.includes(687))!;
+      assert.deepEqual(mixed.responseIds,[687]);
+      assert.equal(mixed.outcomes.find((r:any)=>r.responseId===687).recommended,false);
+      const claude=mixed.outcomes.find((r:any)=>r.responseId===688);
+      assert.equal(claude.recommended,true);assert.equal(claude.cited,true);
+      assert.match(html,/claude, response 688: recommended; mentioned; website cited/);
+      assert.doesNotMatch(html,/business was absent from the saved answers/i);
+    }
     if(b.auditId===671)assert.ok(!b.engine.opportunities.some((o:any)=>/neighborhood coverage/.test(o.question)));
   }
 });
