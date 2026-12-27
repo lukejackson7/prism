@@ -33,7 +33,7 @@ export function reportPriorities(a:Assessment){
   const scope=a.optimizationPlan?.initialProject?.oneDayScope;
   if(scope?.recommended)return plans.filter(o=>inScope(scope,o)).map(o=>({
     priority:o.priority??'Medium',verification:o.status==='Confirmed issue'?'Confirmed finding':'Owner confirmation required',
-    key:o.key,title:o.key==='identity-consistency'&&!/experience|years|founding/i.test(o.problem)?'Align the public business identity and contact details':titles[o.key]??o.problem,
+    key:o.key,title:o.optimizationCategory==='competitive'?o.problem:o.key==='identity-consistency'&&!/experience|years|founding/i.test(o.problem)?'Align the public business identity and contact details':titles[o.key]??o.problem,
     finding:o.problem,why:o.why??relevance[o.key]??o.problem,work:o.work,
     urls:unique((o.affectedUrls??o.urls??[]).filter(publicUrl)),evidence:o.evidence?.[0]?.excerpt??'',
     required:(o.required??[]).map((v:string)=>v.replace(/\[OWNER:\s*(.*?)\]/g,'$1')) as string[]
@@ -82,7 +82,11 @@ article{padding:8px 0;border-bottom:1px solid #deded8;break-inside:avoid}.source
 @media screen{html{background:#ecece8}body{max-width:816px;padding:60px 68px;margin:24px auto;background:white}.page+.page{border-top:1px solid #bdbdb6;margin-top:40px;padding-top:35px}}
 `;
 function contact(a:Assessment,s:ReportSettings){const details=[s.consultant,s.contact,a.consultant&&!s.consultant&&!s.contact?a.consultant:''].map(v=>v?.trim()).filter(Boolean).join(' | ');return details||s.website?`<div class="contact">${details?paragraph(details):''}${s.website?link(s.website):''}</div>`:'';}
-function evidenceCards(a:Assessment){const p=reportPriorities(a);return p.length?p.map((o,i)=>`<article><h3>${i+1}. ${esc(o.title)}</h3>${paragraph(o.finding)}${o.why!==o.finding?paragraph(o.why):''}${o.work!==o.finding?paragraph(o.work):''}<div class="source">${esc(o.priority)} priority | ${esc(o.verification)} | ${o.urls.map((u,i)=>link(u,`Page ${i+1}`)).join(' · ')} | Reviewed ${esc(a.auditDate?.slice(0,10)||'date unavailable')}</div></article>`).join(''):paragraph('The website review did not identify changes with enough supporting evidence to recommend implementation.');}
+function evidenceCards(a:Assessment){
+  const p=reportPriorities(a),scope=a.optimizationPlan?.initialProject?.oneDayScope;
+  const strategy=p.length&&a.optimizationPlan?.holisticStrategy?paragraph(`The recommended one-day project coordinates these changes across ${unique(p.flatMap(o=>o.urls)).length} existing pages. Allow up to ${scope?.estimatedHours??8} hours including inspection, implementation, independent validation and handoff, conditional on access and factual approvals being ready. Validate the approved information, affected links and inquiry paths, and save before-and-after evidence. Evaluate visibility separately with authorized matching customer searches; improvement is not guaranteed.`):'';
+  return p.length?strategy+p.map((o,i)=>`<article><h3>${i+1}. ${esc(o.title)}</h3>${paragraph(o.finding)}${o.why!==o.finding?paragraph(o.why):''}${o.work!==o.finding?paragraph(o.work):''}<div class="source">${esc(o.priority)} priority | ${esc(o.verification)} | ${o.urls.map((u,i)=>link(u,`Page ${i+1}`)).join(' · ')} | Reviewed ${esc(a.auditDate?.slice(0,10)||'date unavailable')}</div></article>`).join(''):paragraph('The website review did not identify changes with enough supporting evidence to recommend implementation.');
+}
 function platformResults(a:Assessment){
   return ['openai','claude','gemini'].map((provider,i)=>{
     const samples=a.samples.filter(s=>(s.provider??'').toLowerCase().replace(/^api \/ /,'')===provider);

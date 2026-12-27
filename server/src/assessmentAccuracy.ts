@@ -2,6 +2,7 @@ import type {Assessment} from './commercialReport.js';
 import {reconcileComparison} from './serviceSemantics.js';
 import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection} from './recommendationQuality.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
+import {proactiveSupport} from './holisticStrategy.js';
 
 // Saved assessments remain immutable. Revalidate derived commercial claims when
 // reading them, so a historical keyword match cannot become current paid scope.
@@ -18,7 +19,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  const official=(url:unknown)=>{try{const host=new URL(String(url)).hostname.replace(/^www\./,'');const target=new URL(a.website).hostname.replace(/^www\./,'');return host===target||host.endsWith('.'+target);}catch{return false;}};
  targetEvidence=[...targetEvidence,...(a.findings??[]).flatMap(f=>(f.excerpts??[]).map((excerpt,i)=>({url:f.urls?.[i]??f.urls?.[0],excerpt})))].filter(e=>official(e.url));
  const competitors=(p.competitors??[]).map(c=>({...c,comparisons:(c.comparisons??[]).flatMap((v:Record<string,any>)=>{const reconciled=reconcileComparison(v,targetEvidence);return reconciled&&!evidenceAdmission(reconciled)?[reconciled]:[];})}));
- const eligible=(o:Record<string,any>)=>(!o.phase2OpportunityId||p.competitiveIntelligence?.opportunities.some(c=>c.id===o.phase2OpportunityId&&c.revision===o.phase2Revision&&c.state==='qualified'&&c.lane==='executable_initial'))&&(!o.comparativeFeature||
+ const eligible=(o:Record<string,any>)=>proactiveSupport(o,targetEvidence.some(e=>typeof e.text==='string')?targetEvidence:p.holisticStrategy?.sourcePages??[])&&(!o.phase2OpportunityId||p.competitiveIntelligence?.opportunities.some(c=>c.id===o.phase2OpportunityId&&c.revision===o.phase2Revision&&c.state==='qualified'&&c.lane==='executable_initial'))&&(!o.comparativeFeature||
    competitors.some(c=>c.comparisons.some((v:Record<string,any>)=>v.feature===o.comparativeFeature&&(v.problem===o.problem||v.missingDetails?.length&&o.missingDetails?.every((d:string)=>v.missingDetails.includes(d))))))&&
    !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}});
  const opportunities=(p.opportunities??[]).map(withEvidence).filter(eligible);
@@ -38,6 +39,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  const requalified=removed||!qualification.suitable||p.prospectAssessment?.decision!=='Ready to pitch';
  const discoveryDiagnosis=p.discoveryDiagnosis?{...p.discoveryDiagnosis,websiteEvidence:p.discoveryDiagnosis.websiteEvidence.filter(f=>!evidenceAdmission({...f,problem:f.observation}))}:undefined;
  return {...a,findings,...(requalified?{summary:`${a.business}: corrected evidence projection identifies ${oneDayScope.recommended.length} executable priorities. Rejected historical claims remain diagnostic; visibility outcomes are unproven.`}:{}),...(initialProject?{plan:recommendedPlan}:removed?{plan:businessOpportunities.map(o=>o.work).join('\n')||recommendedPlan}:{ }),optimizationPlan:{...p,competitors,opportunities,businessOpportunities,initialProject,discoveryDiagnosis,
+   ...(p.holisticStrategy?{holisticStrategy:{...p.holisticStrategy,strategy:{...p.holisticStrategy.strategy,initialScope:oneDayScope.recommended,deferred:oneDayScope.deferred}}}:{}),
    rejectedRecommendations:[...new Map([...(p.rejectedRecommendations??[]),...rejected.map(o=>({...o,rejectionReason:recommendationRejection(o,{})||'Comparative evidence no longer supports this claim'}))].map((o:Record<string,any>)=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()],
    ...{priorities:businessOpportunities.filter(o=>inScope(oneDayScope,o)).slice(0,3),confirmedImplementationOpportunities:businessOpportunities},
    ...(p.prospectAssessment?{prospectAssessment:{...p.prospectAssessment,...(requalified?{decision:qualification.suitable?'Ready to pitch':'Research further',explanation:qualification.suitable?'Verified business with an executable high-confidence customer opportunity; confirm buyer value, access and factual approval.':'Confirm a verified business and a material high-confidence executable customer opportunity against original evidence before pitching.',commercialRelevance:{supported:businessOpportunities.length,status:'Revalidated current scope; buyer value requires confirmation'},opportunityQuality:{supported:businessOpportunities.length},opportunityState:businessOpportunities.length?'Scope requires review':'No supported executable opportunity'}:{}),competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:'Revalidated saved comparative evidence'}}}:{}),

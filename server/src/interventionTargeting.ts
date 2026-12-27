@@ -14,6 +14,11 @@ export function interventionTargets(raw:Row,observation:Row){
   const scopeKnown=areas.some((a:Row)=>sameArea(a.value,observation.location));
   const ranked=pages.flatMap(p=>{
     const path=decodeURIComponent(new URL(p.url).pathname).toLowerCase(),savedText=String(p.text??'');
+    // A service page for a different known town is not an Austin buying target
+    // merely because a shared footer mentions Austin. Keep shared overview URLs.
+    const pathWords=path.replace(/[-_/]/g,' ');
+    if(areas.some((a:Row)=>!sameArea(a.value,observation.location)&&String(a.value).trim().length>=4&&
+      new RegExp('(?:^| )'+String(a.value).split(',')[0].trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?: |$)').test(pathWords)))return [];
     // Shared menus and footers are not evidence about this particular page.
     let prefix=0,suffix=0;
     for(const other of pages.filter(q=>q.url!==p.url&&q.text!==p.text)){

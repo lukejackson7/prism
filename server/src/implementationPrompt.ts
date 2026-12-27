@@ -31,6 +31,15 @@ export function promptUrl(value:unknown):string {
   }catch{return '';}
 }
 const uniq=(v:string[])=>[...new Set(v.filter(Boolean))];
+// New strategy records must use the same privacy and untrusted-text projection
+// as existing prompt fields, including nested questions and source-review data.
+function strategyReference(value:any):any{
+  if(typeof value==='string')return /^https?:\/\/\S+$/.test(value)?promptUrl(value):promptText(value);
+  if(Array.isArray(value))return value.map(strategyReference);
+  if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).filter(([key])=>
+    !/^(?:notes|rawOutput|nativeResponse|html|rawHtml|password|api[_-]?key|access[_-]?token|secret|credentials)$/i.test(key)).map(([key,v])=>[key,strategyReference(v)]));
+  return value;
+}
 const evidence=(v:unknown)=>[...new Map(list(v).map(e=>({url:promptUrl(e.url),excerpt:promptText(e.excerpt,350)})).filter(e=>e.url&&e.excerpt).map(e=>[JSON.stringify(e),e])).values()].slice(0,4);
 const acceptance:Record<string,string>={
   title:'Each affected page has a descriptive, unique title reflecting verified services and business identity; verify the HTML head and browser title.',
@@ -109,7 +118,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
     groups[category].push({index,planningOnly,id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
       competitiveSupport:evidence(list(o.competitorEvidence).filter(supportedComparison).flatMap(c=>validatedComparison(c).competitorEvidence??[])),
       benefit:promptText(o.why)||'Improve accurate customer understanding and access to relevant commercial information; visibility impact is unproven.',
-      validation:[acceptance[o.key]??'Confirm the cited problem is resolved on every affected page and the implemented work matches verified facts; preserve existing correct content and conversion paths.',
+      optimizationCategory:o.optimizationCategory??(o.status==='Confirmed issue'?'corrective':'competitive'),limitations:texts(o.limitations),
+      validation:[...texts(o.independentAcceptance),acceptance[o.key]??'Confirm the cited problem is resolved on every affected page and the implemented work matches verified facts; preserve existing correct content and conversion paths.',
         `Verify this specific work: ${work}`, ...texts(o.implementationPlan?.validation).slice(0,2).map(v=>promptText(v))],
       complexity:['Low','Medium','High'].includes(o.difficulty)?o.difficulty:'Medium',hours:estimate.estimatedHours,difficulty:o.difficulty,comparativeFeature:o.comparativeFeature,problem:finding,
       module,required:texts(o.required).map(v=>promptText(v,300)),scope:o.comparativeFeature?'Optional deferred benchmark; confirm actual business capability and customer value before agreeing separate scope':!packageModules.includes(module)?'Deferred / out of package: separate scope approval required; enabled module permits assessment or planning only':category==='Longer-term authority opportunities'||category==='Controlled experiments'?(recurring?'Package planning allowance only; verify remaining budget and separate outreach, publication or experiment authorization':'Separate owner approval required; planning only in initial engagement'):substantial?'Substantial development project; reassess and identify work exceeding agreed scope':recurring?'Reporting-period candidate only; check history, prioritize within remaining deliverable allowances and verify approvals':'Proposed initial engagement, conditional on revalidation, access and approvals'});
@@ -132,6 +142,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       }),
       competitors:list(a.competitorMetrics).slice(0,12).map(c=>({name:promptText(c.name,200),samples:c.count,recommendations:c.recommendations,denominator:c.recommendationDenominator,comparable:c.comparableRecommendations===true})),
       limitation:'Saved sample outcomes are observations, not causal explanations. Uncertain and informational responses are not confirmed recommendation failures. Citation patterns are response-level references, not proof of every claim.'},
+    strategicResearch:plan?.holisticStrategy?strategyReference({coverage:plan.holisticStrategy.coverage,diagnosis:plan.holisticStrategy.diagnosis,ownerQuestions:plan.holisticStrategy.ownerQuestions,
+      strategy:plan.holisticStrategy.strategy,rule:'Proactive reuse of verified capabilities does not require a website defect. Execute only selected scope with actual access and factual approval. Unverified hypotheses and owner questions remain planning context.'}):undefined,
     competitiveInsights:list(selected.has('competitive')?plan?.competitors:[]).slice(0,6).map(c=>({name:promptText(c.name,200),comparisons:list(c.comparisons).filter(supportedComparison).slice(0,3).map(p=>({finding:promptText(p.problem),lesson:promptText(p.lesson),targetEvidence:evidence(p.targetEvidence),competitorEvidence:evidence(p.competitorEvidence)}))})),
     purchasingOpportunities:list(plan?.competitiveIntelligence?.topThree).map(o=>({sourceId:`assessment:${reportId}:opportunity:${promptText(o.id,100)}`,revision:promptText(o.revision,100),state:promptText(o.state,100),lane:promptText(o.lane,100),responseIds:o.responseIds,
       questionSourceId:questionReference(o.question??''),outcomes:list(o.outcomes).map(r=>({responseId:r.responseId,provider:promptText(r.provider,100),
@@ -173,6 +185,7 @@ Return inspected conditions, evidence, blockers, rejected claims and any candida
     ...(t.competitiveSupport.length?[`- Comparative policy evidence: ${cite(t.competitiveSupport)}`]:[]),
     `- Affected pages: ${t.pages.join(', ')}`,`- Recommended implementation: Revalidate, then ${t.work}`,
     `- Expected benefit: ${t.benefit}`,`- Validation criteria: ${t.validation.join(' ')}`,
+    `- Optimization category: ${t.optimizationCategory}. ${t.limitations.join(' ')}`,
     `- Estimated complexity: ${t.complexity}; ${t.hours.min}–${t.hours.max} hours (provisional).`,
     `- Implementation batch: ${t.module}; group shared templates/pages and run validation together.`,`- Scope: ${t.scope}`,`- Required facts/access/approvals: ${t.required.join('; ')||'Existing authorized website access and verified public information or authorized client materials; request additional access or factual clarification only when necessary for this approved change.'}`,
   ].join('\n')).join('\n\n'):'No assessment-supported task selected. Inspect applicable methodology areas without presuming a deficiency.'}`).join('\n\n'))+`\n\n## Deferred and out-of-scope assessment opportunities\n${deferred.length?deferred.map(t=>`- ${t.finding} | Proposed work: ${t.work} | Evidence: ${cite(t.support)} | Deferred: ${t.reason}. Revalidate before proposing separately approved work.`).join('\n'):'No additional evidence-supported opportunity excluded by module selection. Defer any work exceeding package limits or approvals after inspection.'}`;

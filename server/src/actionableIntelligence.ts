@@ -1,4 +1,5 @@
 import {cachedTextTransform} from './textCache.js';
+import {holisticStrategy,coordinatedStrategy} from './holisticStrategy.js';
 import {businessSource,businessIdentity,competitorUrl} from './competitorIdentity.js';
 import {classifyAnswer} from './intelligenceStore.js';
 import {normalizeScope,sameArea,placeMention} from './scope.js';
@@ -21,6 +22,8 @@ const counts=(items:Row[])=>({completed:items.length,recommended:items.filter(o=
 // Derive intelligence only from saved responses and crawls. No provider or network requests.
 // A cited competitor page is a lead until saved page evidence supports a comparison.
 export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[],library:Row[]=[]){
+  const holistic=holisticStrategy(raw,visibility);
+  for(const candidate of holistic.opportunities)if(!opportunities.some(o=>o.id===candidate.id||o.page===candidate.page&&o.key===candidate.key&&!o.comparativeFeature))opportunities.push(candidate);
   const obs:Row[]=visibility.observations??[],analysis=raw.analysis??{},name=analysis.identity?.value;
   const targetHost=host(raw.url||raw.pages?.[0]?.url||'');
   const observed:Row[]=(visibility.observedCompetitors??[]).flatMap((c:Row)=>{
@@ -118,6 +121,9 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       experimentalAeoStrategy:'Test whether clearer purchasing information changes observed AI visibility; no recommendation or ranking improvement is promised.'});
   }
   const rejectedRecommendations:Row[]=opportunities.flatMap(o=>{const reason=recommendationRejection(o,raw);return reason?[{...o,rejectionReason:reason}]:[];});
+  for(const rejected of rejectedRecommendations.filter(o=>/Masked or unavailable email/i.test(o.rejectionReason)))holistic.ownerQuestions.push({page:rejected.page,
+    question:'Verify the actual inquiry destination',ask:`For ${rejected.page}, what recipient should the form use? Provide the actual form or mailto configuration, or authorize inspection of its current behavior. Masked display text cannot establish a conflicting address.`,
+    unlocks:'A contact-route correction only if original configuration or independent testing establishes an actual mismatch.'});
   const rejected=new Set(rejectedRecommendations.map(o=>o.problem));
   opportunities.splice(0,opportunities.length,...consolidateRecommendations(opportunities.filter(o=>!rejected.has(o.problem))));
   const descriptions=obs.filter(o=>o.mentioned&&o.excerpt).map(o=>({responseId:o.id,excerpt:o.excerpt,
@@ -130,10 +136,10 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const gapText=[o.problem,o.work,...(o.evidence??[]).map((e:Row)=>e.excerpt)].join(' ');
     const services=(analysis.services??[]).filter((s:Row)=>overlaps(gapText,s.value)||serviceCategories([s] as any).some(label=>serviceCategories([{value:gapText}]).includes(label)));
     const disputedExpansion=o.problem.match(/(?:also|additionally) names ([^;,.]+)/i)?.[1];
-    const affected=obs.filter(r=>o.key==='locations'?(analysis.areas??[]).some((a:Row)=>sameArea(a.value,r.location||''))&&
+    const affected=obs.filter(r=>o.supportingResearch?.responseIds?.includes(r.id)|| (o.key==='locations'?(analysis.areas??[]).some((a:Row)=>sameArea(a.value,r.location||''))&&
       (!disputedExpansion||disputedExpansion.split(/\s+and\s+|,/).some((place:string)=>sameArea(place,r.location||'')))&&/coverage|service area|neighborhood|address|what should.*compare/i.test(r.query||''):
       services.some((s:Row)=>normalizeScope(s.value)===normalizeScope(r.service||'')||serviceCategories([s] as any).some(label=>normalizeScope(label)===normalizeScope(r.service||'')))||
-      services.length>0&&/pricing|estimate|quote|scope|coverage|process|includ|schedul/i.test(gapText)&&/estimat|quot|what should.*compare|process|include|schedul/i.test(r.query||''));
+      services.length>0&&/pricing|estimate|quote|scope|coverage|process|includ|schedul/i.test(gapText)&&/estimat|quot|what should.*compare|process|include|schedul/i.test(r.query||'')));
     o.relatedQuestions=affected.map(r=>({responseId:r.id,query:r.query,service:r.service,intent:r.intent,location:r.location,recommended:!!r.recommended,uncertain:!!r.reviewRequired}));
     o.visibilityWeakness=counts(affected.filter(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended));
     o.evidenceStatus=o.details?.some((d:Row)=>d.analysis?.validationStatus)?'Plausible hypothesis with partially verified support':o.status==='Confirmed issue'?'Verified technical deficiency':o.comparativeFeature?'Verified sampled content difference; owner feasibility unconfirmed':'Supported content improvement';
@@ -145,7 +151,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const materialConflict=/conflict|inconsisten|different|mislead|wrong|mismatch/i.test(o.problem)&&/phone|telephone|contact|email|entit|business name|coverage|service.area|territor|licen[cs]|insurance|credential/i.test(gapText);
     const inquiryBlocker=!cosmetic&&/(?:cannot|broken|fail|inaccessible|missing).{0,45}(?:book|form|contact|request|index|crawl)|(?:blocked|disallow).{0,35}(?:crawl|index)/i.test(gapText);
     const marketLocations=uniqueValues<string>([...obs.map(r=>r.location),raw.verification?.requestedLocation].filter(Boolean));
-    const locationPages=(o.urls??[]).map((url:string)=>(raw.pages??[]).find((p:Row)=>p.url===url)).filter(Boolean);
+    const locationPages=(o.urls??[]).map((url:string)=>(raw.pages??[]).find((p:Row)=>sourceKey(p.url)===sourceKey(url))).filter(Boolean);
     const scopedPages=locationPages.filter((p:Row)=>/\/(?:locations?|service-areas?|areas-we-serve)\//i.test(new URL(p.url).pathname));
     const localFinding=o.key!=='locations'||!marketLocations.length||!scopedPages.length||scopedPages.every((p:Row)=>marketLocations.some(location=>placeMention(location,p.title||'')||placeMention(location,new URL(p.url).pathname.replace(/[-/]/g,' '))));
     const renderBarrier=o.key==='visual-rendering'&&o.status==='Confirmed issue';
@@ -166,7 +172,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       /(?:dedicated|consolidat|architect|navigation|internal link|service.area boundary|service scope)/i.test(implementation)&&!o.comparativeFeature?2:3;
     o.impactRationale=o.implementationImpact===0?'Resolve a material business identity or contact conflict':o.implementationImpact===1?'Restore discovery or the customer inquiry path':o.implementationImpact===2?'Make supported service and coverage information accessible through the site structure':o.implementationImpact===4?'Routine website maintenance; customer impact is unestablished':'Improve a specific customer decision detail; consolidate overlapping edits';
   }
-  opportunities.sort((a,b)=>Number(a.businessPriority===3)-Number(b.businessPriority===3)||Number(a.businessPriority!==0)-Number(b.businessPriority!==0)||a.implementationImpact-b.implementationImpact||a.businessPriority-b.businessPriority||({High:0,Medium:1,Low:2}[a.priority as 'High']??2)-({High:0,Medium:1,Low:2}[b.priority as 'High']??2));
+  opportunities.sort((a,b)=>Number(a.businessPriority===3)-Number(b.businessPriority===3)||Number(a.businessPriority!==0)-Number(b.businessPriority!==0)||Number(a.optimizationCategory==='competitive')-Number(b.optimizationCategory==='competitive')||a.implementationImpact-b.implementationImpact||a.businessPriority-b.businessPriority||({High:0,Medium:1,Low:2}[a.priority as 'High']??2)-({High:0,Medium:1,Low:2}[b.priority as 'High']??2));
   const plausibleHypotheses=opportunities.filter(o=>o.evidenceStatus.startsWith('Plausible'));
   const meaningful=opportunities.filter(o=>!maintenanceOnly(o)&&!plausibleHypotheses.includes(o)),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
   const verified=!!(raw.verification?.commercialEligible??analysis.eligible);
@@ -229,7 +235,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       {work:'Refine content only when new evidence supports work',output:'Specific page changes, approved facts, publication dates and completion records.'},
       {work:'Report completed work and observed changes',output:'Matched baseline counts and denominators, uncertainty, source/model changes and next decisions. If no actionable work emerges, reduce cadence or end the service.'}
     ]:[],limitation:'One-time corrections belong in the initial project. Monitoring does not guarantee continued optimization work or increased visibility.'};
-  return {rejectedRecommendations,questions,dimensions,sources,externalSourceReviews,competitors,descriptions,prospectAssessment,initialProject,monitoringPilot,monthlyStrategy,serviceStages:[{stage:'Initial optimization project',...initialProject},{stage:'Optional recurring monitoring pilot',...monitoringPilot},{stage:'Ongoing evidence-led optimization',...monthlyStrategy}],plausibleHypotheses,
+  return {holisticStrategy:{...holistic,diagnosis:{...holistic.diagnosis,supportedChallenges:meaningful.map(o=>({category:o.optimizationCategory??(o.status==='Confirmed issue'?'corrective':'competitive'),observation:o.problem,interpretation:o.why,evidence:o.evidence,causalStatus:o.causalStatus})),competitivePosition:dimensions,externalSourceReviews},strategy:coordinatedStrategy(name||raw.url,meaningful,projects,workload,holistic,monitoringPilot)},rejectedRecommendations,questions,dimensions,sources,externalSourceReviews,competitors,descriptions,prospectAssessment,initialProject,monitoringPilot,monthlyStrategy,serviceStages:[{stage:'Initial optimization project',...initialProject},{stage:'Optional recurring monitoring pilot',...monitoringPilot},{stage:'Ongoing evidence-led optimization',...monthlyStrategy}],plausibleHypotheses,
     confirmedImplementationOpportunities:meaningful,investigationPriorities:plausibleHypotheses.filter(o=>o.businessPriority===0).map(o=>({...o,nextStep:'Resolve the cited conflict and rejected evidence before including factual changes in a proposal.'})),
     experimentalAeoStrategies:meaningful.map(o=>({key:o.key,problem:o.problem,hypothesis:o.experimentalAeoStrategy,intervention:o.work,measurement:o.measurement,status:'Unproven visibility effect; assess independently of implementation completion'})),
     evidenceGaps:uniqueValues<string>([...(!obs.length?['No eligible AI response baseline.']:[]),...(!competitors.some(c=>c.strengths.length)?['No grounded competitor advantage established; cited pages need research.']:[]),

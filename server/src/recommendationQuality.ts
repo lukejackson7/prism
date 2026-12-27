@@ -28,6 +28,8 @@ export function recommendationRejection(o:Row,context:Row){
   if(o.comparativeFeature&&!(o.competitorEvidence??[]).some((c:Row)=>supportedComparison({...c,feature:o.comparativeFeature})))return 'Comparative advantage lacks explicit policy evidence';
   const optionalRejection=optionalContentRejection(o);if(optionalRejection)return optionalRejection;
   const proposal=[o.problem,o.finding,o.work,...(o.materials??[]).map((m:Row)=>m.content)].filter(Boolean).join(' ');
+  if(/\bno (?:identity |factual |website |technical )?correction (?:is )?(?:evidenced|needed|supported|required)\b|\bno (?:changes?|action|edits?) (?:is |are )?(?:needed|required)\b/i.test(o.work??''))return 'No substantive change is proposed; maintaining an already correct implementation is not paid implementation scope';
+  if(/\[email\s*protected\]/i.test(proposal+' '+(o.evidence??[]).map((e:Row)=>e.excerpt).join(' '))&&/conflict|wrong|recipient|destination/i.test(proposal)&&!o.claim)return 'Masked or unavailable email destination does not establish a conflicting recipient; inspect original form/link behavior before proposing correction';
   const services=(context.analysis?.services??[]).map((s:Row)=>s.value).join(' ');
   const event=/event|audiovisual|audio.visual|staging|production|sound.*lighting/i.test([context.industry,services].join(' '));
   const repairTerms=/repair inspection|inspection and written estimate|diagnostic (?:fee|charge)|replacement parts|parts(?:,| and) labor|repair warranty|same.day repair/i;
@@ -84,7 +86,7 @@ export function cosmeticIntervention(o:Row){
   if(metadata)return !substantive&&!materialCopy;
   if(substantive||materialCopy)return false;
   return /^(title|description|meta-description|spelling|typo)$/.test(o.key??'')||
-    /\b(?:proofread|spelling|capitalization|punctuation|copyright|logo colou?r|founding|founded|anniversary|review count|star rating|experience[- ](?:statement|claim))\b/i.test(work);
+    /\b(?:proofread|spelling|spacing|whitespace|capitalization|punctuation|copyright|logo colou?r|founding|founded|anniversary|review count|star rating|experience[- ](?:statement|claim)|generic (?:community|local|neighbou?rhood) descriptions)\b/i.test(work);
 }
 export function verifiedCustomerImpact(o:Row){
   const impact=o.customerImpact;
