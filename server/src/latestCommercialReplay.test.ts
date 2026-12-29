@@ -149,6 +149,10 @@ test('actual saved emergency answer drives three shared official-site crawls wit
  const crawls=done.tasks.filter((t:any)=>t.key.startsWith('competitor-source:'));
  assert.equal(crawls.length,3);assert.ok(crawls.every((t:any)=>t.state==='complete'));
  assert.equal(f.calls.analysis,10,'External official evidence does not dispatch paid analysis');
- assert.equal(f.calls.crawls,10+crawls.filter((t:any)=>!savedAuditIds.has(t.runId)).length,'Ten prospect crawls plus uncached external official sites; saved successful sources are reused');
+ const ecosystem=done.tasks.filter((t:any)=>t.key.startsWith('ecosystem-source:'));
+ assert.ok(ecosystem.length>0,'AI citation sources are actively inspected');
+ assert.ok(ecosystem.every((t:any)=>t.state==='complete'));
+ const externalIds=new Set([...crawls,...ecosystem].map((t:any)=>t.runId).filter((id:number)=>id&&!savedAuditIds.has(id)));
+ assert.equal(f.calls.crawls,10+externalIds.size,'Prospect and distinct external source crawls; shared successful sources are reused');
  const before=JSON.stringify(f.calls);await f.call('/research/'+start.id+'/authorize',{approved:true,maxBudget:20});await f.wait(start.id);assert.equal(JSON.stringify(f.calls),before);
 });
