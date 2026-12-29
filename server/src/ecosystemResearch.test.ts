@@ -21,3 +21,10 @@ test('identity association retains exact passages without asserting claim truth 
  const r=inspectEcosystemSource(raw,{url:'https://source.example/',responseId:12},{pages:[{url:'https://source.example/',status:200,text}]},'2026-12-29T00:00:00Z');
  assert.equal(r.identity,'matched');assert.equal(r.passages[0].excerpt,text);assert.equal(r.independence,'unverified');assert.equal(r.responseId,12);
 });
+test('issuer records can associate an exact business name and an original published license ID without inferring credential validity',()=>{
+ const licensed={...raw,pages:[{url:raw.url,text:'Target Heating. License: TACLB12345C'}]};
+ const source={pages:[{url:'https://issuer.example/record',status:200,text:'Target Heating license TACLB12345C. Status requires review.'}]};
+ const r=inspectEcosystemSource(licensed,{url:source.pages[0].url},source,'2026-12-29T00:00:00Z');
+ assert.equal(r.identity,'matched');assert.equal(r.identityBasis.matchingPublishedCredentialId,true);assert.equal(r.independence,'unverified');
+ assert.equal(inspectEcosystemSource(raw,{url:source.pages[0].url},source,'2026-12-29T00:00:00Z').identity,'unresolved');
+});

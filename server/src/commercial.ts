@@ -111,7 +111,7 @@ export function assessment(id:number,auditId?:number,campaignId?:number) {
   const {audit,raw,pages} = auditData(id,auditId);
   const v = visibilityFor(id,campaignId);
   const verification=researchVerification(id,v.campaignId||campaignId||0)??currentVerification(raw,p,p.industry||'',p.location||'');
-  const optimization=optimizationPlan({...raw,verification},v);
+  const optimization=optimizationPlan({...raw,verification},v,raw);
   if (!pages && !v.count) fail(422,'Complete a website audit or an eligible visibility test first.');
   const findings = pages ? observations(raw) : [];
   const actions = optimization.initialProject.oneDayScope.recommended;

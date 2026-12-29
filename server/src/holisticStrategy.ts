@@ -1,4 +1,5 @@
 import {ecosystemPlan} from './ecosystemResearch.js';
+import {redundantPlacement,externalOpportunities} from './ecosystemClaims.js';
 import {createHash} from 'node:crypto';
 import {canonicalPageKey} from './retrievalEvidence.js';
 import {interventionTargets} from './interventionTargeting.js';
@@ -39,7 +40,7 @@ export function holisticStrategy(raw:Row,visibility:Row){
    const relevant=(c:Row)=>specific.length?specific.some(w=>serviceConcepts(c.excerpt).includes(w)):
      matchOffering(o.service??'',raw.industry??'',[{...c,value:c.excerpt}]).eligible;
    const support=[...facts.customers,...facts.differentiators].filter((c:Row)=>substantive(c)&&
-     canonicalPageKey(c.url)!==canonicalPageKey(page.url)&&!contains(page.text,c.value)&&
+     canonicalPageKey(c.url)!==canonicalPageKey(page.url)&&!redundantPlacement(raw,page,c.value)&&
      relevant(c)&&
      !/\b(?:not|no longer|never)\b/i.test(c.excerpt)).slice(0,2);
    if(!support.length){
@@ -71,7 +72,8 @@ export function holisticStrategy(raw:Row,visibility:Row){
    {dimension:'External discoverability',evidence:[...new Set<string>((visibility.observations??[]).flatMap((o:Row)=>o.citations??[]).map((c:any)=>typeof c==='string'?c:c.url).filter((u:string)=>u&&host(u)!==host(raw.url)))].map(url=>({url,status:'Observed response citation; business representation and independence require source review'})),unknown:'No missing listing, review deficit, identity inconsistency or indexing failure is established by unsampled sources.'},
  ].map(c=>({...c,status:c.evidence.length?'Saved evidence available':'Not assessed',limitation:c.unknown}));
  const sourceUrls=new Set(opportunities.flatMap(o=>[o.page,...o.evidence.map((e:Row)=>e.url)]));
- return {version:1,ecosystemResearch:raw.ecosystemResearch??{plan:ecosystemPlan(raw,visibility),sources:[]},coverage,opportunities,ownerQuestions,sourcePages:pages.filter(p=>sourceUrls.has(p.url)).map(p=>({url:p.url,text:p.text})),
+ opportunities.push(...externalOpportunities(raw));
+ return {version:2,ecosystemResearch:raw.ecosystemResearch??{plan:ecosystemPlan(raw,visibility),sources:[]},coverage,opportunities,ownerQuestions,sourcePages:pages.filter(p=>sourceUrls.has(p.url)).map(p=>({url:p.url,text:p.text,links:p.links,headings:p.headings,structuredData:p.structuredData})),
    diagnosis:{observations:observations.map(o=>({responseId:o.id,question:o.query,recommended:!!o.recommended,mentioned:!!o.mentioned,cited:o.cited??null})),
      interpretations:opportunities.map(o=>({opportunityId:o.id,dimension:'Service relevance and credibility',interpretation:o.why,evidence:o.evidence})),
      hypotheses:['Discoverability, entity understanding, geography, authority and source suitability can affect visibility, but saved response outcomes alone cannot identify the obstacle.'],
@@ -88,12 +90,12 @@ export function coordinatedStrategy(name:string,items:Row[],projects:Row[],workl
  return {objective:`Make verified service fit and purchasing evidence accessible for ${name}.`,initialPrice:750,
    candidates,initialScope:projects.map(p=>({pages:p.pages,work:p.work,validation:p.validation})),
    externalResearch:holistic.ecosystemResearch,
-   externalWork:(holistic.ecosystemResearch.sources as Row[]).filter(s=>s.identity==='matched').map(s=>({target:s.url,evidence:s.passages,
+   externalWork:[...items.filter(o=>o.externalIntervention).map(o=>({target:o.page,status:o.planningOnly??'Independently verified; owner-authorized specific scope',change:o.work,evidence:o.evidence,ownerRequirements:o.required,effortHours:o.estimatedExternalHours,validation:o.independentAcceptance,scope:workload.recommended.some((r:Row)=>r.id===o.id)?'Explicitly agreed correction in coordinated one-day scope':'Deferred separate external scope'})),...(holistic.ecosystemResearch.sources as Row[]).filter(s=>s.identity==='matched'&&!items.some(o=>o.externalIntervention&&o.page===s.url)).map(s=>({target:s.url,evidence:s.passages,
      status:'Source review required before implementation',change:'Compare this exact profile or independent record against current approved service, location and contact facts. Propose only specific verified discrepancies or material purchasing information improvements.',
      customerValue:'Accurate service eligibility and contact information at an external purchasing source.',mechanism:'Consistent, accessible business information may aid entity understanding; selection causation remains unproven.',
      ownerRequirements:['Approve exact facts and proposed changes','Provide authorized account access or approve a publisher correction request'],
      scope:'Owner-dependent external work; excluded from automatic $750 qualification until exact changes and effort are established',
-     validation:['Independent checker compares original source, approved facts and final published record','Retain dated before/after passages and publisher response','Remeasure matched purchasing questions only with separate spending authorization']})),
+     validation:['Independent checker compares original source, approved facts and final published record','Retain dated before/after passages and publisher response','Remeasure matched purchasing questions only with separate spending authorization']}))],
    ownerDependent:holistic.ownerQuestions,deferred:workload.deferred,optionalContent:'Separate Content Development setting and scope required',recurring:pilot,
    experiments:candidates.filter(o=>o.measurement).map(o=>({opportunityId:o.id,category:'experimental',hypothesis:o.mechanism,boundedChange:o.change,
      locations:o.locations,measurement:o.measurement,rollback:'Restore the staged before-change version and verify affected pages and inquiry routes.',
@@ -108,5 +110,5 @@ export function proactiveSupport(o:Row,pages:Row[]){
  const target=pages.find(p=>canonicalPageKey(p.url)===canonicalPageKey(o.page)&&typeof p.text==='string');
  return !!target&&o.evidence?.length>=2&&o.evidence.every((c:Row)=>c.confidence==='high'&&contains(c.excerpt,c.value)&&
    pages.some(p=>canonicalPageKey(p.url)===canonicalPageKey(c.url)&&contains(p.text,c.excerpt)))&&
-   o.evidence.slice(1).some((c:Row)=>!contains(target.text,c.value));
+   o.evidence.slice(1).some((c:Row)=>!redundantPlacement({pages},target,c.value));
 }

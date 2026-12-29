@@ -87,7 +87,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
   for(const [index,o] of candidates.entries()) {
     if(maintenanceOnly(o)||/hypothes|partially verified/i.test(o.evidenceStatus??""))continue;
     if(o.status&&!['Confirmed issue','Improvement opportunity'].includes(o.status))continue;
-    if(recommendationRejection(o,{industry:a.industry,analysis:{...analysis,services:analysis.services??a.services?.map(value=>({value}))}}))continue;
+    if(recommendationRejection(o,{industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{...analysis,services:analysis.services??a.services?.map(value=>({value}))}}))continue;
     const support=evidence(o.evidence),work=promptText(o.work),finding=promptText(o.problem??o.detail);
     if(!support.length||!work||!finding)continue;
     const signature=JSON.stringify([finding,work,support]);if(seen.has(signature))continue;seen.add(signature);
@@ -95,14 +95,14 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
     const estimate=implementationPlan({...o,urls:pages});
     const substantial=o.difficulty==='High'||/rebuild|migration|custom development|new website|complex integration|platform integration/i.test(work);
     const category=/experiment/i.test(o.strategyType??'')||o.experimentalAeoStrategy===true?'Controlled experiments':
-      /outreach|directory submission|create accounts|third.party approval|publish external/i.test(work)?'Longer-term authority opportunities':
+      o.externalReview?.accessMode==='publisher correction request'||/outreach|directory submission|create accounts|third.party approval|publish external/i.test(work)?'Longer-term authority opportunities':
       o.status==='Confirmed issue'&&/critical|high/i.test(o.severity??'')?'Critical remediation':
       o.priority==='High'?'High-impact optimizations':'Supporting improvements';
     const module:ImplementationModule=/experiment/i.test(o.strategyType??'')||o.experimentalAeoStrategy===true?'experimental':
       category==='Longer-term authority opportunities'?'external':
       /performance|vitals|render|speed/i.test(o.key??'')?'performance':
       /schema|structured-data/i.test(o.key??'')?'structured-data':
-      /identity|locations|expertise/i.test(o.key??'')?'entity':
+      /identity|locations|expertise|external-evidence/i.test(o.key??'')?'entity':
       /accessibility|internal-linking|index|crawl/i.test(o.key??'')?'technical':
       /extract/i.test(o.key??'')?'extractability':
       /cases|projects|topical/i.test(o.key??'')?'topical':o.comparativeFeature?'competitive':'commercial';
@@ -113,8 +113,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
     }
 
     const initial=plan?.initialProject?.oneDayScope;
-    const planningOnly=!packageModules.includes(module)||category==='Longer-term authority opportunities'||category==='Controlled experiments'?'Planning only; separate approval required':
-      !recurring&&initial&&!inScope(initial,o)?'Outside the assessed initial project':undefined;
+    const planningOnly=o.planningOnly??(!packageModules.includes(module)||category==='Longer-term authority opportunities'||category==='Controlled experiments'?'Planning only; separate approval required':
+      !recurring&&initial&&!inScope(initial,o)?'Outside the assessed initial project':undefined);
     groups[category].push({index,planningOnly,id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
       competitiveSupport:evidence(list(o.competitorEvidence).filter(supportedComparison).flatMap(c=>validatedComparison(c).competitorEvidence??[])),
       benefit:promptText(o.why)||'Improve accurate customer understanding and access to relevant commercial information; visibility impact is unproven.',

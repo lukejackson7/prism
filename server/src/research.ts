@@ -1,4 +1,6 @@
-import {ecosystemPlan,inspectEcosystemSource} from './ecosystemResearch.js';
+import {ecosystemPlan,inspectEcosystemSource,prioritizeSources} from './ecosystemResearch.js';
+import {ecosystemSearchQuote,dispatchEcosystemSearch,ecosystemHash,savedEcosystemDiscovery} from './ecosystemDispatch.js';
+import {compareEcosystemClaims,validateExternalReview,externalOpportunitySupported} from './ecosystemClaims.js';
 import {newMeasurementPlan,type MeasurementPlan} from './measurementPlan.js';
 import {recommendationIntent} from '../../src/questionIntent.js';
 import {recoverStaleRequests} from './staleRequests.js';
@@ -36,7 +38,7 @@ import {exploratoryFor,evidence} from './intelligenceStore.js';
 type Row=Record<string,any>;
 type Item={id:number;auditId?:number;error?:string;confirmed?:boolean;verificationEvidence?:string;verificationVersion?:number};
 type Group={marketId:number;campaignId:number;versionIds:number[];prospectIds?:number[]};
-type Operation={measurementPlan?:MeasurementPlan;id:string;kind:'find'|'analyze';industry:string;verificationIndustry?:string;location:string;website:string;maxBudget:number;count?:10|25|50;discoveryRound?:number;discoveryStopped?:boolean;
+type Operation={ecosystemPending?:boolean;ecosystemAuthorization?:{at:string;provider:'openai'|'claude'|'gemini'|'perplexity'|'grok';businessIds:number[];replaceRunIds:number[];sourceHashes:Record<string,string>;quoteTokens:Record<string,string>};measurementPlan?:MeasurementPlan;id:string;kind:'find'|'analyze';industry:string;verificationIndustry?:string;location:string;website:string;maxBudget:number;count?:10|25|50;discoveryRound?:number;discoveryStopped?:boolean;
   replacements?:Record<string,number>;questionPreparation?:{source:string;runId?:number;reason:string;validation?:unknown[]};
   phase:string;items:Item[];groups:Group[];analysisRuns?:number[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;requestErrors?:Record<string,string>;retries?:Record<string,number>;createdAt:string;authorization?:{at:string;scope:string;budget:number};coverage?:number;measurementReserve?:number;events?:{at:string;message:string}[]};
 const active=new Set<string>();
@@ -135,7 +137,7 @@ function buildSnapshot(op:Operation){
     recordDiagnostic(op.id,'visibility_inputs',{businessId:item.id,campaignId:group?.campaignId,count:visibility.count,recommendations:visibility.recommendations,mentions:visibility.mentions,citations:visibility.citations,recommendationDenominator:visibility.recommendationDenominator,mentionDenominator:visibility.mentionDenominator,citationDenominator:visibility.citationDenominator,uncertainRecommendations:visibility.reviewCount});
     const marketGroup=op.groups[0];
     const exploratory=marketGroup&&!item.confirmed?exploratoryFor(p,marketGroup.marketId,marketGroup.campaignId,verification.exploratoryEligible):undefined;
-    return {...item,verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan({...raw,verification},visibility),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
+    return {...item,verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan({...raw,verification},visibility,raw),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
       services:serviceCategories(verification.services),auditStatus:audit?.status??'Not started',readiness:audit?.status==='complete'?audit.score:null,
       error:friendlyError(calculationError||item.error||(audit?.status==='failed'?raw.error:undefined)),identity:raw.identity??{},findings:refreshedFindings(raw,audit?.finished_at),limitations:raw.limitations??[],
       visibility,measurement:measurementState(op,item,group,visibility.count,visibility.measurementCoverage),
@@ -175,7 +177,7 @@ function snapshot(op:Operation){
   const signature=()=>hash([op,visibilityRevision(),researchRevision()]);
   const key=signature(),saved=snapshotCache.get(op.id);
   let data:ReturnType<typeof buildSnapshot>;
-  if(saved?.signature===key){researchWork.cacheHits++;data=saved.data;if(!saved.hitRecorded){recordDiagnostic(op.id,'cache_hit',{stage:'snapshot_generation',cached:true});saved.hitRecorded=true;}}
+  if(saved?.signature===key&&!saved.data.results.some(r=>Date.parse((r.optimizationPlan.holisticStrategy?.ecosystemResearch as Row)?.expiresAt??'')<=Date.now())){researchWork.cacheHits++;data=saved.data;if(!saved.hitRecorded){recordDiagnostic(op.id,'cache_hit',{stage:'snapshot_generation',cached:true});saved.hitRecorded=true;}}
   else{
     researchWork.snapshots++;
     data=withResearchDiagnostics(op.id,()=>timedDiagnostic(op.id,'snapshot_generation',()=>buildSnapshot(op)));
@@ -261,7 +263,69 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       for(const id of g.prospectIds){write('INSERT INTO prospect_market_scopes VALUES(?,?,?,?) ON CONFLICT(prospect_id,market_id) DO UPDATE SET location=excluded.location,services=excluded.services',id,g.marketId,op.location,JSON.stringify([op.industry]));recordDiagnostic(op.id,'cohort_membership',{businessId:id,marketId:g.marketId,campaignId:g.campaignId,count:g.versionIds.length,eligible:true});}
     }save(op);
   }
+  async function acquireEcosystem(op:Operation,item:Item,visibility:Row){
+      const original=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
+      const targetRaw=parse<Row>(original?.findings??'{}',{});
+      const externalPlan=ecosystemPlan({...targetRaw,industry:op.industry,researchLocation:op.location},visibility);
+      let independent:Row={coverage:[],candidates:[]};
+      const auth=op.ecosystemAuthorization;
+      if(auth?.businessIds.includes(item.id)){
+        const searchKey='ecosystem-dispatch:'+item.id;task(op,searchKey,'independent ecosystem research',item.id);
+        try{
+          if(auth.sourceHashes[item.id]!==hash(targetRaw))throw new Error('Target evidence changed since ecosystem authorization; review a fresh estimate.');
+          const q=ecosystemSearchQuote({...targetRaw,industry:op.industry,researchLocation:op.location},item.id,auth.provider,auth.replaceRunIds??[]);
+          // Successful paid outputs can be reused after a crash; fresh paid dispatch requires the approved exact quote.
+          if(q.requests.some(r=>!r.cached)&&q.fingerprint!==auth.quoteTokens[item.id])throw new Error('Ecosystem search quote changed; review a fresh estimate.');
+          independent=await dispatchEcosystemSearch({...targetRaw,industry:op.industry,researchLocation:op.location},item.id,{approved:true,token:q.token},auth.provider,undefined,auth.replaceRunIds??[]);
+          taskState(op,searchKey,'complete');
+        }catch(error){independent=savedEcosystemDiscovery(targetRaw,item.id,op.id);taskState(op,searchKey,'review',(error as Error).message);}
+      }
+      externalPlan.candidates=prioritizeSources(targetRaw,[...independent.candidates,...externalPlan.sourcePool].filter((c,i,all)=>all.findIndex(s=>s.key===c.key)===i));
+      const externalEvidence:Row[]=[];
+      for(const candidate of externalPlan.candidates){
+        const sourceKey='ecosystem-source:'+hash(candidate.key);
+        const prior=task(op,sourceKey,'external ecosystem source inspection');
+        let cached=one("SELECT id,findings,finished_at FROM audits WHERE url=? AND status='complete' AND finished_at>=datetime('now','-7 days') ORDER BY id DESC LIMIT 1",candidate.url);
+        if(cached)taskState(op,sourceKey,'complete',undefined,cached.id);
+        if(!cached&&!['review','failed'].includes(prior.state)){
+          try{
+            const id=prior.run_id??enqueueAudit({url:candidate.url,sourcePage:true,sourcePageLimit:1}).id;
+            taskState(op,sourceKey,'running',undefined,id);
+            const deadline=Date.now()+120000;let state:Row|undefined;
+            while((state=one('SELECT status FROM audits WHERE id=?',id))?.status==='running'&&Date.now()<deadline)await delay(250);
+            cached=one("SELECT id,findings,finished_at FROM audits WHERE id=? AND status='complete'",id);
+            taskState(op,sourceKey,cached?'complete':'review',cached?undefined:'Source unavailable; listing presence remains unknown.',id);
+          }catch{taskState(op,sourceKey,'review','Source inspection unavailable; no absence inferred.');}
+        }
+        externalEvidence.push(inspectEcosystemSource(targetRaw,candidate,parse<Row>(cached?.findings??'{}',{}),cached?.finished_at??new Date().toISOString()));
+      }
+      if(original){
+        const previous=parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+targetRaw.url)?.value??'{}',{});
+        const claims=compareEcosystemClaims(targetRaw,externalEvidence);
+        const sidecar={auditId:item.auditId,sourceHash:hash(targetRaw),officialPages:(targetRaw.pages??[]).map((p:Row)=>({url:p.url,text:p.text,links:p.links,headings:p.headings,structuredData:p.structuredData})),expiresAt:new Date(Date.now()+7*86400000).toISOString(),plan:externalPlan,sources:externalEvidence,claims,dispatchCoverage:independent.coverage,
+          reviews:previous.sourceHash===hash(targetRaw)&&hash(previous.sources)===hash(externalEvidence)?previous.reviews??[]:[],
+          baselinePlan:previous.baselinePlan??parse<Row>(one('SELECT value FROM settings WHERE key=?','research.plan.'+op.id+'.'+item.id)?.value??'{}',{}),
+          costs:rows("SELECT r.id,s.status,u.reserved,u.estimated,u.reported FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id JOIN provider_usage u ON u.run_id=r.id JOIN provider_responses s ON s.id=r.id WHERE b.operation_id=? AND r.channel='Ecosystem' AND json_extract(r.configuration,'$.businessId')=?",op.id,item.id),
+          costRunIds:rows("SELECT r.id FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id WHERE b.operation_id=? AND r.channel='Ecosystem' AND json_extract(r.configuration,'$.businessId')=?",op.id,item.id).map(r=>r.id)};
+        write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','ecosystem.evidence.'+targetRaw.url,JSON.stringify(sidecar));
+        write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','ecosystem.operationEvidence.'+op.id+'.'+item.id,JSON.stringify(sidecar));
+      }
+  }
   async function autonomous(op:Operation){
+    if(op.ecosystemPending&&op.ecosystemAuthorization){
+      for(const item of op.items.filter(i=>op.ecosystemAuthorization!.businessIds.includes(i.id))){
+        const group=op.groups.find(g=>g.prospectIds?g.prospectIds.includes(item.id):g.marketId===one('SELECT market_id FROM prospects WHERE id=?',item.id)?.market_id);
+        const visibility=group?visibilityFor(item.id,group.campaignId):{};
+        await acquireEcosystem(op,item,visibility);
+        const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{});
+        const plan=optimizationPlan(raw,visibility);
+        write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(plan));
+      }
+      op.ecosystemPending=false;
+      op.phase=rows("SELECT 1 FROM research_tasks WHERE operation_id=? AND task_key LIKE 'ecosystem-%' AND state<>'complete'",op.id).length?'partially_complete':'complete';
+      event(op,'Bounded independent ecosystem research finished. Review actual coverage, source passages, costs and independently qualified changes.');save(op);return;
+    }
+
     recoverSavedOperation(op);
     op.error=undefined;
     if(op.kind==='find'){
@@ -580,28 +644,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         }catch{taskState(op,sourceKey,'review','Cited competitor page could not be inspected; saved responses remain available.');}
       }
       taskState(op,'competition:'+item.id,visibility?.count?'complete':'review',visibility?.count?undefined:'No eligible observations available for competitor comparison.');
-      const original=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
-      const targetRaw=parse<Row>(original?.findings??'{}',{});
-      const externalPlan=ecosystemPlan({...targetRaw,industry:op.industry},visibility);
-      const externalEvidence:Row[]=[];
-      for(const candidate of externalPlan.candidates){
-        const sourceKey='ecosystem-source:'+hash(candidate.key);
-        const prior=task(op,sourceKey,'external ecosystem source inspection');
-        let cached=one("SELECT id,findings,finished_at FROM audits WHERE url=? AND status='complete' AND finished_at>=datetime('now','-7 days') ORDER BY id DESC LIMIT 1",candidate.url);
-        if(cached)taskState(op,sourceKey,'complete',undefined,cached.id);
-        if(!cached&&!['review','failed'].includes(prior.state)){
-          try{
-            const id=prior.run_id??enqueueAudit({url:candidate.url,sourcePage:true,sourcePageLimit:1}).id;
-            taskState(op,sourceKey,'running',undefined,id);
-            const deadline=Date.now()+120000;let state:Row|undefined;
-            while((state=one('SELECT status FROM audits WHERE id=?',id))?.status==='running'&&Date.now()<deadline)await delay(250);
-            cached=one("SELECT id,findings,finished_at FROM audits WHERE id=? AND status='complete'",id);
-            taskState(op,sourceKey,cached?'complete':'review',cached?undefined:'Source unavailable; listing presence remains unknown.',id);
-          }catch{taskState(op,sourceKey,'review','Source inspection unavailable; no absence inferred.');}
-        }
-        externalEvidence.push(inspectEcosystemSource(targetRaw,candidate,parse<Row>(cached?.findings??'{}',{}),cached?.finished_at??new Date().toISOString()));
-      }
-      if(original)write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','ecosystem.evidence.'+targetRaw.url,JSON.stringify({auditId:item.auditId,sourceHash:hash(targetRaw),expiresAt:new Date(Date.now()+7*86400000).toISOString(),plan:externalPlan,sources:externalEvidence}));
+      await acquireEcosystem(op,item,visibility??{});
       const audit=one('SELECT status,findings FROM audits WHERE id=?',item.auditId??0);
       const plan=timedDiagnostic(op.id,'optimization_planning',()=>optimizationPlan(parse<Row>(audit?.findings??'{}',{}),visibility),{businessId:item.id});
       if(audit?.status==='complete')write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(plan));
@@ -784,13 +827,72 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     });res.status(202).json(snapshot(op));
   });
   router.get('/research/:id',(req,res)=>res.json(snapshot(get(req.params.id))));
+  const ecosystemSelection=z.object({businessIds:z.array(z.number().int().positive()).min(1).max(50),provider:z.enum(['openai','claude','gemini','perplexity','grok']).default('openai'),replaceRunIds:z.array(z.number().int().positive()).max(100).default([])});
+  function externalEstimate(op:Operation,input:unknown){
+    const b=ecosystemSelection.parse(input);
+    const ids=[...new Set(b.businessIds)];
+    const quotes=ids.map(id=>{
+      const item=op.items.find(i=>i.id===id&&i.auditId&&i.confirmed);if(!item)throw new Error('Select confirmed assessed businesses from this research operation.');
+      const raw=parse<Row>(one("SELECT findings FROM audits WHERE id=? AND status='complete'",item.auditId)?.findings??'{}',{});
+      if(!raw.url||!raw.analysis)throw new Error('Completed original website analysis is required.');
+      return {businessId:id,sourceHash:hash(raw),...ecosystemSearchQuote({...raw,industry:op.industry,researchLocation:op.location},id,b.provider,b.replaceRunIds)};
+    });
+    const estimate=quotes.reduce((s,q)=>s+q.estimate,0),allowed=quotes.every(q=>q.allowed)&&committed(op)+estimate+(op.measurementReserve??0)<=op.maxBudget+1e-10;
+    return {provider:b.provider,quotes,estimate,allowed,remainingBudget:Math.max(0,op.maxBudget-committed(op)-(op.measurementReserve??0)),token:hash([op.id,op.maxBudget,quotes.map(q=>q.token)]),authorizationRequired:true,additionalPaidRequests:quotes.reduce((s,q)=>s+q.requests.filter(r=>!r.cached).length,0)};
+  }
+  router.post('/research/:id/ecosystem-estimate',(req,res)=>{
+    const op=get(req.params.id);res.json(withResearchDiagnostics(op.id,()=>externalEstimate(op,req.body)));
+  });
+  router.post('/research/:id/ecosystem-authorize',(req,res)=>{
+    const b=ecosystemSelection.extend({approved:z.literal(true),token:z.string().length(64)}).parse(req.body);
+    const op=get(req.params.id);if(active.has(op.id))throw new Error('Wait for current research to finish.');
+    db.transaction(()=>withResearchDiagnostics(op.id,()=>{
+      const q=externalEstimate(op,b);if(q.token!==b.token||!q.allowed)throw new Error('Quote changed or research budget is insufficient. Review a fresh ecosystem estimate.');
+      op.ecosystemAuthorization={at:new Date().toISOString(),provider:b.provider,businessIds:q.quotes.map(q=>q.businessId),replaceRunIds:b.replaceRunIds,sourceHashes:Object.fromEntries(q.quotes.map(q=>[q.businessId,q.sourceHash])),quoteTokens:Object.fromEntries(q.quotes.map(q=>[q.businessId,q.fingerprint]))};
+      // Freeze prior derived assessments separately; historical measurement and website evidence remain intact.
+      for(const entry of q.quotes)write('INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)','ecosystem.baseline.'+op.id+'.'+entry.businessId,one('SELECT value FROM settings WHERE key=?','research.plan.'+op.id+'.'+entry.businessId)?.value??'{}');
+      op.ecosystemPending=true;op.phase='queued';save(op);
+      write("INSERT INTO research_jobs(operation_id,state) VALUES(?,'queued') ON CONFLICT(operation_id) DO UPDATE SET state='queued',updated_at=CURRENT_TIMESTAMP WHERE state<>'running'",op.id);
+    })).immediate();wake();res.status(202).json({operationId:op.id,status:'Authorized bounded ecosystem research queued'});
+  });
+  router.post('/research/:id/ecosystem-review/:businessId',(req,res)=>{
+    const op=get(req.params.id);if(active.has(op.id))throw new Error('Wait for current research to finish.');
+    const item=op.items.find(i=>i.id===Number(req.params.businessId));if(!item?.auditId)throw new Error('Unknown assessed business.');
+    const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId)?.findings??'{}',{}),key='ecosystem.evidence.'+raw.url;
+    const e=parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??one('SELECT value FROM settings WHERE key=?',key)?.value??'{}',{});
+    if(e.sourceHash!==hash(raw)||Date.parse(e.expiresAt)<=Date.now())throw new Error('Evidence changed or expired; research and review again.');
+    const review=validateExternalReview(e,req.body);
+    write('INSERT INTO settings(key,value) VALUES(?,?)','ecosystem.review.history.'+randomUUID(),JSON.stringify({operationId:op.id,businessId:item.id,review}));
+    e.reviews=[...(e.reviews??[]).filter((r:Row)=>r.comparisonId!==review.comparisonId),review];
+    write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)',key,JSON.stringify(e));
+    write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','ecosystem.operationEvidence.'+op.id+'.'+item.id,JSON.stringify(e));
+    const group=op.groups.find(g=>g.prospectIds?.includes(item.id));
+    const plan=optimizationPlan(raw,group?visibilityFor(item.id,group.campaignId):undefined);
+    write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(plan));
+    snapshotCache.delete(op.id);
+    res.json({review,optimizationPlan:plan});
+  });
+  router.get('/research/:id/ecosystem-results',(req,res)=>{
+    const op=get(req.params.id);
+    res.json({operationId:op.id,liveResearchAuthorized:!!op.ecosystemAuthorization,businesses:op.items.map(item=>{
+      const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{});
+      const e=parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??'{}',{});
+      const costs=rows("SELECT r.id,s.status,u.reserved,u.estimated,u.reported FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id JOIN provider_usage u ON u.run_id=r.id JOIN provider_responses s ON s.id=r.id WHERE b.operation_id=? AND r.channel='Ecosystem' AND json_extract(r.configuration,'$.businessId')=?",op.id,item.id);
+      const current=parse<Row>(one('SELECT value FROM settings WHERE key=?','research.plan.'+op.id+'.'+item.id)?.value??'{}',{});
+      const valid=e.sourceHash===hash(raw)&&Date.parse(e.expiresAt)>Date.now();
+      const reviewed=(e.reviews??[]).filter((r:Row)=>{try{return valid&&!!validateExternalReview(e,r);}catch{return false;}});
+      return {businessId:item.id,evidence:e,evidenceHash:ecosystemHash(e.sources),costs,committed:costs.reduce((s:number,c:Row)=>s+(c.reported??c.reserved),0),
+        baseline:parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.baseline.'+op.id+'.'+item.id)?.value??'{}',{}),current,
+        comparison:{evidenceCurrent:valid,newVerifiedFindings:reviewed.length,externalQualified:valid?(current.businessOpportunities??[]).filter((o:Row)=>o.externalIntervention&&externalOpportunitySupported(o,e)).length:0,coverage:e.dispatchCoverage??[],commercialOutcome:'Unmeasured; no causal outcome or lift established'}};
+    })});
+  });
   router.get('/research/:id/ecosystem-plan',(req,res)=>{
     const op=get(req.params.id);
     res.json({operationId:op.id,authorizationRequired:true,additionalPaidRequests:0,businesses:op.items.map(item=>{
       const prospect=one('SELECT business_name FROM prospects WHERE id=?',item.id);
       const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
       const raw=parse<Row>(audit?.findings??'{}',{});
-      return {businessId:item.id,name:prospect?.business_name,plan:ecosystemPlan({...raw,industry:op.industry}),
+      return {businessId:item.id,name:prospect?.business_name,plan:ecosystemPlan({...raw,industry:op.industry,researchLocation:op.location}),
         savedEvidence:parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+raw.url)?.value??'{}',{})};
     })});
   });

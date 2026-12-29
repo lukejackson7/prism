@@ -1,5 +1,6 @@
 import {cachedTextTransform} from './textCache.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
+import {externalOpportunitySupported} from './ecosystemClaims.js';
 // Validate derived claims against original saved evidence; never mutate source rows.
 type Row=Record<string,any>;
 const normalizeText=cachedTextTransform((text:string)=>text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
@@ -25,6 +26,7 @@ export function originalClaimValidation(claim:Row,pages:Row[]=[]):string{
  return '';
 }
 export function evidenceAdmission(o:Row,context:Row={}){
+ if(o.externalIntervention&&!externalOpportunitySupported(o,context.ecosystemResearch))return 'External intervention lacks current independently reviewed original evidence and permissions';
  if(['Pass','Existing strength','Not applicable'].includes(o.status))return '';
  const key=o.key??'';
  const evidence=o.evidence??o.excerpts?.map((excerpt:string)=>({excerpt}))??[];

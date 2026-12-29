@@ -46,6 +46,7 @@ export function recommendationRejection(o:Row,context:Row){
   return '';
 }
 export function implementationPlan(o:Row){
+  if(o.externalIntervention)return {pages:o.affectedUrls,evidence:uniqueEvidence(o.evidence),steps:['Reinspect original records and confirm approved account permissions.',o.work,'Stage the exact correction and obtain owner draft approval.','Save dated before/after evidence and rollback.'],access:[o.externalReview?.accessMode],ownerApprovals:o.required,estimatedHours:{min:o.estimatedExternalHours,max:o.estimatedExternalHours},validation:o.independentAcceptance,oneDayEligible:!o.planningOnly,estimateBasis:'Independently reviewed external correction effort; publisher waiting time excluded.'};
   const pages=[...new Set<string>((o.affectedUrls??o.urls??o.evidence?.map((e:Row)=>e.url)??[]).filter(Boolean))];
   const complex=o.difficulty==='High'||pages.length>3||/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
   const hours=complex?{min:8,max:16}:pages.length>1?{min:3,max:6}:{min:2,max:4};
@@ -134,7 +135,8 @@ export function consolidatedWorkload(items:Row[]){
   const estimate=(chosen:Row[])=>{
     if(!chosen.length)return {min:0,max:0};
     const pages=new Set(chosen.flatMap(o=>o.pages??o.affectedUrls??o.urls??[]).map(sourceKey));
-    return {min:Math.ceil((2+pages.size*.35+chosen.length*.25)*2)/2,max:Math.ceil((3+pages.size*.75+chosen.length*.5)*2)/2};
+    const external=chosen.filter(o=>o.externalIntervention).reduce((s,o)=>s+(o.estimatedExternalHours??8),0);
+    return {min:Math.ceil((2+pages.size*.35+chosen.length*.25+external)*2)/2,max:Math.ceil((3+pages.size*.75+chosen.length*.5+external)*2)/2};
   };
   const recommended:Row[]=[],deferred:Row[]=[];
   for(const o of items){

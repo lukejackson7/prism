@@ -21,13 +21,13 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  const competitors=(p.competitors??[]).map(c=>({...c,comparisons:(c.comparisons??[]).flatMap((v:Record<string,any>)=>{const reconciled=reconcileComparison(v,targetEvidence);return reconciled&&!evidenceAdmission(reconciled)?[reconciled]:[];})}));
  const eligible=(o:Record<string,any>)=>proactiveSupport(o,targetEvidence.some(e=>typeof e.text==='string')?targetEvidence:p.holisticStrategy?.sourcePages??[])&&(!o.phase2OpportunityId||p.competitiveIntelligence?.opportunities.some(c=>c.id===o.phase2OpportunityId&&c.revision===o.phase2Revision&&c.state==='qualified'&&c.lane==='executable_initial'))&&(!o.comparativeFeature||
    competitors.some(c=>c.comparisons.some((v:Record<string,any>)=>v.feature===o.comparativeFeature&&(v.problem===o.problem||v.missingDetails?.length&&o.missingDetails?.every((d:string)=>v.missingDetails.includes(d))))))&&
-   !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}});
+   !recommendationRejection(o,{industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{services:(a.services??[]).map(value=>({value}))}});
  const opportunities=(p.opportunities??[]).map(withEvidence).filter(eligible);
 
  const businessOpportunities=(p.businessOpportunities??opportunities).map(withEvidence).filter(o=>eligible(o)&&!maintenanceOnly(o)&&
    !/hypothes|partially verified/i.test(o.evidenceStatus??'')&&
    (!o.status||['Confirmed issue','Improvement opportunity'].includes(o.status))&&
-   !recommendationRejection(o,{industry:a.industry,analysis:{services:(a.services??[]).map(value=>({value}))}}));
+   !recommendationRejection(o,{industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{services:(a.services??[]).map(value=>({value}))}}));
  const removed=opportunities.length!==(p.opportunities??[]).length||businessOpportunities.length!==(p.businessOpportunities??opportunities).length||
    competitors.some((c,i)=>c.comparisons.length!==(p.competitors?.[i].comparisons??[]).length);
  const qualification=commercialQualification(businessOpportunities,a.verification?.commercialEligible===true);

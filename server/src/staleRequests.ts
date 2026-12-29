@@ -4,7 +4,7 @@ import {providerTimeoutMs,providerTimeoutError,expireProviderWait} from './provi
 export function recoverStaleRequests(now=Date.now()){
   const recovered:number[]=[];
   for(const r of rows("SELECT r.id,r.channel,r.requested_at FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE s.status='pending'")){
-    const stage=r.channel==='Discovery'?'discovery':r.channel==='Analysis'?'analysis':'visibility';
+    const stage=['Discovery','Ecosystem'].includes(r.channel)?'discovery':r.channel==='Analysis'?'analysis':'visibility';
     const deadline=providerTimeoutMs(stage);
     if(now-Date.parse(r.requested_at)<deadline)continue;
     const error=providerTimeoutError('Stale '+stage,deadline);

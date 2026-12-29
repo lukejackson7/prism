@@ -1,5 +1,6 @@
 import {cachedTextTransform} from './textCache.js';
 import {holisticStrategy,coordinatedStrategy} from './holisticStrategy.js';
+import {opportunityRedundancy} from './ecosystemClaims.js';
 import {businessSource,businessIdentity,competitorUrl} from './competitorIdentity.js';
 import {classifyAnswer} from './intelligenceStore.js';
 import {normalizeScope,sameArea,placeMention} from './scope.js';
@@ -120,7 +121,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       competitorEvidence:[comparison],researchScope:comparison.scope,opportunityType:'Confirmed sampled content difference',strategyType:'Implementation opportunity',
       experimentalAeoStrategy:'Test whether clearer purchasing information changes observed AI visibility; no recommendation or ranking improvement is promised.'});
   }
-  const rejectedRecommendations:Row[]=opportunities.flatMap(o=>{const reason=recommendationRejection(o,raw);return reason?[{...o,rejectionReason:reason}]:[];});
+  const rejectedRecommendations:Row[]=opportunities.flatMap(o=>{o.semanticRedundancy=opportunityRedundancy(o,raw);const reason=o.semanticRedundancy.redundant?'Proposed information is already semantically equivalent and accessible in the inspected target or its linked evidence; no new placement work established':recommendationRejection(o,raw);return reason?[{...o,rejectionReason:reason}]:[];});
   for(const rejected of rejectedRecommendations.filter(o=>/Masked or unavailable email/i.test(o.rejectionReason)))holistic.ownerQuestions.push({page:rejected.page,
     question:'Verify the actual inquiry destination',ask:`For ${rejected.page}, what recipient should the form use? Provide the actual form or mailto configuration, or authorize inspection of its current behavior. Masked display text cannot establish a conflicting address.`,
     unlocks:'A contact-route correction only if original configuration or independent testing establishes an actual mismatch.'});
@@ -131,7 +132,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     status:'Partial comparison; unsupported descriptions require review',
     instruction:'Check the saved passage against the service evidence. A missing word match does not establish an inaccurate description.'}));
   for(const o of opportunities){
-    o.required=uniqueValues<string>([...(o.required??[]),'Website CMS or template access','Owner approval of factual changes']);
+    o.required=uniqueValues<string>([...(o.required??[]),o.externalIntervention?'Authorized profile account access or publisher correction permission':'Website CMS or template access','Owner approval of factual changes']);
     // Match explicit service context or geographic context; never attach all competitors to every gap.
     const gapText=[o.problem,o.work,...(o.evidence??[]).map((e:Row)=>e.excerpt)].join(' ');
     const services=(analysis.services??[]).filter((s:Row)=>overlaps(gapText,s.value)||serviceCategories([s] as any).some(label=>serviceCategories([{value:gapText}]).includes(label)));
@@ -155,7 +156,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const scopedPages=locationPages.filter((p:Row)=>/\/(?:locations?|service-areas?|areas-we-serve)\//i.test(new URL(p.url).pathname));
     const localFinding=o.key!=='locations'||!marketLocations.length||!scopedPages.length||scopedPages.every((p:Row)=>marketLocations.some(location=>placeMention(location,p.title||'')||placeMention(location,new URL(p.url).pathname.replace(/[-/]/g,' '))));
     const renderBarrier=o.key==='visual-rendering'&&o.status==='Confirmed issue';
-    const businessRelevant=localFinding&&!cosmetic&&(verifiedCustomerImpact(o)||renderBarrier||materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&
+    const businessRelevant=localFinding&&!cosmetic&&(o.externalIntervention===true||verifiedCustomerImpact(o)||renderBarrier||materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&
       /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise|warrant\w*|guarantee\w*|licen[cs]\w*|insurance|safety)\b/i.test(gapText));
     const missedQuestion=businessRelevant&&affected.some(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended);
     o.commercialRelevance=missedQuestion?'Related customer questions show a recommendation weakness':
