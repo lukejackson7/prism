@@ -11,10 +11,14 @@ test('authorized ecosystem queue dispatches only its quoted searches and preserv
    return e;
  }});
  try{
-  const created=await f.call('/research',{kind:'find',industry:'Roofing',location:'Austin',count:10,maxBudget:4,approved:true});
-  const done=await f.wait(created.id);assert.equal(done.phase,'complete');
+  const created=await f.call('/research',{kind:'find',industry:'Roofing',location:'Austin',count:10,maxBudget:4,approved:true,expandedEcosystem:true});
+  const done=await f.wait(created.id);assert.equal(done.phase,'complete');assert.equal(done.expandedEcosystem,true);
   const selected=done.results.find((b:any)=>b.business_name==='Fixture batch10-0'),businessId=selected.id;
   const before={audits:JSON.stringify(rows('SELECT id,findings FROM audits WHERE prospect_id IS NOT NULL ORDER BY id')),visibility:JSON.stringify(rows("SELECT r.id,s.answer,s.status FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE r.channel='API' ORDER BY r.id")),paid:rows('SELECT id FROM market_runs').length,analysis:f.calls.analysis,searches:f.calls.visibility};
+  await assert.rejects(f.call(`/research/${created.id}/authorize`,{approved:true,maxBudget:3,budgetOnly:true}),/cannot reduce/);
+  const updated=await f.call(`/research/${created.id}/authorize`,{approved:true,maxBudget:5,budgetOnly:true});
+  assert.equal(updated.maxBudget,5);assert.equal(updated.phase,'complete');
+  assert.equal(rows('SELECT id FROM market_runs').length,before.paid,'Budget-only authorization does not dispatch provider work');
   let externalCalls=0;
   const savedFetch=globalThis.fetch;
   globalThis.fetch=async(input,init)=>{

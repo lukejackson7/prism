@@ -38,7 +38,7 @@ import {exploratoryFor,evidence} from './intelligenceStore.js';
 type Row=Record<string,any>;
 type Item={id:number;auditId?:number;error?:string;confirmed?:boolean;verificationEvidence?:string;verificationVersion?:number};
 type Group={marketId:number;campaignId:number;versionIds:number[];prospectIds?:number[]};
-type Operation={ecosystemPending?:boolean;ecosystemAuthorization?:{at:string;provider:'openai'|'claude'|'gemini'|'perplexity'|'grok';businessIds:number[];replaceRunIds:number[];sourceHashes:Record<string,string>;quoteTokens:Record<string,string>};measurementPlan?:MeasurementPlan;id:string;kind:'find'|'analyze';industry:string;verificationIndustry?:string;location:string;website:string;maxBudget:number;count?:10|25|50;discoveryRound?:number;discoveryStopped?:boolean;
+type Operation={expandedEcosystem?:boolean;ecosystemPending?:boolean;ecosystemAuthorization?:{at:string;provider:'openai'|'claude'|'gemini'|'perplexity'|'grok';businessIds:number[];replaceRunIds:number[];sourceHashes:Record<string,string>;quoteTokens:Record<string,string>};measurementPlan?:MeasurementPlan;id:string;kind:'find'|'analyze';industry:string;verificationIndustry?:string;location:string;website:string;maxBudget:number;count?:10|25|50;discoveryRound?:number;discoveryStopped?:boolean;
   replacements?:Record<string,number>;questionPreparation?:{source:string;runId?:number;reason:string;validation?:unknown[]};
   phase:string;items:Item[];groups:Group[];analysisRuns?:number[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;requestErrors?:Record<string,string>;retries?:Record<string,number>;createdAt:string;authorization?:{at:string;scope:string;budget:number};coverage?:number;measurementReserve?:number;events?:{at:string;message:string}[]};
 const active=new Set<string>();
@@ -158,7 +158,7 @@ function buildSnapshot(op:Operation){
   const ownedRuns=new Set<number>(rows('SELECT run_id FROM research_request_budgets WHERE operation_id=?',op.id).map(r=>r.run_id));
   const pending=active.has(op.id)?rows("SELECT r.id,r.channel,r.requested_at FROM market_runs r JOIN provider_responses s ON s.id=r.id WHERE s.status='pending' ORDER BY r.id DESC").find(r=>ownedRuns.has(r.id)):undefined;
   const currentTask=pending?tasks.find(t=>t.runId===pending.id):undefined;
-  const activity=pending?{stage:pending.channel==='Discovery'?'Business discovery':pending.channel==='Analysis'?'Website evidence analysis':'AI visibility search',
+  const activity=pending?{stage:pending.channel==='Discovery'?'Business discovery':pending.channel==='Analysis'?'Website evidence analysis':pending.channel==='Ecosystem'?'Independent ecosystem research':'AI visibility search',
     business:results.find(r=>r.id===currentTask?.businessId)?.business_name,startedAt:pending.requested_at,
     elapsedSeconds:Math.max(0,Math.floor((Date.now()-Date.parse(pending.requested_at))/1000)),
     timeoutSeconds:providerTimeoutMs(pending.channel==='Discovery'?'discovery':pending.channel==='Analysis'?'analysis':'visibility')/1000}:null;
@@ -693,8 +693,12 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   },5000);watchdog.unref();
   wake();
   router.post('/research/:id/authorize',(req,res)=>{
-    const b=z.object({approved:z.literal(true),maxBudget:z.number().finite().positive(),coverage:z.number().int().min(4).max(10).default(10),recoverDiscovery:z.boolean().default(false)}).parse(req.body);
+    const b=z.object({approved:z.literal(true),maxBudget:z.number().finite().positive(),coverage:z.number().int().min(4).max(10).default(10),recoverDiscovery:z.boolean().default(false),budgetOnly:z.boolean().default(false)}).parse(req.body);
     const op=db.transaction(()=>{const op=get(req.params.id);if(active.has(op.id))return op;
+      if(b.budgetOnly){
+        if(b.maxBudget<Math.max(op.maxBudget,committed(op)))throw new Error('Authorization cannot reduce the existing budget or committed expenditure.');
+        op.maxBudget=b.maxBudget;op.authorization={at:new Date().toISOString(),scope:op.kind==='find'?op.industry+' in '+op.location:op.website,budget:b.maxBudget};save(op);return op;
+      }
       if(b.recoverDiscovery){const recovery=discoveryRecovery(op);if(!recovery?.canRecover)throw new Error('A distinct discovery pass is unavailable within the current authorization. Review the shortfall assessment.');op.discoveryStopped=false;}
       if(b.maxBudget>op.maxBudget&&(op.discoveryRound??0)<discoveryRounds(op))op.discoveryStopped=false;
       if(!op.items.length&&op.discoveryRun){
@@ -784,10 +788,10 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   }).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))));
   router.post('/research',(req,res)=>{
     const b=z.discriminatedUnion('kind',[
-      z.object({kind:z.literal('find'),industry:field,location:field,count:z.union([z.literal(10),z.literal(25),z.literal(50)]).default(10),approved:z.literal(true).optional(),maxBudget:z.number().finite().positive()}),
-      z.object({kind:z.literal('analyze'),approved:z.literal(true).optional(),website:z.string().trim().min(1).max(2000),maxBudget:z.number().finite().positive().default(2)})
+      z.object({kind:z.literal('find'),expandedEcosystem:z.boolean().optional(),industry:field,location:field,count:z.union([z.literal(10),z.literal(25),z.literal(50)]).default(10),approved:z.literal(true).optional(),maxBudget:z.number().finite().positive()}),
+      z.object({kind:z.literal('analyze'),expandedEcosystem:z.boolean().optional(),approved:z.literal(true).optional(),website:z.string().trim().min(1).max(2000),maxBudget:z.number().finite().positive().default(2)})
     ]).parse(req.body);
-    const op:Operation={measurementPlan:newMeasurementPlan(),id:randomUUID(),kind:b.kind,industry:b.kind==='find'?b.industry:'',location:b.kind==='find'?b.location:'',
+    const op:Operation={expandedEcosystem:b.expandedEcosystem,measurementPlan:newMeasurementPlan(),id:randomUUID(),kind:b.kind,industry:b.kind==='find'?b.industry:'',location:b.kind==='find'?b.location:'',
       count:b.kind==='find'?b.count:10,website:b.kind==='analyze'?normalizeWebsite(b.website):'',maxBudget:b.maxBudget,phase:b.kind==='find'?'discovery_approval':'screening',items:[],groups:[],createdAt:new Date().toISOString()};
     if(b.kind==='analyze'){
       const host=new URL(op.website).hostname.replace(/^www\./,'').replace(/\.$/,'');
