@@ -138,7 +138,7 @@ function buildSnapshot(op:Operation){
     recordDiagnostic(op.id,'visibility_inputs',{businessId:item.id,campaignId:group?.campaignId,count:visibility.count,recommendations:visibility.recommendations,mentions:visibility.mentions,citations:visibility.citations,recommendationDenominator:visibility.recommendationDenominator,mentionDenominator:visibility.mentionDenominator,citationDenominator:visibility.citationDenominator,uncertainRecommendations:visibility.reviewCount});
     const marketGroup=op.groups[0];
     const exploratory=marketGroup&&!item.confirmed?exploratoryFor(p,marketGroup.marketId,marketGroup.campaignId,verification.exploratoryEligible):undefined;
-    return {...item,verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan({...raw,verification},visibility,raw),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
+    return {...item,verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan({...raw,verification,industry:op.industry||p.industry},visibility,raw),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
       services:serviceCategories(verification.services),auditStatus:audit?.status??'Not started',readiness:audit?.status==='complete'?audit.score:null,
       error:friendlyError(calculationError||item.error||(audit?.status==='failed'?raw.error:undefined)),identity:raw.identity??{},findings:refreshedFindings(raw,audit?.finished_at),limitations:raw.limitations??[],
       visibility,measurement:measurementState(op,item,group,visibility.count,visibility.measurementCoverage),
@@ -295,7 +295,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           taskState(op,searchKey,'complete');
         }catch(error){independent=savedEcosystemDiscovery(targetRaw,item.id,op.id);taskState(op,searchKey,'review',(error as Error).message);}
       }
-      externalPlan.candidates=prioritizeSources(targetRaw,[...independent.candidates,...externalPlan.sourcePool].filter((c,i,all)=>all.findIndex(s=>s.key===c.key)===i));
+      externalPlan.candidates=prioritizeSources({...targetRaw,industry:op.industry,researchLocation:op.location},[...independent.candidates,...externalPlan.sourcePool].filter((c,i,all)=>all.findIndex(s=>s.key===c.key)===i));
       const externalEvidence:Row[]=[];
       for(const candidate of externalPlan.candidates){
         const sourceKey='ecosystem-source:'+hash(candidate.key);
@@ -333,7 +333,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const visibility=group?visibilityFor(item.id,group.campaignId):{};
         await acquireEcosystem(op,item,visibility);
         const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{});
-        const plan=optimizationPlan(raw,visibility);
+        const plan=optimizationPlan({...raw,industry:op.industry},visibility,raw);
         write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(plan));
       }
       op.ecosystemPending=false;
@@ -631,7 +631,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     const planningCache=new Map<string,any>();
     const ranked=op.holisticResearch?op.items.map(item=>{
       const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{}),g=op.groups.find(g=>g.prospectIds?.includes(item.id));
-      const score=item.confirmed?(optimizationPlan(raw,g?visibilityFor(item.id,g.campaignId,planningCache):{}).prospectAssessment?.opportunityQuality.supported??0):-1;
+      const score=item.confirmed?(optimizationPlan({...raw,industry:op.industry},g?visibilityFor(item.id,g.campaignId,planningCache):{},raw).prospectAssessment?.opportunityQuality.supported??0):-1;
       return {item,score};
     }).sort((a,b)=>b.score-a.score).map(r=>r.item):op.items;
     for(const item of ranked){await yieldWorker();const key='optimization:'+item.id;task(op,key,'business-specific optimization planning',item.id);
@@ -666,7 +666,8 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       taskState(op,'competition:'+item.id,visibility?.count?'complete':'review',visibility?.count?undefined:'No eligible observations available for competitor comparison.');
       await acquireEcosystem(op,item,visibility??{});
       const audit=one('SELECT status,findings FROM audits WHERE id=?',item.auditId??0);
-      const plan=timedDiagnostic(op.id,'optimization_planning',()=>optimizationPlan(parse<Row>(audit?.findings??'{}',{}),visibility),{businessId:item.id});
+      const raw=parse<Row>(audit?.findings??'{}',{});
+      const plan=timedDiagnostic(op.id,'optimization_planning',()=>optimizationPlan({...raw,industry:op.industry},visibility,raw),{businessId:item.id});
       if(audit?.status==='complete')write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(plan));
       taskState(op,key,audit?.status==='complete'?'complete':'failed');
       recordDiagnostic(op.id,'optimization_counts',{businessId:item.id,opportunities:plan.opportunities.length});
@@ -889,7 +890,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     const op=get(req.params.id);if(active.has(op.id))throw new Error('Wait for current research to finish.');
     const item=op.items.find(i=>i.id===Number(req.params.businessId));if(!item?.auditId)throw new Error('Unknown assessed business.');
     const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId)?.findings??'{}',{}),key='ecosystem.evidence.'+raw.url;
-    const e=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??one('SELECT value FROM settings WHERE key=?',key)?.value??'{}',{}));
+    const e=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??one('SELECT value FROM settings WHERE key=?',key)?.value??'{}',{}),{...raw,industry:op.industry,researchLocation:op.location});
     if(!ecosystemEvidenceCurrent(e,hash(raw)))throw new Error('Evidence changed or expired; research and review again.');
     const review=validateExternalReview(e,req.body);
     write('INSERT INTO settings(key,value) VALUES(?,?)','ecosystem.review.history.'+randomUUID(),JSON.stringify({operationId:op.id,businessId:item.id,review}));
@@ -897,7 +898,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)',key,JSON.stringify(e));
     write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','ecosystem.operationEvidence.'+op.id+'.'+item.id,JSON.stringify(e));
     const group=op.groups.find(g=>g.prospectIds?.includes(item.id));
-    const plan=optimizationPlan(raw,group?visibilityFor(item.id,group.campaignId):undefined);
+    const plan=optimizationPlan({...raw,industry:op.industry},group?visibilityFor(item.id,group.campaignId):undefined,raw);
     write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(plan));
     snapshotCache.delete(op.id);
     res.json({review,optimizationPlan:plan});
@@ -908,7 +909,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     if(businessId!==undefined&&!op.items.some(i=>i.id===businessId))throw Object.assign(new Error('Business does not belong to this research.'),{status:404});
     res.json({operationId:op.id,liveResearchAuthorized:!!op.ecosystemAuthorization,businesses:op.items.filter(item=>businessId===undefined||item.id===businessId).map(item=>{
       const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{});
-      const e=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??'{}',{}));
+      const e=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??'{}',{}),{...raw,industry:op.industry,researchLocation:op.location});
       const costs=rows("SELECT r.id,s.status,u.reserved,u.estimated,u.reported FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id JOIN provider_usage u ON u.run_id=r.id JOIN provider_responses s ON s.id=r.id WHERE b.operation_id=? AND r.channel='Ecosystem' AND json_extract(r.configuration,'$.businessId')=?",op.id,item.id);
       const current=parse<Row>(one('SELECT value FROM settings WHERE key=?','research.plan.'+op.id+'.'+item.id)?.value??'{}',{});
       const valid=ecosystemEvidenceCurrent(e,hash(raw));

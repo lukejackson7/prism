@@ -36,7 +36,7 @@ export function recoverSavedOperation(op:Row,businessId?:number){
     const group=op.groups.find((g:Row)=>g.prospectIds?.includes(item.id));
     const visibility=item.confirmed&&group?visibilityFor(item.id,group.campaignId,cache):undefined;
     if(item.confirmed){verified++;observed+=visibility?.count??0;}
-    write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(optimizationPlan(raw,visibility)));
+    write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(optimizationPlan({...raw,industry:op.industry},visibility,raw)));
     if(visibility?.count)write("UPDATE research_tasks SET state='complete',error=NULL,finished_at=coalesce(finished_at,CURRENT_TIMESTAMP) WHERE operation_id=? AND task_key IN (?,?)",op.id,'competition:'+item.id,'optimization:'+item.id);
     }catch(error){item.error=(error as Error).message;}
   }

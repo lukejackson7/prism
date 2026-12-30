@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {ecosystemPlan,inspectEcosystemSource} from './ecosystemResearch.js';
 const raw={url:'https://target.example/',industry:'HVAC',analysis:{identity:{value:'Target Heating'},services:[{value:'Heat pump repair'}],areas:[{value:'Austin'}],contacts:[{value:'512 555 1212'}]},pages:[]};
 test('external discovery preserves provenance, suppresses duplicates and caps inspection',()=>{
- const citations=Array.from({length:20},(_,i)=>`https://source${i}.example/profile`);
+ const citations=Array.from({length:20},(_,i)=>`https://source${i}.example/profile/target-heating-austin`);
  const plan=ecosystemPlan(raw,{observations:[{id:42,citations:[raw.url,...citations,...citations]}]});
  assert.equal(plan.candidates.length,8);assert.equal(plan.candidates[0].responseId,42);
  assert.ok(plan.questions.some(q=>q.query.includes('Heat pump repair')));

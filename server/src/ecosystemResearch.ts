@@ -4,39 +4,55 @@ type Row=Record<string,any>;
 const normalized=(s:unknown)=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 /** A discovery observation is never a verified listing or a missing-listing claim. */
 export function ecosystemPlan(raw:Row,visibility:Row={}){
- const a=raw.analysis??{},name=a.identity?.value??'',services=(a.services??[]).slice(0,3).map((s:Row)=>s.value),areas=[...new Set<string>([raw.researchLocation,...(a.areas??[]).map((s:Row)=>s.value)].filter(Boolean))].slice(0,2);
+ const a=raw.analysis??{},name=a.identity?.value??'',services=(a.services??[]).filter((s:Row)=>!['unrelated','adjacent'].includes(s.relevance)).slice(0,3).map((s:Row)=>s.value),areas=raw.researchLocation?[String(raw.researchLocation)]:[...new Set<string>((a.areas??[]).map((s:Row)=>s.value).filter(Boolean))].slice(0,1);
  const candidates:Row[]=[];
- const add=(url:unknown,provenance:string,responseId?:number)=>{try{const u=new URL(String(url));if(!/^https?:$/.test(u.protocol)||u.username||u.password||(sourceHost(u.href)===sourceHost(raw.url)||sourceHost(u.href).endsWith('.'+sourceHost(raw.url))))return;
-   const key=canonicalPageKey(u.href);if(!candidates.some(c=>c.key===key))candidates.push({url:u.href,key,provenance,responseId,role:sourceRole(u.href,raw.url)});}catch{}};
- for(const o of visibility.observations??[]){for(const c of o.citations??[])add(typeof c==='string'?c:c.url,'AI citation observation',o.id);for(const c of o.retrieval?.sources??[])add(c.url,'AI retrieved source; citation support unverified',o.id);}
+ const add=(url:unknown,provenance:string,responseId?:number,title?:string)=>{try{const u=new URL(String(url));if(!/^https?:$/.test(u.protocol)||u.username||u.password||(sourceHost(u.href)===sourceHost(raw.url)||sourceHost(u.href).endsWith('.'+sourceHost(raw.url))))return;
+   const key=canonicalPageKey(u.href);if(!candidates.some(c=>c.key===key))candidates.push({url:u.href,key,title,provenance,responseId,role:sourceRole(u.href,raw.url)});}catch{}};
+ for(const o of visibility.observations??[]){for(const c of o.citations??[])add(typeof c==='string'?c:c.url,'AI citation observation',o.id,c.title);for(const c of o.retrieval?.sources??[])add(c.url,'AI retrieved source; citation support unverified',o.id,c.title);}
  for(const p of raw.pages??[])for(const link of p.links??[])if(/licen|certif|dealer|contractor|member|association|chamber|review|bbb|yelp/i.test(link))add(link,'Relevant official-site outbound link');
- const context=[name,...areas].filter(Boolean).join(' ');
  const industry=String(raw.industry??'');
- const specialist=/hvac|heating|cooling|air.condition/i.test(industry)?'HVAC contractor licensing authorized equipment dealers':/pool/i.test(industry)?'pool service professional association certification':/electric|plumb/i.test(industry)?'trade contractor license registry':/medical|dental/i.test(industry)?'professional license registry provider directory':`${industry} professional association directory`;
- const questions=[{kind:'branded organic and local',query:`${context} business profile address phone reviews`,value:'Verify entity identity and public purchasing information'},
- ...services.map((s:string)=>({kind:'unbranded commercial',query:`${s} ${areas.join(' ')} provider`,value:'Find eligible alternatives and inspect service-specific evidence'})),
- {kind:'industry corroboration',query:`${context} ${specialist}`,value:'Identify applicable registries and affiliations; inspect original records'},
- {kind:'independent mentions',query:`"${name}" ${areas.join(' ')} news projects`,value:'Locate independent accounts of relevant experience; verify ownership and syndication before treating as corroboration'}];
- const verifiedDetails=(a.differentiators??[]).filter((c:Row)=>c.confidence==='high'&&/certif|licen|authorized|dealer|member/i.test(c.value+' '+c.excerpt)).slice(0,2);
- for(const c of verifiedDetails)questions.push({kind:'credential verification',query:`${context} ${c.value}`,value:'Check the specific published credential against the issuer; do not infer eligibility from industry alone'});
- questions.push({kind:'public profiles',query:`${context} public business profiles contact booking`,value:'Inspect identity and purchasing paths on public profiles'},
- {kind:'industry directories',query:`${context} ${specialist} directory`,value:'Find relevant trade and issuer records'},
- {kind:'credential verification',query:`${context} license certification issuer verification`,value:'Inspect issuer records; do not infer credentials'});
- return {version:2,name,services,areas,sourcePool:candidates,candidates:prioritizeSources(raw,candidates),questions,limits:{maxPages:8,freshnessDays:7,additionalPaidRequests:0},
+ // Competitor/market discovery already has its own workflow. Do not buy it again
+ // for every target, or repeat profile/directory/license synonyms as new questions.
+ const questions=[{kind:'branded organic and local',query:`"${name}" ${areas.join(' ')} ${industry} business profile address phone`,value:'Verify target identity, local representation and inquiry route',expectedValue:10},
+ {kind:'independent mentions',query:`"${name}" ${areas.join(' ')} ${services[0]??industry} projects experience`,value:'Find service-specific corroboration and citation-worthy experience',expectedValue:7}];
+ const verifiedDetails=(a.differentiators??[]).filter((c:Row)=>c.confidence==='high'&&/certif|licen|authorized|dealer|member/i.test(c.value)).slice(0,1);
+ for(const c of verifiedDetails)questions.push({kind:'credential verification',query:`"${name}" ${areas.join(' ')} ${c.value} issuer verification`,value:'Check the specific published credential against the issuer; do not infer eligibility from industry alone',expectedValue:9});
+ const rankedQuestions=questions.sort((a,b)=>b.expectedValue-a.expectedValue).filter((q,i,all)=>all.findIndex(x=>normalized(x.query)===normalized(q.query))===i);
+ return {version:3,name,services,areas,sourcePool:candidates,candidates:prioritizeSources(raw,candidates),questions:rankedQuestions,limits:{maxPages:8,freshnessDays:7,additionalPaidRequests:0},
    deeperResearch:{authorizationRequired:true,proposedBudgetRange:[2,5],reason:'Authorize only unresolved purchasing, identity or corroboration questions after reviewing current coverage.',estimateStatus:'Planning envelope, not a provider quote. Existing provider reservation and operation cap must authorize dispatch.'},
    limitations:['Snippets and AI answers are discovery leads only.','Unavailable sources do not establish absent listings.','Repeated citations do not establish ranking factors or independent corroboration.']};
 }
 /** Selection uses relevance, source role and diversity, never discovery order. */
 export function prioritizeSources(raw:Row,candidates:Row[],limit=8):Row[]{
+ const recordKey=(url:string)=>{try{return canonicalPageKey(decodeURIComponent(url)).replace(/\/(?:customer-reviews|addressId\/[^/]+)$/i,'');}catch{return canonicalPageKey(url);}};
  const terms=[raw.analysis?.identity?.value,...(raw.analysis?.services??[]).map((c:Row)=>c.value),...(raw.analysis?.areas??[]).map((c:Row)=>c.value)].flatMap(v=>normalized(v).split(' ')).filter(v=>v.length>3);
- const scored=candidates.map((c):Row=>{const label=normalized(c.url+' '+(c.title??'')+' '+(c.kind??''));
+ const scored=candidates.filter(c=>sourceRelevance(raw,c).eligible).sort((a,b)=>Number(/customer-reviews|addressId/i.test(a.url))-Number(/customer-reviews|addressId/i.test(b.url))).filter((c,i,all)=>all.findIndex(s=>recordKey(s.url)===recordKey(c.url))===i).map((c):Row=>{const label=normalized(c.url+' '+(c.title??'')+' '+(c.kind??''));
  const role=/licen|registry|certif|credential|issuer|dealer/.test(label)?'credential':/profile|bbb|yelp|chamber|directory|business/.test(label)?'profile':/news|project|press|mention/.test(label)?'mention':'commercial';
  const score=(role==='credential'?9:role==='profile'?7:role==='mention'?5:2)+new Set(terms.filter(t=>label.includes(t))).size*2+(c.provenance?.includes('outbound')?4:0);
  return {...c,selectionRole:role,selectionScore:score,selectionReason:'Business/service/geographic relevance, original-record value and source diversity'};}).sort((a,b)=>b.selectionScore-a.selectionScore||a.url.localeCompare(b.url));
  const selected:Row[]=[],hosts=new Map<string,number>();
  for(const role of ['credential','profile','commercial','mention']){const c=scored.find(c=>c.selectionRole===role&&!hosts.has(sourceHost(c.url)))??scored.find(c=>c.selectionRole===role&&(hosts.get(sourceHost(c.url))??0)<2);if(c&&selected.length<limit){selected.push(c);hosts.set(sourceHost(c.url),(hosts.get(sourceHost(c.url))??0)+1);}}
- for(const c of scored)if(selected.length<limit&&!selected.some(s=>s.key===c.key)&&(hosts.get(sourceHost(c.url))??0)<2){selected.push(c);hosts.set(sourceHost(c.url),(hosts.get(sourceHost(c.url))??0)+1);}
+ for(const c of scored)if(selected.length<limit&&!selected.some(s=>recordKey(s.url)===recordKey(c.url))&&(hosts.get(sourceHost(c.url))??0)<2){selected.push(c);hosts.set(sourceHost(c.url),(hosts.get(sourceHost(c.url))??0)+1);}
  return selected;
+}
+/** Admission uses discovered metadata only, before crawling. Query text is not evidence. */
+export function sourceRelevance(raw:Row,c:Row){
+ let label='';try{const u=new URL(c.url);if(!/^https?:$/.test(u.protocol)||u.username||u.password)throw Error('Invalid source');label=normalized(decodeURIComponent(c.url)+' '+(c.title??'')+' '+(c.excerpt??''));}catch{return {eligible:false,reason:'Invalid source URL'};}
+ const name=normalized(raw.analysis?.identity?.value).split(' ').filter(w=>!['and','llc','inc','co','company','corporation','the'].includes(w));
+ const named=name.length>0&&name.every(w=>(' '+label+' ').includes(' '+w+' '));
+ const outbound=String(c.provenance??'').includes('official-site outbound');
+ const own=sourceHost(raw.url),official=own&&label.replace(/ /g,'').includes(own.replace(/[^a-z0-9]/g,''));
+ // A known other city/state record is not a local record even for the same brand.
+ const places:string[]=(raw.researchLocation?[raw.researchLocation]:(raw.analysis?.areas??[]).map((a:Row)=>a.value)).filter(Boolean).map((v:unknown)=>normalized(String(v).split(',')[0]));
+ const geographicPath=String(c.url).match(/\/(?:texas|tx)\/([^/?#]+)/i)?.[1];
+ if(geographicPath&&places.length&&!places.some(p=>normalized(geographicPath)===p)&&!/profile|plumber|contractor|business|license/.test(geographicPath))return {eligible:false,reason:'Listing geography differs from verified target locations'};
+ if(/\/(?:us\/)?(?:mo|ca|fl|ny|oh|az)\//i.test(String(c.url))&&/austin/i.test(places.join(' ')))return {eligible:false,reason:'Out-of-market listing'};
+ const wrongTrade=/plumb/i.test(raw.industry??'')&&/electrician|hvacfind|termite|pest.control/.test(label)&&!/plumb/.test(label);
+ if(wrongTrade)return {eligible:false,reason:'Different service; industry association does not establish plumbing relevance'};
+ if(/\/donors?\/|scholarship|obituar|job.opening|careers?\//i.test(String(c.url)))return {eligible:false,reason:'No service purchasing or business corroboration value in this source type'};
+ if(!named&&!official&&!outbound)return {eligible:false,reason:'No target-business association in discovered source metadata; competitor or market lead only'};
+ if(/(?:checkbook|edims\/document|permits\/|\/search(?:\?|\/)|\/login|\/signup)/i.test(String(c.url))&&!named)return {eligible:false,reason:'Broad index or document without a target record'};
+ return {eligible:true,reason:outbound?'Direct official-site link; inspect eligibility and subject': 'Named target record; inspect identity and individual claims'};
 }
 export function inspectEcosystemSource(raw:Row,candidate:Row,source:Row,observedAt:string):Row{
  const pages:Row[]=source.pages??[],name=normalized(raw.analysis?.identity?.value),own=sourceHost(raw.url);

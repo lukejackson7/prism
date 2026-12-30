@@ -2,7 +2,7 @@ import {ecosystemPlan} from './ecosystemResearch.js';
 import {redundantPlacement,externalOpportunities} from './ecosystemClaims.js';
 import {createHash} from 'node:crypto';
 import {canonicalPageKey} from './retrievalEvidence.js';
-import {interventionTargets} from './interventionTargeting.js';
+import {interventionTargets,primaryServiceRelevant} from './interventionTargeting.js';
 import {matchOffering,serviceConcepts} from './serviceMatching.js';
 import {purchasingServiceLabel} from '../../src/serviceCategories.js';
 import {sameArea} from './scope.js';
@@ -35,7 +35,7 @@ export function holisticStrategy(raw:Row,visibility:Row){
    if(!capabilities.length)continue;
    // Transfer actual, relevant business evidence to the buying location, rather
    // than inventing a deficiency or treating a competitor's claim as our own.
-   const substantive=(c:Row)=>!!norm(c.value).split(' ').filter(w=>!['homeowner','homeowners','customer','customers','client','clients','resident','residents','residential','commercial','business','businesses','pool','property','properties','owners','owner','and','or','alike','environment','environments'].includes(w)).length&&
+   const substantive=(c:Row)=>!!norm(c.value).split(' ').filter(w=>!['home','homes','homeowner','homeowners','customer','customers','client','clients','resident','residents','residential','commercial','business','businesses','pool','property','properties','owners','owner','and','or','alike','environment','environments'].includes(w)).length&&
      !/\b(?:years?|since|founded|family.owned|locally.owned|locally operated|friendly|trusted|quality|best)\b/i.test(c.value)&&norm(c.value).split(' ').length>=2&&c.excerpt.length>=80;
    const relevant=(c:Row)=>specific.length?specific.some(w=>serviceConcepts(c.excerpt).includes(w)):
      matchOffering(o.service??'',raw.industry??'',[{...c,value:c.excerpt}]).eligible;
@@ -60,7 +60,7 @@ export function holisticStrategy(raw:Row,visibility:Row){
      evidence,verifiedCapabilities:capabilities,urls:[page.url],affectedUrls:[page.url],page:page.url,
      priority:'High',confidence:'high',difficulty:'Low',materials:[],
      required:['Owner confirms the cited public facts are current and approves their contextual reuse','Website CMS or template access','Owner approval of the exact factual draft and publishing location'],
-     supportingResearch:{responseIds:[o.id],question:o.query,sourcePages:support.map(c=>c.url)},
+     supportingResearch:{responseIds:[o.id],question:o.query,service:o.service,sourcePages:support.map(c=>c.url)},
      independentAcceptance:['A separate checker verifies every reused statement against the cited original record and owner approval.','Verify a substantive before/after change at the named decision point; cancel if already equivalent.','Check relevant internal links, existing inquiry routes, mobile and desktop rendering; retain rollback.'],
      limitations:['This is proactive presentation of existing capabilities, not a verified website defect.','Competitor recommendations do not establish causation. No visibility increase is guaranteed.']});
  }
@@ -90,7 +90,7 @@ export function coordinatedStrategy(name:string,items:Row[],projects:Row[],workl
  return {objective:`Make verified service fit and purchasing evidence accessible for ${name}.`,initialPrice:750,
    candidates,initialScope:projects.map(p=>({pages:p.pages,work:p.work,validation:p.validation})),
    externalResearch:holistic.ecosystemResearch,
-   externalWork:[...items.filter(o=>o.externalIntervention).map(o=>({target:o.page,status:o.planningOnly??'Independently verified; owner-authorized specific scope',change:o.work,evidence:o.evidence,ownerRequirements:o.required,effortHours:o.estimatedExternalHours,validation:o.independentAcceptance,scope:workload.recommended.some((r:Row)=>r.id===o.id)?'Explicitly agreed correction in coordinated one-day scope':'Deferred separate external scope'})),...(holistic.ecosystemResearch.sources as Row[]).filter(s=>s.identity==='matched'&&!items.some(o=>o.externalIntervention&&o.page===s.url)).map(s=>({target:s.url,evidence:s.passages,
+   externalWork:[...items.filter(o=>o.externalIntervention).map(o=>({target:o.page,status:o.planningOnly??'Independently verified; owner-authorized specific scope',change:o.work,evidence:o.evidence,ownerRequirements:o.required,effortHours:o.estimatedExternalHours,validation:o.independentAcceptance,scope:workload.recommended.some((r:Row)=>r.id===o.id)?'Explicitly agreed correction in coordinated one-day scope':'Deferred separate external scope'})),...((holistic.ecosystemResearch.admittedSources??holistic.ecosystemResearch.sources) as Row[]).filter(s=>s.identity==='matched'&&!items.some(o=>o.externalIntervention&&o.page===s.url)).map(s=>({target:s.url,evidence:s.passages,
      status:'Source review required before implementation',change:'Compare this exact profile or independent record against current approved service, location and contact facts. Propose only specific verified discrepancies or material purchasing information improvements.',
      customerValue:'Accurate service eligibility and contact information at an external purchasing source.',mechanism:'Consistent, accessible business information may aid entity understanding; selection causation remains unproven.',
      ownerRequirements:['Approve exact facts and proposed changes','Provide authorized account access or approve a publisher correction request'],
@@ -108,7 +108,8 @@ export function coordinatedStrategy(name:string,items:Row[],projects:Row[],workl
 export function proactiveSupport(o:Row,pages:Row[]){
  if(o.optimizationCategory!=='competitive'||!o.id?.startsWith('proactive:'))return true;
  const target=pages.find(p=>canonicalPageKey(p.url)===canonicalPageKey(o.page)&&typeof p.text==='string');
- return !!target&&o.evidence?.length>=2&&o.evidence.every((c:Row)=>c.confidence==='high'&&contains(c.excerpt,c.value)&&
+ const service=o.supportingResearch?.service??o.verifiedCapabilities?.[0]?.value??o.evidence?.[0]?.value??'';
+ return !!target&&!!service&&primaryServiceRelevant({industry:service,pages},target,service)&&o.evidence?.length>=2&&o.evidence.every((c:Row)=>c.confidence==='high'&&contains(c.excerpt,c.value)&&
    pages.some(p=>canonicalPageKey(p.url)===canonicalPageKey(c.url)&&contains(p.text,c.excerpt)))&&
    o.evidence.slice(1).some((c:Row)=>!redundantPlacement({pages},target,c.value));
 }

@@ -1,6 +1,6 @@
 import type {Assessment} from './commercialReport.js';
 import {reconcileComparison} from './serviceSemantics.js';
-import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection} from './recommendationQuality.js';
+import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection,consolidateProjects} from './recommendationQuality.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 import {proactiveSupport} from './holisticStrategy.js';
 
@@ -21,7 +21,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  const competitors=(p.competitors??[]).map(c=>({...c,comparisons:(c.comparisons??[]).flatMap((v:Record<string,any>)=>{const reconciled=reconcileComparison(v,targetEvidence);return reconciled&&!evidenceAdmission(reconciled)?[reconciled]:[];})}));
  const eligible=(o:Record<string,any>)=>proactiveSupport(o,targetEvidence.some(e=>typeof e.text==='string')?targetEvidence:p.holisticStrategy?.sourcePages??[])&&(!o.phase2OpportunityId||p.competitiveIntelligence?.opportunities.some(c=>c.id===o.phase2OpportunityId&&c.revision===o.phase2Revision&&c.state==='qualified'&&c.lane==='executable_initial'))&&(!o.comparativeFeature||
    competitors.some(c=>c.comparisons.some((v:Record<string,any>)=>v.feature===o.comparativeFeature&&(v.problem===o.problem||v.missingDetails?.length&&o.missingDetails?.every((d:string)=>v.missingDetails.includes(d))))))&&
-   !recommendationRejection(o,{industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{services:(a.services??[]).map(value=>({value}))}});
+   !recommendationRejection(o,{industry:a.industry,pages:targetEvidence.some(e=>typeof e.text==='string')?targetEvidence.filter(e=>typeof e.text==='string'):undefined,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{services:(a.services??[]).map(value=>({value}))}});
  const opportunities=(p.opportunities??[]).map(withEvidence).filter(eligible);
 
  const businessOpportunities=(p.businessOpportunities??opportunities).map(withEvidence).filter(o=>eligible(o)&&!maintenanceOnly(o)&&
@@ -34,7 +34,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  const oneDayScope=qualification.workload;
  const recommendedPlan=oneDayScope.recommended.map(o=>o.work).join('\n')||'No supported implementation scope is established. Agree specific evidence-supported work before implementation.';
  const initialProject=p.initialProject?{...p.initialProject,status:oneDayScope.eligible?'Specific proposed scope; access and factual approval required':'No supported executable scope',oneDayScope,required:[oneDayScope.ownerConfirmationRequest],
-   deliverables:businessOpportunities.filter(o=>inScope(oneDayScope,o)).map((o,i)=>({...o,order:i+1,pages:o.affectedUrls??o.urls??[],required:o.required??[],validation:o.implementationPlan?.validation??[],completion:o.measurement?.completion??o.work}))}:undefined;
+   deliverables:consolidateProjects(businessOpportunities.filter(o=>inScope(oneDayScope,o)).map((o,i)=>({...o,order:i+1,pages:o.affectedUrls??o.urls??[],required:o.required??[],validation:o.implementationPlan?.validation??[],completion:o.measurement?.completion??o.work})))}:undefined;
  const rejected=[...new Map([...(p.opportunities??[]),...(p.businessOpportunities??[])].map(withEvidence).filter(o=>!eligible(o)).map(o=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()];
  const requalified=removed||!qualification.suitable||p.prospectAssessment?.decision!=='Ready to pitch';
  const discoveryDiagnosis=p.discoveryDiagnosis?{...p.discoveryDiagnosis,websiteEvidence:p.discoveryDiagnosis.websiteEvidence.filter(f=>!evidenceAdmission({...f,problem:f.observation}))}:undefined;

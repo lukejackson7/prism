@@ -3,6 +3,7 @@
 import {supportedComparison} from './serviceSemantics.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
+import {primaryServiceRelevant} from './interventionTargeting.js';
 type Row=Record<string,any>;
 export function repairServiceContext(context:Row){
   const services=(context.analysis?.services??[]).map((s:Row)=>s.value).join(' ');
@@ -24,6 +25,10 @@ export function optionalContentRejection(o:Row){
 }
 export function recommendationRejection(o:Row,context:Row){
   const admission=evidenceAdmission(o,context);if(admission)return admission;
+  if(!o.externalIntervention&&context.industry&&context.pages?.length&&['services','questions','clarity','expertise','projects','cases'].includes(o.key)){
+    const targets=o.affectedUrls??o.urls??[o.page];
+    if(targets.some((url:string)=>{const p=(context.pages??[]).find((p:Row)=>sourceKey(p.url)===sourceKey(url));return !p||!primaryServiceRelevant(context,p);} ))return 'Implementation target lacks relevant service content in the primary page; shared navigation, footer and broad industry associations do not qualify';
+  }
   if(o.claim?.kind==='absence')return 'Absence requires independent review of original saved evidence and sampling';
   if(o.comparativeFeature&&!(o.competitorEvidence??[]).some((c:Row)=>supportedComparison({...c,feature:o.comparativeFeature})))return 'Comparative advantage lacks explicit policy evidence';
   const optionalRejection=optionalContentRejection(o);if(optionalRejection)return optionalRejection;
@@ -72,6 +77,21 @@ export function consolidateRecommendations(items:Row[]):Row[]{
 
 export function inScope(scope:Row,o:Row){
   return scope.recommended.some((r:Row)=>r.problem===o.problem&&r.work===o.work&&r.id===o.id);
+}
+
+/** Connected page edits share one inspection, draft approval and acceptance project. */
+export function consolidateProjects(items:Row[]):Row[]{
+  const groups:Row[]=[];
+  for(const item of items){
+    const pages=item.pages??item.affectedUrls??item.urls??[];
+    const hits=groups.filter(g=>g.pages.some((u:string)=>pages.some((v:string)=>sourceKey(u)===sourceKey(v))));
+    const all=[...hits,item],group:Row={...item,pages:[...new Set(all.flatMap(g=>g.pages??g.affectedUrls??g.urls??[]))]};
+    for(const field of ['work','problem','completion'])group[field]=[...new Set(all.map(g=>g[field]).filter(Boolean))].join(' ');
+    for(const field of ['required','materials','validation','relatedQuestions','independentAcceptance','opportunityRefs','implementationSteps'])group[field]=[...new Map(all.flatMap(g=>g[field]??[]).map(v=>[JSON.stringify(v),v])).values()];
+    for(const g of hits)groups.splice(groups.indexOf(g),1);
+    groups.push(group);
+  }
+  return groups.map((g,i)=>({...g,order:i+1}));
 }
 
 // Classify the deliverable, not the generated finding's choice of words. Older

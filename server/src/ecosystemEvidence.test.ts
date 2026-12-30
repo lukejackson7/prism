@@ -49,7 +49,7 @@ async function holisticRegression(f:Awaited<ReturnType<typeof fixture>>){
    return original(input,init);
   };
   const start=await f.call('/research',{kind:'analyze',website:'https://holistic.example/',location:'Austin',approved:true,maxBudget:4,holisticResearch:true});
-  let done=await f.wait(start.id);assert.equal(done.holisticResearch,true);assert.ok(searches>=6);assert.ok(done.committed<=done.maxBudget);
+  let done=await f.wait(start.id);assert.equal(done.holisticResearch,true);assert.equal(searches,2);assert.ok(done.committed<=done.maxBudget);
   const before=searches,analysis=f.calls.analysis,visibility=f.calls.visibility;
   await f.call(`/research/${start.id}/businesses/${done.results[0].id}/recover`,{});
   const quote=await f.call(`/research/${start.id}/ecosystem-estimate`,{businessIds:[done.results[0].id]});

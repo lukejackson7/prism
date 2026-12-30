@@ -8,7 +8,7 @@ import {uniqueValues} from '../../src/findings.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import {independentComparisons} from './comparativeIntelligence.js';
 import {reconcileComparison} from './serviceSemantics.js';
-import {sourceKey,commercialQualification,inScope,maintenanceOnly,cosmeticIntervention,verifiedCustomerImpact,recommendationRejection,consolidateRecommendations,consolidatedWorkload} from './recommendationQuality.js';
+import {sourceKey,commercialQualification,inScope,maintenanceOnly,cosmeticIntervention,verifiedCustomerImpact,recommendationRejection,consolidateRecommendations,consolidatedWorkload,consolidateProjects} from './recommendationQuality.js';
 
 type Row=Record<string,any>;
 const host=(url:string)=>{try{return new URL(url).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}};
@@ -222,7 +222,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   const initialProject={status:suitable?'Proposed scope for review':'Provisional; qualification required',
     required:[workload.ownerConfirmationRequest],
     oneDayScope:workload,
-    deliverables:projects,prioritization:'Resolve material identity/contact conflicts first, then technical or inquiry blockers, supported service architecture, and consolidated decision-detail edits. Confirm scope and value before implementation.',
+    deliverables:consolidateProjects(projects),prioritization:'Resolve material identity/contact conflicts first, then technical or inquiry blockers, supported service architecture, and consolidated decision-detail edits. Confirm scope and value before implementation.',
     completion:'Owner approves factual content; each scoped change is published and inspected; record URLs, publication dates and completed work. Visibility improvement is not a completion condition.'};
   const monthlyStrategy={status:recurring?'Monitoring and evidence-led optimization proposal for review':'Do not propose a subscription yet',
     justification:recurring?'Matched dated outcomes changed. Review the cited changes and customer value; authorize optimization only for specific new grounded implementation work.':'Ongoing optimization requires new grounded work, owner-confirmed value and a renewal review; use the optional pilot to collect decision evidence.',independentReasons:monitoringReasons,

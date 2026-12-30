@@ -25,13 +25,13 @@ test('authorized ecosystem queue dispatches only its quoted searches and preserv
     const body=JSON.parse(String(init?.body??'{}'));
     if(String(body.input??'').startsWith('Independent public ecosystem source discovery')){
       externalCalls++;assert.equal(body.max_tool_calls,3);assert.equal(body.text,undefined);
-      return Response.json({status:'completed',model:'fixture',usage:{input_tokens:100,output_tokens:100},output:[{type:'web_search_call',status:'completed',action:{sources:[{url:'https://profiles.example/source'}]}},{type:'message',content:[{type:'output_text',text:'A source lead; facts require inspection.',annotations:[{url:'https://profiles.example/source'}]}]}]});
+      return Response.json({status:'completed',model:'fixture',usage:{input_tokens:100,output_tokens:100},output:[{type:'web_search_call',status:'completed',action:{sources:[{url:'https://profiles.example/fixture-batch10-0'}]}},{type:'message',content:[{type:'output_text',text:'A source lead; facts require inspection.',annotations:[{url:'https://profiles.example/fixture-batch10-0'}]}]}]});
     }
     return savedFetch(input,init);
   };
   const body={businessIds:[businessId],provider:'openai'};
   const q=await f.call(`/research/${created.id}/ecosystem-estimate`,body);
-  assert.equal(q.allowed,true);assert.ok(q.additionalPaidRequests>=6);assert.equal(externalCalls,0);
+  assert.equal(q.allowed,true);assert.equal(q.additionalPaidRequests,2);assert.equal(externalCalls,0);
   await assert.rejects(f.call(`/research/${created.id}/ecosystem-authorize`,{...body,approved:true,token:'0'.repeat(64)}),/Quote changed/);assert.equal(externalCalls,0);
   const authorized=await f.call(`/research/${created.id}/ecosystem-authorize`,{...body,approved:true,token:q.token});assert.match(authorized.status,/queued/);
   await f.wait(created.id);

@@ -41,7 +41,7 @@ export async function dispatchEcosystemSearch(raw:Row,businessId:number,approval
  for(const item of initial.requests){
    const run=db.transaction(()=>{
      const fresh=ecosystemSearchQuote(raw,businessId,provider,replaceRunIds),q=fresh.requests.find(r=>r.cache===item.cache)!;
-     if(q.cached)return q.previous.id as number;
+     if(q.cached)return q.previous!.id as number;
      if(q.blocked)throw new Error(fresh.blockedReason);
      const mid=Number(write("INSERT INTO markets(name,industry,location) VALUES('External ecosystem sources',?,?)",'External ecosystem research','Public sources').lastInsertRowid);
      const pid=Number(write('INSERT INTO market_prompts(market_id) VALUES(?)',mid).lastInsertRowid);

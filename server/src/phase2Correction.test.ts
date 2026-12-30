@@ -44,7 +44,7 @@ test('all saved businesses produce identical work and revisions after crawl reor
     if(b.auditId===643)assert.deepEqual([...new Set(targets)].sort(),['https://www.bluepremierpools.com/contact','https://www.bluepremierpools.com/services']);
     if(b.auditId===645)assert.equal(targets.length,0);
     if(b.auditId===79){
-      assert.ok(targets.includes('https://www.alamoaustinair.com/service-area/'));
+      assert.ok(!targets.includes('https://www.alamoaustinair.com/service-area/'),'A city list and branded title alone do not establish service relevance in primary content');
       const mixed=b.engine.opportunities.find((o:any)=>o.responseIds.includes(687))!;
       assert.deepEqual(mixed.responseIds,[687]);
       assert.equal(mixed.outcomes.find((r:any)=>r.responseId===687).recommended,false);

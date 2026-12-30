@@ -62,7 +62,8 @@ function row(sql:string,...args:(string|number)[]):any {
 const prospect = (id:number) => row('SELECT * FROM prospects WHERE id=?',id);
 const report = (id:number) => {
   const r=row('SELECT * FROM reports WHERE id=?',id);
-  return {...r,snapshot:JSON.stringify(validatedAssessment(JSON.parse(r.snapshot)))};
+  const raw=parse<any>(db.prepare('SELECT findings FROM audits WHERE id=?').pluck().get(r.audit_id) as string??'{}',{});
+  return {...r,snapshot:JSON.stringify(validatedAssessment(JSON.parse(r.snapshot),raw.pages??[]))};
 };
 function reportVerification(r:any){
   const doc=JSON.parse(r.snapshot);let campaign=doc.campaignId;
@@ -111,7 +112,7 @@ export function assessment(id:number,auditId?:number,campaignId?:number) {
   const {audit,raw,pages} = auditData(id,auditId);
   const v = visibilityFor(id,campaignId);
   const verification=researchVerification(id,v.campaignId||campaignId||0)??currentVerification(raw,p,p.industry||'',p.location||'');
-  const optimization=optimizationPlan({...raw,verification},v,raw);
+  const optimization=optimizationPlan({...raw,verification,industry:p.industry},v,raw);
   if (!pages && !v.count) fail(422,'Complete a website audit or an eligible visibility test first.');
   const findings = pages ? observations(raw) : [];
   const actions = optimization.initialProject.oneDayScope.recommended;

@@ -1,0 +1,10 @@
+import {mkdirSync,writeFileSync} from 'node:fs';
+process.env.NODE_ENV='test';process.env.DATABASE_PATH=':memory:';
+let requests=0;globalThis.fetch=async()=>{requests++;throw Error('Offline replay forbids external research');};
+const {createApp}=await import('../server/src/app.js');createApp(async()=>{throw Error('Offline');},async()=>{throw Error('Offline');});
+const {plumbingPrecisionReplay}=await import('./plumbing-precision-fixture.js');
+const result=plumbingPrecisionReplay();if(requests)throw Error('Unexpected network access');
+mkdirSync('output/plumbing-precision',{recursive:true});
+writeFileSync('output/plumbing-precision/comparison.json',JSON.stringify(result,null,2));
+console.log(JSON.stringify({...result,results:result.results.map(r=>({name:r.name,beforeSources:r.before.sources.length,afterSources:r.after.sources.length,beforeQueries:r.before.queries.length,afterQueries:r.after.queries.length,beforeProjects:r.before.projects.length,afterProjects:r.after.projects.length,hours:r.after.hours,proactive:r.after.proactive.length}))},null,2));
+const {db}=await import('../server/src/db.js');db.close();

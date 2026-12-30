@@ -150,7 +150,7 @@ test('actual saved emergency answer drives three shared official-site crawls wit
  assert.equal(crawls.length,3);assert.ok(crawls.every((t:any)=>t.state==='complete'));
  assert.equal(f.calls.analysis,10,'External official evidence does not dispatch paid analysis');
  const ecosystem=done.tasks.filter((t:any)=>t.key.startsWith('ecosystem-source:'));
- assert.ok(ecosystem.length>0,'AI citation sources are actively inspected');
+ assert.equal(ecosystem.length,0,'Unrelated HVAC citations stay in competitor research rather than target Roofing inspection');
  assert.ok(ecosystem.every((t:any)=>t.state==='complete'));
  const externalIds=new Set([...crawls,...ecosystem].map((t:any)=>t.runId).filter((id:number)=>id&&!savedAuditIds.has(id)));
  assert.equal(f.calls.crawls,10+externalIds.size,'Prospect and distinct external source crawls; shared successful sources are reused');

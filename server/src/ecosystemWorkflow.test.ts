@@ -23,7 +23,7 @@ test('relevance outranks discovery order and preserves original-record and host 
  const leads=Array.from({length:20},(_,i)=>({url:`https://generic${i}.example/`,key:String(i)}));
  leads.push({url:'https://issuer.example/license/target-heating-austin',key:'issuer'});
  const selected=prioritizeSources(raw,leads);
- assert.equal(selected.length,8);assert.equal(selected[0].key,'issuer');assert.ok(selected[0].selectionReason);
+ assert.equal(selected.length,1);assert.equal(selected[0].key,'issuer');assert.ok(selected[0].selectionReason);
 });
 test('semantic coverage spans body, navigation, schema and external records without negation or scope collapse',()=>{
  const context={...raw,pages:[{url,text:'Call for an air conditioning estimate.',links:[url+'proof'],structuredData:[{serviceType:'Heat pump repair'}]},{url:url+'proof',text:'Commercial equipment repair for apartment communities.'}],ecosystemResearch:{sources:[inspected()]}};
@@ -98,8 +98,9 @@ test('real dispatch path requires exact approval and budget, searches all resear
    await assert.rejects(dispatchEcosystemSearch(raw,1,{approved:true,token:q.token},'openai',search),/budget/);assert.equal(requests,0);
    save(2);q=ecosystemSearchQuote(raw,1);
    const result=await dispatchEcosystemSearch(raw,1,{approved:true,token:q.token},'openai',search);
-   assert.equal(requests,q.requests.length);assert.ok(result.coverage.length>=6);
-   for(const kind of ['branded organic and local','unbranded commercial','public profiles','industry directories','credential verification','independent mentions'])assert.ok(result.coverage.some(c=>c.kind===kind));
+   assert.equal(requests,q.requests.length);assert.equal(result.coverage.length,2);
+   for(const kind of ['branded organic and local','independent mentions'])assert.ok(result.coverage.some(c=>c.kind===kind));
+   assert.ok(result.coverage.every(c=>c.query.includes('"Target Heating"')));
    assert.equal(result.candidates.length,2);assert.equal(rows("SELECT id FROM market_runs WHERE channel='API'").length,0);
    assert.equal(rows('SELECT run_id FROM research_request_budgets WHERE operation_id=?',op).length,requests);assert.ok(researchCommitted(op)>0);
    const spent=researchCommitted(op);q=ecosystemSearchQuote(raw,1);assert.equal(q.estimate,0);

@@ -279,8 +279,11 @@ export async function executeAnalysis(prospectId:number,auditId:number,approval:
 const planCache=new Map<string,ReturnType<typeof computeOptimizationPlan>>();
 export const planWork={computations:0,hits:0,diskHits:0};
 export function optimizationPlan(raw:Row,visibility:Row={},originalEvidence:Row=raw):ReturnType<typeof computeOptimizationPlan>{
+  // Historical audits predate explicit industry context. Verified primary
+  // services retain the market category without broadening to other trades.
+  raw={...raw,industry:raw.industry||(raw.verification?.services??[]).find((s:Row)=>s.relevance==='primary')?.category||''};
   const ecosystemSaved=one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+raw.url);
-  if(ecosystemSaved){const e=ecosystemEvidence(parse<unknown>(ecosystemSaved.value,{}));if(ecosystemEvidenceCurrent(e,hash(originalEvidence)))raw={...raw,ecosystemResearch:e};}
+  if(ecosystemSaved){const e=ecosystemEvidence(parse<unknown>(ecosystemSaved.value,{}),raw);if(ecosystemEvidenceCurrent(e,hash(originalEvidence)))raw={...raw,ecosystemResearch:e};}
   raw={...raw,opportunityReviews:savedOpportunityReviews(raw.url||raw.pages?.[0]?.url||'')};
   const source=buildIdentity().sourceFingerprint;
   const key=hash([source,raw,visibility,one("SELECT 1 FROM sqlite_master WHERE name='assessment_revision'")?one('SELECT revision FROM assessment_revision WHERE id=1')?.revision:undefined]);

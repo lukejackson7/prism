@@ -1,34 +1,59 @@
 import {sourceHost,pageType} from './competitiveSources.js';
-import {serviceConcepts,matchOffering} from './serviceMatching.js';
+import {serviceConcepts,matchOffering,questionScope} from './serviceMatching.js';
 import {sameArea} from './scope.js';
 type Row=Record<string,any>;
+
+/** Use the saved page's own content, excluding menus, related cards and reviews. */
+export function primaryPageText(p:Row,pages:Row[]=[]){
+  const saved=String(p.text??'');let prefix=0,suffix=0;
+  for(const other of pages.filter(q=>q.url!==p.url&&q.text!==p.text)){
+    const value=String(other.text??'');let start=0,end=0;
+    while(start<Math.min(saved.length,value.length)&&saved[start]===value[start])start++;
+    while(end<Math.min(saved.length,value.length)-start&&saved[saved.length-1-end]===value[value.length-1-end])end++;
+    if(start>=60)prefix=Math.max(prefix,start);
+    if(end>=60)suffix=Math.max(suffix,end);
+  }
+  const h1=(p.headings??[]).find((h:Row)=>String(h.level).replace('h','')==='1')?.text;
+  const headingStart=h1?saved.indexOf(h1):-1;
+  if(headingStart>=0)prefix=Math.max(prefix,headingStart);
+  // Older crawls joined adjacent heading/paragraph elements without whitespace.
+  // Restore that known boundary for matching; original saved bytes stay intact.
+  const body=saved.slice(prefix,saved.length-suffix);
+  const text=h1?body.split(h1).join(h1+' '):body;
+  const end=text.search(/what our customers are saying|customer reviews|related services|more (?:AC|heating|plumbing).{0,30}solutions|complete list of home services|copyright|©/i);
+  return end>=0?text.slice(0,end):text;
+}
+
+export function primaryServiceRelevant(raw:Row,p:Row,service=String(raw.industry??'')){
+  const text=primaryPageText(p,raw.pages??[]);
+  const heading=[p.title,...(p.headings??[]).filter((h:Row)=>String(h.level).replace('h','')==='1').map((h:Row)=>h.text)].join(' ');
+  // A narrow page about another trade cannot qualify through shared company copy.
+  if(/plumb/i.test(service)&&/hvac|air.filter|heating|cooling|pest|termite|lawn|electrical/i.test(heading)&&!/plumb/i.test(heading))return false;
+  return text.split(/(?<=[.!?])\s+|\n/).some(s=>s.length>=10&&
+    !/^\s*(?:Home Services|Show Services|Skip to|Related|More services)/i.test(s)&&
+    /\b(?:provid\w*|offer\w*|serv\w*|repair\w*|install\w*|plumb\w*|specializ\w*|licen[cs]\w*|team|experience)\b/i.test(s)&&
+    (matchOffering(service,raw.industry??service,[{value:s,excerpt:s,url:p.url}]).eligible||
+      questionScope(service,raw.industry??service)==='general'&&serviceConcepts(service).length>0&&serviceConcepts(service).every(w=>serviceConcepts(s).includes(w))));
+}
 
 // Saved content only. Rank the buying task, never the crawl position.
 export function interventionTargets(raw:Row,observation:Row){
   const query=String(observation.query),service=String(observation.service??'');
   const intent=/coverage|neighborhood|service.area/i.test(query)?'coverage':/experience|credential|licen/i.test(query)?'experience':'service';
   const pages:Row[]=(raw.pages??[]).filter((p:Row)=>sourceHost(p.url)===sourceHost(raw.url));
-  const required=serviceConcepts(service),broad=/^(hvac|heating and cooling)$/i.test(service);
+  const required=serviceConcepts(service),broad=/^(hvac|heating and cooling)$/i.test(service),general=questionScope(service,raw.industry??service)==='general';
   const location=String(observation.location??'').split(',')[0].trim().toLowerCase();
   const areas=raw.analysis?.areas??[];
   const scopeKnown=areas.some((a:Row)=>sameArea(a.value,observation.location));
   const ranked=pages.flatMap(p=>{
-    const path=decodeURIComponent(new URL(p.url).pathname).toLowerCase(),savedText=String(p.text??'');
+    const path=decodeURIComponent(new URL(p.url).pathname).toLowerCase();
     // A service page for a different known town is not an Austin buying target
     // merely because a shared footer mentions Austin. Keep shared overview URLs.
     const pathWords=path.replace(/[-_/]/g,' ');
     if(areas.some((a:Row)=>!sameArea(a.value,observation.location)&&String(a.value).trim().length>=4&&
       new RegExp('(?:^| )'+String(a.value).split(',')[0].trim().toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?: |$)').test(pathWords)))return [];
-    // Shared menus and footers are not evidence about this particular page.
-    let prefix=0,suffix=0;
-    for(const other of pages.filter(q=>q.url!==p.url&&q.text!==p.text)){
-      const value=String(other.text??'');let start=0,end=0;
-      while(start<Math.min(savedText.length,value.length)&&savedText[start]===value[start])start++;
-      while(end<Math.min(savedText.length,value.length)-start&&savedText[savedText.length-1-end]===value[value.length-1-end])end++;
-      if(start>=60)prefix=Math.max(prefix,start);
-      if(end>=60)suffix=Math.max(suffix,end);
-    }
-    const text=savedText.slice(prefix,savedText.length-suffix);
+    const text=primaryPageText(p,pages);
+    if(!primaryServiceRelevant(raw,p,service))return [];
     if(!text.trim()||/cart|gallery|scholarship|career|membership/.test(path))return [];
     // Navigation may mention every service. A narrow URL cannot prove broad fit.
     if(broad&&/ductless|mini.split|duct.repair|insulation|commercial|brands?|carrier|trane|american.standard|arcoaire|bryant|daikin|lennox|payne|rheem|ruud|tempstar/.test(path))return [];
@@ -48,9 +73,9 @@ export function interventionTargets(raw:Row,observation:Row){
     const pathConcepts=serviceConcepts(path.replace(/[/_-]/g,' '));
     const specificity=required.filter(w=>pathConcepts.includes(w)).length;
     const appropriate=intent==='coverage'?type==='geographic coverage':intent==='experience'?type==='identity and credentials'||type==='home':
-      ['repair service','service information','home'].includes(type);
+      ['repair service','service information','home'].includes(type)||general&&type==='geographic coverage';
     if(!appropriate)return [];
-    const overview=broad&&intent==='service'&&(type==='home'||/^\/(services?|residential)\/?$/.test(path));
+    const overview=general&&intent==='service'&&(type==='home'||/\/(?:our-services|services?|residential|plumbing)\/?$/.test(path));
     return [{url:p.url,intent,score:geo+specificity*3+(overview?10:type==='home'?0:4),passages:[...new Set(passages)].sort().slice(0,3)}];
   }).sort((a,b)=>b.score-a.score||a.url.localeCompare(b.url));
   // One relevant primary page; a request route must be linked from that page.

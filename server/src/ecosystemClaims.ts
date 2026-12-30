@@ -18,7 +18,7 @@ export function informationCoverage(raw:Row,value:string){
    for(const [surface,text] of [['body',p.text],['navigation',JSON.stringify(p.links??[])+' '+JSON.stringify(p.headings??[])],['structured data',JSON.stringify(p.structuredData??[])]])
      if(equivalentInformation(text,value))matches.push({url:p.url,surface});
  }
- for(const s of raw.ecosystemResearch?.sources??[])if(s.identity==='matched')for(const p of s.passages??[])if(equivalentInformation(p.excerpt+' '+JSON.stringify(p.structuredData??[]),value))matches.push({url:p.url,surface:'external record'});
+ for(const s of raw.ecosystemResearch?.admittedSources??raw.ecosystemResearch?.sources??[])if(s.identity==='matched')for(const p of s.passages??[])if(equivalentInformation(p.excerpt+' '+JSON.stringify(p.structuredData??[]),value))matches.push({url:p.url,surface:'external record'});
  return {value,matches,status:matches.length?'Equivalent information found':'Not established in inspected evidence',absenceEstablished:false};
 }
 export function redundantPlacement(raw:Row,target:Row,value:string){
@@ -32,7 +32,7 @@ export function opportunityRedundancy(o:Row,raw:Row){
    redundant:!o.externalIntervention&&values.length>0&&targets.length>0&&/\b(?:add|include|place|insert|reuse|display|surface|group)\b/i.test(o.work??'')&&values.every(value=>targets.every((p:Row)=>redundantPlacement(raw,p,value))),
    limitation:'Conservative paraphrase and scoped phrase checks. Unknown paraphrases require inspection; external equivalence alone does not prove equivalent access at a website decision point.'};
 }
-export function extractClaims(pages:Row[],origin:string):Row[]{
+export function extractClaims(pages:Row[],origin:string,subject?:Row):Row[]{
  const claims:Row[]=[];
  const add=(category:string,field:string,value:string,excerpt:string,url:string,observedAt?:string)=>{
    if(!value.trim()||!excerpt.includes(value))return;
@@ -40,7 +40,25 @@ export function extractClaims(pages:Row[],origin:string):Row[]{
    if(!claims.some(c=>c.url===url&&c.field===field&&c.value===value.trim()))claims.push({...claim,id:digest(claim)});
  };
  for(const p of pages){
-   const text=String(p.text??p.excerpt??'');if(p.status!==undefined&&p.status!==200)continue;
+   let text=String(p.text??p.excerpt??'');if(p.status!==undefined&&p.status!==200)continue;
+   const nodes:Row[]=[];
+   const visit=(value:any)=>{if(Array.isArray(value)){value.forEach(visit);return;}if(!value||typeof value!=='object')return;nodes.push(value);if(value['@graph'])visit(value['@graph']);if(value.mainEntity)visit(value.mainEntity);if(value.about)visit(value.about);};
+   visit(p.structuredData??[]);
+   const subjectName=norm(subject?.analysis?.identity?.value).replace(/\b(?:and|llc|inc|co|company)\b/g,'').replace(/\s+/g,' ').trim();
+   const belongs=(node:Row)=>{
+     if(!subject)return true;
+     const name=norm(node.name).replace(/\b(?:and|llc|inc|co|company)\b/g,'').replace(/\s+/g,' ').trim();
+     return !!subjectName&&(name===subjectName||name.startsWith(subjectName+' '));
+   };
+   if(subject){
+     // A listing's identity match does not transfer its publisher's footer,
+     // support contacts, schema, reviews or credential guidance to the subject.
+     const start=text.toLowerCase().indexOf(String(subject.analysis?.identity?.value??'').toLowerCase());
+     const publisherNodes=nodes.filter(n=>/organization|business|professionalservice/i.test(String(n['@type']))&&!belongs(n)&&n.name);
+     const ends=[text.search(/customer reviews|write a review|you might also be interested|compare more|owned and operated|copyright|©/i),...publisherNodes.map(n=>text.toLowerCase().lastIndexOf(String(n.name).toLowerCase()))].filter(i=>i>=Math.max(0,start)+subjectName.length);
+     text=text.slice(Math.max(0,start),ends.length?Math.min(...ends):undefined);
+     if(!subjectName||!subjectName.split(' ').every(w=>(' '+norm(text)+' ').includes(' '+w+' '))&&!nodes.some(belongs))text='';
+   }
    // Explicit labelled facts only. An unlabelled number/name or a list difference is not a discrepancy.
    const patterns:[string,string,RegExp][]=[
      ['identity','business name',/(?:business name|company name|legal name)\s*[:：]\s*([^\n.!?]{3,100})/gi],
@@ -54,6 +72,10 @@ export function extractClaims(pages:Row[],origin:string):Row[]{
      ['purchasing information','quote process',/(?:quote process|booking|payment terms|financing)\s*[:：]\s*([^\n.!?]{3,180})/gi]
    ];
    for(const [category,field,pattern] of patterns)for(const m of text.matchAll(pattern))add(category,field,m[1],m[0],p.url,p.observedAt);
+   if(subject){
+     const known=(subject.analysis?.contacts??[]).map((c:Row)=>String(c.value).replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''));
+     for(const m of text.matchAll(/\(?\d{3}\)?[ .-]\d{3}[ .-]\d{4}/g))if(known.includes(m[0].replace(/\D/g,'')))add('identity','phone',m[0],m[0],p.url,p.observedAt);
+   }
    for(const sentence of text.split(/\n|(?<=[.!?])\s+/).filter((s:string)=>s.length>=15&&s.length<=500)){
      for(const m of sentence.matchAll(/\bTACL[A-Z]*\d+[A-Z]*\b/gi))add('credentials','license',m[0],sentence,p.url,p.observedAt);
      for(const [category,field,pattern] of [
@@ -63,8 +85,8 @@ export function extractClaims(pages:Row[],origin:string):Row[]{
        ['purchasing information','quote process',/\b(?:request (?:an? )?(?:estimate|quote)|schedule an? (?:service|diagnostic)|financing (?:is )?available)\b/i]
      ] as [string,string,RegExp][])if(pattern.test(sentence))add(category,field,sentence,sentence,p.url,p.observedAt);
    }
-   for(const node of p.structuredData??[]){
-     if(!/organization|business|contractor|professionalservice/i.test(String(node['@type'])))continue;
+   for(const node of nodes){
+     if(!/organization|business|contractor|professionalservice|plumber|electrician/i.test(String(node['@type']))||!belongs(node))continue;
      for(const [property,category,field] of [['name','identity','business name'],['telephone','identity','phone'],['address','identity','address'],['serviceType','services','services'],['areaServed','geographic coverage','service area'],['hasCredential','credentials','certification'],['priceRange','purchasing information','pricing range']]){
        const value=node[property];if(value!==undefined)add(category,field,typeof value==='string'?value:JSON.stringify(value),JSON.stringify(node),p.url,p.observedAt);
      }
@@ -73,13 +95,13 @@ export function extractClaims(pages:Row[],origin:string):Row[]{
  return claims;
 }
 export function compareEcosystemClaims(raw:Row,sources:Row[]){
- const official=extractClaims(raw.pages??[],'official website');
+ const official=extractClaims(raw.pages??[],'official website',raw);
  // Ground published analysis claims too; retain exact original excerpts.
  for(const [key,category] of [['identity','identity'],['services','services'],['areas','geographic coverage'],['differentiators','credentials'],['contacts','identity']]){
    const values=Array.isArray(raw.analysis?.[key])?raw.analysis[key]:[raw.analysis?.[key]];
    for(const c of values)if(c?.confidence==='high'&&c.value&&c.excerpt?.includes(c.value)&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&p.text?.includes(c.excerpt)))official.push({...c,category,field:key,id:digest(c),origin:'official website'});
  }
- const external:Row[]=sources.filter(s=>s.identity==='matched').flatMap(s=>extractClaims(s.passages??[],'external source').map(c=>({...c,sourceIdentity:s.identity,independence:s.independence})));
+ const external:Row[]=sources.filter(s=>s.identity==='matched').flatMap(s=>extractClaims(s.passages??[],'external source',raw).map(c=>({...c,subject:raw.analysis?.identity?.value,attribution:'Listing subject; publisher and unrelated entities excluded',sourceIdentity:s.identity,independence:s.independence})));
  const comparisons:Row[]=[];
  for(const e of external){
    const peers=official.filter(c=>c.category===e.category&&c.field===e.field);
