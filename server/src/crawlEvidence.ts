@@ -24,13 +24,16 @@ export function inspectPage(url: string, response: CrawlResponse, html: string, 
   $('[hidden],[aria-hidden="true"]').remove();
   $('[style]').each((_,el)=>{if(/display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')??''))$(el).remove();});
   const links = new Set<string>();
+  const externalLinks = new Set<string>();
   const mail: string[] = [], phone: string[] = [];
   $('a[href]').each((_, el) => {
     const href = $(el).attr('href')!.trim();
     if (/^mailto:/i.test(href)) mail.push(href.slice(7).split('?')[0]);
     else if (/^tel:/i.test(href)) phone.push(href.slice(4));
     else if (links.size < 500) {
-      try { links.add(scopedUrl(href, base, url)); } catch {}
+      try { links.add(scopedUrl(href, base, url)); } catch {
+        try{const target=new URL(href,base);if(/^https?:$/.test(target.protocol)&&!target.username&&!target.password&&externalLinks.size<100)externalLinks.add(target.href);}catch{}
+      }
     }
   });
   let canonical = $('link[rel~="canonical" i]').first().attr('href') || '';
@@ -62,7 +65,7 @@ export function inspectPage(url: string, response: CrawlResponse, html: string, 
     url, status: response.status, httpAvailable:response.status===200,sourceCharacters:text.length,renderingValidation:undefined as RenderValidation|undefined, rendered, scriptShell, text, title: tags('title')[0] || '',
     description: meta('description'), robots: meta('robots'), googlebot: meta('googlebot'), bingbot: meta('bingbot'),
     xRobotsTag: Array.isArray(response.headers['x-robots-tag'])?response.headers['x-robots-tag'].join('\n'):String(response.headers['x-robots-tag'] || ''), headings, h1: tags('h1'), canonical,
-    structuredData, invalidJsonLd, links: [...links], signals,
+    structuredData, invalidJsonLd, links: [...links], externalLinks:[...externalLinks], signals,
     companyName: typeof name === 'string' ? name : $('meta[property="og:site_name"]').first().attr('content') || '',
     contactEmails: unique([...mail, ...(text.match(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g) || [])]),
     phones: unique([...phone, ...(text.match(/(?:\+1[ .-]?)?(?:\(\d{3}\)|\b\d{3})[ .-]\d{3}[ .-]\d{4}\b/g) || [])])

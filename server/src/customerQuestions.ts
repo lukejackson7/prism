@@ -124,6 +124,18 @@ export function customerQuestions(industry:string,location:string,claims:{value:
       ...information.map(query=>({query,service:industry,location,intent:'Remodel planning',intendedPurpose:'informational' as const}))].slice(0,coverage);
   }
   const specialties=serviceCategories(claims).filter(s=>normalizeScope(s)!==normalizeScope(industry)&&['primary','specialized'].includes(serviceRelevance(s,industry)));
+  if(/^roofing(?: services)?$/i.test(industry.trim())){
+    // Roofing revenue intent must not be displaced by adjacent exterior services
+    // simply because gutters/windows occur last in a site's navigation or claims.
+    const replacement=claims.length&&matchOffering('Roof replacement',industry,claims).eligible?'roof replacement':industry;
+    const repair=claims.length&&matchOffering('Roof repair',industry,claims).eligible?'roof repair':industry;
+    const services=[industry,industry,industry,industry,replacement,repair];
+    const selection=services.map((service,i)=>({service,location,intendedPurpose:'provider_selection' as const,intent:['Hiring','Provider comparison','Scope fit','Local selection','Experience selection','Quote selection'][i],
+      query:[`Who should I contact for ${service} in ${location}, and what should I check before hiring?`,`Which ${service} contractors in ${location} should I compare based on documented scope?`,`Who should I hire for ${service} in ${location}, and how do their warranties and written estimates compare?`,`Which ${service} companies serve ${location}, and who should I contact about availability?`,`Which ${service} contractors in ${location} should I shortlist based on documented experience?`,`Who should I ask for a ${service} quote in ${location}, and why consider each provider?`][i]}));
+    const information=[[replacement,`What affects ${replacement.toLowerCase()} cost`],[repair,`How should I compare ${repair.toLowerCase()} estimates`],
+      [replacement,`What should I confirm about ${replacement.toLowerCase()} scheduling`],[replacement,`What should I confirm about ${replacement.toLowerCase()} workmanship and manufacturer warranty coverage`]];
+    return [...selection,...information.map(([service,query])=>({service,location,intent:'Roofing planning',intendedPurpose:'informational' as const,query:`${query} in ${location}?`}))].slice(0,coverage);
+  }
   const q=(service:string,intent:string,query:string)=>({service,intent,location,query,intendedPurpose:(['Hiring','Provider comparison','Scope fit','Local selection','Experience selection','Quote selection'].includes(intent)?'provider_selection':'informational') as Question['intendedPurpose']});
   // Six independent selection prompts and four informational prompts at full
   // coverage. Keep the selection sample useful even without known specialties.
@@ -144,7 +156,7 @@ export function offeringMatches(service:string,industry:string,claims:{value:str
 // Run after verification and before creating any measurement request. A specialty
 // must cover a meaningful part of this cohort, not merely occur in discovery text.
 export function prepareCohortQuestions(industry:string,location:string,questions:Question[],cohort:{id:number;services:{value:string;excerpt?:string;relevance?:string}[]}[]){
-  const baseline=customerQuestions(industry,location),minimum=Math.max(1,Math.ceil(cohort.length/4));
+  const baseline=customerQuestions(industry,location,cohort.flatMap(b=>b.services)),minimum=Math.max(1,Math.ceil(cohort.length/4));
   const diagnostics=questions.map((question,index)=>({index,question,supportedBusinessIds:cohort.filter(b=>matchOffering(question.service,industry,b.services).eligible).map(b=>b.id)}));
   const prepared:Question[]=[],repairs:{index:number;reason:string;replacement:Question}[]=[];
   let general=0;
@@ -153,10 +165,11 @@ export function prepareCohortQuestions(industry:string,location:string,questions
     const slotsLeft=questions.slice(d.index).filter(q=>q.intendedPurpose==='provider_selection').length;
     const needsGeneral=selection&&specialty&&general+slotsLeft<=4;
     let q=d.question;
-    if(d.supportedBusinessIds.length<minimum||needsGeneral){
+    const adjacentRoofing=/roof/i.test(industry)&&!/roof/i.test(d.question.service);
+    if(d.supportedBusinessIds.length<minimum||needsGeneral||adjacentRoofing){
       q=baseline.find(b=>b.intendedPurpose===q.intendedPurpose&&!prepared.some(p=>p.query===b.query)&&!questions.slice(d.index+1).some(p=>p.query===b.query))
         ??baseline.find(b=>b.intendedPurpose===q.intendedPurpose&&!prepared.some(p=>p.query===b.query))!;
-      repairs.push({index:d.index,reason:needsGeneral?'Reserve four general selection questions':d.supportedBusinessIds.length?'Excessively narrow cohort coverage':'Unsupported by verified cohort',replacement:q});
+      repairs.push({index:d.index,reason:adjacentRoofing?'Prioritize roof replacement and repair over adjacent exterior services':needsGeneral?'Reserve four general selection questions':d.supportedBusinessIds.length?'Excessively narrow cohort coverage':'Unsupported by verified cohort',replacement:q});
     }
     if(selection&&questionScope(q.service,industry)==='general')general++;
     prepared.push(q);

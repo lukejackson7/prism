@@ -3,6 +3,7 @@ import {providerAccessibilityMethodology} from './implementationPlaybook.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import type {Assessment} from './commercialReport.js';
 import {businessText} from './researchEvidence.js';
+import {serviceAreaEvidence,physicalAddress} from './scope.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
 import {validatedAssessment} from './assessmentAccuracy.js';
 import {contentRestrictions,inScope,maintenanceOnly,recommendationRejection,implementationPlan,consolidatedWorkload} from './recommendationQuality.js';
@@ -55,7 +56,12 @@ const acceptance:Record<string,string>={
 const buckets=['Critical remediation','High-impact optimizations','Supporting improvements','Longer-term authority opportunities','Controlled experiments'] as const;
 export function generateImplementationPrompt(input:{assessment:Assessment;analysis?:Row;pages?:Row[];reportId:number;revision:number;auditId:number|null;configuration?:ImplementationConfiguration}) {
   input={...input,assessment:validatedAssessment(input.assessment,[...(input.pages??[]),...Object.values(input.analysis??{}).flatMap(v=>Array.isArray(v)?v:[])])};
-  const {assessment:a,reportId,revision,auditId}=input,analysis=input.analysis??{};
+  const {assessment:a,reportId,revision,auditId}=input;
+  const originalAnalysis=input.analysis??{},geography=[...list(originalAnalysis.areas),...list(originalAnalysis.locations)];
+  const groundedGeography=(c:Row)=>c.confidence==='high'&&texts([c.excerpt]).length&&list(input.pages).some(p=>p.url===c.url&&String(p.text??'').includes(c.excerpt));
+  const analysis:Row={...originalAnalysis,areas:geography.filter(c=>groundedGeography(c)&&serviceAreaEvidence(c.excerpt)),
+    locations:[...geography.filter(c=>groundedGeography(c)&&!serviceAreaEvidence(c.excerpt)&&physicalAddress(c.value)),
+      ...list(originalAnalysis.contacts).filter(groundedGeography).flatMap(c=>{const value=physicalAddress(c.excerpt);return value?[{...c,value}]:[];})]};
   const configuration=normalizeConfiguration(input.configuration),selected=new Set(configuration.modules);
   if(configuration.recurring)for(const [key] of recurringContextFields)
     if(configuration.recurring[key])configuration.recurring[key]=promptText(configuration.recurring[key],6000);
@@ -116,6 +122,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
     const planningOnly=o.planningOnly??(!packageModules.includes(module)||category==='Longer-term authority opportunities'||category==='Controlled experiments'?'Planning only; separate approval required':
       !recurring&&initial&&!inScope(initial,o)?'Outside the assessed initial project':undefined);
     groups[category].push({index,planningOnly,id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
+      externalVerification:o.externalReview?strategyReference(o.externalReview):undefined,
+      researchReferences:o.supportingResearch?strategyReference(o.supportingResearch):undefined,
       competitiveSupport:evidence(list(o.competitorEvidence).filter(supportedComparison).flatMap(c=>validatedComparison(c).competitorEvidence??[])),
       benefit:promptText(o.why)||'Improve accurate customer understanding and access to relevant commercial information; visibility impact is unproven.',
       optimizationCategory:o.optimizationCategory??(o.status==='Confirmed issue'?'corrective':'competitive'),limitations:texts(o.limitations),
@@ -130,6 +138,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
   const samples=list(a.samples).map((s,i)=>({sourceId:`assessment:${reportId}:sample:${i+1}`,questionSourceId:questionReference(s.prompt??''),provider:promptText(s.provider,100),model:promptText(s.model,120),date:promptText(s.date,100),
     recommended:!!s.recommended,mentioned:!!s.mentioned,cited:!!s.cited,uncertain:!!s.reviewRequired,recommendationEligible:s.recommendationEligible!==false,
     citations:uniq(texts(s.urls).map(promptUrl)).slice(0,8)}));
+  const taskUrls=new Set(Object.values(groups).flat().flatMap(t=>[...t.pages,...t.support.map((e:Row)=>e.url),...t.competitiveSupport.map((e:Row)=>e.url)]));
+  const ecosystem=plan?.holisticStrategy?.ecosystemResearch;
   const context={source:{reportId,revision,auditId,assessmentDate:promptText(a.date,100),auditDate:promptText(a.auditDate,100),campaignId:a.campaignId??null},
     business:{name:promptText(a.business,200),website:promptUrl(a.website),industry:promptText(a.industry,200),verifiedIdentity,
       services:claims('services'),assessmentServices:serviceCategories(texts(a.services).map(value=>({value}))).slice(0,15),serviceCoverage:claims('areas'),physicalLocations:claims('locations'),differentiators:claims('differentiators'),
@@ -142,8 +152,15 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       }),
       competitors:list(a.competitorMetrics).slice(0,12).map(c=>({name:promptText(c.name,200),samples:c.count,recommendations:c.recommendations,denominator:c.recommendationDenominator,comparable:c.comparableRecommendations===true})),
       limitation:'Saved sample outcomes are observations, not causal explanations. Uncertain and informational responses are not confirmed recommendation failures. Citation patterns are response-level references, not proof of every claim.'},
-    strategicResearch:plan?.holisticStrategy?strategyReference({ecosystemResearch:plan.holisticStrategy.ecosystemResearch,coverage:plan.holisticStrategy.coverage,diagnosis:plan.holisticStrategy.diagnosis,ownerQuestions:plan.holisticStrategy.ownerQuestions,
-      strategy:plan.holisticStrategy.strategy,rule:'Proactive reuse of verified capabilities does not require a website defect. Execute only selected scope with actual access and factual approval. Unverified hypotheses and owner questions remain planning context.'}):undefined,
+    strategicResearch:plan?.holisticStrategy?strategyReference({
+      sourceHash:ecosystem?.sourceHash,expiresAt:ecosystem?.expiresAt,
+      coverage:list(plan.holisticStrategy.coverage).map(c=>({dimension:c.dimension,status:c.status,limitation:c.limitation})),
+      selectedSourceReferences:list(ecosystem?.sources).filter(s=>taskUrls.has(promptUrl(s.url))||list(s.passages).some(p=>taskUrls.has(promptUrl(p.url)))).map(s=>({url:s.url,identity:s.identity,status:s.status,observedAt:s.observedAt,responseId:s.responseId})),
+      dispatchCoverage:list(ecosystem?.dispatchCoverage).map(c=>({kind:c.kind,runId:c.runId,status:c.status,category:c.category,
+        diagnosticsReference:c.runId?`provider.failure.${c.runId} in saved provider diagnostics; historical error labels require current interpretation`:undefined})),
+      ownerQuestions:list(plan.holisticStrategy.ownerQuestions).filter(q=>taskUrls.has(promptUrl(q.page))),
+      fullResearchReference:{reportId,revision,auditId,record:'optimizationPlan.holisticStrategy.ecosystemResearch in the existing full assessment/research exports'},
+      rule:'Task evidence below identifies original source URLs and excerpts. Independently re-read those records and verify current facts, exact scope and acceptance checks. Comprehensive research, full passages, claim comparisons and reviews remain in the existing exports. Omitted research is unknown, never an inferred deficiency.'}):undefined,
     competitiveInsights:list(selected.has('competitive')?plan?.competitors:[]).slice(0,6).map(c=>({name:promptText(c.name,200),comparisons:list(c.comparisons).filter(supportedComparison).slice(0,3).map(p=>({finding:promptText(p.problem),lesson:promptText(p.lesson),targetEvidence:evidence(p.targetEvidence),competitorEvidence:evidence(p.competitorEvidence)}))})),
     purchasingOpportunities:list(plan?.competitiveIntelligence?.topThree).map(o=>({sourceId:`assessment:${reportId}:opportunity:${promptText(o.id,100)}`,revision:promptText(o.revision,100),state:promptText(o.state,100),lane:promptText(o.lane,100),responseIds:o.responseIds,
       questionSourceId:questionReference(o.question??''),outcomes:list(o.outcomes).map(r=>({responseId:r.responseId,provider:promptText(r.provider,100),
@@ -171,7 +188,7 @@ Inspect HTTP responses, robots and indexing directives, canonical URLs, sitemaps
 ${providerAccessibilityMethodology.replace(/Provider-specific accessibility inspection is mandatory[^\n]+/, 'Use the provider registry and inspection criteria below as technical reference only. This inspection carries no implementation time target or paid engagement commitment.')}
 ## Investigation handoff
 Return inspected conditions, evidence, blockers, rejected claims and any candidate requiring qualification. Do not report implementation completed or promise deliverables. No change means the before and after conditions are identical; record implemented changes as none.`;
-  const compactContext=compact({...context,...(investigationOnly?{investigationLeads:tasks.map(t=>({sourceId:t.id,finding:t.finding,evidence:t.support,competitorEvidence:t.competitiveSupport,disposition:'Unqualified or outside recommended scope; inspect only'}))}:{})});
+  const compactContext=compact({...context,taskVerification:tasks.filter(t=>t.externalVerification||t.researchReferences).map(t=>({taskId:t.id,externalVerification:t.externalVerification,researchReferences:t.researchReferences})),...(investigationOnly?{investigationLeads:tasks.map(t=>({sourceId:t.id,finding:t.finding,evidence:t.support,competitorEvidence:t.competitiveSupport,planningOnly:t.planningOnly,required:t.required,disposition:'Unqualified or outside recommended scope; inspect only'}))}:{})});
   const cite=(items:Row[])=>items.map(reference).join(', ');
 
   if(!recurring)for(const task of tasks){

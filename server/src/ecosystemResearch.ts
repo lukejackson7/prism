@@ -1,5 +1,6 @@
 import {canonicalPageKey} from './retrievalEvidence.js';
 import {sourceHost,sourceRole} from './competitiveSources.js';
+import {physicalAddress} from './scope.js';
 type Row=Record<string,any>;
 const normalized=(s:unknown)=>String(s??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 /** A discovery observation is never a verified listing or a missing-listing claim. */
@@ -9,12 +10,12 @@ export function ecosystemPlan(raw:Row,visibility:Row={}){
  const add=(url:unknown,provenance:string,responseId?:number,title?:string)=>{try{const u=new URL(String(url));if(!/^https?:$/.test(u.protocol)||u.username||u.password||(sourceHost(u.href)===sourceHost(raw.url)||sourceHost(u.href).endsWith('.'+sourceHost(raw.url))))return;
    const key=canonicalPageKey(u.href);if(!candidates.some(c=>c.key===key))candidates.push({url:u.href,key,title,provenance,responseId,role:sourceRole(u.href,raw.url)});}catch{}};
  for(const o of visibility.observations??[]){for(const c of o.citations??[])add(typeof c==='string'?c:c.url,'AI citation observation',o.id,c.title);for(const c of o.retrieval?.sources??[])add(c.url,'AI retrieved source; citation support unverified',o.id,c.title);}
- for(const p of raw.pages??[])for(const link of p.links??[])if(/licen|certif|dealer|contractor|member|association|chamber|review|bbb|yelp/i.test(link))add(link,'Relevant official-site outbound link');
+ for(const p of raw.pages??[])for(const link of [...p.links??[],...p.externalLinks??[]])if(/licen|certif|dealer|contractor|member|association|chamber|review|bbb|yelp|gaf\.|guildquality|houzz/i.test(link))add(link,'Relevant official-site outbound link');
  const industry=String(raw.industry??'');
  // Competitor/market discovery already has its own workflow. Do not buy it again
  // for every target, or repeat profile/directory/license synonyms as new questions.
  const questions=[{kind:'branded organic and local',query:`"${name}" ${areas.join(' ')} ${industry} business profile address phone`,value:'Verify target identity, local representation and inquiry route',expectedValue:10},
- {kind:'independent mentions',query:`"${name}" ${areas.join(' ')} ${services[0]??industry} projects experience`,value:'Find service-specific corroboration and citation-worthy experience',expectedValue:7}];
+ {kind:'independent mentions',query:`"${name}" ${areas.join(' ')} ${services[0]??industry} projects reviews chamber industry certification manufacturer directory`,value:'Find service-specific records, reviews and original credential or business listings; assess attribution separately from editorial independence',expectedValue:7}];
  const verifiedDetails=(a.differentiators??[]).filter((c:Row)=>c.confidence==='high'&&/certif|licen|authorized|dealer|member/i.test(c.value)).slice(0,1);
  for(const c of verifiedDetails)questions.push({kind:'credential verification',query:`"${name}" ${areas.join(' ')} ${c.value} issuer verification`,value:'Check the specific published credential against the issuer; do not infer eligibility from industry alone',expectedValue:9});
  const rankedQuestions=questions.sort((a,b)=>b.expectedValue-a.expectedValue).filter((q,i,all)=>all.findIndex(x=>normalized(x.query)===normalized(q.query))===i);
@@ -39,11 +40,15 @@ export function prioritizeSources(raw:Row,candidates:Row[],limit=8):Row[]{
 export function sourceRelevance(raw:Row,c:Row){
  let label='';try{const u=new URL(c.url);if(!/^https?:$/.test(u.protocol)||u.username||u.password)throw Error('Invalid source');label=normalized(decodeURIComponent(c.url)+' '+(c.title??'')+' '+(c.excerpt??''));}catch{return {eligible:false,reason:'Invalid source URL'};}
  const name=normalized(raw.analysis?.identity?.value).split(' ').filter(w=>!['and','llc','inc','co','company','corporation','the'].includes(w));
- const named=name.length>0&&name.every(w=>(' '+label+' ').includes(' '+w+' '));
+ const trade=normalized(raw.industry).split(' '),base=name.filter(w=>!trade.includes(w));
+ const named=name.length>0&&name.every(w=>(' '+label+' ').includes(' '+w+' '))||base.length>=2&&base.every(w=>(' '+label+' ').includes(' '+w+' '));
  const outbound=String(c.provenance??'').includes('official-site outbound');
  const own=sourceHost(raw.url),official=own&&label.replace(/ /g,'').includes(own.replace(/[^a-z0-9]/g,''));
  // A known other city/state record is not a local record even for the same brand.
- const places:string[]=(raw.researchLocation?[raw.researchLocation]:(raw.analysis?.areas??[]).map((a:Row)=>a.value)).filter(Boolean).map((v:unknown)=>normalized(String(v).split(',')[0]));
+ const addressCities=(raw.analysis?.contacts??[]).filter((c:Row)=>c.confidence==='high'&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt))).flatMap((c:Row)=>{
+   const city=physicalAddress(c.excerpt)?.match(/,\s*([^,]+),?\s+[A-Z]{2}\s+\d{5}/i)?.[1];return city?[city]:[];
+ });
+ const places:string[]=[...(raw.researchLocation?[raw.researchLocation]:(raw.analysis?.areas??[]).map((a:Row)=>a.value)),...addressCities].filter(Boolean).map((v:unknown)=>normalized(String(v).split(',')[0]));
  const geographicPath=String(c.url).match(/\/(?:texas|tx)\/([^/?#]+)/i)?.[1];
  if(geographicPath&&places.length&&!places.some(p=>normalized(geographicPath)===p)&&!/profile|plumber|contractor|business|license/.test(geographicPath))return {eligible:false,reason:'Listing geography differs from verified target locations'};
  if(/\/(?:us\/)?(?:mo|ca|fl|ny|oh|az)\//i.test(String(c.url))&&/austin/i.test(places.join(' ')))return {eligible:false,reason:'Out-of-market listing'};
@@ -59,7 +64,8 @@ export function inspectEcosystemSource(raw:Row,candidate:Row,source:Row,observed
  const contacts=(raw.analysis?.contacts??[]).map((c:Row)=>normalized(c.value)).filter((v:string)=>v.length>=7);
  const passages=pages.filter(p=>p.status===200&&typeof p.text==='string').map(p=>({url:p.url,excerpt:p.text.slice(0,24000),structuredData:p.structuredData,observedAt}));
  const text=normalized(passages.map(p=>p.excerpt+' '+JSON.stringify(p.structuredData??[])).join(' '));
- const named=!!name&&name.length>=5&&text.includes(name),linked=pages.some(p=>(p.links??[]).some((u:string)=>sourceHost(u)===own));
+ const base=name.split(' ').filter(w=>!normalized(raw.industry).split(' ').includes(w));
+ const named=!!name&&name.length>=5&&(text.includes(name)||base.length>=2&&text.includes(base.join(' '))),linked=pages.some(p=>(p.links??[]).some((u:string)=>sourceHost(u)===own));
  const contact=contacts.some((v:string)=>text.includes(v));
  const publishedIds=[...String((raw.pages??[]).map((p:Row)=>p.text??'').join(' ')).matchAll(/\bTACL[A-Z]*\d+[A-Z]*\b/gi)].map(m=>normalized(m[0]));
  const credential=publishedIds.some(id=>(' '+text+' ').includes(' '+id+' '));

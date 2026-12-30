@@ -18,7 +18,7 @@ export function publicUrl(value: unknown): string | null {
   } catch { return null; }
 }
 type Payload = Record<string, any>;
-export type SearchResult={requestId?:string;httpStatus?:number;model:string;answer:string;complete:boolean;searches:number|null;citations:string[];sources?:string[];rawOutput?:string;input:number|null;output:number|null;reported:number|null};
+export type SearchResult={requestId?:string;httpStatus?:number;model:string;answer:string;complete:boolean;refused?:boolean;searches:number|null;citations:string[];sources?:string[];rawOutput?:string;input:number|null;output:number|null;reported:number|null};
 export function normalize(provider: Provider, model: string, data: Payload):SearchResult {
   const usage = data.usage ?? data.usageMetadata ?? {};
   let answer = '', complete = false, searches: number | null = null;
@@ -55,10 +55,11 @@ export function normalize(provider: Provider, model: string, data: Payload):Sear
     }
   }
   const sources=provider==='openai'?itemsSources(data):provider==='gemini'?(data.candidates?.[0]?.groundingMetadata?.groundingChunks??[]).map((c:Payload)=>publicUrl(c.web?.uri)).filter(Boolean):provider==='claude'?(data.content??[]).filter((b:Payload)=>b.type==='web_search_tool_result'&&Array.isArray(b.content)).flatMap((b:Payload)=>b.content.map((r:Payload)=>publicUrl(r.url))).filter(Boolean):[];
-  const refused=(data.output??[]).some((i:Payload)=>(i.content??[]).some((b:Payload)=>b.type==='refusal'))||(data.content??[]).some((b:Payload)=>b.type==='refusal')||!!data.promptFeedback?.blockReason;
+  const refused=(data.output??[]).some((i:Payload)=>(i.content??[]).some((b:Payload)=>b.type==='refusal'))||(data.content??[]).some((b:Payload)=>b.type==='refusal')||!!data.promptFeedback?.blockReason||data.stop_reason==='refusal'||
+    (data.candidates??[]).some((c:Payload)=>['SAFETY','PROHIBITED_CONTENT','BLOCKLIST','SPII','IMAGE_SAFETY'].includes(c.finishReason));
   if(refused)complete=false;
   return {
-    model: data.modelVersion || data.model || model, answer, complete: complete && !!answer.trim(),
+    model: data.modelVersion || data.model || model, answer, complete: complete && !!answer.trim(),...(refused?{refused:true}:{}),
     searches, citations: [...new Set(urls.map(publicUrl).filter((u): u is string => !!u))],
     sources:sources as string[]|undefined,
     rawOutput:JSON.stringify(data),
@@ -100,6 +101,7 @@ export function providerFailure(status:number,code?:string,details?:ProviderFail
   if(/content_policy|content_filter|policy_violation|policy_rejection|safety_violation|prompt_rejected|moderation_blocked/i.test([code,details?.type].join(' '))||
     /(?:flagged|rejected|blocked).{0,100}(?:usage policy|content policy|safety)|violat(?:e|es|ing|ion).{0,40}(?:usage|content) policy/i.test(details?.message??''))
     return fail('policy_rejection','OpenAI declined this prompt for policy reasons. Review the affected public business evidence or skip this task. The rejected request will not be resubmitted automatically.');
+  if(code==='invalid_response'&&/request blocked\.?/i.test(details?.message??''))return fail('provider_blocked','The provider blocked this request without a specific reason. Request-format and policy causes are unconfirmed. Retain diagnostics; do not automatically retry or route this question to another provider.');
   if(code==='credit_balance_exhausted')return fail('insufficient_credits','OpenAI API prepaid credits are exhausted (HTTP '+status+'). Check API billing and add credits if appropriate; wait for the balance to become available before approving a retry.');
   const spendScope:Record<string,string>={organization_spend_limit_exceeded:'organization',project_spend_limit_exceeded:'project',api_key_spend_limit_exceeded:'API key'};
   if(code&&spendScope[code])return fail('spend_limit','OpenAI '+spendScope[code]+' spending limit reached (HTTP '+status+'). Review that limit in OpenAI Platform settings, or wait for its reset, before approving a retry. Changing Prism budgets will not change this OpenAI limit.');
@@ -124,7 +126,7 @@ export function providerFailure(status:number,code?:string,details?:ProviderFail
 export function normalizeProviderFailure<T>(saved:T,stage?:string):T{
   if(!saved||typeof saved!=='object')return saved;
   const record=saved as Payload,details=record.providerError??record.response?.providerError;
-  if(record.category!=='provider_configuration'||!details)return saved;
+  if(!['provider_configuration','malformed_request'].includes(record.category)||!details)return saved;
   const error=providerFailure(details.httpStatus,details.code??undefined,details,record.stage??stage);
   return {...saved,category:error.category,message:error.message,...error.response};
 }
@@ -155,7 +157,7 @@ export async function requestSearch(provider: Provider, model: string, prompt: s
   if (!res.ok) {
     const error=await res.json().catch(e=>{if(signal.aborted||isProviderTimeout(e))throw e;return {};});
     const details=providerFailureDetails(res,error);
-    const failure=providerFailure(res.status,details.code??undefined,details,discovery?'Business discovery':'AI visibility measurement');
+    const failure=providerFailure(res.status,details.code??undefined,details,discovery==='ecosystem'?'External ecosystem research':discovery?'Business discovery':'AI visibility measurement');
     if(provider!=='openai'){failure.message=failure.message.replace(/OpenAI/g,provider==='claude'?'Anthropic Claude':provider==='gemini'?'Google Gemini':provider);if(res.status===429&&details.type==='RESOURCE_EXHAUSTED')failure.category='rate_limit';}
     if(provider==='claude'&&/credit balance|billing|insufficient.{0,20}credits/i.test(details.message??'')){failure.category='insufficient_credits';failure.message='Anthropic Claude billing restriction: '+(details.message??'Check your API credit balance.');}
     if(provider==='gemini'&&details.type==='RESOURCE_EXHAUSTED'){failure.category=/per.day|daily|billing|quota.*(?:zero|limit:\s*0)/i.test(details.message??'')?'usage_limit':'rate_limit';failure.message='Google Gemini quota or rate restriction: '+(details.message??'Review project billing and API quota.')+' Check the named quota and reset period before continuing.';}

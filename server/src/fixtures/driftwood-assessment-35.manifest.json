@@ -1,0 +1,9 @@
+{
+  "reportId": 35,
+  "auditId": 794,
+  "runId": 866,
+  "operationId": "50dadfd4-6ed7-49e9-a108-d55bacdf0798",
+  "sha256": "22773f55dfcfbb2ca15ae52f34a68fb4c47bd64f929ef4b263f6439d0ba7fa25",
+  "bytes": 8064307,
+  "description": "Read-only capture of saved assessment, original website evidence, ecosystem sidecar, failed provider run, sanitized diagnostics and generated prompts. No live provider calls or historical record changes."
+}

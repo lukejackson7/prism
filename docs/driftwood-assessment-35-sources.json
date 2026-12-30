@@ -1,0 +1,83 @@
+{
+  "reviewedAt": "2026-12-30",
+  "method": "Public web source inspection during this correction. These are source observations, separate from saved paid provider runs. The web tool may return cached documents; origin freshness and deployment status must be rechecked at implementation. Short excerpts are selective, not full page captures.",
+  "sources": [
+    {
+      "id": "replacement",
+      "url": "https://driftwoodbuildersroofing.com/roof-replacement-new-roof-installation-in-austin-tx/",
+      "role": "official service page",
+      "excerpt": "A roof replacement removes your existing roof down to the decking and installs a new roofing system, unlike a repair, which patches isolated damage.",
+      "verifiedObservation": "The retrieved page already includes completed projects with prices, an inspection and itemized estimate route, deposit policy, manufacturer warranty eligibility, financing and repair-versus-replacement answers. Tool text searches found neither workmanship nor five-year, and no gaf.com anchor destination in this returned document. This is a document-specific observation, not proof of website-wide absence."
+    },
+    {
+      "id": "repair",
+      "url": "https://driftwoodbuildersroofing.com/roof-repair-leak-repair-in-austin-tx/",
+      "role": "official service page",
+      "excerpt": "We trace every leak to its true source, not just the spot where water shows up inside.",
+      "verifiedObservation": "The page already provides repair types, inspection and contact routes, and local completed-work examples. Preserve these strengths."
+    },
+    {
+      "id": "about",
+      "url": "https://driftwoodbuildersroofing.com/about-us/",
+      "role": "official identity and terms",
+      "excerpt": "5-year Driftwood workmanship warranty on applicable residential roof replacements, separate from manufacturer warranties",
+      "verifiedObservation": "The official page identifies the Manchaca headquarters and distinguishes its own workmanship protection from manufacturer coverage. Service cities describe coverage, not additional branches."
+    },
+    {
+      "id": "certification",
+      "url": "https://driftwoodbuildersroofing.com/certification/",
+      "role": "official credential claims",
+      "excerpt": "GAF Master Elite® Contractor",
+      "verifiedObservation": "The page also publishes green-roofer, Berridge training, NRCA membership and TAMKO claims. This inspection independently confirmed only GAF Master Elite through its issuer. Do not imply current issuer confirmation of the remaining credentials. Its returned anchors include review platforms but no gaf.com destination."
+    },
+    {
+      "id": "gaf",
+      "url": "https://www.gaf.com/en-us/roofing-contractors/residential/usa/tx/manchaca/driftwood-builders-1004227",
+      "role": "manufacturer original credential directory",
+      "excerpt": "Driftwood Builders\n12308 Twin Creek Rd, Manchaca TX, 78652 USA\nPhone Number:(512) 894-0129\nGAF Master Elite® - Certification",
+      "verifiedObservation": "Identity matches through the official website link, phone and street address, despite the shorter listed business name. Issuer confirms the designation, with qualifying-system and warranty restrictions. Manufacturer certification is not an editorial endorsement, a state license or blanket eligibility for every warranty. The Canadian directory variant showed a different review count; do not merge counts or treat this as an entity discrepancy."
+    },
+    {
+      "id": "bbb",
+      "url": "https://www.bbb.org/us/tx/manchaca/profile/roofing-contractors/driftwood-builders-roofing-0825-90053090",
+      "role": "business listing and accreditation publisher",
+      "excerpt": "Driftwood Builders Roofing\n12308 Twin Creek Rd Ste 101A\nManchaca, TX 78652-3707\nBBB Accredited Since: 2/9/2009",
+      "verifiedObservation": "The record links the official domain, matches the phone, and reports A+ accreditation. BBB explicitly separates letter grades from customer reviews. Its licensing-information text is not issuer verification of every listed certification."
+    },
+    {
+      "id": "chamber",
+      "url": "https://www.austinchamber.com/directory/driftwood-builders-roofing",
+      "role": "local business directory",
+      "excerpt": "12308 Twin Creek Rd\nA\nManchaca, TX 78652\n512 894-0129",
+      "verifiedObservation": "The page lists roof replacement, repair and Central Texas coverage and links the official domain. The abbreviated unit representation differs from the official suite string, but no evidence establishes wrong routing or a distinct business. Business listing copy is not independently authenticated editorial evaluation."
+    },
+    {
+      "id": "guildquality",
+      "url": "https://www.guildquality.com/profile/driftwood-builders",
+      "role": "review publisher",
+      "excerpt": "Of 106 respondents, 89 left a review\n4.9\n86 of 87 would recommend",
+      "verifiedObservation": "The publisher presents separate survey and review denominators. These are dated platform observations, not current universal totals, distinct unique customers across all sites, or proof of selection causation."
+    },
+    {
+      "id": "bbb-reviews",
+      "url": "https://www.bbb.org/us/tx/manchaca/profile/roofing-contractors/driftwood-builders-roofing-0825-90053090/customer-reviews",
+      "role": "review publisher",
+      "excerpt": "Average of 2 Customer Reviews",
+      "verifiedObservation": "A small BBB review sample exists alongside other platforms. It does not establish a review deficit. Do not sum it with syndicated reviews or substitute the accreditation grade for a star rating."
+    },
+    {
+      "id": "wilson",
+      "url": "https://wilsonroofing.com/how-to-choose-the-right-austin-roofing-company/",
+      "role": "competitor official buying information",
+      "excerpt": "There’s a 5-year workmanship warranty for reroofs.",
+      "verifiedObservation": "The competitor distinguishes repair, reroof workmanship and enhanced GAF coverage and links to the original GAF record. This supplies a relevant comparison for how to present warranty evidence. It does not prove why AI systems recommend Wilson. The www root and an initially guessed residential URL were unavailable through the tool; the actual non-www article was inspected."
+    },
+    {
+      "id": "kidd",
+      "url": "https://www.kiddroof.com/austin-roofing/residential/faqs/",
+      "role": "competitor official service buying information",
+      "excerpt": "How Do I Know If I Need a New Roof or If Repairs Will be Enough?",
+      "verifiedObservation": "The page answers cost, repair-versus-replacement and inspection questions. Driftwood already covers these topics on its service pages, so this comparison does not justify a generic missing-FAQ or pricing task."
+    }
+  ]
+}

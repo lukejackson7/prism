@@ -72,13 +72,45 @@ export function holisticStrategy(raw:Row,visibility:Row){
    {dimension:'External discoverability',evidence:[...new Set<string>((visibility.observations??[]).flatMap((o:Row)=>o.citations??[]).map((c:any)=>typeof c==='string'?c:c.url).filter((u:string)=>u&&host(u)!==host(raw.url)))].map(url=>({url,status:'Observed response citation; business representation and independence require source review'})),unknown:'No missing listing, review deficit, identity inconsistency or indexing failure is established by unsampled sources.'},
  ].map(c=>({...c,status:c.evidence.length?'Saved evidence available':'Not assessed',limitation:c.unknown}));
  const sourceUrls=new Set(opportunities.flatMap(o=>[o.page,...o.evidence.map((e:Row)=>e.url)]));
- opportunities.push(...externalOpportunities(raw));
+ opportunities.push(...corroborationLinks(raw),...externalOpportunities(raw));
  return {version:2,ecosystemResearch:raw.ecosystemResearch??{plan:ecosystemPlan(raw,visibility),sources:[]},coverage,opportunities,ownerQuestions,sourcePages:pages.filter(p=>sourceUrls.has(p.url)).map(p=>({url:p.url,text:p.text,links:p.links,headings:p.headings,structuredData:p.structuredData})),
    diagnosis:{observations:observations.map(o=>({responseId:o.id,question:o.query,recommended:!!o.recommended,mentioned:!!o.mentioned,cited:o.cited??null})),
      interpretations:opportunities.map(o=>({opportunityId:o.id,dimension:'Service relevance and credibility',interpretation:o.why,evidence:o.evidence})),
      hypotheses:['Discoverability, entity understanding, geography, authority and source suitability can affect visibility, but saved response outcomes alone cannot identify the obstacle.'],
      missingInformation:coverage.map(c=>({dimension:c.dimension,detail:c.unknown}))},
    researchBudget:{additionalRequests:0,additionalProviderCost:0,policy:'Reuse saved pages, claims, questions and citations. Any live refresh uses existing bounded research and explicit spending authorization.'}};
+}
+
+/** A bounded website improvement from original issuer evidence, without an
+ * external-account edit, absence claim, ranking claim or additional review stage. */
+export function corroborationLinks(raw:Row):Row[]{
+ const sources:Row[]=raw.ecosystemResearch?.admittedSources??raw.ecosystemResearch?.sources??[];
+ const pages:Row[]=raw.pages??[],opportunities:Row[]=[];
+ for(const [issuer,pattern] of [['gaf.com',/GAF Master Elite(?:®)?/i],['bbb.org',/BBB A\+ (?:rated|rating)/i]] as const){
+   const official=(raw.analysis?.differentiators??[]).find((c:Row)=>c.confidence==='high'&&pattern.test(c.excerpt)&&pages.some(p=>p.url===c.url&&String(p.text??'').includes(c.excerpt)));
+   if(!official)continue;
+   const source=sources.find(s=>s.identity==='matched'&&host(s.url)===issuer&&s.status==='inspected'&&(s.passages??[]).some((p:Row)=>
+     issuer==='gaf.com'?/Master Elite/i.test(p.excerpt):/BBB Accredited|A\+ Rated by BBB|BBB Rating\s*A\+/i.test(p.excerpt)));
+   if(!source)continue;
+   const passage=source.passages.find((p:Row)=>issuer==='gaf.com'?/Master Elite/i.test(p.excerpt):/BBB Accredited|A\+ Rated by BBB|BBB Rating\s*A\+/i.test(p.excerpt));
+   const target=pages.filter(p=>host(p.url)===host(raw.url)&&Array.isArray(p.externalLinks)&&primaryServiceRelevant(raw,p)&&
+     ![...(p.links??[]),...p.externalLinks].some((u:string)=>canonicalPageKey(u)===canonicalPageKey(source.url)))
+     .sort((a,b)=>Number(/roof-(?:repair|replacement)/i.test(b.url))-Number(/roof-(?:repair|replacement)/i.test(a.url)))[0];
+   if(!target)continue;
+   const fact=official.excerpt.match(pattern)![0],id='corroboration:'+createHash('sha256').update(JSON.stringify([target.url,source.url,fact])).digest('hex').slice(0,16);
+   const sentence=String(passage.excerpt).split(/\n|(?<=[.!?])\s+/).find(s=>issuer==='gaf.com'?/Master Elite/i.test(s):/BBB Accredited|A\+ Rated by BBB|BBB Rating\s*A\+/i.test(s))!;
+   opportunities.push({id,key:'expertise',optimizationCategory:'competitive',strategyType:'Competitive optimization',status:'Improvement opportunity',confidence:'high',priority:'High',difficulty:'Low',
+     problem:`Connect the published ${fact} statement with the identity-matched original ${issuer} record in the service purchasing journey at ${target.url}.`,
+     work:`On ${target.url}, contextualize the existing ${fact} statement with a visible descriptive link to ${source.url}. Preserve the issuer's eligibility and coverage limits and existing inquiry routes. This is evidence navigation, not a new credential claim. Cancel if current inspection finds an equivalent verification route already equally accessible.`,
+     why:'Let customers and source readers verify the exact credential or accreditation against its original publisher. This supports citation suitability and entity disambiguation; recommendation or ranking lift is unproven.',
+     evidence:[official,{url:passage.url,excerpt:sentence,confidence:'high'},{url:target.url,excerpt:String(target.text).slice(0,350),confidence:'high'}],
+     page:target.url,affectedUrls:[target.url],urls:[target.url],materials:[],
+     supportingResearch:{sourceUrl:source.url,observedAt:source.observedAt,identityBasis:source.identityBasis,sourceHash:raw.ecosystemResearch?.sourceHash},
+     required:['Existing authorized website access','Confirm current issuer status, service eligibility and the exact link placement within the existing scope'],
+     independentAcceptance:['A separate checker reopens the original publisher record, matches business identity and current credential status, and retains dated evidence.','Confirm a substantive verification route at the named service decision point; cancel if already equivalent.','Check the link destination, eligibility wording, mobile and desktop presentation, existing inquiry routes and rollback.'],
+     limitations:['Original publisher verification is not editorial independence.','No missing listing, review deficit or selection causation is established.']});
+ }
+ return opportunities;
 }
 
 export function coordinatedStrategy(name:string,items:Row[],projects:Row[],workload:Row,holistic:ReturnType<typeof holisticStrategy>,pilot:Row){

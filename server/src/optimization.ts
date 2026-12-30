@@ -1,5 +1,6 @@
 import {cachedTextTransform} from './textCache.js';
 import {ecosystemEvidence,ecosystemEvidenceCurrent} from './ecosystemEvidence.js';
+import {sourceHost} from './competitiveSources.js';
 import {semanticOpportunity} from './serviceSemantics.js';
 import {inScope,optionalContentRejection,recommendationRejection} from './recommendationQuality.js';
 import {reserveResearchRequest,researchBudgetAvailability} from './researchBudget.js';
@@ -15,7 +16,7 @@ import {withDiagnosticRun,recordDiagnostic,currentResearchId,buildIdentity} from
 import {withProviderTimeout,isProviderTimeout} from './providerTimeouts.js';
 import {refreshedFindings} from './crawlEvidence.js';
 import {responseFormat,parseAnalysis} from './aiResponse.js';
-import {normalizeScope,supportedPlaceLabel} from './scope.js';
+import {normalizeScope,supportedPlaceLabel,serviceAreaEvidence,physicalAddress} from './scope.js';
 import {actionableIntelligence} from './actionableIntelligence.js';
 import {discoveryDiagnosis} from './retrievalEvidence.js';
 import {competitiveOpportunities} from './competitiveOpportunities.js';
@@ -56,7 +57,7 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
   const list=(v:unknown):any[]=>Array.isArray(v)?v:[];
   const claims=(key:string)=>{
     if(original[key]!=null&&!Array.isArray(original[key]))warnings.push('Malformed '+key+' list omitted; other fields retained.');
-    return list(original[key]).flatMap((c:Row)=>{
+    return [...list(original[key]),...(key==='areas'?list(original.locations):[])].flatMap((c:Row)=>{
     if(!c||typeof c.value!=='string') {warnings.push('Invalid '+key+' claim omitted; other findings retained.');return [];}
     // Split explicit lists into whole labels. Never slice a geographic sentence into a claim.
     let values=key==='areas'&&c.value.length>150?c.value.split(/[,;\n|]+/).map(s=>s.trim()).filter(Boolean):[c.value];
@@ -106,11 +107,14 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
   for(const k of ['services','areas','customers','differentiators','contacts'] as const){
     const before=a[k].length;a[k]=a[k].filter(k==='areas'?supportedArea:supported);if(before!==a[k].length)warnings.push('Unsupported '+k+' claims removed.');
   }
-  const coverage=/\b(serv(?:e[sd]?|ing|icing|ice areas?|ice coverage|ice for)|coverage|throughout|across|available in|work(?:ing)? in|projects? in|deliver(?:y|ing)? (?:to|in))\b/i;
   const contradictedAreas=a.areas.filter(c=>/\b(?:do(?:es)? not|not|no longer)\s+(?:serve|serving|service|cover)|outside (?:our|the) service/i.test(c.excerpt));
   a.areas=a.areas.filter(c=>!contradictedAreas.includes(c));
-  const locations=a.areas.filter(c=>!coverage.test(c.excerpt));
-  a.areas=a.areas.filter(c=>coverage.test(c.excerpt));
+  // Lack of service wording is not evidence of a branch. Require an explicit
+  // address, keeping even concatenated table labels such as "Service areaAustin"
+  // in service coverage. Historical misclassified locations are reconsidered.
+  const locations=a.areas.filter(c=>!serviceAreaEvidence(c.excerpt)&&physicalAddress(c.value));
+  for(const c of a.contacts){const value=physicalAddress(c.excerpt);if(value&&!locations.some(l=>l.value===value))locations.push({...c,value});}
+  a.areas=a.areas.filter(c=>serviceAreaEvidence(c.excerpt));
   for(const k of ['identity','services','areas'] as const){const values=k==='identity'?(a.identity?[a.identity]:[]):a[k];grounding[k+'After']=values.length;grounding[k+'HighAfter']=values.filter(c=>c.confidence==='high').length;grounding[k+'MediumAfter']=values.filter(c=>c.confidence==='medium').length;}
   const evidenceValidation:Row[]=[];
   a.assessments=a.assessments.map((f,findingIndex)=>{
@@ -283,7 +287,7 @@ export function optimizationPlan(raw:Row,visibility:Row={},originalEvidence:Row=
   // services retain the market category without broadening to other trades.
   raw={...raw,industry:raw.industry||(raw.verification?.services??[]).find((s:Row)=>s.relevance==='primary')?.category||''};
   const ecosystemSaved=one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+raw.url);
-  if(ecosystemSaved){const e=ecosystemEvidence(parse<unknown>(ecosystemSaved.value,{}),raw);if(ecosystemEvidenceCurrent(e,hash(originalEvidence)))raw={...raw,ecosystemResearch:e};}
+  if(ecosystemSaved){const e=ecosystemEvidence(parse<unknown>(ecosystemSaved.value,{}),raw);if(ecosystemEvidenceCurrent(e,hash(originalEvidence)))raw={...raw,ecosystemResearch:e,pages:[...(raw.pages??[]),...(e.officialPages??[]).filter((p:Row)=>typeof p.text==='string'&&sourceHost(p.url)===sourceHost(raw.url)&&!(raw.pages??[]).some((x:Row)=>x.url===p.url))]};}
   raw={...raw,opportunityReviews:savedOpportunityReviews(raw.url||raw.pages?.[0]?.url||'')};
   const source=buildIdentity().sourceFingerprint;
   const key=hash([source,raw,visibility,one("SELECT 1 FROM sqlite_master WHERE name='assessment_revision'")?one('SELECT revision FROM assessment_revision WHERE id=1')?.revision:undefined]);
@@ -318,7 +322,7 @@ function computeOptimizationPlan(raw:Row,visibility:Row={}){
     const validated=groundAnalysis(raw.analysisSource??raw.analysis,sourcePages(raw));
     validated.assessments=validated.assessments.map(a=>semanticOpportunity(a,raw.pages)) as typeof validated.assessments;
     const keys=new Set(validated.assessments.map(a=>a.key));
-    raw={...raw,analysis:{...raw.analysis,assessments:validated.assessments,evidenceValidation:validated.evidenceValidation},findings:[
+    raw={...raw,analysis:{...raw.analysis,areas:validated.areas,locations:validated.locations,assessments:validated.assessments,evidenceValidation:validated.evidenceValidation},findings:[
       ...(raw.findings??[]).filter((f:Row)=>!keys.has(f.key)),
       ...validated.assessments.map(a=>({key:a.key,label:a.key.replace(/-/g,' '),status:({'Existing strength':'Pass','Insufficient evidence':'Needs review'} as Row)[a.status]||a.status,
         detail:a.problem,recommendation:a.status==='Improvement opportunity'?a.work:'',severity:a.priority==='High'?'medium':'info',urls:a.evidence.map(e=>e.url),evidence:a.evidence,analysis:a}))]};

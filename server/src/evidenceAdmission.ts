@@ -33,6 +33,8 @@ export function evidenceAdmission(o:Row,context:Row={}){
  const text=evidence.map((e:Row)=>e.excerpt??'').join(' ');
  if(context.pages&&['services','locations','questions','expertise','projects','cases','clarity','identity-consistency','structured-data'].includes(key)&&evidence.some((e:Row)=>{
    const p=context.pages.find((p:Row)=>pageKey(p.url)===pageKey(e.url));
+   if(!p&&String(o.id??'').startsWith('corroboration:')&&e.url===o.supportingResearch?.sourceUrl&&Date.parse(context.ecosystemResearch?.expiresAt)>Date.now()&&
+     (context.ecosystemResearch?.admittedSources??context.ecosystemResearch?.sources??[]).some((s:Row)=>s.identity==='matched'&&s.status==='inspected'&&(s.passages??[]).some((passage:Row)=>pageKey(passage.url)===pageKey(e.url)&&normalize(passage.excerpt).includes(normalize(e.excerpt)))))return false;
    if(!p)return true;
    const source=[p.text,p.title,p.description,JSON.stringify(p.structuredData??[])].join(' ');
    return !normalize(e.excerpt)||!normalize(source).includes(normalize(e.excerpt));

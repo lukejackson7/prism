@@ -106,8 +106,9 @@ test('real dispatch path requires exact approval and budget, searches all resear
    const spent=researchCommitted(op);q=ecosystemSearchQuote(raw,1);assert.equal(q.estimate,0);
    await dispatchEcosystemSearch(raw,1,{approved:true,token:q.token},'openai',search);assert.equal(researchCommitted(op),spent);assert.equal(requests,result.coverage.length);
    const before=requests;q=ecosystemSearchQuote(raw,2);
-   await assert.rejects(dispatchEcosystemSearch(raw,2,{approved:true,token:q.token},'openai',async()=>{requests++;throw new Error('Uncertain completion');}),/Uncertain/);
-   q=ecosystemSearchQuote(raw,2);assert.equal(q.allowed,false);assert.ok(researchCommitted(op)>spent);assert.equal(requests,before+1);
+   const partial=await dispatchEcosystemSearch(raw,2,{approved:true,token:q.token},'openai',async()=>{requests++;throw new Error('Uncertain completion');});
+   assert.ok(partial.coverage.every(c=>c.status==='failed'&&/Uncertain/.test(c.error)));
+   q=ecosystemSearchQuote(raw,2);assert.equal(q.allowed,false);assert.ok(researchCommitted(op)>spent);assert.equal(requests,before+2);
    const failed=one("SELECT id FROM provider_responses WHERE status='failed'")!;assert.ok(failed);
    q=ecosystemSearchQuote(raw,2,'openai',[failed.id]);assert.equal(q.allowed,true);
    await dispatchEcosystemSearch(raw,2,{approved:true,token:q.token},'openai',search,[failed.id]);
