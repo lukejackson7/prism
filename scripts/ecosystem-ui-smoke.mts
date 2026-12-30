@@ -28,6 +28,7 @@ mkdirSync('tmp',{recursive:true});
 try{
  const page=await browser.newPage({viewport:{width:1440,height:1100}}),errors:string[]=[];
  page.on('pageerror',e=>errors.push(e.message));
+ const operationReads:string[]=[];page.on('request',r=>{if(r.method()==='GET'&&/^\/api\/research\/[^/]+$/.test(new URL(r.url()).pathname))operationReads.push(r.url());});
  await page.route('**/*',async route=>{
   if(!route.request().url().startsWith(f.root))return route.abort();
   const response=await route.fetch({headers:{...route.request().headers(),origin:'','sec-fetch-site':'same-origin'}});
@@ -42,8 +43,12 @@ try{
  const id=await page.evaluate(()=>localStorage.getItem('prism.research.id'));
  let op=await f.wait(id!);assert.equal(op.holisticResearch,true);assert.ok(externalCalls>=6);assert.ok(op.committed<=op.maxBudget);
  const initialExternalCalls=externalCalls;
+ await page.getByRole('link',{name:op.results[0].business_name,exact:true}).waitFor({timeout:25000});
  await page.reload();
  await page.getByText('Advanced research settings and external evidence',{exact:true}).click();
+ const reads=operationReads.length;await page.waitForTimeout(16000);
+ assert.equal(operationReads.length,reads,'Finished research must not keep downloading assessments');
+ assert.ok(operationReads.every(url=>new URL(url).searchParams.get('view')==='summary'),'Operator reads use the compact response');
  await page.getByText('Advanced settings: providers, businesses and budget',{exact:true}).click();
  await page.getByRole('combobox',{name:'Businesses for ecosystem research'}).click();
  // New research preselects assessed businesses; retain just the first business.

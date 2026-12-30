@@ -1,5 +1,5 @@
 import {EcosystemResearch} from '../components/EcosystemResearch';
-import {loadResearchHistory,researchMatchesFilter} from '../researchHistory';
+import {loadResearchHistory,researchMatchesFilter,researchNeedsPolling} from '../researchHistory';
 import {ServicePlans,CompetitivePurchasingOpportunities} from '../components/BusinessIntelligence';
 import {OpportunityCards} from '../components/OpportunityCards';
 import {ResearchProgress} from '../components/ResearchProgress';
@@ -29,24 +29,31 @@ export default function Research({businesses=false}:{businesses?:boolean}){
  const [loading,setLoading]=useState(!!id),[historyError,setHistoryError]=useState(''),[loadError,setLoadError]=useState('');
  const [business,setBusiness]=useState<number|null>(()=>Number(new URLSearchParams(location.search).get('business'))||null);
  useEffect(()=>{if(op)setResumeBudget(String(op.maxBudget))},[op?.id,op?.maxBudget]);
+ const latest=useRef<Row|undefined>(undefined);
  const current=useRef(id);current.current=id;
  const load=async(signal?:AbortSignal)=>{
   const selected=current.current;
-  await loadResearchHistory(<T,>(path:string)=>request<T>(path,undefined,'GET',{signal}),selected,{
+  await loadResearchHistory(<T,>(path:string)=>request<T>(path==='/research/'+selected?path+'?view=summary'+(business?'&businessId='+business:''):path,undefined,'GET',{signal}),selected,{
    current:()=>!signal?.aborted&&selected===current.current,
-   list:setOps,detail:setOp,listError:setHistoryError,detailError:setLoadError,settled:()=>setLoading(false)
+   list:setOps,detail:value=>{latest.current=value;setOp(value);},listError:setHistoryError,detailError:setLoadError,settled:()=>setLoading(false)
   });
  };
  useEffect(()=>{
-  const controller=new AbortController();let timer:ReturnType<typeof setTimeout>;
-  const poll=async(first=false)=>{try{if(first||!document.hidden)await load(controller.signal);}finally{if(!controller.signal.aborted)timer=setTimeout(()=>void poll(),15000);}};
-  void poll(true);return()=>{controller.abort();clearTimeout(timer);};
- },[id]);
+  const controller=new AbortController();let timer:ReturnType<typeof setTimeout>|undefined,pending=false;
+  const poll=async()=>{
+   if(pending||controller.signal.aborted||document.hidden)return;
+   pending=true;clearTimeout(timer);
+   try{await load(controller.signal);}finally{pending=false;if(!controller.signal.aborted&&researchNeedsPolling(latest.current))timer=setTimeout(()=>void poll(),15000);}
+  };
+  const focus=()=>void poll();void poll();
+  window.addEventListener('focus',focus);document.addEventListener('visibilitychange',focus);
+  return()=>{controller.abort();clearTimeout(timer);window.removeEventListener('focus',focus);document.removeEventListener('visibilitychange',focus);};
+ },[id,business,researchNeedsPolling(op)]);
  const act=async(fn:()=>Promise<void>)=>{setBusy(true);setError('');try{await fn();await load()}catch(e){setError((e as Error).message)}finally{setBusy(false)}};
- const select=(v:string)=>{current.current=v;setId(v);localStorage.setItem('prism.research.id',v);setOp(undefined);setFresh(false);setBusiness(null);setFilter('All');setTab(0);setAdvanced(false);setLoadError('');setLoading(!!v);const url=new URL(location.href);url.searchParams.delete('business');history.replaceState(null,'',url)};
+ const select=(v:string)=>{current.current=v;setId(v);localStorage.setItem('prism.research.id',v);setOp(undefined);latest.current=undefined;setFresh(false);setBusiness(null);setFilter('All');setTab(0);setAdvanced(false);setLoadError('');setLoading(!!v);const url=new URL(location.href);url.searchParams.delete('business');history.replaceState(null,'',url)};
  const root='/research/'+id;
  const singleBusiness=/^(https?:\/\/|www\.)/i.test(industry.trim())||/^[^\s/]+\.[a-z]{2,}(\/.*)?$/i.test(industry.trim());
- const rows:Row[]=op?.results||[];const r=rows.find(r=>r.id===business);const running=op&&op.completion?.state==='running';
+ const rows:Row[]=op?.results||[];const selectedBusiness=rows.find(r=>r.id===business);const r=selectedBusiness?.detailLoaded===false?undefined:selectedBusiness;const running=op&&op.completion?.state==='running';
  const continuable=op&&!running&&op.completion?.requiresIntervention;
  const opportunities:Row[]=r?(r.optimizationPlan.businessOpportunities??r.optimizationPlan.opportunities):[];
  const priorities:Row[]=r?.optimizationPlan.priorities??opportunities.slice(0,3);
@@ -57,7 +64,7 @@ export default function Research({businesses=false}:{businesses?:boolean}){
  {historyError&&<Alert severity="warning" action={<Button onClick={()=>void load()}>Retry history</Button>}>Saved research list could not be refreshed: {historyError}</Alert>}
  {loadError&&<Alert severity="error" action={<Button onClick={()=>{setLoading(true);void load();}}>Retry research</Button>}>This saved research could not be loaded: {loadError}. Your other research sessions remain available below.</Alert>}
  {error&&<Alert severity="error" onClose={()=>setError('')}>{error}</Alert>}
- {r?<><Button sx={{alignSelf:'start'}} onClick={()=>open(null)}>Back to results</Button><Paper sx={{p:2}}><Typography variant="h5">{r.business_name}</Typography><a href={r.website} target="_blank" rel="noreferrer">{domain(r.website)}</a><Typography color="text.secondary">{r.services.join(' · ')||'Services not verified'} · {r.location||'Coverage not verified'}</Typography><Typography variant="body2">{resultStatus(r)}</Typography></Paper><Tabs value={tab} onChange={(_,v)=>setTab(v)} variant="scrollable" scrollButtons="auto">{['Overview','Research','Implementation','Delivery'].map(t=><Tab key={t} label={t}/>)}</Tabs>
+ {business?(r?<><Button sx={{alignSelf:'start'}} onClick={()=>open(null)}>Back to results</Button><Paper sx={{p:2}}><Typography variant="h5">{r.business_name}</Typography><a href={r.website} target="_blank" rel="noreferrer">{domain(r.website)}</a><Typography color="text.secondary">{r.services.join(' · ')||'Services not verified'} · {r.location||'Coverage not verified'}</Typography><Typography variant="body2">{resultStatus(r)}</Typography></Paper><Tabs value={tab} onChange={(_,v)=>setTab(v)} variant="scrollable" scrollButtons="auto">{['Overview','Research','Implementation','Delivery'].map(t=><Tab key={t} label={t}/>)}</Tabs>
  <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Button disabled={busy||!!running} onClick={()=>void act(async()=>{await request(root+'/businesses/'+r.id+'/recover',{});setTab(1);})}>Refine research</Button><Button onClick={()=>setTab(1)}>Investigate unresolved findings</Button><Button onClick={()=>setTab(2)}>Review implementation scope</Button><Button onClick={()=>setTab(3)}>Generate updated deliverables</Button></Stack>
  {tab===0&&<Paper sx={{p:2}}><Stack spacing={2}>
  <Typography variant="h6">Business overview</Typography><Typography>{businessSummary(r).discovered}</Typography>
@@ -74,7 +81,7 @@ export default function Research({businesses=false}:{businesses?:boolean}){
  {tab===1&&<Stack spacing={2}><Paper sx={{p:2}}><Typography variant="h6">Website findings</Typography><FindingSections findings={r.findings}/><details><summary>AI visibility and competitor evidence</summary><VisibilityDetails business={r}/></details></Paper><EcosystemResearch key={op!.id+':'+r.id} operation={op!} businessId={r.id} onRefresh={load}/></Stack>}
  {tab===2&&<Paper sx={{p:2}}>{r.optimizationPlan.competitiveIntelligence&&<CompetitivePurchasingOpportunities engine={r.optimizationPlan.competitiveIntelligence}/>}{!(r.optimizationPlan.businessOpportunities??r.optimizationPlan.opportunities).length&&<Alert severity="info">No meaningful opportunities identified from the available evidence. {r.optimizationPlan.nextAction}</Alert>}<Typography variant="h6">Top evidenced opportunities</Typography><OpportunityCards opportunities={priorities}/>{!!remainingOpportunities.length&&<details><summary>All remaining opportunities</summary><OpportunityCards opportunities={remainingOpportunities}/></details>}{!!r.optimizationPlan.maintenance?.length&&<details><summary>Website maintenance; AEO value unestablished</summary><OpportunityCards opportunities={r.optimizationPlan.maintenance}/></details>}<ServicePlans plan={r.optimizationPlan}/></Paper>}
  {tab===3&&<Paper sx={{p:2}}><Stack spacing={2}><Typography variant="h6">Reports and implementation materials</Typography>{(!r.confirmed||r.error||!r.visibility.count)&&<Alert severity="info">This assessment is incomplete. Reports must disclose the available evidence and measurement limits.</Alert>}<Button variant="contained" disabled={busy||r.readiness==null&&!r.visibility.count} onClick={()=>void act(async()=>{const report=await request<Row>('/reports',{prospectId:r.id,auditId:r.readiness!=null?r.auditId:undefined,campaignId:r.visibility.campaignId??0,format:'executive'});location.href='/reports?prospectId='+r.id+'&reportId='+report.id})}>Generate updated report and prompts</Button>{['Discovered','Screening'].includes(r.outreach_status)&&<Button onClick={()=>void act(async()=>{await request('/prospects/'+r.id,{outreach_status:'Qualified'},'PATCH')})}>Qualify business for outreach</Button>}<Sales key={r.id+':'+r.outreach_status} prospectId={r.id}/></Stack></Paper>}
- </>:<>
+ </>:<Paper sx={{p:3}}><Typography role="status">{loadError?'Business assessment could not be loaded. Retry or return to results.':'Loading business assessment...'}</Typography><Button onClick={()=>open(null)}>Back to results</Button></Paper>):<>
  <Stack direction="row" justifyContent="space-between" alignItems="center"><Typography color="text.secondary">Find businesses you can help, then turn evidence into actionable work.</Typography><Button onClick={()=>setFresh(!fresh)}>New research</Button></Stack>
  {fresh&&!businesses&&<Paper sx={{p:2}}><Stack component="form" spacing={2} onSubmit={e=>{e.preventDefault();void act(async()=>{const input=industry.trim();const isWebsite=singleBusiness;const v=await request<Row>('/research',isWebsite?{kind:'analyze',website:input,location:market,maxBudget:Number(budget),approved:true}:{kind:'find',industry:input,location:market,count,maxBudget:Number(budget),approved:true});select(v.id);setOp(v)})}}><Stack direction={{xs:'column',lg:'row'}} spacing={2}><TextField fullWidth required label="Industry or website" value={industry} onChange={e=>setIndustry(e.target.value)}/><TextField fullWidth required label="Geographic market" value={market} onChange={e=>setMarket(e.target.value)}/><TextField select label="Number of businesses" disabled={singleBusiness} value={singleBusiness?1:count} onChange={e=>setCount(Number(e.target.value))} sx={{minWidth:180}}>{(singleBusiness?[1]:[10,25,50]).map(n=><MenuItem key={n} value={n}>{n}</MenuItem>)}</TextField><TextField required sx={{minWidth:210}} label="Total authorized budget ($)" type="number" inputProps={{min:0.001,step:'any'}} value={budget} onChange={e=>setBudget(e.target.value)}/></Stack><Typography variant="body2" color="text.secondary">Research websites, AI visibility, competitors and external sources within this total budget. Deeper research prioritizes supported commercial opportunities. Running authorizes paid requests up to this cap; additional authorization is required to increase it. Provider charges may differ from reservations.</Typography><details><summary>Advanced settings</summary><Typography variant="body2">Configured providers, pricing and request limits apply to all research.</Typography><Button href="/settings">Provider configuration</Button><Button href="/research-diagnostics">Search questions and diagnostics</Button></details><Button variant="contained" type="submit" disabled={busy} sx={{alignSelf:'start'}}>Run research</Button></Stack></Paper>}
  {!!ops.length&&<TextField select label="Saved research" value={ops.some(o=>o.id===id)?id:''} onChange={e=>select(e.target.value)}><MenuItem value="">Choose research</MenuItem>{newestResearch(ops).map(o=><MenuItem key={o.id} value={o.id}><Stack><Typography variant="body2">{researchLabel(o as any)}</Typography><Typography variant="caption" color="text.secondary">{o.completion?.label||labels[o.phase]} / Research {o.id}</Typography></Stack></MenuItem>)}</TextField>}

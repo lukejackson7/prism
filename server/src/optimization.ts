@@ -1,3 +1,4 @@
+import {cachedTextTransform} from './textCache.js';
 import {ecosystemEvidence,ecosystemEvidenceCurrent} from './ecosystemEvidence.js';
 import {semanticOpportunity} from './serviceSemantics.js';
 import {inScope,optionalContentRejection,recommendationRejection} from './recommendationQuality.js';
@@ -23,7 +24,7 @@ export {normalizeScope} from './scope.js';
 
 type Row=Record<string,any>;
 const hash=(v:unknown)=>createHash('sha256').update(JSON.stringify(v)).digest('hex');
-const clean=(s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const clean=cachedTextTransform((s:string)=>s.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim(),4_000_000);
 // Conservative, explicit equivalences. Never infer a metropolitan service area from an address.
 const text=z.string().trim().min(1).max(16000);
 const claim=z.object({value:z.string().trim().min(1).max(150),url:z.string().url(),excerpt:z.string().trim().min(1).max(16000),confidence:z.enum(['high','medium'])});
@@ -39,12 +40,12 @@ export const analysisSchema=z.object({industryMatches:z.array(industryMatch).max
 export type Analysis=z.infer<typeof analysisSchema> & {eligible:boolean;warnings:string[];grounding:Record<string,number>;evidenceValidation:Row[];locations: z.infer<typeof claim>[];contradictedAreas:z.infer<typeof claim>[]};
 export function sourcePages(raw:Row){
   return (Array.isArray(raw.pages)?raw.pages:[]).filter((p:Row)=>p&&typeof p.url==='string'&&typeof p.text==='string'&&p.text.trim())
-    .map((p:Row)=>({url:p.url,text:businessText(p.text),title:businessText(p.title,500),description:businessText(p.description,1000),
+    .map((p:Row)=>{const structured=projectBusinessData(Array.isArray(p.structuredData)?p.structuredData:[]);return {url:p.url,text:businessText(p.text),title:businessText(p.title,500),description:businessText(p.description,1000),
       headings:(Array.isArray(p.headings)?p.headings:[]).filter((h:Row)=>h&&typeof h==='object').slice(0,40).map((h:Row)=>({level:h.level,text:businessText(h.text,500)})),
-      structuredData:projectBusinessData(Array.isArray(p.structuredData)?p.structuredData:[]).data,
-      evidenceProjection:projectBusinessData(Array.isArray(p.structuredData)?p.structuredData:[]).projection,
+      structuredData:structured.data,
+      evidenceProjection:structured.projection,
       links:(Array.isArray(p.links)?p.links:[]).filter((s:unknown)=>typeof s==='string'&&/^https?:\/\//.test(s)).slice(0,80),
-      companyName:businessText(p.companyName,200),contactEmails:(Array.isArray(p.contactEmails)?p.contactEmails:[]).slice(0,10).map((s:unknown)=>businessText(s,200)),phones:(Array.isArray(p.phones)?p.phones:[]).slice(0,10).map((s:unknown)=>businessText(s,100))}));
+      companyName:businessText(p.companyName,200),contactEmails:(Array.isArray(p.contactEmails)?p.contactEmails:[]).slice(0,10).map((s:unknown)=>businessText(s,200)),phones:(Array.isArray(p.phones)?p.phones:[]).slice(0,10).map((s:unknown)=>businessText(s,100))};});
 }
 export function materialConflicts(conflicts:string[]){return conflicts.flatMap(c=>c.split(/(?<=[.!?;])\s+/)).filter(c=>
   /(?:conflicting|different|unrelated|two) (?:business )?identit|(?:identity|official website) (?:is )?(?:contradict|ambiguous)|not (?:the same business|affiliated)|does not (?:serve|provide)|no longer (?:serves|provides)/i.test(c)&&
@@ -95,7 +96,9 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
   const grounding:Record<string,number>={};
   for(const k of ['identity','services','areas']){const values=k==='identity'?(original.identity?[original.identity]:[]):list(original[k]);grounding[k+'Before']=values.length;grounding[k+'HighBefore']=values.filter(c=>c?.confidence==='high').length;grounding[k+'MediumBefore']=values.filter(c=>c?.confidence!=='high').length;}
   const passages=(value:unknown):string[]=>typeof value==='string'?[value]:value&&typeof value==='object'?Object.values(value).flatMap(passages):[];
-  const grounded=(e:{url:string;excerpt:string})=>pages.some(p=>p.url===e.url&&passages(p).some(s=>clean(s).includes(clean(e.excerpt))));
+  const pagePassages=new Map<Row,string[]>();
+  const normalizedPassages=(p:Row)=>{let saved=pagePassages.get(p);if(!saved){saved=passages(p).map(clean);pagePassages.set(p,saved);}return saved;};
+  const grounded=(e:{url:string;excerpt:string})=>pages.some(p=>p.url===e.url&&normalizedPassages(p).some(s=>s.includes(clean(e.excerpt))));
   const supported=(c:z.infer<typeof claim>)=>grounded(c)&&clean(c.excerpt).includes(clean(c.value));
   // Only explicit state/market spelling equivalences are allowed for place labels.
   const supportedArea=(c:z.infer<typeof claim>)=>grounded(c)&&(supported(c)||supportedPlaceLabel(c.value,c.excerpt));
@@ -116,7 +119,7 @@ export function groundAnalysis(input:unknown,pages:Row[]):Analysis{
       // Bounded local recovery: an exact normalized passage on another saved
       // same-site page. Never replace a failed claim with a merely similar quote.
       let domain='';try{domain=new URL(e.url).hostname.replace(/^www\./,'');}catch{}
-      const recovered=pages.slice(0,50).find(p=>{try{return new URL(p.url).hostname.replace(/^www\./,'')===domain&&clean(e.excerpt).length>=20&&passages(p).some(s=>clean(s).includes(clean(e.excerpt)));}catch{return false;}});
+      const recovered=pages.slice(0,50).find(p=>{try{return new URL(p.url).hostname.replace(/^www\./,'')===domain&&clean(e.excerpt).length>=20&&normalizedPassages(p).some(s=>s.includes(clean(e.excerpt)));}catch{return false;}});
       evidenceValidation.push({findingIndex,key:f.key,status:recovered?'recovered':'rejected',original:e,...(recovered?{recovered:{...e,url:recovered.url}}:{}),method:'Exact passage search across at most 50 saved same-site pages; no paid request'});
       return recovered?[{...e,url:recovered.url}]:[];
     });

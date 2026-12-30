@@ -220,8 +220,13 @@ export function savedCapabilityEvidence(raw:Row,website:string){
     return [...headings,...passages].filter((s:string)=>!thirdPartyService({value:s,excerpt:s},raw.analysis?.identity?.value)).map((s:string)=>({value:s,excerpt:s,url:p.url,recoveredFrom:'saved_official_capability'}));
   });
 }
-const campaignVerificationCache=new Map<string,{signature:string;verification:ReturnType<typeof currentVerification>&{capabilityEvidence:Row[]}}>();
+const campaignVerificationCache=new Map<string,{signature:string;verification:ReturnType<typeof currentVerification>&{capabilityEvidence:Row[]};revision?:string;result?:Row}>();
 export function researchVerification(prospectId:number,campaignId:number){
+  const key=prospectId+':'+campaignId,cached=campaignVerificationCache.get(key);
+  // Without initialized revision tables, retain the original content-based check.
+  let revision:string|undefined;
+  try{revision=JSON.stringify([one('SELECT revision FROM research_revision WHERE id=1')!.revision,one('SELECT revision FROM visibility_revision WHERE id=1')!.revision]);}catch{}
+  if(revision!==undefined&&cached?.revision===revision&&cached.result)return {...cached.result};
   const link=one('SELECT value FROM settings WHERE key=?','research.verificationCampaign.'+campaignId)??one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+campaignId);
   const saved=link?one('SELECT value FROM settings WHERE key=?','research.operation.'+link.value):one("SELECT s.value FROM settings s,json_each(s.value,'$.groups') g WHERE s.key LIKE 'research.operation.%' AND json_extract(g.value,'$.campaignId')=? LIMIT 1",campaignId);
   if(!saved&&!link)return undefined; // Independent non-research campaigns retain their existing scope rules.
@@ -237,13 +242,16 @@ export function researchVerification(prospectId:number,campaignId:number){
   const scopedCampaign=parent&&(!parentOwner||parentOwner.value===link?.value)?parentCampaign:campaignId;
   const measurementEligible=!!item.confirmed&&op.groups.some((g:Row)=>g.campaignId===scopedCampaign&&(g.prospectIds?g.prospectIds.includes(prospectId):p.market_id===g.marketId));
   const findings=one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}';
-  const signature=JSON.stringify([findings,p.website,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||'']);
-  const key=prospectId+':'+campaignId,cached=campaignVerificationCache.get(key);
-  if(cached?.signature===signature)return {...cached.verification,requestedIndustry:op.verificationIndustry||op.industry||p.industry,measurementEligible:measurementEligible&&cached.verification.commercialEligible};
+  const signature=createHash('sha256').update(findings).update(JSON.stringify([p.website,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||''])).digest('hex');
+  if(cached?.signature===signature){
+    const result={...cached.verification,requestedIndustry:op.verificationIndustry||op.industry||p.industry,measurementEligible:measurementEligible&&cached.verification.commercialEligible};
+    cached.revision=revision;cached.result=result;return result;
+  }
   const raw=parse<Row>(findings,{});
   const verification={...currentVerification(raw,p,op.verificationIndustry||op.industry||p.industry||'',op.location||p.location||''),capabilityEvidence:savedCapabilityEvidence(raw,p.website)};
   if(campaignVerificationCache.size>=300)campaignVerificationCache.delete(campaignVerificationCache.keys().next().value!);
-  campaignVerificationCache.set(key,{signature,verification});return {...verification,requestedIndustry:op.verificationIndustry||op.industry||p.industry,measurementEligible:measurementEligible&&verification.commercialEligible};
+  const result={...verification,requestedIndustry:op.verificationIndustry||op.industry||p.industry,measurementEligible:measurementEligible&&verification.commercialEligible};
+  campaignVerificationCache.set(key,{signature,verification,revision,result});return result;
 }
 
 export function reconcileVerification(op:Row){

@@ -25,8 +25,17 @@ export function initRuntimeDiagnostics(){
     CREATE TABLE IF NOT EXISTS research_calculation_totals(operation_id TEXT NOT NULL,stage TEXT NOT NULL,count INTEGER NOT NULL,duration_ms REAL NOT NULL,PRIMARY KEY(operation_id,stage));
     CREATE TABLE IF NOT EXISTS research_revision(id INTEGER PRIMARY KEY CHECK(id=1),revision INTEGER NOT NULL);
     INSERT OR IGNORE INTO research_revision VALUES(1,0);`);
-  for(const table of ['audits','provider_usage','research_tasks'])if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
+  for(const table of ['audits','provider_usage','research_tasks','competitive_opportunity_reviews','intelligence_providers'])if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(table))
     for(const action of ['INSERT','UPDATE','DELETE'])db.exec(`CREATE TRIGGER IF NOT EXISTS research_revision_${table}_${action} AFTER ${action} ON ${table} BEGIN UPDATE research_revision SET revision=revision+1 WHERE id=1; END;`);
+  // Reusing a snapshot must still observe changed evidence, reviews and cohort scope.
+  const evidenceSettings=['ecosystem.evidence.%','ecosystem.operationEvidence.%','research.operation.%','measurement.plan.%','research.marketCampaign.%','research.verificationCampaign.%','phase2.parentCampaign.%','phase2.frozenCampaign.%'];
+  for(const action of ['INSERT','UPDATE','DELETE']){
+    const versions=action==='UPDATE'?['OLD','NEW']:[action==='DELETE'?'OLD':'NEW'];
+    const changed=versions.flatMap(row=>evidenceSettings.map(prefix=>`${row}.key LIKE '${prefix}'`)).join(' OR ');
+    db.exec(`CREATE TRIGGER IF NOT EXISTS research_settings_v2_${action} AFTER ${action} ON settings WHEN ${changed}
+      BEGIN UPDATE research_revision SET revision=revision+1 WHERE id=1; END;`);
+    db.exec(`DROP TRIGGER IF EXISTS research_settings_${action}`);
+  }
   const fields=(db.prepare('PRAGMA table_info(prospects)').all() as Data[]).map(c=>c.name).filter(name=>!['ai_visibility_score','opportunity_score'].includes(name));
   db.exec(`CREATE TRIGGER IF NOT EXISTS research_prospect_revision AFTER UPDATE OF ${fields.join(',')} ON prospects BEGIN UPDATE research_revision SET revision=revision+1 WHERE id=1; END;`);
   for(const table of ['research_runtime_build','research_execution_build'])if(!(db.prepare('PRAGMA table_info('+table+')').all() as Data[]).some(c=>c.name==='identity_json'))db.exec('ALTER TABLE '+table+' ADD COLUMN identity_json TEXT');

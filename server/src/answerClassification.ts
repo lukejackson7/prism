@@ -65,6 +65,8 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
     const aliases=names.map(n=>n.split(/\s+/)[0]).filter(n=>clean(n).length>=4&&phrase(block.replace(/https?:\/\/\S+/g,''),n)&&!otherNames.some(other=>phrase(other,n)));
     for(const line of block.split(/\r?\n/))localAliases.set(line,aliases);
   }
+  const distinct=[...otherNames,...names.flatMap(n=>[n+' Co.',n+' Company'])];
+  const masks=distinct.filter(n=>!names.some(own=>phrase(own,n))).sort((a,b)=>b.length-a.length).map(n=>new RegExp('\\b'+escape(n)+'(?=$|[^\\p{L}\\p{N}])','giu'));
   const lines=answer.split(/\r?\n/);let context='',section='',excerpt='',kind='absent',uncertain=false;
   const hits:{text:string;kind:string;reason:string}[]=[];
   for(let i=0;i<lines.length;i++){
@@ -78,8 +80,7 @@ export function classifyAnswer(answer:string,names:string[],host='',otherNames:s
     const parts=table||list||heading?[line]:line.split(/(?<=[.!?])\s+(?=[A-Z])/);
     for(const part of parts){
       // Suppress a shorter name only where a longer distinct identity occurs.
-      const distinct=[...otherNames,...names.flatMap(n=>[n+' Co.',n+' Company'])];
-      const masked=distinct.filter(n=>!names.some(own=>phrase(own,n))).sort((a,b)=>b.length-a.length).reduce((s,n)=>s.replace(new RegExp('\\b'+escape(n)+'(?=$|[^\\p{L}\\p{N}])','giu'),' OTHER '),part);
+      const masked=masks.reduce((s,pattern)=>s.replace(pattern,' OTHER '),part);
       const officialLink=!!host&&[...original.matchAll(/https?:\/\/([^/\s)]+)/g)].some(m=>m[1].replace(/^www\./,'').toLowerCase()===host);
       const foreignCandidateLink=table&&!!host&&!officialLink&&/https?:\/\//.test(original);
       // An abbreviated table entry linked to another site cannot establish

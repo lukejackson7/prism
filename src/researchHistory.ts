@@ -15,3 +15,7 @@ export async function loadResearchHistory(read:Read,selected:string,view:{
 export function researchMatchesFilter(row:Row,filter:string,status:(row:Row)=>string){
   return filter==='All'||(filter==='Qualified businesses'?!!row.confirmed:status(row)===filter);
 }
+
+export function researchNeedsPolling(op:Row|undefined){
+ return !!(op&&(op.completion?.state==='running'||op.ecosystemPending||op.phase==='screening'&&op.results?.some((r:Row)=>r.auditStatus==='running')));
+}

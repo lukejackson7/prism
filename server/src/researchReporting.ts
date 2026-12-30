@@ -31,3 +31,17 @@ export function completionStatus(op:Row,counts:Row,tasks:Row[],searches:Row[],ru
       {kind:'provider_request',additionalCost:true,action:'New discovery, AI analysis or replacement measurement requests may incur costs and must fit the saved authorization. Uncertain requests keep their reservations; do not repeat them without review.'}
     ]};
 }
+
+// The operator table needs metrics and decisions, not repeated source passages.
+// Full assessments remain available through the default response and selected row.
+export function researchSummary(data:Row,businessId?:number){
+ return {...data,results:data.results.map((r:Row)=>{
+  if(r.id===businessId)return {...r,detailLoaded:true};
+  const v=r.visibility,p=r.optimizationPlan,e=p.holisticStrategy?.ecosystemResearch;
+  return {id:r.id,detailLoaded:false,business_name:r.business_name,website:r.website,confirmed:r.confirmed,error:r.error,auditStatus:r.auditStatus,
+   analysis:!!r.analysis,verification:{identity:r.verification?.identity,officialWebsite:r.verification?.officialWebsite,serviceRelevance:r.verification?.serviceRelevance,geographicRelevance:r.verification?.geographicRelevance,commercialEligible:r.verification?.commercialEligible,reasons:r.verification?.reasons,observationClass:r.verification?.observationClass},
+   measurement:r.measurement,visibility:{count:v.count,recommendations:v.recommendations,recommendationRate:v.recommendationRate,recommendationDenominator:v.recommendationDenominator,reviewCount:v.reviewCount,informationalCount:v.informationalCount,recommendationQuestionCount:v.recommendationQuestionCount,measurementCoverage:v.measurementCoverage},
+   optimizationPlan:{opportunities:(p.opportunities??[]).map((o:Row)=>({key:o.key})),businessOpportunities:(p.businessOpportunities??p.opportunities??[]).map((o:Row)=>({key:o.key})),priorities:(p.priorities??[]).slice(0,1).map((o:Row)=>({problem:o.problem,work:o.work})),prospectAssessment:{decision:p.prospectAssessment?.decision},nextAction:p.nextAction,
+    holisticStrategy:{ecosystemResearch:{expiresAt:e?.expiresAt,dispatchCoverage:(e?.dispatchCoverage??[]).map((c:Row)=>({status:c.status}))}}}};
+ })};
+}

@@ -7,7 +7,7 @@ import {recommendationIntent} from '../../src/questionIntent.js';
 import {recoverStaleRequests} from './staleRequests.js';
 import {competitorResearchCandidates} from './competitorIdentity.js';
 import {initResearchBudgets,researchCommitted,researchBudgetError} from './researchBudget.js';
-import {completionStatus} from './researchReporting.js';
+import {completionStatus,researchSummary} from './researchReporting.js';
 import {fullResearchExport} from './fullResearchExport.js';
 import {compactResearchExport} from './compactResearchExport.js';
 import {gzipSync} from 'node:zlib';
@@ -171,15 +171,15 @@ function buildSnapshot(op:Operation){
   return {...op,phase:op.phase==='complete'&&(counts.verified<counts.requested||results.some(r=>r.confirmed&&r.calculationFailed))?'partially_complete':op.phase,activity,completion:completionStatus({...op,results},counts,tasks,searches,active.has(op.id)),discoveryRecovery:recovery,count:op.count??10,counts,shortfall,technicalError:op.error,tasks,estimatedExpenditure,reportedCharges:charges,outstandingReservations:[...ownedRuns].reduce((n,id)=>{const u=one('SELECT reported,reserved FROM provider_usage WHERE run_id=?',id);return n+(u?.reported==null?u?.reserved??0:0);},0),remainingBudget:Math.max(0,op.maxBudget-committed(op)),exceptions:results.filter(r=>!r.confirmed||r.error).map(r=>({id:r.id,name:r.business_name,reason:r.error||r.verificationIssue||r.analysis?.conflicts?.join('; ')||'Identity, services or explicit service coverage needs additional evidence.'})),error:friendlyError(op.error&&discoveryDiagnostics?.category==='unknown_429'&&!discoveryDiagnostics.providerError?discoveryDiagnostics.message:op.error),discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,marketIntelligence:op.groups.map(g=>({marketId:g.marketId,campaignId:g.campaignId,completed:evidence(g.marketId).filter(r=>r.campaign_id===g.campaignId&&r.status==='confirmed').map(r=>({id:r.id,query:r.query,answer:r.answer,citations:r.citations}))})),searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length*(op.measurementPlan?.providers.length??1),0),processed:searches.filter(s=>!['pending','planned'].includes(s.status)).length,successful:searches.filter(s=>s.status==='confirmed').length,failures:searches.filter(s=>!['pending','planned','confirmed'].includes(s.status)),requests:searches,attempts}};
 }
 const snapshotCache=new Map<string,{signature:string;data:ReturnType<typeof buildSnapshot>;hitRecorded?:boolean}>();
-export const researchWork={snapshots:0,cacheHits:0};
+export const researchWork={snapshots:0,cacheHits:0,reconciliations:0};
 function snapshot(op:Operation){
-  if(!active.has(op.id))reconcileVerification(op);
-  advance(op);
-  const signature=()=>hash([op,visibilityRevision(),researchRevision()]);
+  const signature=()=>{const {identityRelationships,...stored}=op as Operation&{identityRelationships?:unknown};return hash([stored,visibilityRevision(),researchRevision()]);};
   const key=signature(),saved=snapshotCache.get(op.id);
   let data:ReturnType<typeof buildSnapshot>;
   if(saved?.signature===key&&!saved.data.results.some(r=>Date.parse((r.optimizationPlan.holisticStrategy?.ecosystemResearch as Row)?.expiresAt??'')<=Date.now())){researchWork.cacheHits++;data=saved.data;if(!saved.hitRecorded){recordDiagnostic(op.id,'cache_hit',{stage:'snapshot_generation',cached:true});saved.hitRecorded=true;}}
   else{
+    if(!active.has(op.id)){researchWork.reconciliations++;reconcileVerification(op);}
+    advance(op);
     researchWork.snapshots++;
     data=withResearchDiagnostics(op.id,()=>timedDiagnostic(op.id,'snapshot_generation',()=>buildSnapshot(op)));
     if(!active.has(op.id)&&data.completion.eligibilityHealth.abnormal){
@@ -850,7 +850,13 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       op.phase='partially_complete';save(op);
     });res.status(202).json(snapshot(op));
   });
-  router.get('/research/:id',(req,res)=>res.json(snapshot(get(req.params.id))));
+  router.get('/research/:id',(req,res)=>{
+    const op=get(req.params.id);
+    const businessId=req.query.view==='summary'&&req.query.businessId!==undefined?z.coerce.number().int().positive().parse(req.query.businessId):undefined;
+    if(businessId!==undefined&&!op.items.some(i=>i.id===businessId))throw Object.assign(new Error('Business does not belong to this research.'),{status:404});
+    const data=snapshot(op);
+    res.json(req.query.view==='summary'?researchSummary(data,businessId):data);
+  });
   const ecosystemSelection=z.object({businessIds:z.array(z.number().int().positive()).min(1).max(50),provider:z.enum(['openai','claude','gemini','perplexity','grok']).default('openai'),replaceRunIds:z.array(z.number().int().positive()).max(100).default([])});
   function externalEstimate(op:Operation,input:unknown){
     const b=ecosystemSelection.parse(input);
@@ -898,7 +904,9 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   });
   router.get('/research/:id/ecosystem-results',(req,res)=>{
     const op=get(req.params.id);
-    res.json({operationId:op.id,liveResearchAuthorized:!!op.ecosystemAuthorization,businesses:op.items.map(item=>{
+    const businessId=req.query.businessId===undefined?undefined:z.coerce.number().int().positive().parse(req.query.businessId);
+    if(businessId!==undefined&&!op.items.some(i=>i.id===businessId))throw Object.assign(new Error('Business does not belong to this research.'),{status:404});
+    res.json({operationId:op.id,liveResearchAuthorized:!!op.ecosystemAuthorization,businesses:op.items.filter(item=>businessId===undefined||item.id===businessId).map(item=>{
       const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{});
       const e=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??'{}',{}));
       const costs=rows("SELECT r.id,s.status,u.reserved,u.estimated,u.reported FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id JOIN provider_usage u ON u.run_id=r.id JOIN provider_responses s ON s.id=r.id WHERE b.operation_id=? AND r.channel='Ecosystem' AND json_extract(r.configuration,'$.businessId')=?",op.id,item.id);

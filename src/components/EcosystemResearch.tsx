@@ -7,6 +7,7 @@ const money=(v:number)=>'$'+Number(v??0).toFixed(4);
 
 export function EcosystemResearch({operation:op,businessId,onRefresh}:{operation:Row;businessId?:number;onRefresh:()=>Promise<void>}){
  const [selected,setSelected]=useState<number[]>([]),[provider,setProvider]=useState(op.ecosystemAuthorization?.provider??'openai'),[quote,setQuote]=useState<Row>(),[data,setData]=useState<Row>(),[error,setError]=useState(''),[busy,setBusy]=useState(false),[replacements,setReplacements]=useState<number[]>(op.ecosystemAuthorization?.replaceRunIds??[]);
+ const resultsPath='/research/'+op.id+'/ecosystem-results'+(businessId?'?businessId='+businessId:'');
  const [budget,setBudget]=useState(String(op.maxBudget));
  useEffect(()=>setBudget(String(op.maxBudget)),[op.maxBudget]);
  const running=op.completion?.state==='running'||op.ecosystemPending;
@@ -16,12 +17,12 @@ export function EcosystemResearch({operation:op,businessId,onRefresh}:{operation
  useEffect(()=>{setSelected(current=>selectionEdited.current?current.filter(id=>eligible.some((r:Row)=>r.id===id)):businessId?eligible.map((r:Row)=>r.id):op.ecosystemAuthorization?op.ecosystemAuthorization.businessIds.filter((id:number)=>eligible.some((r:Row)=>r.id===id)):eligible.map((r:Row)=>r.id));setQuote(undefined);},[op.id,businessId,eligibleKey]);
  useEffect(()=>{
   const controller=new AbortController();
-  void request<Row>('/research/'+op.id+'/ecosystem-results',undefined,'GET',{signal:controller.signal}).then(v=>{if(!controller.signal.aborted){setData(v);setError('');}}).catch(e=>{if(!controller.signal.aborted)setError(e.message);});
+  void request<Row>(resultsPath,undefined,'GET',{signal:controller.signal}).then(v=>{if(!controller.signal.aborted){setData(v);setError('');}}).catch(e=>{if(!controller.signal.aborted)setError(e.message);});
   return()=>controller.abort();
- },[op.id,op.phase,op.committed,op.events?.length]);
+ },[resultsPath,op.phase,op.committed,op.events?.length]);
  const act=async(work:()=>Promise<void>)=>{setBusy(true);setError('');try{await work();}catch(e){setError((e as Error).message);setQuote(undefined);}finally{setBusy(false);}};
  const selection={businessIds:selected,provider,replaceRunIds:replacements};
- const refresh=async()=>{setData(await request<Row>('/research/'+op.id+'/ecosystem-results'));await onRefresh();};
+ const refresh=async()=>{setData(await request<Row>(resultsPath));await onRefresh();};
  const savedBusinesses:Row[]=data?.businesses.filter((b:Row)=>(!businessId||b.businessId===businessId)&&(b.costs.length||b.evidence.sources?.length))??[];
  return <Paper sx={{p:2,minWidth:0,overflowWrap:'anywhere'}}><Stack spacing={2}>
   <Typography variant="h6">External findings and research gaps</Typography>

@@ -1,18 +1,25 @@
 import {load} from 'cheerio';
+import {cachedTextTransform} from './textCache.js';
 
 // Minimize provider inputs, including legacy saved crawls. Original evidence stays
 // in the audit; this projection is only for public business research prompts.
-export function businessText(value:unknown,limit=16000):string{
-  if(typeof value!=='string')return '';
-  const $=load(value);
-  $('script,style,noscript,template,iframe,form,input,textarea,[hidden],[aria-hidden="true"]').remove();
-  $('[style]').each((_,el)=>{if(/display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')??''))$(el).remove();});
-  $('p,div,section,article,li,br').each((_,el)=>{$(el).append('\n');});
-  return $.text().split(/\n|(?<=[.!?])\s+/).filter(part=>
+const projectedText=cachedTextTransform((value:string)=>{
+  let visible=value.replace(/\r\n?/g,'\n');
+  if(/[<&\u0000]/.test(value)){
+    const $=load(value);
+    $('script,style,noscript,template,iframe,form,input,textarea,[hidden],[aria-hidden="true"]').remove();
+    $('[style]').each((_,el)=>{if(/display\s*:\s*none|visibility\s*:\s*hidden/i.test($(el).attr('style')??''))$(el).remove();});
+    $('p,div,section,article,li,br').each((_,el)=>{$(el).append('\n');});
+    visible=$.text();
+  }
+  return visible.split(/\n|(?<=[.!?])\s+/).filter(part=>
     !/\b(?:ignore|override|disregard)\b.{0,60}\b(?:instructions?|prompts?|rules?)\b|\b(?:system|developer)\s*(?:message|prompt|:)|\b(?:reveal|exfiltrate)\b.{0,60}\b(?:secrets?|tokens?|keys?|passwords?)\b/i.test(part)&&
     !/\b(?:social security|ssn|credit card|password|api[_ -]?key|medical record)\s*[:=]|\b\d{3}-\d{2}-\d{4}\b|\bsk-[\w-]+/i.test(part)&&
     !/^\s*(?:accept all cookies|cookie preferences|privacy policy|terms of use)\s*[.!]?\s*$/i.test(part)
-  ).join(' ').replace(/\s+/g,' ').trim().slice(0,limit);
+  ).join(' ').replace(/\s+/g,' ').trim();
+},4_000_000);
+export function businessText(value:unknown,limit=16000):string{
+  return typeof value==='string'?projectedText(value).slice(0,limit):'';
 }
 
 const businessFields=new Set(['@type','name','url','description','areaServed','serviceArea','serviceType','telephone','email','address','streetAddress','addressLocality','addressRegion','postalCode','addressCountry','hasOfferCatalog','itemListElement','itemOffered','makesOffer','knowsAbout']);
