@@ -13,7 +13,7 @@ export function EcosystemResearch({operation:op,businessId,onRefresh}:{operation
  const eligible=op.results.filter((r:Row)=>r.confirmed&&r.analysis&&(!businessId||r.id===businessId));
  const selectionEdited=useRef(false);
  const eligibleKey=eligible.map((r:Row)=>r.id).sort((a:number,b:number)=>a-b).join(',');
- useEffect(()=>{setSelected(current=>selectionEdited.current?current.filter(id=>eligible.some((r:Row)=>r.id===id)):businessId?eligible.map((r:Row)=>r.id):op.ecosystemAuthorization?op.ecosystemAuthorization.businessIds.filter((id:number)=>eligible.some((r:Row)=>r.id===id)):op.expandedEcosystem?eligible.map((r:Row)=>r.id):[]);setQuote(undefined);},[op.id,businessId,eligibleKey]);
+ useEffect(()=>{setSelected(current=>selectionEdited.current?current.filter(id=>eligible.some((r:Row)=>r.id===id)):businessId?eligible.map((r:Row)=>r.id):op.ecosystemAuthorization?op.ecosystemAuthorization.businessIds.filter((id:number)=>eligible.some((r:Row)=>r.id===id)):eligible.map((r:Row)=>r.id));setQuote(undefined);},[op.id,businessId,eligibleKey]);
  useEffect(()=>{
   const controller=new AbortController();
   void request<Row>('/research/'+op.id+'/ecosystem-results',undefined,'GET',{signal:controller.signal}).then(v=>{if(!controller.signal.aborted){setData(v);setError('');}}).catch(e=>{if(!controller.signal.aborted)setError(e.message);});
@@ -24,14 +24,14 @@ export function EcosystemResearch({operation:op,businessId,onRefresh}:{operation
  const refresh=async()=>{setData(await request<Row>('/research/'+op.id+'/ecosystem-results'));await onRefresh();};
  const savedBusinesses:Row[]=data?.businesses.filter((b:Row)=>(!businessId||b.businessId===businessId)&&(b.costs.length||b.evidence.sources?.length))??[];
  return <Paper sx={{p:2,minWidth:0,overflowWrap:'anywhere'}}><Stack spacing={2}>
-  <Typography variant="h6">Expanded ecosystem research</Typography>
-  <Typography variant="body2">Research public profiles, trade directories, issuer records and independent mentions. Search answers are leads; original sources and factual review determine supported findings. No ranking or revenue lift is established.</Typography>
-  {op.expandedEcosystem&&!op.ecosystemAuthorization&&<Alert severity="info">Expanded research requested with this operation. Once website research finishes, select assessed businesses and review the exact quote before authorizing paid searches.</Alert>}
+  <Typography variant="h6">External findings and research gaps</Typography>
+  <Typography variant="body2">Inspect public profiles, trade directories, issuer records and independent mentions. Search answers are leads; original sources and factual review determine supported findings. No ranking or revenue lift is established.</Typography>
+
   {error&&<Alert severity="error" action={<Button onClick={()=>void act(refresh)}>Retry results</Button>}>{error}</Alert>}
   {running&&<Typography role="status">{op.ecosystemPending?'Ecosystem research queued or running.':'Website research is running.'} {op.activity?.stage} {op.activity?.business} Coverage below reflects saved work.</Typography>}
   {!running&&<>
    {!eligible.length?<Alert severity="info">A confirmed business with completed website analysis is required. Existing research and unresolved businesses remain available.</Alert>:<>
-    <Stack direction={{xs:'column',md:'row'}} spacing={2}>
+    <details><summary>Advanced settings: providers, businesses and budget</summary><Stack direction={{xs:'column',md:'row'}} spacing={2}>
      <TextField select fullWidth disabled={busy} label="Businesses for ecosystem research" SelectProps={{multiple:true}} value={selected} onChange={e=>{selectionEdited.current=true;const value=e.target.value;setSelected((typeof value==='string'?value.split(','):value as unknown as number[]).map(Number));setQuote(undefined);setReplacements([]);}}>
       {eligible.map((r:Row)=><MenuItem key={r.id} value={r.id}>{r.business_name}</MenuItem>)}
      </TextField>
@@ -39,13 +39,13 @@ export function EcosystemResearch({operation:op,businessId,onRefresh}:{operation
     </Stack>
     <Typography variant="body2">{money(op.committed)} committed / {money(op.maxBudget)} authorized / {money(op.remainingBudget)} remaining in this research budget. Prior reservations remain committed.</Typography>
     <details><summary>Increase authorized research budget</summary><Stack spacing={1} sx={{mt:1}}><TextField type="number" label="Authorized total research budget ($)" value={budget} inputProps={{min:op.maxBudget,step:'any'}} onChange={e=>{setBudget(e.target.value);setQuote(undefined);}}/><Button disabled={busy||!Number.isFinite(Number(budget))||Number(budget)<=op.maxBudget} onClick={()=>void act(async()=>{await request('/research/'+op.id+'/authorize',{approved:true,maxBudget:Number(budget),budgetOnly:true});setQuote(undefined);await refresh();})}>Authorize updated total budget</Button><Typography variant="caption">Updates the existing operation cap. Review a fresh ecosystem quote to approve additional searches.</Typography></Stack></details>
-    <Button sx={{alignSelf:'start'}} disabled={busy||!selected.length} onClick={()=>void act(async()=>setQuote(await request<Row>('/research/'+op.id+'/ecosystem-estimate',selection)))}>Review ecosystem estimate</Button>
+    </details><Button sx={{alignSelf:'start'}} disabled={busy||!selected.length} onClick={()=>void act(async()=>setQuote(await request<Row>('/research/'+op.id+'/ecosystem-estimate',selection)))}>Refine unresolved research</Button>
     {quote&&<Stack spacing={1}>
      <Typography fontWeight={700}>Ecosystem estimate: {money(quote.estimate)} / {quote.additionalPaidRequests} additional paid searches</Typography>
      <Typography variant="body2">Available after protected research reservations: {money(quote.remainingBudget)}. Fresh successful cached searches are reused without another charge.</Typography>
-     {quote.quotes.map((q:Row)=><div key={q.businessId}><Typography>{eligible.find((r:Row)=>r.id===q.businessId)?.business_name}: {q.requests.filter((r:Row)=>r.cached).length} cached / {q.requests.length} questions / {money(q.estimate)}</Typography><Typography variant="body2">{q.pricingLimitation}</Typography>{q.blockedReason&&<Alert severity="warning">{q.blockedReason}</Alert>}{q.requests.map((r:Row)=><div key={r.cache}><Typography variant="body2">{r.query} — {r.cached?'cached':r.blocked?'requires explicit replacement':'new search'} / {money(r.estimate)}</Typography>{r.blocked&&r.previous&&<FormControlLabel control={<Checkbox checked={replacements.includes(r.previous.id)} onChange={(_,checked)=>{setReplacements(v=>checked?[...v,r.previous.id]:v.filter(id=>id!==r.previous.id));setQuote(undefined);}}/>} label={`Replace saved run ${r.previous.id} (${r.previous.status}); retain its reservation and review a fresh quote`}/>}</div>)}</div>)}
-     {!quote.allowed&&<Alert severity="warning">Authorization is blocked. Review provider configuration, saved requests and the available research budget. Reduce the selected businesses or use the research budget recovery controls.</Alert>}
-     <Button variant="contained" sx={{alignSelf:'start'}} disabled={busy||!quote.allowed} onClick={()=>void act(async()=>{await request('/research/'+op.id+'/ecosystem-authorize',{...selection,approved:true,token:quote.token});setQuote(undefined);await refresh();})}>Authorize ecosystem research within budget</Button>
+     <details><summary>Search queries, reservations and replacement controls</summary>{quote.quotes.map((q:Row)=><div key={q.businessId}><Typography>{eligible.find((r:Row)=>r.id===q.businessId)?.business_name}: {q.requests.filter((r:Row)=>r.cached).length} cached / {q.requests.length} questions / {money(q.estimate)}</Typography><Typography variant="body2">{q.pricingLimitation}</Typography>{q.blockedReason&&<Alert severity="warning">{q.blockedReason}</Alert>}{q.requests.map((r:Row)=><div key={r.cache}><Typography variant="body2">{r.query} — {r.cached?'cached':r.blocked?'requires explicit replacement':'new search'} / {money(r.estimate)}</Typography>{r.blocked&&r.previous&&<FormControlLabel control={<Checkbox checked={replacements.includes(r.previous.id)} onChange={(_,checked)=>{setReplacements(v=>checked?[...v,r.previous.id]:v.filter(id=>id!==r.previous.id));setQuote(undefined);}}/>} label={`Replace saved run ${r.previous.id} (${r.previous.status}); retain its reservation and review a fresh quote`}/>}</div>)}</div>)}
+     </details>{!quote.allowed&&<Alert severity="warning">Authorization is blocked. Review provider configuration, saved requests and the available research budget. Reduce the selected businesses or use the research budget recovery controls.</Alert>}
+     <Button variant="contained" sx={{alignSelf:'start'}} disabled={busy||!quote.allowed} onClick={()=>void act(async()=>{await request('/research/'+op.id+'/ecosystem-authorize',{...selection,approved:true,token:quote.token});setQuote(undefined);await refresh();})}>Approve refinement within authorized budget</Button>
     </Stack>}
    </>}
   </>}
@@ -67,7 +67,7 @@ function EcosystemEvidence({business:b,name,operationId,disabled,onRefresh}:{bus
    {!(e.claims?.comparisons??[]).length&&<Typography>No supported before/after comparisons available. Unavailable sources and search silence do not establish missing listings.</Typography>}
    {(e.claims?.comparisons??[]).map((c:Row)=><details key={c.id}><summary>{c.field}: {c.external.value} — {(e.reviews??[]).some((r:Row)=>r.comparisonId===c.id)&&b.comparison.evidenceCurrent?'review recorded':'unresolved comparison'}</summary><Typography variant="body2">{c.reason}</Typography><ReviewForm comparison={c} business={b} operationId={operationId} disabled={disabled||!b.comparison.evidenceCurrent} onRefresh={onRefresh}/></details>)}
   </details>
-  <Typography variant="caption">Qualified findings appear in Optimization, reports and implementation prompts after independent factual review and owner permission. {b.comparison.commercialOutcome}.</Typography>
+  <Typography variant="caption">Qualified findings appear in Implementation, reports and implementation prompts after independent factual review and owner permission. {b.comparison.commercialOutcome}.</Typography>
  </Stack>;
 }
 

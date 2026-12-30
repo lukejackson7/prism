@@ -16,12 +16,9 @@ export function ResearchProgress({operation:op,status,running,children}:{operati
       </div>
       <div className="research-summary-counts">
         <span><strong>{op.counts.requested}</strong> requested</span>
-        <span><strong>{op.counts.discovered}</strong> discovered</span>
-        <span><strong>{op.counts.analyzed}</strong> analyzed</span>
-        <span><strong>{op.counts.verified}</strong> verified</span>
-        <span><strong>{op.searches.successful}/{op.searches.planned}</strong> shared searches</span>
-        <span><strong>{op.results.filter((r:Row)=>r.visibility?.count>0).length}</strong> businesses measured</span>
-        <span><strong>${Number(op.estimatedExpenditure??op.reportedCharges??0).toFixed(4)}</strong> estimated expenditure</span>
+        <span><strong>{op.counts.verified}</strong> qualified</span>
+        <span><strong>{op.results.filter((r:Row)=>r.visibility?.count>0).length}</strong> measured</span>
+        <span><strong>${Number(op.committed??0).toFixed(2)}</strong> of ${Number(op.maxBudget??0).toFixed(2)} authorized</span>
       </div>
       <button type="button" aria-expanded={expanded} aria-controls="research-details" onClick={()=>setExpanded(v=>!v)}>{expanded?'Collapse details':'Expand details'}</button>
     </div>

@@ -1,3 +1,4 @@
+import {ecosystemEvidence,ecosystemEvidenceCurrent} from './ecosystemEvidence.js';
 import {ecosystemPlan,inspectEcosystemSource,prioritizeSources} from './ecosystemResearch.js';
 import {ecosystemSearchQuote,dispatchEcosystemSearch,ecosystemHash,savedEcosystemDiscovery} from './ecosystemDispatch.js';
 import {compareEcosystemClaims,validateExternalReview,externalOpportunitySupported} from './ecosystemClaims.js';
@@ -38,7 +39,7 @@ import {exploratoryFor,evidence} from './intelligenceStore.js';
 type Row=Record<string,any>;
 type Item={id:number;auditId?:number;error?:string;confirmed?:boolean;verificationEvidence?:string;verificationVersion?:number};
 type Group={marketId:number;campaignId:number;versionIds:number[];prospectIds?:number[]};
-type Operation={expandedEcosystem?:boolean;ecosystemPending?:boolean;ecosystemAuthorization?:{at:string;provider:'openai'|'claude'|'gemini'|'perplexity'|'grok';businessIds:number[];replaceRunIds:number[];sourceHashes:Record<string,string>;quoteTokens:Record<string,string>};measurementPlan?:MeasurementPlan;id:string;kind:'find'|'analyze';industry:string;verificationIndustry?:string;location:string;website:string;maxBudget:number;count?:10|25|50;discoveryRound?:number;discoveryStopped?:boolean;
+type Operation={holisticResearch?:boolean;expandedEcosystem?:boolean;ecosystemPending?:boolean;ecosystemAuthorization?:{at:string;provider:'openai'|'claude'|'gemini'|'perplexity'|'grok';businessIds:number[];replaceRunIds:number[];sourceHashes:Record<string,string>;quoteTokens:Record<string,string>};measurementPlan?:MeasurementPlan;id:string;kind:'find'|'analyze';industry:string;verificationIndustry?:string;location:string;website:string;maxBudget:number;count?:10|25|50;discoveryRound?:number;discoveryStopped?:boolean;
   replacements?:Record<string,number>;questionPreparation?:{source:string;runId?:number;reason:string;validation?:unknown[]};
   phase:string;items:Item[];groups:Group[];analysisRuns?:number[];discoveryRun?:number;discoveryRuns?:number[];retryOf?:number;marketId?:number;error?:string;requestErrors?:Record<string,string>;retries?:Record<string,number>;createdAt:string;authorization?:{at:string;scope:string;budget:number};coverage?:number;measurementReserve?:number;events?:{at:string;message:string}[]};
 const active=new Set<string>();
@@ -267,7 +268,21 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       const original=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
       const targetRaw=parse<Row>(original?.findings??'{}',{});
       const externalPlan=ecosystemPlan({...targetRaw,industry:op.industry,researchLocation:op.location},visibility);
-      let independent:Row={coverage:[],candidates:[]};
+      if(op.holisticResearch&&op.authorization&&item.confirmed&&targetRaw.analysis&&!op.ecosystemAuthorization?.businessIds.includes(item.id)){
+        for(const provider of ['openai','claude'] as const)try{
+          const q=ecosystemSearchQuote({...targetRaw,industry:op.industry,researchLocation:op.location},item.id,provider);
+          if(!q.allowed)continue;
+          const prior=op.ecosystemAuthorization;
+          // A single provider per operation keeps the existing authorization contract intact.
+          if(prior&&prior.provider!==provider)continue;
+          op.ecosystemAuthorization={at:new Date().toISOString(),provider,businessIds:[...(prior?.businessIds??[]),item.id],replaceRunIds:[],sourceHashes:{...prior?.sourceHashes,[item.id]:hash(targetRaw)},quoteTokens:{...prior?.quoteTokens,[item.id]:q.fingerprint}};
+          write('INSERT OR IGNORE INTO settings(key,value) VALUES(?,?)','ecosystem.baseline.'+op.id+'.'+item.id,one('SELECT value FROM settings WHERE key=?','research.plan.'+op.id+'.'+item.id)?.value??'{}');
+          save(op);break;
+        }catch(error){recordDiagnostic(op.id,'ecosystem_planning_unavailable',{businessId:item.id,message:(error as Error).message});}
+      }
+      const searchDeferred=op.holisticResearch&&item.confirmed&&!op.ecosystemAuthorization?.businessIds.includes(item.id);
+      if(searchDeferred){task(op,'ecosystem-dispatch:'+item.id,'independent ecosystem research',item.id);taskState(op,'ecosystem-dispatch:'+item.id,'review','Independent searches need a configured provider and sufficient authorized budget. Review the refinement estimate; saved evidence is retained.');}
+      let independent:Row={coverage:searchDeferred?externalPlan.questions.map(q=>({kind:q.kind,query:q.query,status:'not_dispatched',discovered:0,error:'Provider configuration or authorized budget unavailable'})):[],candidates:[]};
       const auth=op.ecosystemAuthorization;
       if(auth?.businessIds.includes(item.id)){
         const searchKey='ecosystem-dispatch:'+item.id;task(op,searchKey,'independent ecosystem research',item.id);
@@ -300,7 +315,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         externalEvidence.push(inspectEcosystemSource(targetRaw,candidate,parse<Row>(cached?.findings??'{}',{}),cached?.finished_at??new Date().toISOString()));
       }
       if(original){
-        const previous=parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+targetRaw.url)?.value??'{}',{});
+        const previous=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+targetRaw.url)?.value??'{}',{}));
         const claims=compareEcosystemClaims(targetRaw,externalEvidence);
         const sidecar={auditId:item.auditId,sourceHash:hash(targetRaw),officialPages:(targetRaw.pages??[]).map((p:Row)=>({url:p.url,text:p.text,links:p.links,headings:p.headings,structuredData:p.structuredData})),expiresAt:new Date(Date.now()+7*86400000).toISOString(),plan:externalPlan,sources:externalEvidence,claims,dispatchCoverage:independent.coverage,
           reviews:previous.sourceHash===hash(targetRaw)&&hash(previous.sources)===hash(externalEvidence)?previous.reviews??[]:[],
@@ -614,7 +629,12 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     if(op.measurementPlan)await concurrentEach(op.measurementPlan.providers,3,async provider=>{await concurrentEach(measurementTasks.filter(t=>t.provider===provider),1,measure);});
     else await concurrentEach(measurementTasks,2,measure);
     const planningCache=new Map<string,any>();
-    for(const item of op.items){await yieldWorker();const key='optimization:'+item.id;task(op,key,'business-specific optimization planning',item.id);
+    const ranked=op.holisticResearch?op.items.map(item=>{
+      const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{}),g=op.groups.find(g=>g.prospectIds?.includes(item.id));
+      const score=item.confirmed?(optimizationPlan(raw,g?visibilityFor(item.id,g.campaignId,planningCache):{}).prospectAssessment?.opportunityQuality.supported??0):-1;
+      return {item,score};
+    }).sort((a,b)=>b.score-a.score).map(r=>r.item):op.items;
+    for(const item of ranked){await yieldWorker();const key='optimization:'+item.id;task(op,key,'business-specific optimization planning',item.id);
       task(op,'competition:'+item.id,'competitive analysis',item.id);
       const group=op.groups.find(g=>g.prospectIds?g.prospectIds.includes(item.id):g.marketId===one('SELECT market_id FROM prospects WHERE id=?',item.id)?.market_id);
       try{
@@ -788,10 +808,10 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
   }).sort((a,b)=>b.createdAt.localeCompare(a.createdAt))));
   router.post('/research',(req,res)=>{
     const b=z.discriminatedUnion('kind',[
-      z.object({kind:z.literal('find'),expandedEcosystem:z.boolean().optional(),industry:field,location:field,count:z.union([z.literal(10),z.literal(25),z.literal(50)]).default(10),approved:z.literal(true).optional(),maxBudget:z.number().finite().positive()}),
-      z.object({kind:z.literal('analyze'),expandedEcosystem:z.boolean().optional(),approved:z.literal(true).optional(),website:z.string().trim().min(1).max(2000),maxBudget:z.number().finite().positive().default(2)})
+      z.object({kind:z.literal('find'),holisticResearch:z.boolean().default(true),expandedEcosystem:z.boolean().optional(),industry:field,location:field,count:z.union([z.literal(10),z.literal(25),z.literal(50)]).default(10),approved:z.literal(true).optional(),maxBudget:z.number().finite().positive()}),
+      z.object({kind:z.literal('analyze'),holisticResearch:z.boolean().default(true),expandedEcosystem:z.boolean().optional(),approved:z.literal(true).optional(),location:z.string().trim().max(150).default(''),website:z.string().trim().min(1).max(2000),maxBudget:z.number().finite().positive().default(2)})
     ]).parse(req.body);
-    const op:Operation={expandedEcosystem:b.expandedEcosystem,measurementPlan:newMeasurementPlan(),id:randomUUID(),kind:b.kind,industry:b.kind==='find'?b.industry:'',location:b.kind==='find'?b.location:'',
+    const op:Operation={holisticResearch:b.holisticResearch,expandedEcosystem:b.expandedEcosystem,measurementPlan:newMeasurementPlan(),id:randomUUID(),kind:b.kind,industry:b.kind==='find'?b.industry:'',location:b.location,
       count:b.kind==='find'?b.count:10,website:b.kind==='analyze'?normalizeWebsite(b.website):'',maxBudget:b.maxBudget,phase:b.kind==='find'?'discovery_approval':'screening',items:[],groups:[],createdAt:new Date().toISOString()};
     if(b.kind==='analyze'){
       const host=new URL(op.website).hostname.replace(/^www\./,'').replace(/\.$/,'');
@@ -863,8 +883,8 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     const op=get(req.params.id);if(active.has(op.id))throw new Error('Wait for current research to finish.');
     const item=op.items.find(i=>i.id===Number(req.params.businessId));if(!item?.auditId)throw new Error('Unknown assessed business.');
     const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId)?.findings??'{}',{}),key='ecosystem.evidence.'+raw.url;
-    const e=parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??one('SELECT value FROM settings WHERE key=?',key)?.value??'{}',{});
-    if(e.sourceHash!==hash(raw)||Date.parse(e.expiresAt)<=Date.now())throw new Error('Evidence changed or expired; research and review again.');
+    const e=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??one('SELECT value FROM settings WHERE key=?',key)?.value??'{}',{}));
+    if(!ecosystemEvidenceCurrent(e,hash(raw)))throw new Error('Evidence changed or expired; research and review again.');
     const review=validateExternalReview(e,req.body);
     write('INSERT INTO settings(key,value) VALUES(?,?)','ecosystem.review.history.'+randomUUID(),JSON.stringify({operationId:op.id,businessId:item.id,review}));
     e.reviews=[...(e.reviews??[]).filter((r:Row)=>r.comparisonId!==review.comparisonId),review];
@@ -880,12 +900,12 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     const op=get(req.params.id);
     res.json({operationId:op.id,liveResearchAuthorized:!!op.ecosystemAuthorization,businesses:op.items.map(item=>{
       const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{});
-      const e=parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??'{}',{});
+      const e=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.operationEvidence.'+op.id+'.'+item.id)?.value??'{}',{}));
       const costs=rows("SELECT r.id,s.status,u.reserved,u.estimated,u.reported FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id JOIN provider_usage u ON u.run_id=r.id JOIN provider_responses s ON s.id=r.id WHERE b.operation_id=? AND r.channel='Ecosystem' AND json_extract(r.configuration,'$.businessId')=?",op.id,item.id);
       const current=parse<Row>(one('SELECT value FROM settings WHERE key=?','research.plan.'+op.id+'.'+item.id)?.value??'{}',{});
-      const valid=e.sourceHash===hash(raw)&&Date.parse(e.expiresAt)>Date.now();
+      const valid=ecosystemEvidenceCurrent(e,hash(raw));
       const reviewed=(e.reviews??[]).filter((r:Row)=>{try{return valid&&!!validateExternalReview(e,r);}catch{return false;}});
-      return {businessId:item.id,evidence:e,evidenceHash:ecosystemHash(e.sources),costs,committed:costs.reduce((s:number,c:Row)=>s+(c.reported??c.reserved),0),
+      return {businessId:item.id,evidence:e,evidenceHash:e.contractValid?ecosystemHash(e.sources):null,costs,committed:costs.reduce((s:number,c:Row)=>s+(c.reported??c.reserved),0),
         baseline:parse<Row>(one('SELECT value FROM settings WHERE key=?','ecosystem.baseline.'+op.id+'.'+item.id)?.value??'{}',{}),current,
         comparison:{evidenceCurrent:valid,newVerifiedFindings:reviewed.length,externalQualified:valid?(current.businessOpportunities??[]).filter((o:Row)=>o.externalIntervention&&externalOpportunitySupported(o,e)).length:0,coverage:e.dispatchCoverage??[],commercialOutcome:'Unmeasured; no causal outcome or lift established'}};
     })});

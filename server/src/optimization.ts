@@ -1,3 +1,4 @@
+import {ecosystemEvidence,ecosystemEvidenceCurrent} from './ecosystemEvidence.js';
 import {semanticOpportunity} from './serviceSemantics.js';
 import {inScope,optionalContentRejection,recommendationRejection} from './recommendationQuality.js';
 import {reserveResearchRequest,researchBudgetAvailability} from './researchBudget.js';
@@ -276,7 +277,7 @@ const planCache=new Map<string,ReturnType<typeof computeOptimizationPlan>>();
 export const planWork={computations:0,hits:0,diskHits:0};
 export function optimizationPlan(raw:Row,visibility:Row={},originalEvidence:Row=raw):ReturnType<typeof computeOptimizationPlan>{
   const ecosystemSaved=one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+raw.url);
-  if(ecosystemSaved){const e=parse<Row>(ecosystemSaved.value,{});if(e.sourceHash===hash(originalEvidence)&&Date.parse(e.expiresAt)>Date.now())raw={...raw,ecosystemResearch:e};}
+  if(ecosystemSaved){const e=ecosystemEvidence(parse<unknown>(ecosystemSaved.value,{}));if(ecosystemEvidenceCurrent(e,hash(originalEvidence)))raw={...raw,ecosystemResearch:e};}
   raw={...raw,opportunityReviews:savedOpportunityReviews(raw.url||raw.pages?.[0]?.url||'')};
   const source=buildIdentity().sourceFingerprint;
   const key=hash([source,raw,visibility,one("SELECT 1 FROM sqlite_master WHERE name='assessment_revision'")?one('SELECT revision FROM assessment_revision WHERE id=1')?.revision:undefined]);
