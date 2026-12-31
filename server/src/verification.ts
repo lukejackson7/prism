@@ -254,7 +254,7 @@ export function researchVerification(prospectId:number,campaignId:number){
   campaignVerificationCache.set(key,{signature,verification,revision,result});return result;
 }
 
-export function reconcileVerification(op:Row){
+export function reconcileVerification(op:Row,options:{plans?:boolean}={}){
   let changed=false;
   const relationships=identityRelationships(op.items.map((item:Row)=>{const p=one('SELECT * FROM prospects WHERE id=?',item.id)??{};const raw=parse<Row>(one('SELECT findings FROM audits WHERE id=?',item.auditId??0)?.findings??'{}',{});return {id:item.id,name:p.business_name??'',website:p.website??'',pages:raw.pages};}));
   op.identityRelationships=relationships;
@@ -291,7 +291,7 @@ export function reconcileVerification(op:Row){
     if(op.phase==='complete'&&op.items.filter((i:Row)=>i.confirmed).length<(op.kind==='find'?(op.count??10):1))op.phase='partially_complete';
     write('UPDATE settings SET value=? WHERE key=?',JSON.stringify(op),'research.operation.'+op.id);
     const cache=new Map<string,any>();
-    for(const item of op.items){
+    for(const item of options.plans===false?[]:op.items){
       try{
       const audit=one('SELECT findings FROM audits WHERE id=?',item.auditId??0);
       if(!audit)continue;

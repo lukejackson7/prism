@@ -1,4 +1,19 @@
+import type {Request,Response} from 'express';
+import {gzip} from 'node:zlib';
+import {promisify} from 'node:util';
+const compress=promisify(gzip);
 type Row=Record<string,any>;
+
+// Preserve the complete assessment while avoiding multi-megabyte transfers.
+// Compression runs off the event loop and is negotiated with the existing client.
+export async function sendResearchJson(req:Request,res:Response,data:unknown){
+ const body=JSON.stringify(data);res.type('json');
+ if(Buffer.byteLength(body)<32768){res.send(body);return;}
+ res.vary('Accept-Encoding');
+ if(req.acceptsEncodings('gzip')!=='gzip'){res.send(body);return;}
+ const encoded=await compress(body,{level:1});
+ if(!res.destroyed)res.set('Content-Encoding','gzip').send(encoded);
+}
 
 // Presentation state is separate from the persisted worker checkpoint.
 export function completionStatus(op:Row,counts:Row,tasks:Row[],searches:Row[],running:boolean){
@@ -38,7 +53,7 @@ export function researchSummary(data:Row,businessId?:number){
  return {...data,results:data.results.map((r:Row)=>{
   if(r.id===businessId)return {...r,detailLoaded:true};
   const v=r.visibility,p=r.optimizationPlan,e=p.holisticStrategy?.ecosystemResearch;
-  return {id:r.id,detailLoaded:false,business_name:r.business_name,website:r.website,confirmed:r.confirmed,error:r.error,auditStatus:r.auditStatus,
+  return {id:r.id,assessmentState:r.assessmentState??'current',detailLoaded:false,business_name:r.business_name,website:r.website,confirmed:r.confirmed,error:r.error,auditStatus:r.auditStatus,
    analysis:!!r.analysis,verification:{identity:r.verification?.identity,officialWebsite:r.verification?.officialWebsite,serviceRelevance:r.verification?.serviceRelevance,geographicRelevance:r.verification?.geographicRelevance,commercialEligible:r.verification?.commercialEligible,reasons:r.verification?.reasons,observationClass:r.verification?.observationClass},
    measurement:r.measurement,visibility:{count:v.count,recommendations:v.recommendations,recommendationRate:v.recommendationRate,recommendationDenominator:v.recommendationDenominator,reviewCount:v.reviewCount,informationalCount:v.informationalCount,recommendationQuestionCount:v.recommendationQuestionCount,measurementCoverage:v.measurementCoverage},
    optimizationPlan:{opportunities:(p.opportunities??[]).map((o:Row)=>({key:o.key})),businessOpportunities:(p.businessOpportunities??p.opportunities??[]).map((o:Row)=>({key:o.key})),priorities:(p.priorities??[]).slice(0,1).map((o:Row)=>({problem:o.problem,work:o.work})),prospectAssessment:{decision:p.prospectAssessment?.decision},nextAction:p.nextAction,

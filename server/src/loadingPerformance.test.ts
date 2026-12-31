@@ -6,6 +6,8 @@ import {researchNeedsPolling} from '../../src/researchHistory.js';
 import {fixture} from '../../scripts/research-fixture.js';
 import {one,write} from './intelligenceStore.js';
 import {researchWork} from './research.js';
+import {planWork} from './optimization.js';
+import {savedPlanSummary,savedSummary} from './savedResearchView.js';
 import {researchVerification} from './verification.js';
 
 const originalText=(value:string,limit:number)=>{
@@ -61,6 +63,30 @@ test('small operator responses retain metrics, load complete selected evidence, 
   write('UPDATE audits SET findings=? WHERE id=?',JSON.stringify(raw),business.auditId);
   assert.equal(researchVerification(business.id,campaign)?.commercialEligible,true);
   const builds=researchWork.snapshots;write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','ecosystem.evidence.'+raw.url,JSON.stringify({sources:[],expiresAt:'invalid'}));await f.call(root);assert.ok(researchWork.snapshots>builds,'External evidence invalidates a saved response');
+  // Force a cold view signature without warming a full cohort snapshot.
+  write('UPDATE audits SET findings=? WHERE id=?',JSON.stringify({...raw,limitations:['Cold saved-table load']}),business.auditId);
+  const plans=planWork.computations;
+  const table=await f.call(root+'?view=summary');
+  assert.equal(planWork.computations,plans,'Cold saved results do not compute any full business plan');
+  assert.ok(table.results.every((r:any)=>r.assessmentState==='saved'));
+  assert.ok(table.results.every((r:any)=>r.detailLoaded===false));
+  const opened=await f.call(root+'?view=summary&businessId='+business.id);
+  assert.equal(planWork.computations,plans+1,'Opening one changed business computes exactly one plan');
+  assert.equal(opened.results.filter((r:any)=>r.detailLoaded).length,1);
+  assert.deepEqual(opened.results.find((r:any)=>r.id===business.id).limitations,['Cold saved-table load']);
+  const reused=await f.call(root+'?view=summary&businessId='+business.id);
+  assert.equal(reused.revision,opened.revision);assert.equal(planWork.computations,plans+1);
+  const oldRevision=table.revision;
+  write('DELETE FROM settings WHERE key=?','research.plan.'+start.id+'.'+business.id);
+  const missing=await f.call(root+'?view=summary');
+  assert.notEqual(missing.revision,oldRevision,'Saved plan changes invalidate the table view');
+  assert.equal(missing.results.find((r:any)=>r.id===business.id).assessmentState,'unavailable');
+  assert.match(missing.results.find((r:any)=>r.id===business.id).optimizationPlan.nextAction,/Open this business/);
+  assert.equal(planWork.computations,plans+1,'Missing plans do not trigger full-cohort synthesis');
+  write('INSERT OR REPLACE INTO settings VALUES(?,?)','research.plan.'+start.id+'.'+business.id,'{"opportunities":["broken element"],"businessOpportunities":[],"holisticStrategy":{"ecosystemResearch":{"dispatchCoverage":["bad"]}}}');
+  assert.deepEqual(savedPlanSummary(start.id,business.id).opportunities,[],'Malformed legacy array entries cannot break the table');
+  write('UPDATE research_summary_cache SET payload=? WHERE operation_id=?','{"results":[],"counts":{},"tasks":[],"searches":{}}',start.id);
+  assert.equal(savedSummary(start.id,missing.revision),undefined,'A damaged optional cache falls back to original saved evidence');
   assert.equal(JSON.stringify(f.calls),paid,'Loading and revalidation never dispatch provider work');
  }finally{f.close();}
 });

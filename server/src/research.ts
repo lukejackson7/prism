@@ -1,3 +1,4 @@
+import {savedPlanSummary,savedSummary,saveSummary,savedPlanRevision} from './savedResearchView.js';
 import {ecosystemEvidence,ecosystemEvidenceCurrent} from './ecosystemEvidence.js';
 import {ecosystemPlan,inspectEcosystemSource,prioritizeSources} from './ecosystemResearch.js';
 import {ecosystemSearchQuote,dispatchEcosystemSearch,ecosystemHash,savedEcosystemDiscovery} from './ecosystemDispatch.js';
@@ -7,14 +8,14 @@ import {recommendationIntent} from '../../src/questionIntent.js';
 import {recoverStaleRequests} from './staleRequests.js';
 import {competitorResearchCandidates} from './competitorIdentity.js';
 import {initResearchBudgets,researchCommitted,researchBudgetError} from './researchBudget.js';
-import {completionStatus,researchSummary} from './researchReporting.js';
+import {completionStatus,researchSummary,sendResearchJson} from './researchReporting.js';
 import {fullResearchExport} from './fullResearchExport.js';
 import {compactResearchExport} from './compactResearchExport.js';
 import {gzipSync} from 'node:zlib';
 import {recoverSavedOperation} from './recovery.js';
 import {concurrentEach,providerReady,backoffProvider} from './concurrency.js';
 import {setImmediate as yieldWorker} from 'node:timers/promises';
-import {initRuntimeDiagnostics,recordDiagnostic,recordExecutionBuild,timedDiagnostic,withResearchDiagnostics,researchRevision,diagnosticActivity} from './runtimeDiagnostics.js';
+import {initRuntimeDiagnostics,buildIdentity,recordDiagnostic,recordExecutionBuild,timedDiagnostic,withResearchDiagnostics,researchRevision,diagnosticActivity} from './runtimeDiagnostics.js';
 import {visibilityRevision,emptyVisibility} from './intelligenceStore.js';
 import {Router} from 'express';
 import {randomUUID,createHash} from 'node:crypto';
@@ -116,7 +117,8 @@ function measurementState(op:Operation,item:Item,group:Group|undefined,count:num
   return {label,explanation,action,planned:requests.length,completed:requests.filter(r=>r.status==='confirmed').length,failed};
 }
 
-function buildSnapshot(op:Operation){
+type SnapshotView={summary?:boolean;businessId?:number};
+function buildSnapshot(op:Operation,view:SnapshotView={},baseline?:{results:Row[]}){
   advance(op);
   if(op.kind==='find'&&op.discoveryRun&&op.phase==='confirmation'&&!op.items.length){
     op.phase='discovery_empty';op.error='Previous discovery imported no businesses. Older requests did not retain rejection diagnostics. Review the saved response and request a fresh estimate to retry.';save(op);
@@ -124,6 +126,9 @@ function buildSnapshot(op:Operation){
   const classificationCache=new Map<string,any>();
   const results=op.items.map(item=>{
     try{
+    const compact=view.summary&&item.id!==view.businessId;
+    const prior=baseline?.results.find(r=>r.id===item.id);
+    if(compact&&prior)return prior;
     const p=one('SELECT * FROM prospects WHERE id=?',item.id)!;
     const audit=item.auditId?one('SELECT * FROM audits WHERE id=?',item.auditId):undefined;
     const raw=parse<Row>(audit?.findings??'{}',{});
@@ -132,15 +137,16 @@ function buildSnapshot(op:Operation){
     const verificationIssue=op.authorization&&!item.confirmed?one('SELECT error FROM research_tasks WHERE operation_id=? AND task_key=?',op.id,'verification:'+item.id)?.error:undefined;
     const group=item.confirmed?op.groups.find(g=>g.prospectIds?g.prospectIds.includes(p.id):g.marketId===p.market_id):undefined;
     let e:ReturnType<typeof evidenceFactors>,calculationError:string|undefined;
-    try{e=evidenceFactors(p,group?.campaignId??0,classificationCache);}
+    try{e=compact?{visibility:group?visibilityFor(p.id,group.campaignId,classificationCache):emptyVisibility(),assessment:{possibleRange:[0,100],provisional:true},deficiencies:0} as ReturnType<typeof evidenceFactors>:evidenceFactors(p,group?.campaignId??0,classificationCache,prior?.visibility);}
     catch{calculationError='Visibility aggregation needs review for this business. Other businesses continue.';recordDiagnostic(op.id,'business_failure',{businessId:item.id,category:'aggregation_failure'});e={visibility:emptyVisibility(),deficiencies:0,assessment:{possibleRange:[0,100],provisional:true}} as ReturnType<typeof evidenceFactors>;}
     const visibility=group?e.visibility:emptyVisibility();
     recordDiagnostic(op.id,'visibility_inputs',{businessId:item.id,campaignId:group?.campaignId,count:visibility.count,recommendations:visibility.recommendations,mentions:visibility.mentions,citations:visibility.citations,recommendationDenominator:visibility.recommendationDenominator,mentionDenominator:visibility.mentionDenominator,citationDenominator:visibility.citationDenominator,uncertainRecommendations:visibility.reviewCount});
     const marketGroup=op.groups[0];
-    const exploratory=marketGroup&&!item.confirmed?exploratoryFor(p,marketGroup.marketId,marketGroup.campaignId,verification.exploratoryEligible):undefined;
-    return {...item,verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:optimizationPlan({...raw,verification,industry:op.industry||p.industry},visibility,raw),business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
+    const exploratory=!compact&&marketGroup&&!item.confirmed?exploratoryFor(p,marketGroup.marketId,marketGroup.campaignId,verification.exploratoryEligible):undefined;
+    const plan=compact?savedPlanSummary(op.id,item.id):optimizationPlan({...raw,verification,industry:op.industry||p.industry},visibility,raw);
+    return {...item,assessmentState:compact?(plan as Row).assessmentState:'current',verification,exploratory,verificationIssue,contactEmail:p.contact_email,contactPhone:p.contact_phone,analysis:raw.analysis??null,optimizationPlan:plan,business_name:p.business_name,website:p.website,industry:p.industry||op.industry,location:p.location,
       services:serviceCategories(verification.services),auditStatus:audit?.status??'Not started',readiness:audit?.status==='complete'?audit.score:null,
-      error:friendlyError(calculationError||item.error||(audit?.status==='failed'?raw.error:undefined)),identity:raw.identity??{},findings:refreshedFindings(raw,audit?.finished_at),limitations:raw.limitations??[],
+      error:friendlyError(calculationError||item.error||(audit?.status==='failed'?raw.error:undefined)),identity:raw.identity??{},findings:compact?[]:refreshedFindings(raw,audit?.finished_at),limitations:raw.limitations??[],
       visibility,measurement:measurementState(op,item,group,visibility.count,visibility.measurementCoverage),
       proposedServices:strings(p.service_categories).length?strings(p.service_categories):proposedServices(p,raw,op),assessment:e.assessment,deficiencies:e.deficiencies,
       // Rank only supported opportunity evidence. Commercial fit remains operator judgment.
@@ -149,7 +155,7 @@ function buildSnapshot(op:Operation){
       recordDiagnostic(op.id,'business_failure',{businessId:item.id,category:'snapshot_failure'});
       const p=one('SELECT * FROM prospects WHERE id=?',item.id)??{};
       return {...item,confirmed:false,verification:{commercialEligible:false,exploratoryEligible:false,observationClass:'ineligible',identity:'missing',officialWebsite:'uncertain',reasons:['incomplete_analysis'],services:[],explicitCoverage:[]},business_name:p.business_name??'Saved business',website:p.website??'',industry:p.industry??'',location:p.location??'',services:[],contactEmail:undefined,contactPhone:undefined,verificationIssue:undefined,
-        analysis:null,optimizationPlan:optimizationPlan({}),auditStatus:'Needs review',readiness:null,error:'Saved research calculation needs review for this business. Other results are retained.',identity:{},findings:[],limitations:[],visibility:emptyVisibility(),measurement:measurementState(op,item,undefined,0),proposedServices:[],assessment:{possibleRange:[0,100],provisional:true},deficiencies:0,evidencePoints:0,outreach_status:p.outreach_status,calculationFailed:true};
+        analysis:null,assessmentState:'unavailable',optimizationPlan:view.summary?savedPlanSummary(op.id,item.id):optimizationPlan({}),auditStatus:'Needs review',readiness:null,error:'Saved research calculation needs review for this business. Other results are retained.',identity:{},findings:[],limitations:[],visibility:emptyVisibility(),measurement:measurementState(op,item,undefined,0),proposedServices:[],assessment:{possibleRange:[0,100],provisional:true},deficiencies:0,evidencePoints:0,outreach_status:p.outreach_status,calculationFailed:true};
     }
   }).sort((a,b)=>b.evidencePoints-a.evidencePoints||b.deficiencies-a.deficiencies||a.id-b.id);
   const searches=op.groups.flatMap(g=>requestStates(op,g));
@@ -171,28 +177,37 @@ function buildSnapshot(op:Operation){
   return {...op,phase:op.phase==='complete'&&(counts.verified<counts.requested||results.some(r=>r.confirmed&&r.calculationFailed))?'partially_complete':op.phase,activity,completion:completionStatus({...op,results},counts,tasks,searches,active.has(op.id)),discoveryRecovery:recovery,count:op.count??10,counts,shortfall,technicalError:op.error,tasks,estimatedExpenditure,reportedCharges:charges,outstandingReservations:[...ownedRuns].reduce((n,id)=>{const u=one('SELECT reported,reserved FROM provider_usage WHERE run_id=?',id);return n+(u?.reported==null?u?.reserved??0:0);},0),remainingBudget:Math.max(0,op.maxBudget-committed(op)),exceptions:results.filter(r=>!r.confirmed||r.error).map(r=>({id:r.id,name:r.business_name,reason:r.error||r.verificationIssue||r.analysis?.conflicts?.join('; ')||'Identity, services or explicit service coverage needs additional evidence.'})),error:friendlyError(op.error&&discoveryDiagnostics?.category==='unknown_429'&&!discoveryDiagnostics.providerError?discoveryDiagnostics.message:op.error),discoveryDiagnostics,discoveryAnswer:op.discoveryRun?one('SELECT answer FROM provider_responses WHERE id=?',op.discoveryRun)?.answer:null,committed:committed(op),results,marketIntelligence:op.groups.map(g=>({marketId:g.marketId,campaignId:g.campaignId,completed:evidence(g.marketId).filter(r=>r.campaign_id===g.campaignId&&r.status==='confirmed').map(r=>({id:r.id,query:r.query,answer:r.answer,citations:r.citations}))})),searches:{planned:op.groups.reduce((s,g)=>s+g.versionIds.length*(op.measurementPlan?.providers.length??1),0),processed:searches.filter(s=>!['pending','planned'].includes(s.status)).length,successful:searches.filter(s=>s.status==='confirmed').length,failures:searches.filter(s=>!['pending','planned','confirmed'].includes(s.status)),requests:searches,attempts}};
 }
 const snapshotCache=new Map<string,{signature:string;data:ReturnType<typeof buildSnapshot>;hitRecorded?:boolean}>();
-export const researchWork={snapshots:0,cacheHits:0,reconciliations:0};
-function snapshot(op:Operation){
-  const signature=()=>{const {identityRelationships,...stored}=op as Operation&{identityRelationships?:unknown};return hash([stored,visibilityRevision(),researchRevision()]);};
-  const key=signature(),saved=snapshotCache.get(op.id);
+export const researchWork={snapshots:0,cacheHits:0,summaryDiskHits:0,reconciliations:0};
+function snapshot(op:Operation,view:SnapshotView={}){
+  const signature=()=>{const {identityRelationships,...stored}=op as Operation&{identityRelationships?:unknown};return hash([buildIdentity().sourceFingerprint,stored,visibilityRevision(),researchRevision(),savedPlanRevision()]);};
+  const cacheId=op.id+(view.summary?':summary:'+String(view.businessId??'table'):':full');
+  const key=signature();
+  let saved=snapshotCache.get(cacheId)??(view.summary?snapshotCache.get(op.id+':full'):undefined);
+  if(!saved&&view.summary&&!view.businessId&&!active.has(op.id)&&buildIdentity().sourceFingerprint){const disk=savedSummary(op.id,key);if(disk){researchWork.summaryDiskHits++;saved={signature:key,data:disk as ReturnType<typeof buildSnapshot>};snapshotCache.set(cacheId,saved);}}
+  const fresh=(entry:typeof saved)=>!!entry&&entry.signature===key&&!entry.data.results.some(r=>r.assessmentState==='current'&&Date.parse((r.optimizationPlan.holisticStrategy?.ecosystemResearch as Row)?.expiresAt??'')<=Date.now());
+  const table=view.summary&&view.businessId?snapshotCache.get(op.id+':summary:table'):undefined;
+  const baseline=fresh(table)?table!.data:undefined;
+  if(!fresh(saved)&&baseline?.results.some(r=>r.id===view.businessId&&r.assessmentState==='current'))saved=table;
   let data:ReturnType<typeof buildSnapshot>;
-  if(saved?.signature===key&&!saved.data.results.some(r=>Date.parse((r.optimizationPlan.holisticStrategy?.ecosystemResearch as Row)?.expiresAt??'')<=Date.now())){researchWork.cacheHits++;data=saved.data;if(!saved.hitRecorded){recordDiagnostic(op.id,'cache_hit',{stage:'snapshot_generation',cached:true});saved.hitRecorded=true;}}
+  if(fresh(saved)){researchWork.cacheHits++;data=saved!.data;if(!saved!.hitRecorded){recordDiagnostic(op.id,'cache_hit',{stage:'snapshot_generation',cached:true});saved!.hitRecorded=true;}}
   else{
-    if(!active.has(op.id)){researchWork.reconciliations++;reconcileVerification(op);}
+    if(!active.has(op.id)&&!baseline){researchWork.reconciliations++;reconcileVerification(op,{plans:!view.summary});}
     advance(op);
     researchWork.snapshots++;
-    data=withResearchDiagnostics(op.id,()=>timedDiagnostic(op.id,'snapshot_generation',()=>buildSnapshot(op)));
-    if(!active.has(op.id)&&data.completion.eligibilityHealth.abnormal){
+    data=withResearchDiagnostics(op.id,()=>timedDiagnostic(op.id,'snapshot_generation',()=>buildSnapshot(op,view,baseline)));
+    if(!view.summary&&!active.has(op.id)&&data.completion.eligibilityHealth.abnormal){
       recordDiagnostic(op.id,'eligibility_anomaly',{category:'zero_observations',eligibleBusinesses:data.counts.verified,count:0});
       db.transaction(()=>recoverSavedOperation(op))();
       data=buildSnapshot(op);
     }
     if(snapshotCache.size>=24)snapshotCache.delete(snapshotCache.keys().next().value!);
-    snapshotCache.set(op.id,{signature:signature(),data});
+    snapshotCache.set(cacheId,{signature:signature(),data});
+    if(view.summary&&!active.has(op.id)){if(buildIdentity().sourceFingerprint)saveSummary(op.id,signature(),data);snapshotCache.set(op.id+':summary:table',{signature:signature(),data});}
   }
+  while(snapshotCache.size>24)snapshotCache.delete(snapshotCache.keys().next().value!);
   const local=diagnosticActivity(op.id);
   const activity=active.has(op.id)?(data.activity?{...data.activity,kind:'provider_execution',elapsedSeconds:Math.max(0,Math.floor((Date.now()-Date.parse(data.activity.startedAt))/1000))}:local?{...local,kind:local.stage,elapsedSeconds:Math.floor((Date.now()-Date.parse(local.startedAt))/1000)}:null):null;
-  return {...data,activity,completion:completionStatus(data,data.counts,data.tasks,data.searches.requests,active.has(op.id))};
+  return {...data,revision:signature(),activity,completion:completionStatus(data,data.counts,data.tasks,data.searches.requests,active.has(op.id))};
 }
 function safeVisibilityQuote(marketId:number,versionId:number,provider:'openai'|'claude'|'gemini',campaignId:number,retryOf?:number){
   try{return {...quote(marketId,versionId,provider,campaignId,retryOf),blocker:undefined as string|undefined};}
@@ -766,7 +781,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         if(/research budget/i.test(message)){op.phase='partially_complete';op.discoveryStopped=true;op.error=message;event(op,'Research finished within its authorization; available qualified results and outstanding reservations are retained.');}
         else if(requiresOperator(e))pause(op,message);
         else {op.phase='partially_complete';op.discoveryStopped=true;op.error=message;event(op,'Research finished after bounded processing recovery. Available findings and detailed failure diagnostics are retained.');}
-      }finally{active.delete(op.id);write("UPDATE research_jobs SET state='idle',updated_at=CURRENT_TIMESTAMP WHERE operation_id=?",op.id);}
+      }finally{active.delete(op.id);write("UPDATE research_jobs SET state='idle',updated_at=CURRENT_TIMESTAMP WHERE operation_id=?",op.id);prepareFinishedView(op);}
     }}finally{worker=false;}
   }
   const wake=()=>{const timer=setTimeout(()=>void drain(),0);timer.unref();};
@@ -859,10 +874,18 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     }
     screen(op);
   }
+  function prepareFinishedView(op:Operation){
+    // Finalize the existing operator view once while the worker's evidence and
+    // classification caches are warm, rather than charging the first open for it.
+    if(['complete','partially_complete'].includes(op.phase))try{snapshot(op,{summary:true});}catch{/* Optional view preparation cannot invalidate completed research. */}
+  }
   function launch(op:Operation,work:()=>Promise<void>){
     if(active.has(op.id))throw new Error('This operation is already running.');
     active.add(op.id);save(op);
-    recordExecutionBuild(op.id);void withResearchDiagnostics(op.id,work).catch(e=>{op.error=(e as Error).message;op.phase='interrupted';save(op);}).finally(()=>active.delete(op.id));
+    recordExecutionBuild(op.id);void withResearchDiagnostics(op.id,work).catch(e=>{op.error=(e as Error).message;op.phase='interrupted';save(op);}).finally(()=>{
+      active.delete(op.id);
+      prepareFinishedView(op);
+    });
   }
   router.get('/research',(_req,res)=>res.json(rows("SELECT key,value FROM settings WHERE key LIKE 'research.operation.%' ORDER BY key DESC").map(r=>{
     const id=r.key.slice(prefix.length);
@@ -913,12 +936,15 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       op.phase='partially_complete';save(op);
     });res.status(202).json(snapshot(op));
   });
-  router.get('/research/:id',(req,res)=>{
+  router.get('/research/:id',async(req,res)=>{
     const op=get(req.params.id);
     const businessId=req.query.view==='summary'&&req.query.businessId!==undefined?z.coerce.number().int().positive().parse(req.query.businessId):undefined;
     if(businessId!==undefined&&!op.items.some(i=>i.id===businessId))throw Object.assign(new Error('Business does not belong to this research.'),{status:404});
-    const data=snapshot(op);
-    res.json(req.query.view==='summary'?researchSummary(data,businessId):data);
+    const started=performance.now();
+    const data=snapshot(op,{summary:req.query.view==='summary',businessId});
+    res.setHeader('Server-Timing',`research;dur=${(performance.now()-started).toFixed(1)}`);
+    res.setHeader('Cache-Control','no-store');
+    await sendResearchJson(req,res,req.query.view==='summary'?researchSummary(data,businessId):data);
   });
   const ecosystemSelection=z.object({businessIds:z.array(z.number().int().positive()).min(1).max(50),provider:z.enum(['openai','claude','gemini','perplexity','grok']).default('openai'),replaceRunIds:z.array(z.number().int().positive()).max(100).default([])});
   function externalEstimate(op:Operation,input:unknown){
@@ -962,7 +988,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
     const group=op.groups.find(g=>g.prospectIds?.includes(item.id));
     const plan=optimizationPlan({...raw,industry:op.industry},group?visibilityFor(item.id,group.campaignId):undefined,raw);
     write('INSERT OR REPLACE INTO settings(key,value) VALUES(?,?)','research.plan.'+op.id+'.'+item.id,JSON.stringify(plan));
-    snapshotCache.delete(op.id);
+    for(const key of snapshotCache.keys())if(key.startsWith(op.id+':'))snapshotCache.delete(key);
     res.json({review,optimizationPlan:plan});
   });
   router.get('/research/:id/ecosystem-results',(req,res)=>{

@@ -183,7 +183,7 @@ export function exploratoryFor(p:Record<string,any>,marketId:number,campaignId:n
 }
 export const visibilityWork={classifications:0,cohorts:0,aggregations:0,cacheHits:0};
 export function visibilityRevision(){return one('SELECT revision FROM visibility_revision WHERE id=1')?.revision??0;}
-type Cohort={revision:number;data:Record<string,any>[];peers:Record<string,any>[];cache:Map<string,any>;observations:Map<number,Observation[]>;results:Map<number,any>;competitors:Map<number,Record<string,any>[]>};
+type Cohort={revision:number;inputSignature:string;data:Record<string,any>[];peers:Record<string,any>[];cache:Map<string,any>;observations:Map<number,Observation[]>;results:Map<number,any>;competitors:Map<number,Record<string,any>[]>};
 const cohorts=new Map<string,Cohort>();
 function cohort(marketId:number,selected:number):Cohort{
   const key=marketId+':'+selected,revision=visibilityRevision()+researchRevision(),saved=cohorts.get(key);
@@ -197,6 +197,20 @@ function cohort(marketId:number,selected:number):Cohort{
     for(const r of data)r.correctedClassifications=new Map(corrected.filter(c=>c.response_id===r.id).map(c=>[c.prospect_id,{mentioned:c.mentioned,recommended:c.recommended,excerpt:c.excerpt}]));
     const peers=rows('SELECT p.*,s.location,s.services service_categories FROM prospects p JOIN prospect_market_scopes s ON s.prospect_id=p.id WHERE s.market_id=?',marketId).filter(p=>researchVerification(p.id,selected)?.measurementEligible!==false);
     if(!one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected))for(const peer of rows('SELECT * FROM prospects WHERE market_id=?',marketId))if(!peers.some(q=>q.id===peer.id)&&researchVerification(peer.id,selected)?.measurementEligible!==false)peers.push(peer);
+    // Task progress, billing and source-research checkpoints change the broad
+    // research revision, but do not themselves change an answer or its eligibility.
+    // Recheck the actual inputs before throwing away all cohort observations.
+    const inputSignature=createHash('sha256').update(JSON.stringify([
+      data.map(({reserved,estimated,reported,input_tokens,output_tokens,...r})=>r),corrected,planned?.value,
+      one('SELECT value FROM settings WHERE key=?','research.marketCampaign.'+selected)?.value,
+      // Legacy campaigns can use the prospect's editable scope instead of its
+      // joined market-scope projection. Both are eligibility inputs.
+      peers.map(p=>[p.id,p.business_name,p.aliases,p.website,p.industry,p.location,p.service_categories,p.market_id,
+        one('SELECT location,service_categories FROM prospects WHERE id=?',p.id),researchVerification(p.id,selected)])
+    ])).digest('hex');
+    if(saved?.inputSignature===inputSignature){
+      const refreshed={...saved,revision,data,peers};cohorts.set(key,refreshed);return refreshed;
+    }
     const competitors=new Map<number,Record<string,any>[]>();
     for(const r of data.filter(r=>r.status==='confirmed')){
       const found=observedCompetitors(r.answer,r.citations,r.query).map(c=>({...c,responseId:r.id}));competitors.set(r.id,found);
@@ -205,7 +219,7 @@ function cohort(marketId:number,selected:number):Cohort{
         for(const c of found)write('INSERT OR REPLACE INTO observed_competitors(response_id,name,url,excerpt) VALUES(?,?,?,?)',r.id,c.name,c.url,c.excerpt);
       })();
     }
-    const result:Cohort={revision,data,peers,cache:saved?.cache??new Map(),observations:new Map(),results:new Map(),competitors};
+    const result:Cohort={revision,inputSignature,data,peers,cache:saved?.cache??new Map(),observations:new Map(),results:new Map(),competitors};
     if(cohorts.size>=24)cohorts.delete(cohorts.keys().next().value!);cohorts.set(key,result);return result;
   },{campaignId:selected,marketId});
 }
