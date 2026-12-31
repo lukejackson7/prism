@@ -27,7 +27,7 @@ const recurringSchema=z.object({
   remainingAllowances:limitsSchema.optional(),
 }).strict();
 const packageSchema=z.object({packageId:z.enum(['initial','foundation','growth','leadership']),modules:modulesSchema,contentDevelopment:z.boolean().optional(),limits:limitsSchema.optional(),recurring:recurringSchema.optional()}).strict().superRefine((c,ctx)=>{
-  if(c.contentDevelopment&&!supportsContentDevelopment(c.packageId))ctx.addIssue({code:'custom',path:['contentDevelopment'],message:'Content Development is available only in Growth and Category Leadership.'});
+  if(c.contentDevelopment&&!supportsContentDevelopment(c.packageId))ctx.addIssue({code:'custom',path:['contentDevelopment'],message:'Content Development is available in Initial Optimization, Growth and Category Leadership.'});
   const definition=servicePackages.find(p=>p.id===c.packageId)!;
   for(const key of Object.keys(limitLabels) as (keyof typeof limitLabels)[]){
     const ceiling=definition.limits[key],value=c.limits?.[key];

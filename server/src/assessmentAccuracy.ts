@@ -1,9 +1,9 @@
 import type {Assessment} from './commercialReport.js';
 import {reconcileComparison} from './serviceSemantics.js';
-import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection,consolidateProjects} from './recommendationQuality.js';
+import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection,consolidateProjects,consolidateRecommendations} from './recommendationQuality.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 import {proactiveSupport} from './holisticStrategy.js';
-import {optimizationApproach} from './competitiveOptimization.js';
+import {sourcePreparation,optimizationApproach} from './competitiveOptimization.js';
 
 // Saved assessments remain immutable. Revalidate derived commercial claims when
 // reading them, so a historical keyword match cannot become current paid scope.
@@ -14,6 +14,18 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  // Recover matching saved evidence; never invent a passage to fill that gap.
  const withEvidence=(o:Record<string,any>)=>{
    o={...o,optimizationCategory:optimizationApproach(o)};
+   if(o.competitiveFinding&&sourcePreparation(o.competitiveFinding))o={...o,contentDevelopmentRequired:false,planningOnly:/^Content Development/.test(o.planningOnly??'')?undefined:o.planningOnly};
+   // Lower-bound duration claims can coexist with a fixed start year. They do
+   // not justify a paid factual correction merely because their wording differs.
+   const passages=(o.evidence??[]).map((e:Record<string,any>)=>String(e.excerpt??'')).join(' ');
+   const starts=[...passages.matchAll(/\bsince\s+((?:19|20)\d{2})\b/gi)].map(m=>Number(m[1]));
+   const lowerBounds=[...passages.matchAll(/\b(\d+)\+\s*years?\b/gi)].map(m=>Number(m[1]));
+   const year=new Date(a.date).getUTCFullYear();
+   if(o.key==='identity-consistency'&&/experience.duration|experience.*(?:vary|inconsisten|conflict)/i.test(o.problem??'')&&starts.length&&new Set(starts).size===1&&lowerBounds.length&&lowerBounds.every(n=>n<=year-starts[0])){
+     o={...o,problem:'Compatible experience-duration statements do not establish a factual conflict. Any additional credential or rating formulation requires original issuer and project-scope verification.',
+       work:'Retain compatible experience statements. Review any credential or rating wording against original issuer and eligible project records; document exact differences before proposing a public change. No factual correction is established by different formulations alone.',
+       planningOnly:'Owner-dependent: original issuer evidence and a specific factual discrepancy are required before correction scope is agreed.'};
+   }
    if(o.evidence?.length)return o;
    const f=(a.findings??[]).find(f=>f.key===o.key&&(o.problem===f.detail||o.problem===f.label+': '+f.detail));
    return f?{...o,evidence:(f.excerpts??[]).map((excerpt,i)=>({url:f.urls[i]??f.urls[0],excerpt})),urls:o.urls??f.urls}:o;
@@ -26,10 +38,10 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
    !recommendationRejection(o,{industry:a.industry,pages:targetEvidence.some(e=>typeof e.text==='string')?targetEvidence.filter(e=>typeof e.text==='string'):undefined,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{services:(a.services??[]).map(value=>({value}))}});
  const opportunities=(p.opportunities??[]).map(withEvidence).filter(eligible);
 
- const businessOpportunities=(p.businessOpportunities??opportunities).map(withEvidence).filter(o=>eligible(o)&&!maintenanceOnly(o)&&
+ const businessOpportunities=consolidateRecommendations((p.businessOpportunities??opportunities).map(withEvidence).filter(o=>eligible(o)&&!maintenanceOnly(o)&&
    !/hypothes|partially verified/i.test(o.evidenceStatus??'')&&
    (!o.status||['Confirmed issue','Improvement opportunity'].includes(o.status))&&
-   !recommendationRejection(o,{industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{services:(a.services??[]).map(value=>({value}))}}));
+   !recommendationRejection(o,{industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{services:(a.services??[]).map(value=>({value}))}})),true);
  const removed=opportunities.length!==(p.opportunities??[]).length||businessOpportunities.length!==(p.businessOpportunities??opportunities).length||
    competitors.some((c,i)=>c.comparisons.length!==(p.competitors?.[i].comparisons??[]).length);
  const qualification=commercialQualification(businessOpportunities,a.verification?.commercialEligible===true);

@@ -17,12 +17,12 @@ export const implementationModules = [
 export type ImplementationModule = typeof implementationModules[number]['id'];
 export type LegacyConfiguration = {preset:'standard'|'comprehensive'|'custom';modules:ImplementationModule[]};
 // Increment when publishing changed prices, limits or package capabilities. Saved snapshots remain immutable.
-export const packageDefinitionVersion = '2.0.0';
+export const packageDefinitionVersion = '2.1.0';
 export const packageAccess = {
   mandatory:'Authorized website CMS or repository access sufficient for the approved changes, and relevant search performance data (read-only access or supplied exports). Missing access or data is a stated limitation; request only what the specific implementation requires.',
   optional:'Hosting, DNS, CDN, analytics and official business profiles only when necessary for a specific approved implementation. Use existing website access, publicly available verified information and authorized client materials first. Do not automatically request unrelated business accounts, operational systems or private business information.',
 } as const;
-export const supportsContentDevelopment = (packageId:ServicePackageId) => packageId==='growth'||packageId==='leadership';
+export const supportsContentDevelopment = (packageId:ServicePackageId) => packageId==='initial'||packageId==='growth'||packageId==='leadership';
 export const contentDevelopmentPolicy = 'Content Development is an optional implementation capability, never a monthly production quota. Prioritize service page expansions, customer FAQs, purchasing and quote guides, service comparisons, decision frameworks and interactive tools, case studies based on verified client-supplied information, and original research based on available, authorized business data. Generate content only when a meaningful opportunity is supported by research, customer intent and verified business information. Do not manufacture content to satisfy a monthly quota. Require minimal client coordination; prioritize existing website access, publicly available verified information and authorized client materials. Defer opportunities needing unavailable evidence rather than inventing facts or routinely requesting more materials.';
 export type DeliverableLimits = {existingPages:number|null;contentAssets:number;outreachPitches:number;quarterlyResearchAssets:number};
 export const servicePackages = [
@@ -30,7 +30,7 @@ export const servicePackages = [
     modules:['technical','performance','entity','structured-data','commercial','extractability','findings','competitive','environment','testing-tools'],
     limits:{existingPages:null,contentAssets:0,outreachPitches:0,quarterlyResearchAssets:0},
     capabilities:['All applicable standardized technical implementation strategies','Business-specific assessment recommendations and competitive differentiation','Development and testing setup; comprehensive implementation validation'],
-    activities:'Inspect all selected methodology areas and execute justified improvements without requiring a deficiency in every category. Target one working day including inspection, validation and handoff. Extensive ongoing content production, external outreach campaigns and recurring authority development require separate approval.'},
+    activities:'Inspect all selected methodology areas and execute justified improvements without requiring a deficiency in every category. Target one working day including inspection, validation and handoff. Explicitly enabled Content Development permits proportionate evidence-backed strategic assets within this same time budget, with commercial justification, available authorized sources and exact draft approval. Private source preparation is competitive differentiation, not recurring content production. Initial asset scope is effort-bounded; recurring production ceilings do not apply and no output is promised. Extensive ongoing content production, external outreach campaigns and recurring authority development require separate approval.'},
   {id:'foundation',name:'Foundation',price:350,priceSuffix:'',billing:'monthly',cadence:'Monthly visibility assessment',
     modules:['technical','performance','entity','structured-data','commercial','extractability','findings','competitive','environment','testing-tools'],
     limits:{existingPages:2,contentAssets:0,outreachPitches:0,quarterlyResearchAssets:0},

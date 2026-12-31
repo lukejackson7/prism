@@ -82,7 +82,7 @@ test('only actionable evidence-supported tasks enter scope; estimates include va
   assert.doesNotMatch(prompt,/STRENGTH_MUST_NOT_BE_CHANGED|UNSUPPORTED_MUST_NOT_APPEAR|GENERIC_MUST_NOT_APPEAR|Missing schema on this page|Business name capitalization differs/);
   assert.equal((prompt.match(/- Scope: Proposed initial engagement/g)??[]).length,2);
   assert.match(prompt,/Substantial development project/);
-  for(const field of ['Observed finding','Supporting evidence','Affected pages','Recommended implementation','Expected benefit','Validation criteria','Estimated complexity','Required facts/access/approvals'])assert.ok(prompt.includes(field));
+  for(const field of ['Observed finding','Supporting evidence','Affected pages','Recommended implementation','Plausible AI visibility mechanism','Validation criteria','Estimated complexity','Required facts/access/approvals'])assert.ok(prompt.includes(field));
   assert.match(prompt,/at least two hours/);
   const empty=generateImplementationPrompt(input({assessment:{...landscape,findings:[],optimizationPlan:{opportunities:[]}}})).markdown;
   assert.match(empty,/Investigation-only technical inspection/);assert.doesNotMatch(empty,/Target a nominal eight-hour/);assert.match(empty,/No assessment-supported task selected/);
@@ -184,8 +184,8 @@ test('API persists deterministic history, source association and exact Markdown;
     assert.equal(originalConfigured.markdown,'# Original v2 implementation');assert.equal(originalConfigured.testing_markdown,'# Original v2 testing');
     // Reopening the app repeats migrations without discarding history.
     createApp();assert.equal((await (await fetch(root+endpoint)).json()).length,6);
-    for(const packageId of ['initial','foundation'])assert.equal((await post(endpoint,{revision:2,configuration:{packageId,modules:[],contentDevelopment:true}})).status,400);
-    for(const packageId of ['growth','leadership']){
+    for(const packageId of ['foundation'])assert.equal((await post(endpoint,{revision:2,configuration:{packageId,modules:[],contentDevelopment:true}})).status,400);
+    for(const packageId of ['initial','growth','leadership']){
       const config={packageId,modules:['technical','commercial','findings'],contentDevelopment:true};
       const enabled=await (await post(endpoint,{revision:2,configuration:config})).json();
       assert.equal(enabled.configuration.contentDevelopment,true);
@@ -354,5 +354,5 @@ test('optional content preserves technical scope and gates new assets across mod
     if(off.mode==='implementation')assert.ok(off.markdown.includes(configuredPlaybook(configuration)));else assert.match(off.markdown,/Investigation-only technical inspection/);
     assert.match(off.testingMarkdown,/Mandatory checks apply even when their implementation module is deselected/);
   }
-  for(const packageId of ['initial','foundation'] as const)assert.equal(normalizeConfiguration({...packageConfiguration(packageId),contentDevelopment:true}).contentDevelopment,false);
+  for(const packageId of ['foundation'] as const)assert.equal(normalizeConfiguration({...packageConfiguration(packageId),contentDevelopment:true}).contentDevelopment,false);
 });

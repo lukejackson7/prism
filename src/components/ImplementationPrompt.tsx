@@ -36,7 +36,7 @@ export default function ImplementationPrompt({reportId,revision,disabled=false}:
         <Typography>${p.price.toLocaleString('en-US')}{p.priceSuffix} {p.billing==='monthly'?'/month':'one-time'}</Typography>
         <Typography variant="caption">{p.cadence}</Typography>
         <Box component="ul" sx={{pl:2,my:1}}>{p.capabilities.map(c=><li key={c}><Typography variant="caption">{c}</Typography></li>)}</Box>
-        {(Object.keys(limitLabels) as (keyof DeliverableLimits)[]).map(key=><Typography key={key} display="block" variant="caption">{limitLabels[key]}: {p.limits[key]===null?'Applicable work within one day':`Up to ${p.limits[key]}`}{supportsContentDevelopment(p.id)&&(key==='contentAssets'||key==='quarterlyResearchAssets')?' when Content Development is enabled; no quota':''}</Typography>)}
+        {(Object.keys(limitLabels) as (keyof DeliverableLimits)[]).map(key=><Typography key={key} display="block" variant="caption">{limitLabels[key]}: {p.id==='initial'&&(key==='contentAssets'||key==='quarterlyResearchAssets')?'Optional strategic work when enabled, within one day':p.limits[key]===null?'Applicable work within one day':`Up to ${p.limits[key]}`} {supportsContentDevelopment(p.id)&&(key==='contentAssets'||key==='quarterlyResearchAssets')?' when Content Development is enabled; no quota':''}</Typography>)}
         <Typography display="block" variant="caption">Minimum required access: {packageAccess.mandatory}</Typography>
         <Typography display="block" variant="caption">Optional integrations: {packageAccess.optional}</Typography>
       </Box>)}

@@ -3,6 +3,7 @@
 import {supportedComparison} from './serviceSemantics.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
+import {sourcePreparation} from './competitiveOptimization.js';
 import {primaryServiceRelevant} from './interventionTargeting.js';
 type Row=Record<string,any>;
 export function repairServiceContext(context:Row){
@@ -27,7 +28,7 @@ export function recommendationRejection(o:Row,context:Row){
   const admission=evidenceAdmission(o,context);if(admission)return admission;
   if(!o.planningOnly&&!o.externalIntervention&&!o.offsitePreparation&&context.industry&&context.pages?.length&&['services','questions','clarity','expertise','projects','cases'].includes(o.key)){
     const targets=o.affectedUrls??o.urls??[o.page];
-    if(targets.some((url:string)=>{const p=(context.pages??[]).find((p:Row)=>sourceKey(p.url)===sourceKey(url));return !p||!primaryServiceRelevant(context,p);} ))return 'Implementation target lacks relevant service content in the primary page; shared navigation, footer and broad industry associations do not qualify';
+    if(!targets.length||targets.some((url:string)=>!(context.pages??[]).some((p:Row)=>sourceKey(p.url)===sourceKey(url)))||!targets.some((url:string)=>{const p=(context.pages??[]).find((p:Row)=>sourceKey(p.url)===sourceKey(url));return p&&primaryServiceRelevant(context,p);} ))return 'Implementation target lacks relevant service content in the primary page; shared navigation, footer and broad industry associations do not qualify';
   }
   if(o.claim?.kind==='absence')return 'Absence requires independent review of original saved evidence and sampling';
   if(o.comparativeFeature&&!(o.competitorEvidence??[]).some((c:Row)=>supportedComparison({...c,feature:o.comparativeFeature})))return 'Comparative advantage lacks explicit policy evidence';
@@ -51,7 +52,7 @@ export function recommendationRejection(o:Row,context:Row){
   return '';
 }
 export function implementationPlan(o:Row){
-  if(o.offsitePreparation)return {pages:o.affectedUrls,evidence:uniqueEvidence(o.evidence),steps:[o.work],access:['Public original records; no publisher account action'],ownerApprovals:o.required,estimatedHours:{min:1,max:1.5},validation:o.independentAcceptance,oneDayEligible:true,estimateBasis:'Bounded exact factual draft and source packet preparation; excludes submission, outreach and publisher waiting time.'};
+  if(o.offsitePreparation)return {pages:o.affectedUrls,evidence:uniqueEvidence(o.evidence),steps:[o.work],access:['Public original records; no publisher account action'],ownerApprovals:o.required,estimatedHours:o.contentDevelopmentRequired?{min:2,max:o.estimatedExternalHours??3}:{min:1,max:1.5},validation:o.independentAcceptance,oneDayEligible:true,estimateBasis:'Bounded exact factual draft and source packet preparation; excludes submission, outreach and publisher waiting time.'};
   if(o.externalIntervention)return {pages:o.affectedUrls,evidence:uniqueEvidence(o.evidence),steps:['Reinspect original records and confirm approved account permissions.',o.work,'Stage the exact correction and obtain owner draft approval.','Save dated before/after evidence and rollback.'],access:[o.externalReview?.accessMode],ownerApprovals:o.required,estimatedHours:{min:o.estimatedExternalHours,max:o.estimatedExternalHours},validation:o.independentAcceptance,oneDayEligible:!o.planningOnly,estimateBasis:'Independently reviewed external correction effort; publisher waiting time excluded.'};
   const pages=[...new Set<string>((o.affectedUrls??o.urls??o.evidence?.map((e:Row)=>e.url)??[]).filter(Boolean))];
   const complex=o.difficulty==='High'||pages.length>3||/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
@@ -62,14 +63,15 @@ export function implementationPlan(o:Row){
     validation:['Published content matches approved facts and the agreed work.','Affected links and enquiry paths work; inspect rendered desktop and mobile pages.','Record publication URLs and evidence. Visibility or rankings are not acceptance criteria.'],
     oneDayEligible:!complex,oneDayConditions:complex?'Split into a separately estimated scope.':'Conditional on access and factual approvals before the implementation day; confirm the combined scope fits eight hours.'};
 }
-export function consolidateRecommendations(items:Row[]):Row[]{
+export function consolidateRecommendations(items:Row[],journeysOnly=false):Row[]{
   const result:Row[]=[];
   for(const original of items){
     const o:Row={...original,evidence:uniqueEvidence(original.evidence)};
     const locationIdentity=['locations','structured-data','identity-consistency'].includes(o.key)&&/address|zip code|service.area.only/i.test(o.problem??'');
-    const issue=locationIdentity?'business-location':o.comparativeFeature==='pricing'||o.comparativeFeature==='estimate'?'quote':o.comparativeFeature||o.key;
-    const existing=result.find(p=>(p._issue===issue&&clean(p.work)===clean(o.work))||(p._issue===issue&&(o.comparativeFeature||locationIdentity)&&p.urls?.some((u:string)=>(o.urls??[]).some((v:string)=>sourceKey(u)===sourceKey(v)))));
-    if(existing){existing.evidence=uniqueEvidence([...existing.evidence,...o.evidence]);existing.affectedUrls=[...new Set([...(existing.affectedUrls??existing.urls??[]),...(o.affectedUrls??o.urls??[])])];existing.urls=[...new Set([...(existing.urls??[]),...(o.urls??[])])];existing.work=[...new Set([existing.work,o.work])].join(' ');existing.required=[...new Set([...(existing.required??[]),...(o.required??[])])];existing.mergedFindings=[...(existing.mergedFindings??[existing.problem]),o.problem];}
+    const journey=['services','expertise','clarity'].includes(o.key)&&/process|consultation|planning|buyer path|purchase.path/i.test(o.work??'')&&!o.competitiveFinding&&!o.comparativeFeature;
+    const issue=journey?'purchasing-path':locationIdentity?'business-location':o.comparativeFeature==='pricing'||o.comparativeFeature==='estimate'?'quote':o.comparativeFeature||o.key;
+    const existing=result.find(p=>p.planningOnly===o.planningOnly&&!!p.contentDevelopmentRequired===!!o.contentDevelopmentRequired&&!!p.offsitePreparation===!!o.offsitePreparation&&(p.difficulty==='High')===(o.difficulty==='High')&&p.strategyType===o.strategyType&&contentRestrictions(p.work??'').newContent===contentRestrictions(o.work??'').newContent&&((!journeysOnly&&p._issue===issue&&clean(p.work)===clean(o.work))||(p._issue===issue&&(o.comparativeFeature||locationIdentity||journey&&p.key!==o.key)&&p.urls?.some((u:string)=>(o.urls??[]).some((v:string)=>sourceKey(u)===sourceKey(v))))));
+    if(existing){existing.evidence=uniqueEvidence([...existing.evidence,...o.evidence]);existing.affectedUrls=[...new Set([...(existing.affectedUrls??existing.urls??[]),...(o.affectedUrls??o.urls??[])])];existing.urls=[...new Set([...(existing.urls??[]),...(o.urls??[])])];existing.work=[...new Set([existing.work,o.work])].join(' ');existing.independentAcceptance=[...new Set([...(existing.independentAcceptance??[]),...(o.independentAcceptance??[])])];existing.required=[...new Set([...(existing.required??[]),...(o.required??[])])];existing.mergedFindings=[...(existing.mergedFindings??[existing.problem]),o.problem];}
     else result.push({...o,_issue:issue});
   }
   return result.map(({_issue,...o})=>({...o,implementationPlan:implementationPlan(o)}));
@@ -137,19 +139,21 @@ export function contentRestrictions(work:string){
     return {excluded,newContent:newContent||substantiveExpansion||newPages};
 }
 
-function initialDeferral(o:Row){
-  if(o.planningOnly)return o.planningOnly;
-  if(o.contentDevelopmentRequired)return 'Content Development and separate agreed production scope required';
-  if(maintenanceOnly(o))return 'Routine maintenance outside commercial scope';
-  if(o.comparativeFeature)return 'Optional benchmark; confirm business capability and customer value';
+function initialDeferral(o:Row,contentDevelopment=false){
   const restrictions=contentRestrictions(o.work??'');
   if(restrictions.excluded)return 'Excluded service activity';
-  if(restrictions.newContent)return 'Content Development disabled; new content deferred';
+  if(o.competitiveFinding&&sourcePreparation(o.competitiveFinding)&&(!o.planningOnly||/^Content Development/.test(o.planningOnly)))return '';
+  if(o.planningOnly&&!(contentDevelopment&&o.contentDevelopmentRequired&&/^Content Development/.test(o.planningOnly)))return o.planningOnly;
+  if(o.contentDevelopmentRequired&&!contentDevelopment)return 'Content Development and separate agreed production scope required';
+  if(maintenanceOnly(o))return 'Routine maintenance outside commercial scope';
+  if(o.comparativeFeature)return 'Optional benchmark; confirm business capability and customer value';
+  if(restrictions.newContent&&!contentDevelopment)return 'Content Development disabled; new content deferred';
+  if(o.competitiveFinding&&o.delivery==='preparation'&&o.competitiveFinding.content!=='external')return '';
   if(o.experimentalAeoStrategy===true||/experiment/i.test(o.strategyType??'')||/outreach|directory submission|create accounts|third.party approval|publish external/i.test(o.work??''))return 'Planning only; separate approval required';
   return '';
 }
 // Shared setup and validation are charged once; overlapping pages form batches.
-export function consolidatedWorkload(items:Row[]){
+export function consolidatedWorkload(items:Row[],configuration:{contentDevelopment?:boolean}={}){
   const batches:Row[]=[];
   for(const [index,o] of items.entries()){
     const pages=[...new Set<string>((o.pages??o.affectedUrls??o.urls??[]).filter(Boolean))];
@@ -167,7 +171,7 @@ export function consolidatedWorkload(items:Row[]){
   const recommended:Row[]=[],deferred:Row[]=[];
   for(const o of items){
     const complex=o.difficulty==='High'||!o.offsitePreparation&&/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
-    if(initialDeferral(o)||complex||estimate([...recommended,o]).max>8)deferred.push(o);
+    if(initialDeferral(o,configuration.contentDevelopment)||complex||estimate([...recommended,o]).max>8)deferred.push(o);
     else recommended.push(o);
   }
   const hours=estimate(recommended);
@@ -177,7 +181,7 @@ export function consolidatedWorkload(items:Row[]){
   const required=[...new Set<string>(recommended.flatMap(o=>o.required??[]))].filter(s=>!/^Website |^Owner approval|^Approve /i.test(s));
   return {batches,consolidatedRange,estimatedHours:hours.max,range:hours,eligible:recommended.length>0,
     recommended:recommended.map(o=>({id:o.id,problem:o.problem,work:o.work,pages:o.pages??o.affectedUrls??o.urls??[]})),
-    deferred:deferred.map(o=>({id:o.id,problem:o.problem,work:o.work,reason:initialDeferral(o)||'Separate scope or exceeds one-day capacity'})),
+    deferred:deferred.map(o=>({id:o.id,problem:o.problem,work:o.work,reason:initialDeferral(o,configuration.contentDevelopment)||'Separate scope or exceeds one-day capacity'})),
     ownerConfirmationRequest:!recommended.length?'No additional owner facts or publishing access are requested until specific work is agreed.':required.length?'Please confirm '+required.map(s=>s.replace(/\[OWNER:\s*(.*?)\]/g,'$1').replace(/^confirm\s+/i,'')).join('; ')+'. Provide publishing access and approve the consolidated draft.':'Provide publishing access and approve the consolidated draft using verified existing facts.',
     estimateBasis:'Provisional agent-assisted existing-page edits: 2-3 shared hours for inspection, provider accessibility checks, validation and handoff; 0.35-0.75 hours per unique page plus 0.25-0.5 per task. Batch shared pages/templates and validate together. Re-estimate after CMS inspection; no new research included.',
     conditions:'Recommended scope fits eight hours with access and necessary factual confirmations ready. Preserve verified facts; defer unconfirmed capabilities and larger projects.'};

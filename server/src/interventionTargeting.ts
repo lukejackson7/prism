@@ -31,8 +31,9 @@ export function primaryServiceRelevant(raw:Row,p:Row,service=String(raw.industry
   if(/plumb/i.test(service)&&/hvac|air.filter|heating|cooling|pest|termite|lawn|electrical/i.test(heading)&&!/plumb/i.test(heading))return false;
   return text.split(/(?<=[.!?])\s+|\n/).some(s=>s.length>=10&&
     !/^\s*(?:Home Services|Show Services|Skip to|Related|More services)/i.test(s)&&
-    /\b(?:provid\w*|offer\w*|serv\w*|repair\w*|install\w*|plumb\w*|specializ\w*|licen[cs]\w*|team|experience)\b/i.test(s)&&
-    (matchOffering(service,raw.industry??service,[{value:s,excerpt:s,url:p.url}]).eligible||
+    (/\b(?:provid\w*|offer\w*|serv\w*|repair\w*|install\w*|plumb\w*|specializ\w*|licen[cs]\w*|team|experience)\b/i.test(s)||
+      /build|construct|design|remodel/i.test(service)&&/\b(?:builds?|building|constructs?|construction|remodels?|remodeling|designs?|designing)\b/i.test(s))&&
+    (matchOffering(service,raw.industry??service,[{value:/build/i.test(service)?s.replace(/\b(?:builds?|building)\b/gi,'builders'):s,excerpt:s,url:p.url}]).eligible||
       questionScope(service,raw.industry??service)==='general'&&serviceConcepts(service).length>0&&serviceConcepts(service).every(w=>serviceConcepts(s).includes(w))));
 }
 

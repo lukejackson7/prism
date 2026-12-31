@@ -2,7 +2,7 @@ import {validatedResearchInterventions} from './semanticResearch.js';
 import {cachedTextTransform} from './textCache.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
 import {externalOpportunitySupported} from './ecosystemClaims.js';
-import {validatedCompetitiveFindings} from './competitiveOptimization.js';
+import {sourcePreparation,validatedCompetitiveFindings} from './competitiveOptimization.js';
 // Validate derived claims against original saved evidence; never mutate source rows.
 type Row=Record<string,any>;
 const normalizeText=cachedTextTransform((text:string)=>text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
@@ -33,7 +33,7 @@ export function evidenceAdmission(o:Row,context:Row={}){
   const raw={...context,url:context.url??pages?.[0]?.url,pages};
   if(!validatedCompetitiveFindings(raw,[o.competitiveFinding]).length)return 'Competitive intervention lacks original official or inspected identity-matched source passages';
   const c=o.competitiveFinding;
-  if(o.work!==c.actions||o.problem!==c.opportunity||o.why!==c.mechanism||o.commercialRelevance!==c.commercialRelevance||o.optimizationCategory!=='competitive'||o.status!=='Improvement opportunity'||o.page!==c.targetUrl||JSON.stringify(o.evidence)!==JSON.stringify(c.evidence)||o.delivery!==c.delivery||o.contentDevelopmentRequired!==(c.content==='new')||o.offsitePreparation!==(c.delivery==='preparation')||((['owner-dependent','longer-term'].includes(c.delivery)||c.content!=='existing')&&!o.planningOnly)||!c.permissions.every((v:string)=>o.required?.includes(v))||!c.independentValidation.every((v:string)=>o.independentAcceptance?.includes(v)))return 'Competitive intervention differs from its validated source proposal or execution boundary';
+  if(o.work!==c.actions||o.problem!==c.opportunity||o.why!==c.mechanism||o.commercialRelevance!==c.commercialRelevance||o.optimizationCategory!=='competitive'||o.status!=='Improvement opportunity'||o.page!==c.targetUrl||JSON.stringify(o.evidence)!==JSON.stringify(c.evidence)||o.delivery!==c.delivery||o.contentDevelopmentRequired!==(c.content==='new'&&!sourcePreparation(c))||o.offsitePreparation!==(c.delivery==='preparation')||((['owner-dependent','longer-term'].includes(c.delivery)||c.content!=='existing'&&!sourcePreparation(c))&&!o.planningOnly)||!c.permissions.every((v:string)=>o.required?.includes(v))||!c.independentValidation.every((v:string)=>o.independentAcceptance?.includes(v)))return 'Competitive intervention differs from its validated source proposal or execution boundary';
   // The contract above checks external passages against inspected records too.
   return '';
  }

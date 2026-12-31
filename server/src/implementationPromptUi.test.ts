@@ -34,7 +34,8 @@ test('assessment UI generates, copies, downloads and restores versioned prompts 
     const leadership=page.getByRole('radio',{name:'Category Leadership',exact:true});
     assert.equal(await initial.isChecked(),true);
     const contentDevelopment=page.getByRole('checkbox',{name:'Content Development',exact:true});
-    assert.equal(await contentDevelopment.count(),0);
+    assert.equal(await contentDevelopment.count(),1);
+    assert.equal(await contentDevelopment.isChecked(),false);
     await page.getByRole('radio',{name:'Foundation',exact:true}).check();
     assert.equal(await contentDevelopment.count(),0);
     await initial.check();
@@ -49,7 +50,8 @@ test('assessment UI generates, copies, downloads and restores versioned prompts 
     await page.getByRole('checkbox',{name:'Experimental AEO techniques',exact:true}).uncheck();
     assert.equal(await leadership.isChecked(),true);
     await initial.check();
-    assert.equal(await contentDevelopment.count(),0);
+    assert.equal(await contentDevelopment.count(),1);
+    assert.equal(await contentDevelopment.isChecked(),false);
     await page.getByRole('button',{name:/Research and growth/}).click();
     const pdf=await page.getByRole('button',{name:'Download PDF',exact:true}).boundingBox(),button=await generate.boundingBox();
     assert.ok(pdf&&button&&button.y>=pdf.y+pdf.height);
@@ -146,7 +148,8 @@ test('assessment UI generates, copies, downloads and restores versioned prompts 
     await page.getByRole('combobox',{name:'Saved prompt history'}).click();
     await page.getByRole('option',{name:/Assessment revision 1/}).click();
     assert.equal(await initial.isChecked(),true);
-    assert.equal(await contentDevelopment.count(),0);
+    assert.equal(await contentDevelopment.count(),1);
+    assert.equal(await contentDevelopment.isChecked(),false);
     assert.deepEqual(errors,[]);
   }finally{
     await browser?.close();backend.closeAllConnections();

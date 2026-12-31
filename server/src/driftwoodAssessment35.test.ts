@@ -76,7 +76,7 @@ test('assessment #35 prompt excludes full ecosystem records, retains verifiable 
  const context=JSON.parse(p.markdown.split('## Selected business context')[1].match(/```json\n([\s\S]*?)\n```/)![1]);
  assert.ok(Buffer.byteLength(p.markdown)<Buffer.byteLength(saved.savedPrompts.markdown)/4);
  assert.equal(context.strategicResearch.ecosystemResearch,undefined);assert.ok(context.strategicResearch.fullResearchReference);
- assert.equal(context.strategicResearch.dispatchCoverage[0].error,undefined);assert.match(context.strategicResearch.dispatchCoverage[0].diagnosticsReference,/provider.failure.866/);
+ assert.equal(context.strategicResearch.dispatchCoverage,undefined,'Provider diagnostics remain in the full research export, outside the execution brief');
  assert.ok(context.business.physicalLocations.every((c:any)=>!JSON.stringify(c).includes('Round Rock')));
  assert.ok(context.business.serviceCoverage.some((c:any)=>/Round Rock/.test(c.value)));
  const sources=new Map(context.evidenceSources.map((e:any)=>[e.sourceId,e]));
