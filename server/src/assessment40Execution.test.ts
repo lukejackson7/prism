@@ -31,7 +31,9 @@ test('assessment 40 consolidates purchasing work and reduces the handoff without
  const html=clientReportHtml(a);
  priorities.forEach((p,i)=>assert.ok(!html.includes(`<h3>${i+1}. ${p.title}</h3><p>${p.title}</p>`)));
  const prompt=generateImplementationPrompt({assessment,analysis:raw.analysis,pages:raw.pages,reportId:40,revision:1,auditId:1095});
- assert.ok(Buffer.byteLength(prompt.markdown)<70000);
+ // Retain all ten response/question references and bounded source provenance.
+ // The old 70 KB ceiling passed only while those records were omitted.
+ assert.ok(Buffer.byteLength(prompt.markdown)<85000,'Bounded paired-provider handoff must not expand into raw research logs');
  assert.ok(prompt.markdown.includes('https://billtautehomes.com/about/'));
  assert.ok(prompt.markdown.includes('Original')||prompt.markdown.includes('original'));
  assert.ok(prompt.testingMarkdown.includes('actual diff'));

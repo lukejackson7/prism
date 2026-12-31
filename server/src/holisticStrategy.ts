@@ -126,7 +126,7 @@ export function coordinatedStrategy(name:string,items:Row[],projects:Row[],workl
    commercialOpportunity:o.relatedQuestions,verifiedCapabilities:o.verifiedCapabilities??o.evidence,observedCondition:o.problem,
    change:o.work,locations:o.affectedUrls??o.urls,mechanism:o.why,ownerRequirements:o.required,
    effort:o.implementationPlan?.estimatedHours,validation:[...(o.independentAcceptance??[]),...(o.implementationPlan?.validation??[])],measurement:o.measurement,
-   limitations:o.limitations??[o.causalStatus]}));
+   prioritization:o.prioritization,limitations:o.limitations??[o.causalStatus]}));
  return {objective:`Improve AI search discoverability, citation suitability, entity credibility and competitive recommendation potential for ${name} using verified ecosystem evidence.`,initialPrice:750,
    candidates,initialScope:projects.map(p=>({pages:p.pages,work:p.work,validation:p.validation})),
    optimizationApproaches:{corrective:'Resolve demonstrated technical, factual, accessibility and entity consistency problems',competitive:'Strengthen discoverability, authority, citation suitability and recommendation potential without requiring an existing defect'},

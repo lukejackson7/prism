@@ -7,7 +7,7 @@ import {allocatePurchasingQuestions,purchasingEligibility} from './purchasingInt
 import {conceptEvidence,reconcileComparison,supportedComparison} from './serviceSemantics.js';
 import {validatedAssessment} from './assessmentAccuracy.js';
 import {generateImplementationPrompt} from './implementationPrompt.js';
-import {packageConfiguration} from '../../src/implementationConfiguration.js';
+import {packageConfiguration,packageDefinitionVersion} from '../../src/implementationConfiguration.js';
 
 test('assessment 28: normalized verified services and natural purchasing coverage preserve request balance',t=>{
   t.mock.method(globalThis,'fetch',async()=>{throw new Error('Offline validation forbids network requests');});
@@ -98,7 +98,11 @@ test('assessment 28: compact evidence registry and empty scope produce investiga
     for(const record of records)assert.equal(text.split(JSON.stringify(record.excerpt)).length-1,1,'Each excerpt appears once');
   }
   assert.ok(prompt.markdown.length<fixture.originalImplementation.length*.75);
-  assert.deepEqual(prompt.configuration,fixture.configuration);
+  // Historical package descriptions predate 2.1's optional strategic-asset text.
+  // Current wording/version may evolve; preserve the actual commercial controls.
+  for(const key of ['packageId','modules','limits','contentDevelopment','recurring'] as const)assert.deepEqual(prompt.configuration[key],fixture.configuration[key]);
+  for(const key of ['price','billing','cadence','modules'] as const)assert.deepEqual(prompt.configuration.packageSnapshot[key],fixture.configuration.packageSnapshot[key]);
+  assert.equal(prompt.configuration.packageDefinitionVersion,packageDefinitionVersion);
   assert.equal(JSON.stringify(fixture),before);
   assert.equal(generateImplementationPrompt(fixture).sourceHash,prompt.sourceHash);
   for(const packageId of ['foundation','growth','leadership'] as const){

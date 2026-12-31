@@ -4,7 +4,9 @@ import {supportedComparison} from './serviceSemantics.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
 import {sourcePreparation} from './competitiveOptimization.js';
+import {compareInterventions} from './interventionPriority.js';
 import {primaryServiceRelevant} from './interventionTargeting.js';
+import {pageType} from './competitiveSources.js';
 type Row=Record<string,any>;
 export function repairServiceContext(context:Row){
   const services=(context.analysis?.services??[]).map((s:Row)=>s.value).join(' ');
@@ -28,7 +30,8 @@ export function recommendationRejection(o:Row,context:Row){
   const admission=evidenceAdmission(o,context);if(admission)return admission;
   if(!o.planningOnly&&!o.externalIntervention&&!o.offsitePreparation&&context.industry&&context.pages?.length&&['services','questions','clarity','expertise','projects','cases'].includes(o.key)){
     const targets=o.affectedUrls??o.urls??[o.page];
-    if(!targets.length||targets.some((url:string)=>!(context.pages??[]).some((p:Row)=>sourceKey(p.url)===sourceKey(url)))||!targets.some((url:string)=>{const p=(context.pages??[]).find((p:Row)=>sourceKey(p.url)===sourceKey(url));return p&&primaryServiceRelevant(context,p);} ))return 'Implementation target lacks relevant service content in the primary page; shared navigation, footer and broad industry associations do not qualify';
+    const pages=targets.map((url:string)=>(context.pages??[]).find((p:Row)=>sourceKey(p.url)===sourceKey(url)));
+    if(!targets.length||pages.some((p:Row)=>!p)||!pages.some((p:Row)=>primaryServiceRelevant(context,p))||pages.some((p:Row)=>!primaryServiceRelevant(context,p)&&pageType(p.url)!=='request route'))return 'Implementation target lacks relevant service content in the primary page; shared navigation, footer and broad industry associations do not qualify';
   }
   if(o.claim?.kind==='absence')return 'Absence requires independent review of original saved evidence and sampling';
   if(o.comparativeFeature&&!(o.competitorEvidence??[]).some((c:Row)=>supportedComparison({...c,feature:o.comparativeFeature})))return 'Comparative advantage lacks explicit policy evidence';
@@ -169,7 +172,7 @@ export function consolidatedWorkload(items:Row[],configuration:{contentDevelopme
     return {min:Math.ceil((2+pages.size*.35+chosen.length*.25+external)*2)/2,max:Math.ceil((3+pages.size*.75+chosen.length*.5+external)*2)/2};
   };
   const recommended:Row[]=[],deferred:Row[]=[];
-  for(const o of items){
+  for(const o of [...items].sort(compareInterventions)){
     const complex=o.difficulty==='High'||!o.offsitePreparation&&/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
     if(initialDeferral(o,configuration.contentDevelopment)||complex||estimate([...recommended,o]).max>8)deferred.push(o);
     else recommended.push(o);

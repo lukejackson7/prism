@@ -20,7 +20,9 @@ export function ecosystemPlan(raw:Row,visibility:Row={}){
  const leads=validatedResearchLeads(raw,raw.ecosystemResearch?.researchLeads??a.researchLeads);
  for(const lead of leads)questions.push({kind:lead.dimension==='credentials'?'credential verification':lead.dimension==='original'||lead.dimension==='publication'?'original evidence and publication':'business-specific '+lead.dimension,query:lead.query,value:lead.rationale,expectedValue:lead.dimension==='credentials'?11:8});
  if(raw.ecosystemResearch?.reviewInspectedSources)questions.push({kind:'inspected source opportunities',query:`"${name}" ${areas.join(' ')} derive commercially useful corrective and competitive interventions from official evidence and inspected records, including substantive work on an already-correct site`,value:'Resolve specific source-supported interventions from inspected records; empty findings are valid',expectedValue:12});
- const rankedQuestions=questions.sort((a,b)=>b.expectedValue-a.expectedValue).filter((q,i,all)=>all.findIndex(x=>(x.kind===q.kind||normalized(x.query)===normalized(q.query)))===i).slice(0,4);
+ // Distinct grounded issuer/publication questions are not synonyms merely
+ // because they share a research family. Keep the existing four-request cap.
+ const rankedQuestions=questions.sort((a,b)=>b.expectedValue-a.expectedValue).filter((q,i,all)=>all.findIndex(x=>normalized(x.query)===normalized(q.query))===i).slice(0,4);
  return {version:5,name,services,areas,sourcePool:candidates,candidates:prioritizeSources(raw,candidates),questions:rankedQuestions,limits:{maxPages:8,freshnessDays:7,additionalPaidRequests:0},
    deeperResearch:{authorizationRequired:true,proposedBudgetRange:[2,5],reason:'Authorize only unresolved purchasing, identity or corroboration questions after reviewing current coverage.',estimateStatus:'Planning envelope, not a provider quote. Existing provider reservation and operation cap must authorize dispatch.'},
    limitations:['Snippets and AI answers are discovery leads only.','Unavailable sources do not establish absent listings.','Repeated citations do not establish ranking factors or independent corroboration.']};

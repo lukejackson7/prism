@@ -305,8 +305,8 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           // move a refused/blocked question to another provider to evade a decision.
           for(const provider of ['openai','claude','gemini','perplexity','grok'] as const){
             if(provider===auth?.provider&&auth.businessIds.includes(item.id))continue;
-            const kinds=externalPlan.questions.filter(q=>!independent.coverage.some((c:Row)=>c.kind===q.kind&&
-              (c.status==='ecosystem_complete'||['policy_rejection','provider_blocked','access_denied','invalid_credentials','spend_limit','usage_limit','insufficient_credits','provider_timeout','completion_uncertain','unknown_429'].includes(c.category)||c.status==='failed'&&c.category==='request_failure'))).map(q=>q.kind);
+            const kinds=externalPlan.questions.filter(q=>!independent.coverage.some((c:Row)=>(c.query===q.query||!c.query&&c.kind===q.kind)&&
+              (c.status==='ecosystem_complete'||['policy_rejection','provider_blocked','access_denied','invalid_credentials','spend_limit','usage_limit','insufficient_credits','provider_timeout','completion_uncertain','unknown_429'].includes(c.category)||c.status==='failed'&&c.category==='request_failure'))).map(q=>q.query);
             if(!kinds.length)break;
             try{
               const context={...targetRaw,industry:op.industry,researchLocation:op.location};
@@ -316,21 +316,21 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
               independent={coverage:[...independent.coverage,...extra.coverage],candidates:[...independent.candidates,...extra.candidates],researchLeads:[...independent.researchLeads??[],...extra.researchLeads??[]],findings:[...independent.findings??[],...extra.findings??[]]};
             }catch(error){recordDiagnostic(op.id,'ecosystem_alternative_unavailable',{businessId:item.id,provider,message:(error as Error).message});}
           }
-          const unresolved=externalPlan.questions.filter(q=>!independent.coverage.some((c:Row)=>c.kind===q.kind&&c.status==='ecosystem_complete'));
-          independent.coverage.push(...unresolved.filter(q=>!independent.coverage.some((c:Row)=>c.kind===q.kind)).map(q=>({kind:q.kind,query:q.query,status:'not_dispatched',discovered:0,error:'No eligible configured provider request fit the remaining authorized budget; saved task diagnostics retained.'})));
+          const unresolved=externalPlan.questions.filter(q=>!independent.coverage.some((c:Row)=>c.query===q.query&&c.status==='ecosystem_complete'));
+          independent.coverage.push(...unresolved.filter(q=>!independent.coverage.some((c:Row)=>c.query===q.query)).map(q=>({kind:q.kind,query:q.query,status:'not_dispatched',discovered:0,error:'No eligible configured provider request fit the remaining authorized budget; saved task diagnostics retained.'})));
           taskState(op,searchKey,unresolved.length?'review':'complete',unresolved.length?'Independent research remains partial; see per-query coverage and retained provider diagnostics.':undefined);
         }
       // Semantic leads are grounded against original official passages. Pursue at most
-      // one additional high-value family inside this same authorized research pass.
+      // one additional high-value question inside this same authorized research pass.
       const researchLeads=independent.researchLeads??[];
       if(op.holisticResearch&&op.authorization&&researchLeads.length){
         const context={...targetRaw,industry:op.industry,researchLocation:op.location,analysis:{...targetRaw.analysis,researchLeads}};
         const followup=ecosystemPlan(context).questions.find(q=>!externalPlan.questions.some(old=>old.query===q.query)&&!independent.coverage.some((c:Row)=>c.query===q.query)&&['credential verification','original evidence and publication'].includes(q.kind));
         if(followup)try{
           const provider=auth?.provider??'openai';
-          const q=ecosystemSearchQuote(context,item.id,provider,[],[followup.kind]);
+          const q=ecosystemSearchQuote(context,item.id,provider,[],[followup.query]);
           if(q.allowed){
-            const result=await dispatchEcosystemSearch(context,item.id,{approved:true,token:q.token},provider,undefined,[],[followup.kind]);
+            const result=await dispatchEcosystemSearch(context,item.id,{approved:true,token:q.token},provider,undefined,[],[followup.query]);
             independent={...independent,coverage:[...independent.coverage,...result.coverage],candidates:[...independent.candidates,...result.candidates],researchLeads:[...researchLeads,...result.researchLeads],findings:[...independent.findings??[],...result.findings??[]]};
           }
         }catch(error){recordDiagnostic(op.id,'ecosystem_semantic_followup_unavailable',{businessId:item.id,message:(error as Error).message});}

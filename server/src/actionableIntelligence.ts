@@ -2,6 +2,7 @@ import {cachedTextTransform} from './textCache.js';
 import {holisticStrategy,coordinatedStrategy} from './holisticStrategy.js';
 import {opportunityRedundancy} from './ecosystemClaims.js';
 import {optimizationApproach} from './competitiveOptimization.js';
+import {compareInterventions,interventionPriority} from './interventionPriority.js';
 import {businessSource,businessIdentity,competitorUrl} from './competitorIdentity.js';
 import {classifyAnswer} from './intelligenceStore.js';
 import {normalizeScope,sameArea,placeMention} from './scope.js';
@@ -155,7 +156,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       (!disputedExpansion||disputedExpansion.split(/\s+and\s+|,/).some((place:string)=>sameArea(place,r.location||'')))&&/coverage|service area|neighborhood|address|what should.*compare/i.test(r.query||''):
       services.some((s:Row)=>normalizeScope(s.value)===normalizeScope(r.service||'')||serviceCategories([s] as any).some(label=>normalizeScope(label)===normalizeScope(r.service||'')))||
       services.length>0&&/pricing|estimate|quote|scope|coverage|process|includ|schedul/i.test(gapText)&&/estimat|quot|what should.*compare|process|include|schedul/i.test(r.query||'')));
-    o.relatedQuestions=affected.map(r=>({responseId:r.id,query:r.query,service:r.service,intent:r.intent,location:r.location,recommended:!!r.recommended,uncertain:!!r.reviewRequired}));
+    o.relatedQuestions=affected.map(r=>({responseId:r.id,query:r.query,service:r.service,intent:r.intent,location:r.location,recommended:!!r.recommended,uncertain:!!r.reviewRequired,recommendationEligible:r.recommendationEligible!==false&&r.eligibility?.eligible!==false}));
     o.visibilityWeakness=counts(affected.filter(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended));
     o.evidenceStatus=o.details?.some((d:Row)=>d.analysis?.validationStatus)?'Plausible hypothesis with partially verified support':o.status==='Confirmed issue'?'Verified technical deficiency':o.comparativeFeature?'Verified sampled content difference; owner feasibility unconfirmed':o.competitiveFinding?'Supported competitive opportunity; execution stage and permissions apply':'Supported content improvement';
     o.strategyType??='Implementation opportunity';
@@ -174,7 +175,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise|warrant\w*|guarantee\w*|licen[cs]\w*|insurance|safety)\b/i.test(gapText));
     const missedQuestion=businessRelevant&&affected.some(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended);
     o.commercialRelevance??=missedQuestion?'Related customer questions show a recommendation weakness':
-      businessRelevant?'Business-relevant website improvement; visibility connection unmeasured':'Website maintenance; commercial AEO value unestablished';
+      businessRelevant?'Business-relevant intervention; visibility connection unmeasured':'Maintenance; commercial AEO value unestablished';
     o.measurement={baselineResponseIds:affected.map(r=>r.id),completion:`${o.offsitePreparation?'Prepare and independently verify the source packet for':o.planningOnly?'Record the unresolved dependencies for':'Publish and inspect'} ${o.affectedUrls?.join(', ')||o.page}; verify: ${o.work}`,
       outcome:affected.length?'Repeat these exact questions with matching provider, model, channel and configuration after publication. Compare recommendation, mention and citation counts with their denominators.':'Establish a relevant approved question baseline before claiming a visibility outcome.',
       limitation:'Use repeated samples. Sampling variation, model updates and search/source changes can explain differences; no increase is guaranteed.'};
@@ -187,7 +188,8 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       /(?:dedicated|consolidat|architect|navigation|internal link|service.area boundary|service scope)/i.test(implementation)&&!o.comparativeFeature?2:3;
     o.impactRationale=o.implementationImpact===0?'Resolve a material business identity or contact conflict':o.implementationImpact===1?'Restore discovery or the customer inquiry path':o.implementationImpact===2?'Make supported service and coverage information accessible through the site structure':o.implementationImpact===4?'Routine website maintenance; customer impact is unestablished':'Improve a specific customer decision detail; consolidate overlapping edits';
   }
-  opportunities.sort((a,b)=>Number(a.businessPriority===3)-Number(b.businessPriority===3)||Number(a.businessPriority!==0)-Number(b.businessPriority!==0)||a.implementationImpact-b.implementationImpact||a.businessPriority-b.businessPriority||({High:0,Medium:1,Low:2}[a.priority as 'High']??2)-({High:0,Medium:1,Low:2}[b.priority as 'High']??2));
+  for(const o of opportunities)o.prioritization=interventionPriority(o);
+  opportunities.sort(compareInterventions);
   const plausibleHypotheses=opportunities.filter(o=>o.evidenceStatus.startsWith('Plausible'));
   const meaningful=opportunities.filter(o=>!maintenanceOnly(o)&&!plausibleHypotheses.includes(o)),weakness=obs.filter(o=>o.recommendationEligible!==false&&!o.reviewRequired&&!o.recommended);
   const verified=!!(raw.verification?.commercialEligible??analysis.eligible);
@@ -236,7 +238,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
   const initialProject={status:suitable?'Proposed scope for review':'Provisional; qualification required',
     required:[workload.ownerConfirmationRequest],
     oneDayScope:workload,
-    deliverables:consolidateProjects(projects),prioritization:'Resolve material identity/contact conflicts first, then technical or inquiry blockers, supported service architecture, and consolidated decision-detail edits. Confirm scope and value before implementation.',
+    deliverables:consolidateProjects(projects),prioritization:'Supported material identity, discovery and inquiry blockers take precedence. Compare remaining interventions across all destinations by cited evidence, specific purchasing relevance, plausible mechanism and feasibility. Permissions and one-day capacity remain separate admission gates.',
     completion:'Owner approves factual content; each scoped change is published and inspected; record URLs, publication dates and completed work. Visibility improvement is not a completion condition.'};
   const monthlyStrategy={status:recurring?'Monitoring and evidence-led optimization proposal for review':'Do not propose a subscription yet',
     justification:recurring?'Matched dated outcomes changed. Review the cited changes and customer value; authorize optimization only for specific new grounded implementation work.':'Ongoing optimization requires new grounded work, owner-confirmed value and a renewal review; use the optional pilot to collect decision evidence.',independentReasons:monitoringReasons,
