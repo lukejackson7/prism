@@ -8,6 +8,7 @@ import {matchOffering,serviceConcepts} from './serviceMatching.js';
 import {purchasingServiceLabel} from '../../src/serviceCategories.js';
 import {sameArea} from './scope.js';
 import {entityResearchAgenda,interventionDossier} from './entityIntelligence.js';
+import {competitiveOptimizations} from './competitiveOptimization.js';
 
 type Row=Record<string,any>;
 const norm=(v:unknown)=>String(v??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
@@ -73,7 +74,7 @@ export function holisticStrategy(raw:Row,visibility:Row){
    {dimension:'Competitive intelligence',evidence:(visibility.observedCompetitors??[]).map((c:Row)=>({name:c.name,url:c.url,responseId:c.responseId})),unknown:'Response attribution is not source verification, comparator eligibility or proof of ranking mechanisms.'},
    {dimension:'External discoverability',evidence:[...new Set<string>((visibility.observations??[]).flatMap((o:Row)=>o.citations??[]).map((c:any)=>typeof c==='string'?c:c.url).filter((u:string)=>u&&host(u)!==host(raw.url)))].map(url=>({url,status:'Observed response citation; business representation and independence require source review'})),unknown:'No missing listing, review deficit, identity inconsistency or indexing failure is established by unsampled sources.'},
  ].map(c=>({...c,status:c.evidence.length?'Saved evidence available':'Not assessed',limitation:c.unknown}));
- opportunities.push(...corroborationLinks(raw),...externalOpportunities(raw),...sourcePreparationOpportunities(raw));
+ opportunities.push(...corroborationLinks(raw),...externalOpportunities(raw),...sourcePreparationOpportunities(raw),...competitiveOptimizations(raw));
  const sourceUrls=new Set(opportunities.flatMap(o=>[o.page,...o.evidence.map((e:Row)=>e.url)]));
  return {version:3,researchAgenda:entityResearchAgenda(raw,visibility),ecosystemResearch:raw.ecosystemResearch??{plan:ecosystemPlan(raw,visibility),sources:[]},coverage,opportunities,ownerQuestions,sourcePages:pages.filter(p=>sourceUrls.has(p.url)).map(p=>({url:p.url,text:p.text,links:p.links,headings:p.headings,structuredData:p.structuredData})),
    diagnosis:{observations:observations.map(o=>({responseId:o.id,question:o.query,recommended:!!o.recommended,mentioned:!!o.mentioned,cited:o.cited??null})),
@@ -120,13 +121,16 @@ export function corroborationLinks(raw:Row):Row[]{
 }
 
 export function coordinatedStrategy(name:string,items:Row[],projects:Row[],workload:Row,holistic:ReturnType<typeof holisticStrategy>,pilot:Row){
- const candidates=items.map(o=>({id:o.id,...interventionDossier(o),category:o.optimizationCategory??(o.status==='Confirmed issue'?'corrective':'competitive'),
+ const strategicItems=items;
+ const candidates=strategicItems.map(o=>({id:o.id,...interventionDossier(o),category:o.optimizationCategory??(o.status==='Confirmed issue'?'corrective':'competitive'),
    commercialOpportunity:o.relatedQuestions,verifiedCapabilities:o.verifiedCapabilities??o.evidence,observedCondition:o.problem,
    change:o.work,locations:o.affectedUrls??o.urls,mechanism:o.why,ownerRequirements:o.required,
    effort:o.implementationPlan?.estimatedHours,validation:[...(o.independentAcceptance??[]),...(o.implementationPlan?.validation??[])],measurement:o.measurement,
    limitations:o.limitations??[o.causalStatus]}));
  return {objective:`Improve AI search discoverability, citation suitability, entity credibility and competitive recommendation potential for ${name} using verified ecosystem evidence.`,initialPrice:750,
    candidates,initialScope:projects.map(p=>({pages:p.pages,work:p.work,validation:p.validation})),
+   optimizationApproaches:{corrective:'Resolve demonstrated technical, factual, accessibility and entity consistency problems',competitive:'Strengthen discoverability, authority, citation suitability and recommendation potential without requiring an existing defect'},
+   opportunityStages:candidates.map((c,i)=>({...c,delivery:strategicItems[i].delivery??(strategicItems[i].planningOnly?'owner-dependent':strategicItems[i].offsitePreparation?'preparation':'existing-page'),selected:workload.recommended.some((r:Row)=>r.id===c.id),executionStatus:strategicItems[i].planningOnly??'Proposed; independent validation and actual access/approval required'})),
    externalResearch:holistic.ecosystemResearch,
    externalWork:[...items.filter(o=>o.externalIntervention||o.offsitePreparation).map(o=>({...interventionDossier(o),target:o.page,status:o.offsitePreparation?'Source-supported draft preparation; no submission authorized':o.planningOnly??'Independently verified; owner-authorized specific scope',change:o.work,evidence:o.evidence,ownerRequirements:o.required,effortHours:o.estimatedExternalHours,validation:o.independentAcceptance,scope:workload.recommended.some((r:Row)=>r.id===o.id)?'Selected specific deliverable in coordinated one-day scope':'Deferred separate external scope'})),...((holistic.ecosystemResearch.admittedSources??holistic.ecosystemResearch.sources) as Row[]).filter(s=>s.identity==='matched'&&!items.some(o=>(o.externalIntervention||o.offsitePreparation)&&o.page===s.url)).map(s=>({target:s.url,evidence:s.passages,
      interventionEstablished:false,status:'Research lead only; no intervention established',nextResearchAction:'Compare this exact profile or independent record against current approved service, location and contact facts. Propose only specific verified discrepancies or material purchasing information improvements.',
@@ -154,7 +158,7 @@ export function proactiveSupport(o:Row,pages:Row[]){
 
 /** Executable drafting work, not an assertion of an erroneous record or permission to submit. */
 export function sourcePreparationOpportunities(raw:Row):Row[]{
- return validatedResearchInterventions(raw,raw.ecosystemResearch?.findings).map(c=>({
+ return validatedResearchInterventions(raw,raw.ecosystemResearch?.findings).filter(c=>c.kind!=='competitive').map(c=>({
   id:'source-preparation:'+createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0,16),key:'external-evidence',offsitePreparation:true,
   optimizationCategory:'competitive',status:'Improvement opportunity',confidence:'high',priority:'Medium',difficulty:'Low',
   problem:`Prepare a specific factual update for ${c.targetUrl}: ${c.buyerBenefit}`,

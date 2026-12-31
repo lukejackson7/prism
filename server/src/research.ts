@@ -299,7 +299,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         if(op.holisticResearch&&op.authorization&&item.confirmed&&targetRaw.analysis){
           if(!auth?.businessIds.includes(item.id)){
             const saved=savedEcosystemDiscovery(targetRaw,item.id,op.id);
-            independent={coverage:[...saved.coverage,...independent.coverage],candidates:saved.candidates};
+            independent={...saved,coverage:[...saved.coverage,...independent.coverage]};
           }
           // The one-click budget authorizes eligible independent research. Never
           // move a refused/blocked question to another provider to evade a decision.
@@ -313,7 +313,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
               const q=ecosystemSearchQuote(context,item.id,provider,[],kinds);if(!q.allowed)continue;
               recordDiagnostic(op.id,'ecosystem_alternative_provider',{businessId:item.id,provider,kinds,estimate:q.estimate});
               const extra=await dispatchEcosystemSearch(context,item.id,{approved:true,token:q.token},provider,undefined,[],kinds);
-              independent={coverage:[...independent.coverage,...extra.coverage],candidates:[...independent.candidates,...extra.candidates],researchLeads:[...independent.researchLeads??[],...extra.researchLeads??[]]};
+              independent={coverage:[...independent.coverage,...extra.coverage],candidates:[...independent.candidates,...extra.candidates],researchLeads:[...independent.researchLeads??[],...extra.researchLeads??[]],findings:[...independent.findings??[],...extra.findings??[]]};
             }catch(error){recordDiagnostic(op.id,'ecosystem_alternative_unavailable',{businessId:item.id,provider,message:(error as Error).message});}
           }
           const unresolved=externalPlan.questions.filter(q=>!independent.coverage.some((c:Row)=>c.kind===q.kind&&c.status==='ecosystem_complete'));
@@ -331,7 +331,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           const q=ecosystemSearchQuote(context,item.id,provider,[],[followup.kind]);
           if(q.allowed){
             const result=await dispatchEcosystemSearch(context,item.id,{approved:true,token:q.token},provider,undefined,[],[followup.kind]);
-            independent={...independent,coverage:[...independent.coverage,...result.coverage],candidates:[...independent.candidates,...result.candidates],researchLeads:[...researchLeads,...result.researchLeads]};
+            independent={...independent,coverage:[...independent.coverage,...result.coverage],candidates:[...independent.candidates,...result.candidates],researchLeads:[...researchLeads,...result.researchLeads],findings:[...independent.findings??[],...result.findings??[]]};
           }
         }catch(error){recordDiagnostic(op.id,'ecosystem_semantic_followup_unavailable',{businessId:item.id,message:(error as Error).message});}
       }
@@ -364,14 +364,14 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       }
       // Resolve specific interventions from the inspected original evidence in the
       // same acquisition pass. One bounded request, atomically budgeted as usual.
-      let findings:Row[]=[];
+      let findings:Row[]=independent.findings??[];
       if(op.holisticResearch&&op.authorization&&externalEvidence.some(s=>s.identity==='matched'))try{
         const context={...targetRaw,pages:officialPages,industry:op.industry,researchLocation:op.location,ecosystemResearch:{sources:externalEvidence,reviewInspectedSources:true}};
         const provider=auth?.provider??'openai',kinds=['inspected source opportunities'];
         const q=ecosystemSearchQuote(context,item.id,provider,[],kinds);
         if(q.allowed){
           const result=await dispatchEcosystemSearch(context,item.id,{approved:true,token:q.token},provider,undefined,[],kinds);
-          findings=result.findings;
+          findings=[...findings,...result.findings];
           independent.researchLeads=[...independent.researchLeads??[],...result.researchLeads];
           independent.coverage.push(...result.coverage);
         }

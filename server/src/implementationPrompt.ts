@@ -106,6 +106,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       o.status==='Confirmed issue'&&/critical|high/i.test(o.severity??'')?'Critical remediation':
       o.priority==='High'?'High-impact optimizations':'Supporting improvements';
     const module:ImplementationModule=/experiment/i.test(o.strategyType??'')||o.experimentalAeoStrategy===true?'experimental':
+      o.competitiveFinding&&o.delivery==='preparation'&&o.competitiveFinding.content==='existing'&&new URL(o.page).hostname.replace(/^www\./,'')===new URL(a.website).hostname.replace(/^www\./,'')?'competitive':
       o.offsitePreparation||category==='Longer-term authority opportunities'?'external':
       /performance|vitals|render|speed/i.test(o.key??'')?'performance':
       /schema|structured-data/i.test(o.key??'')?'structured-data':
@@ -114,8 +115,8 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       /extract/i.test(o.key??'')?'extractability':
       /cases|projects|topical/i.test(o.key??'')?'topical':o.comparativeFeature?'competitive':'commercial';
     const {newContent,excluded}=contentRestrictions(work);
-    if(excluded||(newContent&&!configuration.contentDevelopment)||!selected.has('findings')||!selected.has(module)){
-      deferred.push({finding,work,support,module,dossier:strategyReference(dossier),reason:excluded?'Excluded service activity':newContent&&!configuration.contentDevelopment?'Content Development disabled; new content deferred, existing content optimization retained':!selected.has('findings')?'Business-specific findings module disabled':!packageModules.includes(module)?'Outside selected service package; separate approval required':'Optional implementation module disabled'});
+    if(excluded||((newContent||o.contentDevelopmentRequired)&&!configuration.contentDevelopment)||!selected.has('findings')||!selected.has(module)){
+      deferred.push({finding,work,support,module,dossier:strategyReference(dossier),reason:excluded?'Excluded service activity':(newContent||o.contentDevelopmentRequired)&&!configuration.contentDevelopment?'Content Development disabled; new content deferred, existing content optimization retained':!selected.has('findings')?'Business-specific findings module disabled':!packageModules.includes(module)?'Outside selected service package; separate approval required':'Optional implementation module disabled'});
       continue;
     }
 
@@ -123,6 +124,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
     const planningOnly=o.planningOnly??(!packageModules.includes(module)||category==='Longer-term authority opportunities'||category==='Controlled experiments'?'Planning only; separate approval required':
       !recurring&&initial&&!inScope(initial,o)?'Outside the assessed initial project':undefined);
     groups[category].push({index,planningOnly,id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
+      delivery:o.delivery,offsitePreparation:o.offsitePreparation,estimatedExternalHours:o.estimatedExternalHours,contentDevelopmentRequired:o.contentDevelopmentRequired,
       externalVerification:o.externalReview?strategyReference(o.externalReview):undefined,
       researchReferences:o.supportingResearch?strategyReference(o.supportingResearch):undefined,
       competitiveSupport:evidence(list(o.competitorEvidence).filter(supportedComparison).flatMap(c=>validatedComparison(c).competitorEvidence??[])),
@@ -162,6 +164,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       dispatchCoverage:list(ecosystem?.dispatchCoverage).map(c=>({kind:c.kind,runId:c.runId,status:c.status,category:c.category,
         diagnosticsReference:c.runId?`provider.failure.${c.runId} in saved provider diagnostics; historical error labels require current interpretation`:undefined})),
       ownerQuestions:list(plan.holisticStrategy.ownerQuestions),
+      competitiveOpportunities:strategyReference(list(plan.holisticStrategy.strategy?.opportunityStages).filter(o=>o.category==='competitive'&&!o.selected).map(o=>({sourceId:o.id,delivery:o.delivery,observedOpportunity:o.observedOpportunity,supportingEvidence:o.supportingEvidence,plausibleMechanism:o.plausibleMechanism,implementationActions:o.implementationActions,requiredPermissions:o.requiredPermissions,expectedCommercialRelevance:o.expectedCommercialRelevance,independentValidation:o.independentValidation,executionStatus:o.executionStatus,limitations:o.limitations}))),
       fullResearchReference:{reportId,revision,auditId,record:'optimizationPlan.holisticStrategy.ecosystemResearch in the existing full assessment/research exports'},
       rule:'Task evidence below identifies original source URLs and excerpts. Independently re-read those records and verify current facts, exact scope and acceptance checks. Comprehensive research, full passages, claim comparisons and reviews remain in the existing exports. Omitted research is unknown, never an inferred deficiency.'}):undefined,
     competitiveInsights:list(selected.has('competitive')?plan?.competitors:[]).slice(0,6).map(c=>({name:promptText(c.name,200),comparisons:list(c.comparisons).filter(supportedComparison).slice(0,3).map(p=>({finding:promptText(p.problem),lesson:promptText(p.lesson),targetEvidence:evidence(p.targetEvidence),competitorEvidence:evidence(p.competitorEvidence)}))})),
@@ -186,7 +189,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
   const workload=consolidatedWorkload(tasks);
   const investigationOnly=recurring?!tasks.some(t=>!t.planningOnly):!workload.recommended.some(r=>!tasks.find(t=>t.id===r.id)?.planningOnly);
   if(investigationOnly)implementationPlaybook=`## Investigation-only technical inspection
-Inspect only the available authorized environment and saved evidence. No edits, commits, deployment, content production, outreach or paid requests are authorized by this prompt. No task below authorizes paid subscriptions, production deployment or additional access without owner authorization. Make no paid research requests. Record technical conditions, business counterevidence, uncertainty and blockers. Technical inspection does not establish a deficiency, qualified paid work, payment or an implementation commitment. Any proposed work requires a specific evidenced customer problem, separate qualification and actual scope approval.
+Inspect only the available authorized environment and saved evidence. No edits, commits, deployment, content production, outreach or paid requests are authorized by this prompt. No task below authorizes paid subscriptions, production deployment or additional access without owner authorization. Make no paid research requests. Record technical conditions, business counterevidence, uncertainty and blockers. Technical inspection does not establish a deficiency, qualified paid work, payment or an implementation commitment. Any proposed work requires a specific evidenced customer problem or competitive opportunity, separate qualification and actual scope approval.
 Inspect HTTP responses, robots and indexing directives, canonical URLs, sitemaps, internal links, structured data against visible facts, raw HTML and rendered DOM, accessibility, mobile/desktop navigation and contact paths without submitting real enquiries. Report findings with source IDs, reproducible checks and limitations; preserve already-correct implementations.
 ${entityIntelligenceMethodology}
 ${providerAccessibilityMethodology.replace(/Provider-specific accessibility inspection is mandatory[^\n]+/, 'Use the provider registry and inspection criteria below as technical reference only. This inspection carries no implementation time target or paid engagement commitment.')}

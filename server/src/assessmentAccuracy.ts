@@ -3,6 +3,7 @@ import {reconcileComparison} from './serviceSemantics.js';
 import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection,consolidateProjects} from './recommendationQuality.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 import {proactiveSupport} from './holisticStrategy.js';
+import {optimizationApproach} from './competitiveOptimization.js';
 
 // Saved assessments remain immutable. Revalidate derived commercial claims when
 // reading them, so a historical keyword match cannot become current paid scope.
@@ -12,6 +13,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  // Older plans stored their supporting passages only in report findings.
  // Recover matching saved evidence; never invent a passage to fill that gap.
  const withEvidence=(o:Record<string,any>)=>{
+   o={...o,optimizationCategory:optimizationApproach(o)};
    if(o.evidence?.length)return o;
    const f=(a.findings??[]).find(f=>f.key===o.key&&(o.problem===f.detail||o.problem===f.label+': '+f.detail));
    return f?{...o,evidence:(f.excerpts??[]).map((excerpt,i)=>({url:f.urls[i]??f.urls[0],excerpt})),urls:o.urls??f.urls}:o;

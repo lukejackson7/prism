@@ -25,7 +25,7 @@ export function optionalContentRejection(o:Row){
 }
 export function recommendationRejection(o:Row,context:Row){
   const admission=evidenceAdmission(o,context);if(admission)return admission;
-  if(!o.externalIntervention&&!o.offsitePreparation&&context.industry&&context.pages?.length&&['services','questions','clarity','expertise','projects','cases'].includes(o.key)){
+  if(!o.planningOnly&&!o.externalIntervention&&!o.offsitePreparation&&context.industry&&context.pages?.length&&['services','questions','clarity','expertise','projects','cases'].includes(o.key)){
     const targets=o.affectedUrls??o.urls??[o.page];
     if(targets.some((url:string)=>{const p=(context.pages??[]).find((p:Row)=>sourceKey(p.url)===sourceKey(url));return !p||!primaryServiceRelevant(context,p);} ))return 'Implementation target lacks relevant service content in the primary page; shared navigation, footer and broad industry associations do not qualify';
   }
@@ -98,6 +98,10 @@ export function consolidateProjects(items:Row[]):Row[]{
 // Classify the deliverable, not the generated finding's choice of words. Older
 // records have no intervention type, so inspect their actual work too.
 export function cosmeticIntervention(o:Row){
+  if(o.delivery==='preparation'&&o.offsitePreparation)return false;
+  // Source packets and blocked strategic proposals have explicit deliverables;
+  // mentioning a project title/photo credit does not make them metadata edits.
+  if(o.competitiveFinding&&o.delivery!=='existing-page')return false;
   const work=String(o.work??o.recommendation??'');
   const metadata=/\b(?:metadata|meta[- ]?(?:titles?|descriptions?)|(?:page |SEO )?titles?|page descriptions?)\b/i.test(work);
   if(['metadata-only','metadata_only','cosmetic'].includes(o.interventionType))return true;
@@ -135,6 +139,7 @@ export function contentRestrictions(work:string){
 
 function initialDeferral(o:Row){
   if(o.planningOnly)return o.planningOnly;
+  if(o.contentDevelopmentRequired)return 'Content Development and separate agreed production scope required';
   if(maintenanceOnly(o))return 'Routine maintenance outside commercial scope';
   if(o.comparativeFeature)return 'Optional benchmark; confirm business capability and customer value';
   const restrictions=contentRestrictions(o.work??'');
@@ -161,12 +166,12 @@ export function consolidatedWorkload(items:Row[]){
   };
   const recommended:Row[]=[],deferred:Row[]=[];
   for(const o of items){
-    const complex=o.difficulty==='High'||/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
+    const complex=o.difficulty==='High'||!o.offsitePreparation&&/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
     if(initialDeferral(o)||complex||estimate([...recommended,o]).max>8)deferred.push(o);
     else recommended.push(o);
   }
   const hours=estimate(recommended);
-  const complexItems=items.filter(o=>o.difficulty==='High'||/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??''));
+  const complexItems=items.filter(o=>o.difficulty==='High'||!o.offsitePreparation&&/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??''));
   const consolidatedRange=estimate(items.filter(o=>!complexItems.includes(o)));
   consolidatedRange.min+=complexItems.length*8;consolidatedRange.max+=complexItems.length*16;
   const required=[...new Set<string>(recommended.flatMap(o=>o.required??[]))].filter(s=>!/^Website |^Owner approval|^Approve /i.test(s));

@@ -23,9 +23,12 @@ Mandatory regressions: missing provider/control coverage; intentional GPTBot/Cla
 `;
 
 // Immutable published version. Publish a new version when changing this methodology.
-export const implementationTemplateVersion = '5.1.0';
+export const implementationTemplateVersion = '5.2.0';
 export const implementationPlaybook = `## Standard implementation methodology
 Research the business as an entity across its digital ecosystem to maximize AI search discoverability, citation suitability, entity credibility and competitive recommendation potential. The selected modules are research dimensions, not mandatory implementation templates or a quota of deliverables. Derive interventions from this business, its industry, purchasing questions, eligible competitors and observed provider behavior. Mandatory safety and regression checks apply regardless of module selection. Inspect first and change only what current evidence justifies. Preserve already-correct implementations. Missing sampled information and incidental branding differences are not confirmed problems.
+
+## Complementary optimization approaches
+Corrective optimization resolves demonstrated technical, factual, accessibility and entity consistency problems. Competitive optimization strengthens discoverability, authority, citation suitability and recommendation potential using individual business evidence even when no existing deficiency is present. Require a credible mechanism, exact evidence and actions, commercial relevance and independent validation; do not require an existing defect or proof of future lift. Prioritize material customer impact after urgent factual and access problems, without category quotas. Distinguish executable existing-page work, reviewable preparation, owner-dependent work and longer-term opportunities. Preparation is a deliverable, not publication or completed external authority. Preserve package limits and the Content Development setting; new assets, external submissions and outreach require their actual scope and authorization.
 
 ## Entity intelligence and intervention requirements
 Trace the actual sources observed in each saved provider response: provider, model, date, purchasing question, geography, retrieved URLs versus citations, and any verified supporting passages. A source observed for one answer does not establish a provider-wide preference. Investigate why an eligible competitor may be better represented by comparing original records, source independence, unique evidence, service fit and coverage; distinguish hypotheses from demonstrated differences and retain counterevidence. Never infer hidden training sources or claim a competitor relationship caused selection.

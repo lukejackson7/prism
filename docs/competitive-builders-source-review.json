@@ -1,0 +1,492 @@
+{
+  "operationId": "9a265f03-9320-4683-aa97-bd50c99f4e69",
+  "reviewedAt": "2026-12-31",
+  "basis": "Source-reviewed offline proposals authored for this review from the unchanged saved official page passages. These are supplemental candidate findings in the expanded research contract, not newly generated provider output or a claim that the historical model produced them. Baseline and revised synthesis use identical saved pages and provider answers; only the explicitly disclosed supplemental proposals differ. Live generation quality and implementation/visibility outcomes remain untested.",
+  "businesses": [
+    {
+      "id": 414,
+      "name": "Capital Construction Company",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Prepare an architect-attributed North Hills project evidence packet for prospective architectural clients.",
+          "targetUrl": "https://capconaustin.com/architectural-home-design/north-hills-residence/",
+          "delivery": "preparation",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://capconaustin.com/architectural-home-design/north-hills-residence/",
+              "excerpt": "ARCHITECTUREWebber + Studio INTERIOR DESIGNWebber + Studio PHOTOGRAPHYChase Daniel"
+            },
+            {
+              "url": "https://capconaustin.com/architectural-home-design/north-hills-residence/",
+              "excerpt": "Working within the existing structure, including the original hipped roof and recently renovated bathrooms, Webber + Studio reshaped the section to create something the house never had before: a continuous flow from interior to exterior."
+            }
+          ],
+          "actions": "Assemble an owner-reviewable North Hills packet with the published project title, Webber + Studio architecture and interior-design credits, Chase Daniel photo credit, and the exact account of preserving the roof and bathrooms while opening the living space to the garden. Keep the builder role distinct from design authorship. Include the project URL and a short extract suitable for later approved partner/profile use; do not reproduce project photographs or submit a pitch.",
+          "mechanism": "A precisely attributed completed-work record offers checkable evidence of architectural execution and a specific source for partner representation; citation or recommendation impact is unproven.",
+          "commercialRelevance": "Helps Austin architectural-renovation buyers and referring architects assess execution experience, rather than relying on an undifferentiated project count.",
+          "buyerQuestion": "Which builder can execute an architect-led adaptation while respecting the original house?",
+          "counterevidence": "The project page already provides detailed credits and a client CTA. This is reusable evidence preparation, not a missing case study. The saved AIA discovery does not independently verify builder tour credit or editorial eligibility.",
+          "permissions": [
+            "Preparation uses saved public passages only; any new draft, client record, submission or publication needs its actual scope and owner approval."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://capconaustin.com/architectural-home-design/north-hills-residence/ and https://capconaustin.com/architectural-home-design/north-hills-residence/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        },
+        {
+          "kind": "competitive",
+          "opportunity": "Evaluate a North Hills preservation-and-garden editorial contribution after project rights and publisher fit are established.",
+          "targetUrl": "https://capconaustin.com/architectural-home-design/north-hills-residence/",
+          "delivery": "longer-term",
+          "content": "new",
+          "evidence": [
+            {
+              "url": "https://capconaustin.com/architectural-home-design/north-hills-residence/",
+              "excerpt": "The living area now opens onto a terrace and extends into the backyard as a single, uninterrupted volume."
+            }
+          ],
+          "actions": "Develop a scoped editorial proposal around retaining the original roof and bathrooms while reconnecting the living space and garden. Ask the owner and Webber + Studio to confirm builder attribution, approved construction details, image rights and any prior exclusivity. Identify an architecture publication whose actual audience and submission rules fit this contribution before agreeing any pitch. No publisher process or placement is established; defer writing, outreach and image production.",
+          "mechanism": "A useful, attributed architectural construction account could earn legitimate editorial representation and independently checkable project citations; acceptance and impact remain unknown.",
+          "commercialRelevance": "Targets architectural homeowners and design professionals planning complex adaptations with retained building fabric.",
+          "buyerQuestion": "How can an Austin renovation improve indoor-outdoor living while retaining existing building fabric?",
+          "counterevidence": "The full project story is already public. Syndicating it without a distinct approved construction contribution adds little value; neither publisher acceptance nor independent builder recognition has been verified.",
+          "permissions": [
+            "Owner must supply the specified records, confirm current facts and grant project, image and collaborator publication rights before execution."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://capconaustin.com/architectural-home-design/north-hills-residence/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ],
+      "preparedDeliverable": {
+        "type": "North Hills project card",
+        "facts": {
+          "project": "North Hills Residence",
+          "architecture": "Webber + Studio",
+          "interiors": "Webber + Studio",
+          "photographyCredit": "Chase Daniel",
+          "preserved": "Original hipped roof and recently renovated bathrooms",
+          "designDecision": "Reconnect living area, terrace and garden"
+        },
+        "suggestedUse": "Owner-approved evidence for architectural-client enquiries or a later partner-record review; no external endorsement asserted.",
+        "basis": "Exact saved official passages attached to this business’s preparation finding; independent current verification is pending."
+      }
+    },
+    {
+      "id": 415,
+      "name": "Mission Home Builders",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Prepare a source-bounded Allandale evidence card for family-home enquiries and existing profile review.",
+          "targetUrl": "https://www.missionhomebuilders.com/past-projects/allandale-contemporary",
+          "delivery": "preparation",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://www.missionhomebuilders.com/past-projects/allandale-contemporary",
+              "excerpt": "4 Bed | 3.5 Bath | 3,197 Sqft | Office | Pool | 2 Car GarageAustin, Texas"
+            },
+            {
+              "url": "https://www.missionhomebuilders.com/",
+              "excerpt": "554+Homes Built Across Our Careers"
+            }
+          ],
+          "actions": "Prepare an Allandale card using only the published 4 bedrooms, 3.5 bathrooms, 3,197 square feet, office, pool, and detached garage information, with its original project link. Separate this Mission project from the 554+ career-wide claim. Identify the specific indoor-outdoor and home-office decisions in the existing page. Compare the card against current approved profile representation before recommending a field update; no account action or new website asset is included.",
+          "mechanism": "An attributable project-level card can make relevant completed work easier for profile editors, buyers and source readers to verify without relying on a career-wide volume claim; effects are uncertain.",
+          "commercialRelevance": "Supports enquiries from families considering a comparably configured Austin custom home and helps sales provide concrete evidence of service fit.",
+          "buyerQuestion": "What completed Austin family home demonstrates flexible work space and indoor-outdoor living?",
+          "counterevidence": "Mission already has a detailed Allandale project page and strong existing warranty resources. No missing profile, editorial endorsement or deficit is established; card preparation alone does not justify a new content campaign.",
+          "permissions": [
+            "Preparation uses saved public passages only; any new draft, client record, submission or publication needs its actual scope and owner approval."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://www.missionhomebuilders.com/past-projects/allandale-contemporary and https://www.missionhomebuilders.com/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ],
+      "preparedDeliverable": {
+        "type": "Allandale source card",
+        "facts": {
+          "project": "Allandale Contemporary",
+          "bedrooms": 4,
+          "bathrooms": 3.5,
+          "squareFeet": 3197,
+          "amenities": [
+            "office",
+            "pool",
+            "2-car garage"
+          ],
+          "location": "Austin, Texas"
+        },
+        "suggestedUse": "Answer family-home fit enquiries with the attributable project link; do not attribute the career-wide 554+ count to Mission completions.",
+        "basis": "Exact saved official passages attached to this business’s preparation finding; independent current verification is pending."
+      }
+    },
+    {
+      "id": 416,
+      "name": "Strobel Custom Homes",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Connect architect selection with Strobel’s published pre-construction ownership and fee-credit terms in the Austin buyer journey.",
+          "targetUrl": "https://strobelcustomhomes.com/services-locations/austin-home-builder/",
+          "delivery": "existing-page",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://strobelcustomhomes.com/about/our-process/",
+              "excerpt": "The PSA does not obligate you to enter into a Construction Contract with us, and you own the results of the design work covered by the PSA."
+            },
+            {
+              "url": "https://strobelcustomhomes.com/about/our-process/",
+              "excerpt": "A typical PSA fee is 1% of the estimated budget. This amount is fully credited back to you when we enter into a construction contract."
+            },
+            {
+              "url": "https://strobelcustomhomes.com/about/design-partners/",
+              "excerpt": "Steve Todd at Austin Design Group"
+            },
+            {
+              "url": "https://strobelcustomhomes.com/about/design-partners/",
+              "excerpt": "Curtis Raymond at Design Visions of Austin"
+            }
+          ],
+          "actions": "On the existing Austin service page add one concise decision passage explaining that Strobel’s PSA does not require a construction contract and the client owns its covered design work; quote the published typical 1% estimated-budget fee and credit on entering the construction contract only after confirming the terms are current. Link the full process and named design-partner pages from this passage. Describe Steve Todd/Austin Design Group and Curtis Raymond/Design Visions as named site-listed options, without transferring their awards to Strobel or implying exclusive or currently confirmed partnerships.",
+          "mechanism": "Connecting named design options to documented pre-construction commitment and ownership terms can help buyers compare the engagement and discover an actual commercial differentiator; recommendation lift remains unproven.",
+          "commercialRelevance": "Helps Austin landowners evaluating the risk and financial commitment of architect selection before signing a construction contract.",
+          "buyerQuestion": "Can I explore a design with Strobel before committing to the build, and how do I choose a designer?",
+          "counterevidence": "The complete process and partners already exist on separate pages, and partner links may already be navigable. Recheck equivalent contextual access before changing anything; current partner availability and terms require owner confirmation.",
+          "permissions": [
+            "Owner approves the exact factual reuse and grants existing website publishing access."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://strobelcustomhomes.com/about/our-process/ and https://strobelcustomhomes.com/about/our-process/ and https://strobelcustomhomes.com/about/design-partners/ and https://strobelcustomhomes.com/about/design-partners/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Compare actual before/after content at the target, check factual limits, source links, mobile presentation and inquiry routes; retain rollback. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 417,
+      "name": "Bill Taute Homes",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Prepare an attributable Riverside project-history packet rather than relying only on Bill Taute’s experience-duration claims.",
+          "targetUrl": "https://billtautehomes.com/about/",
+          "delivery": "preparation",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://billtautehomes.com/about/",
+              "excerpt": "The first two homes we built as Bill Taute Homes stand at 1023 and 1025 Riverside Drive. They look out over what many Austinites know as Town Lake, with downtown Austin beyond it."
+            }
+          ],
+          "actions": "Extract the published record identifying the first two Bill Taute Homes at 1023 and 1025 Riverside Drive and their Town Lake setting. Prepare a two-row source ledger with business attribution, exact original passage and source date. Mark completion years, architects, images, permissions and current condition unknown. Give the owner one consolidated request for those fields only if a project-history addition is selected. Do not infer ownership, completion dates, energy ratings or present-day access from the addresses.",
+          "mechanism": "Named, attributable completed-work references provide a more checkable foundation for future project citations than a shifting years-of-experience statement; citation and recommendation effects are uncertain.",
+          "commercialRelevance": "Supports due diligence by Austin custom-home buyers seeking local execution history and gives sales a specific evidence reference.",
+          "buyerQuestion": "What identifiable early Austin homes support Bill Taute’s local building experience?",
+          "counterevidence": "The Riverside history is already published on About. Preparing a reusable ledger does not establish a site defect or independently confirm the projects, and publishing a new case study requires further facts and Content Development scope.",
+          "permissions": [
+            "Preparation uses saved public passages only; any new draft, client record, submission or publication needs its actual scope and owner approval."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://billtautehomes.com/about/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        },
+        {
+          "kind": "competitive",
+          "opportunity": "Develop a project-specific Central Texas building-product decision resource only from approved project and performance records.",
+          "targetUrl": "https://billtautehomes.com/about/",
+          "delivery": "owner-dependent",
+          "content": "new",
+          "evidence": [
+            {
+              "url": "https://billtautehomes.com/about/",
+              "excerpt": "When we evaluate a newer building product, we look at how it will perform in Central Texas and whether the benefit over the next several years justifies the cost."
+            }
+          ],
+          "actions": "Ask Bill for an authorized Mueller Parade Home or Sage Creek project record identifying the actual product decision, alternatives, installation cost basis, observation period and documented result. Independently verify any project rating against the original rating record. If those records and publication rights exist, separately scope a buyer resource explaining how one product choice was evaluated in Central Texas. Keep measured savings, ratings and conclusions unpublished until verified; do not treat the site’s evaluation practice as an available performance dataset.",
+          "mechanism": "A transparent, project-specific method and supporting records could provide unique citation-worthy information for buyers comparing product choices; no dataset, measurable performance or resulting visibility gain is established.",
+          "commercialRelevance": "Addresses a high-cost decision for custom-home owners evaluating durable materials and long-term value; relevance is qualitative, not verified search demand.",
+          "buyerQuestion": "How does Bill Taute decide whether a newer building product is worth its installed cost in Central Texas?",
+          "counterevidence": "Published product-evaluation practice is evidence of business knowledge, not permission to publish project data or proof of product performance. Existing green-building claims need separate issuer checks.",
+          "permissions": [
+            "Owner must supply the specified records, confirm current facts and grant project, image and collaborator publication rights before execution."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://billtautehomes.com/about/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ],
+      "preparedDeliverable": {
+        "type": "Riverside attribution ledger",
+        "rows": [
+          {
+            "project": "1023 Riverside Drive",
+            "builderAttribution": "First two homes built as Bill Taute Homes (official self-report)",
+            "setting": "Town Lake with downtown beyond",
+            "completionYear": "Unknown",
+            "architect": "Unknown",
+            "photoRights": "Unknown",
+            "currentCondition": "Unknown"
+          },
+          {
+            "project": "1025 Riverside Drive",
+            "builderAttribution": "First two homes built as Bill Taute Homes (official self-report)",
+            "setting": "Town Lake with downtown beyond",
+            "completionYear": "Unknown",
+            "architect": "Unknown",
+            "photoRights": "Unknown",
+            "currentCondition": "Unknown"
+          }
+        ],
+        "suggestedUse": "Private project-history reference; independent project corroboration and permissions remain required before expanding or publishing it.",
+        "basis": "Exact saved official passages attached to this business’s preparation finding; independent current verification is pending."
+      }
+    },
+    {
+      "id": 419,
+      "name": "Zbranek & Holt Custom Homes",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Prepare a fixed-price and change-order source packet for qualified luxury-home buyers.",
+          "targetUrl": "https://www.zhcustomhomes.com/custom-home-financing-and-pricing-explained/",
+          "delivery": "preparation",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://www.zhcustomhomes.com/",
+              "excerpt": "We price your home once the design and specifications are complete, before construction begins. You make each decision knowing what it costs, and any change you choose is priced and documented as a change order."
+            },
+            {
+              "url": "https://www.zhcustomhomes.com/",
+              "excerpt": "Your personal client portal shows costs, selections, change orders and progress as your home is built."
+            }
+          ],
+          "actions": "Prepare a concise source packet separating design-stage pricing from the completed-design fixed price, owner-selected change orders, and the client portal. Use the exact published statements and point readers to the existing financing/pricing article and homepage. Include questions a buyer should resolve about their own design/specification readiness, but do not invent allowance amounts, price guarantees for changes, or financing approval. Compare existing Houzz wording before proposing any external update; no account edit is authorized.",
+          "mechanism": "A precise reusable account of price-setting and documented changes can help buyers and external source editors preserve the true purchasing model and its limits; recommendation effects remain uncertain.",
+          "commercialRelevance": "Supports financially qualified luxury custom-home enquiries where contract certainty and design readiness are decisive purchasing questions.",
+          "buyerQuestion": "When is my Zbranek & Holt price fixed, and what happens to changes I choose later?",
+          "counterevidence": "The homepage, pricing articles and identity-matched Houzz record already explain fixed pricing. This packet is preparation for consistent buyer communication, not a missing policy or an unsupported claim that the firm is uniquely fixed-price.",
+          "permissions": [
+            "Preparation uses saved public passages only; any new draft, client record, submission or publication needs its actual scope and owner approval."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://www.zhcustomhomes.com/ and https://www.zhcustomhomes.com/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ],
+      "preparedDeliverable": {
+        "type": "Price-setting source map",
+        "rows": [
+          {
+            "question": "When is the home priced?",
+            "publishedAnswer": "Once design and specifications are complete, before construction begins."
+          },
+          {
+            "question": "What happens to client-chosen changes?",
+            "publishedAnswer": "They are priced and documented as a change order."
+          },
+          {
+            "question": "What does the portal show?",
+            "publishedAnswer": "Costs, selections, change orders and progress."
+          }
+        ],
+        "unknowns": [
+          "Actual project allowances",
+          "Contract exclusions",
+          "Financing eligibility"
+        ],
+        "suggestedUse": "Consistent explanation for a qualified buyer; check the existing Houzz wording before proposing any additional profile field.",
+        "basis": "Exact saved official passages attached to this business’s preparation finding; independent current verification is pending."
+      }
+    },
+    {
+      "id": 420,
+      "name": "Jenkins Design Build",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Turn Jenkins’s Healthy Home Standard into a documented project specification account if authorized records exist.",
+          "targetUrl": "https://newhousebuilder.com/about-us/healthy-homes/",
+          "delivery": "owner-dependent",
+          "content": "new",
+          "evidence": [
+            {
+              "url": "https://newhousebuilder.com/about-us/healthy-homes/",
+              "excerpt": "Ventilation, filtration, humidity control, and water treatment are considered together, with selections tailored to your home."
+            },
+            {
+              "url": "https://newhousebuilder.com/about-us/healthy-homes/",
+              "excerpt": "Our team began actively studying healthy-home design in 2012."
+            }
+          ],
+          "actions": "Identify one completed home whose approved specification and commissioning records document the Healthy Home Standard’s coordinated ventilation, filtration and humidity-control decisions. Ask for permitted, deidentified specification excerpts and commissioning methods; exclude client health details. If records and permissions exist, separately scope a resource explaining decisions, limitations and measured-versus-specified results. Do not claim medical benefit, air-quality improvement or certified performance from the marketing description.",
+          "mechanism": "An attributable specification-to-check account could offer unique evidence useful to designers, buyers and citation sources; available measurements and visibility effects remain unknown.",
+          "commercialRelevance": "Targets luxury buyers evaluating indoor environmental design and the value of a coordinated architecture/interiors/construction team.",
+          "buyerQuestion": "What was actually specified and checked in a Jenkins healthy home, rather than merely considered?",
+          "counterevidence": "Jenkins already publishes a substantial healthy-home explanation. More general prose would duplicate it; a new asset is justified only by authorized project records and a useful documented method, not by the portal or years of study.",
+          "permissions": [
+            "Owner must supply the specified records, confirm current facts and grant project, image and collaborator publication rights before execution."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://newhousebuilder.com/about-us/healthy-homes/ and https://newhousebuilder.com/about-us/healthy-homes/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        },
+        {
+          "kind": "competitive",
+          "opportunity": "Prepare a non-medical Healthy Home Standard evidence brief for future expert contributions.",
+          "targetUrl": "https://newhousebuilder.com/about-us/healthy-homes/",
+          "delivery": "preparation",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://newhousebuilder.com/about-us/healthy-homes/",
+              "excerpt": "A formal green-building rating is separate from individual design features and depends on the program and project requirements."
+            },
+            {
+              "url": "https://newhousebuilder.com/about-us/healthy-homes/",
+              "excerpt": "Specific features are evaluated for the needs and goals of each project."
+            }
+          ],
+          "actions": "Prepare a source map of the existing Healthy Home Standard covering air/water systems, material selection and universal design. Extract the project-specific qualification that features are evaluated for each home and distinguish a formal green-building rating from individual design features. Define a possible expert contribution about coordinating those decisions early in design. Leave publisher, submission route and project-performance evidence unresolved; no pitch, article production or medical claim is authorized.",
+          "mechanism": "A precise source map lets a future editor or expert reviewer assess a useful, bounded contribution without converting design intentions into health claims or independent certification; editorial acceptance and citation effects are unproven.",
+          "commercialRelevance": "Supports high-value homeowners comparing integrated design teams and creates a reviewable starting point for legitimate industry commentary.",
+          "buyerQuestion": "Which healthy-home decisions need the architect, interior designer and builder to coordinate early?",
+          "counterevidence": "Existing content is extensive and already answers many questions. This is preparation for evaluating a specific contribution, not a claim of unmet demand, a new article commitment or a verified publication opportunity.",
+          "permissions": [
+            "Preparation uses saved public passages only; any new draft, client record, submission or publication needs its actual scope and owner approval."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://newhousebuilder.com/about-us/healthy-homes/ and https://newhousebuilder.com/about-us/healthy-homes/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ],
+      "preparedDeliverable": {
+        "type": "Healthy Home Standard editorial preparation brief",
+        "contribution": "Explain why individual design features and formal green-building ratings are different, and why features must be evaluated per home.",
+        "knownLimits": [
+          "No medical result established",
+          "No performance dataset established",
+          "No publisher or submission route established",
+          "No outreach or new article authorized"
+        ],
+        "suggestedUse": "Private source brief for evaluating a specific expert contribution after publisher fit is verified.",
+        "basis": "Exact saved official passages attached to this business’s preparation finding; independent current verification is pending."
+      }
+    },
+    {
+      "id": 421,
+      "name": "Wilde Custom Homes, Inc",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Verify project-specific Wilde green-building ratings before developing a reusable rated-project reference.",
+          "targetUrl": "https://www.wildehomes.com/introduction",
+          "delivery": "owner-dependent",
+          "content": "new",
+          "evidence": [
+            {
+              "url": "https://www.wildehomes.com/introduction",
+              "excerpt": "With every detail carefully considered, Gery's homes blend beautifully with the landscape and consistently earn top ratings of 4 or 5 stars in the Green Builder Rankings."
+            }
+          ],
+          "actions": "Ask Gery for the original rating record and permitted project attribution for one completed home. Resolve the Gary/Gery name variant in the discovered municipal lead using official entity and project identifiers; discovery alone is insufficient. If a match and publication rights are established, separately scope a dated project reference with issuer, rating year, rating scope and original record link. Never generalize a historical rated home into guaranteed ratings for every project.",
+          "mechanism": "An exact project-to-issuer reference could make verified sustainability experience checkable for buyers and source readers; current status, identity match and visibility effect are unresolved.",
+          "commercialRelevance": "Helps Austin buyers evaluating sustainability claims when selecting a custom builder and prevents reliance on unbounded general ratings language.",
+          "buyerQuestion": "Which specific Wilde home received which green-building rating, from whom and when?",
+          "counterevidence": "The website already states historic 4/5-star performance, but the municipal page capture contains navigation rather than a verified Wilde record. No new rating or original performance dataset is established.",
+          "permissions": [
+            "Owner must supply the specified records, confirm current facts and grant project, image and collaborator publication rights before execution."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://www.wildehomes.com/introduction, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Verify the source packet or brief against original records; retain unknown fields and approvals. Publication and visibility gains are separate, uncompleted outcomes. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 422,
+      "name": "Hill Country Custom Homes",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Make HCCH’s two design-entry routes explicit for landowners using existing Plans content.",
+          "targetUrl": "https://hcc-homes.com/plans/",
+          "delivery": "existing-page",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://hcc-homes.com/plans/",
+              "excerpt": "Our talented in-house staff can design your home or remodel from scratch, or we can work with any plan you choose."
+            },
+            {
+              "url": "https://hcc-homes.com/plans/",
+              "excerpt": "Final edits and build-ready plans generated, or modifications to external plans of your choice"
+            }
+          ],
+          "actions": "On Plans group the existing design choices into two clearly labelled routes: in-house plan creation and client-supplied/external plans. Reuse the published plan-review, client-review and final-edit steps for each route without implying architect licensure or promising engineering services beyond the published scope. Keep the existing inquiry action next to this choice and preserve all plan-source options. This is existing-copy organization, not new page production.",
+          "mechanism": "An explicit choice between two documented entry routes may improve extraction and service-fit understanding for buyers arriving with land or plans; recommendation lift is unproven.",
+          "commercialRelevance": "Helps Central Texas build-on-your-lot buyers qualify the firm and start an enquiry with the appropriate planning stage.",
+          "buyerQuestion": "Can Hill Country Custom Homes build from plans I bring, or must I use its in-house design?",
+          "counterevidence": "Plans already describes both routes and has an inquiry action. Cancel if inspection finds the choice already equally clear and accessible; this does not establish a service deficiency or a missing architect partnership.",
+          "permissions": [
+            "Owner approves the exact factual reuse and grants existing website publishing access."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://hcc-homes.com/plans/ and https://hcc-homes.com/plans/, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Compare actual before/after content at the target, check factual limits, source links, mobile presentation and inquiry routes; retain rollback. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ]
+    },
+    {
+      "id": 423,
+      "name": "J. Angelo Design Build",
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Connect J. Angelo’s feasibility conversation to its existing explanation of fixed-price readiness.",
+          "targetUrl": "https://jangelodesignbuild.com/custom-home-services",
+          "delivery": "existing-page",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://jangelodesignbuild.com/custom-home-services",
+              "excerpt": "Every custom home project at J. Angelo Design Build begins with an early feasibility conversation."
+            },
+            {
+              "url": "https://jangelodesignbuild.com/blog/fixed-price-vs-cost-plus-contracts-what-to-know-austin-design-build-agreement",
+              "excerpt": "Before we can establish a fixed construction price, the design needs to be sufficiently developed, selections need to be made, the scope needs to be clearly defined, and subcontractors and suppliers need to provide firm pricing for their portions of the project."
+            }
+          ],
+          "actions": "On Custom Home Services add a short contextual bridge from the early feasibility conversation to the existing fixed-price/cost-plus article. Reuse the article’s specific prerequisites: sufficiently developed design, selections, defined scope and firm subcontractor/supplier pricing. Link directly to that article beside the feasibility next step; preserve project-specific estimates and avoid presenting preliminary feasibility as a binding fixed quote.",
+          "mechanism": "Connecting a documented buyer question with the exact existing explanation may improve retrieval and quotation suitability while setting a useful expectation for the enquiry; provider recommendation effects are unproven.",
+          "commercialRelevance": "Helps Austin custom-home buyers prepare for the initial conversation and evaluate the meaning of a fixed-price proposal for a substantial project.",
+          "buyerQuestion": "What must be resolved before J. Angelo can establish a fixed construction price?",
+          "counterevidence": "The article already explains the topic in depth and the site has pricing navigation. Cancel if a contextual link and equally clear prerequisite summary already exist; no new guide or unverified award emphasis is needed.",
+          "permissions": [
+            "Owner approves the exact factual reuse and grants existing website publishing access."
+          ],
+          "independentValidation": [
+            "A separate checker reopens https://jangelodesignbuild.com/custom-home-services and https://jangelodesignbuild.com/blog/fixed-price-vs-cost-plus-contracts-what-to-know-austin-design-build-agreement, verifies the exact quoted claims and their attribution, and checks the proposed actions against current representation. Cancel if an equivalent contribution is already equally accessible.",
+            "Compare actual before/after content at the target, check factual limits, source links, mobile presentation and inquiry routes; retain rollback. Record PASSED, FAILED or BLOCKED with dated evidence."
+          ]
+        }
+      ]
+    }
+  ]
+}

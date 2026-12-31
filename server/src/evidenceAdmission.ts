@@ -2,6 +2,7 @@ import {validatedResearchInterventions} from './semanticResearch.js';
 import {cachedTextTransform} from './textCache.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
 import {externalOpportunitySupported} from './ecosystemClaims.js';
+import {validatedCompetitiveFindings} from './competitiveOptimization.js';
 // Validate derived claims against original saved evidence; never mutate source rows.
 type Row=Record<string,any>;
 const normalizeText=cachedTextTransform((text:string)=>text.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim());
@@ -27,6 +28,15 @@ export function originalClaimValidation(claim:Row,pages:Row[]=[]):string{
  return '';
 }
 export function evidenceAdmission(o:Row,context:Row={}){
+ if(o.competitiveFinding){
+  const pages=context.pages??context.ecosystemResearch?.officialPages;
+  const raw={...context,url:context.url??pages?.[0]?.url,pages};
+  if(!validatedCompetitiveFindings(raw,[o.competitiveFinding]).length)return 'Competitive intervention lacks original official or inspected identity-matched source passages';
+  const c=o.competitiveFinding;
+  if(o.work!==c.actions||o.problem!==c.opportunity||o.why!==c.mechanism||o.commercialRelevance!==c.commercialRelevance||o.optimizationCategory!=='competitive'||o.status!=='Improvement opportunity'||o.page!==c.targetUrl||JSON.stringify(o.evidence)!==JSON.stringify(c.evidence)||o.delivery!==c.delivery||o.contentDevelopmentRequired!==(c.content==='new')||o.offsitePreparation!==(c.delivery==='preparation')||((['owner-dependent','longer-term'].includes(c.delivery)||c.content!=='existing')&&!o.planningOnly)||!c.permissions.every((v:string)=>o.required?.includes(v))||!c.independentValidation.every((v:string)=>o.independentAcceptance?.includes(v)))return 'Competitive intervention differs from its validated source proposal or execution boundary';
+  // The contract above checks external passages against inspected records too.
+  return '';
+ }
  if(String(o.id??'').startsWith('corroboration:')&&!(context.ecosystemResearch?.admittedSources??context.ecosystemResearch?.sources??[]).some((s:Row)=>s.url===o.supportingResearch?.sourceUrl&&(s.recordRole==='original issuer'||(context.ecosystemResearch?.reviews??[]).some((r:Row)=>r.issuerRecordVerified===true&&r.credentialHolderConfirmed===true&&r.after?.url===s.url))))return 'Credential navigation requires an original issuer record; a review-profile mirror is insufficient';
  if(o.offsitePreparation&&(!(Date.parse(context.ecosystemResearch?.expiresAt)>Date.now())||!validatedResearchInterventions(context,context.ecosystemResearch?.findings).some((f:Row)=>JSON.stringify(f)===JSON.stringify(o.sourcePreparation))||!validatedResearchInterventions(context,[o.sourcePreparation]).length))return 'Off-site preparation lacks exact inspected facts and publisher process';
  if(o.externalIntervention&&!externalOpportunitySupported(o,context.ecosystemResearch))return 'External intervention lacks current independently reviewed original evidence and permissions';
