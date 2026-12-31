@@ -1,0 +1,9 @@
+{
+  "maxUSD": 2,
+  "verifiedAt": "2026-12-22",
+  "providers": {
+    "openai": {"model":"gpt-6-luna","inputPerMillion":0.10,"outputPerMillion":0.50,"source":"https://developers.openai.com/api/docs/pricing"},
+    "claude": {"model":"claude-haiku-5-5","inputPerMillion":0.10,"outputPerMillion":0.50,"source":"https://platform.claude.com/docs/en/about-claude/pricing"},
+    "gemini": {"model":"gemini-3.5-flash-lite","inputPerMillion":0.30,"outputPerMillion":2.50,"source":"https://aistudio.google.com/docs/pricing"}
+  }
+}
