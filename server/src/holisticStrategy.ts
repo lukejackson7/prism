@@ -1,3 +1,4 @@
+import {validatedResearchInterventions} from './semanticResearch.js';
 import {ecosystemPlan} from './ecosystemResearch.js';
 import {redundantPlacement,externalOpportunities} from './ecosystemClaims.js';
 import {createHash} from 'node:crypto';
@@ -72,8 +73,8 @@ export function holisticStrategy(raw:Row,visibility:Row){
    {dimension:'Competitive intelligence',evidence:(visibility.observedCompetitors??[]).map((c:Row)=>({name:c.name,url:c.url,responseId:c.responseId})),unknown:'Response attribution is not source verification, comparator eligibility or proof of ranking mechanisms.'},
    {dimension:'External discoverability',evidence:[...new Set<string>((visibility.observations??[]).flatMap((o:Row)=>o.citations??[]).map((c:any)=>typeof c==='string'?c:c.url).filter((u:string)=>u&&host(u)!==host(raw.url)))].map(url=>({url,status:'Observed response citation; business representation and independence require source review'})),unknown:'No missing listing, review deficit, identity inconsistency or indexing failure is established by unsampled sources.'},
  ].map(c=>({...c,status:c.evidence.length?'Saved evidence available':'Not assessed',limitation:c.unknown}));
+ opportunities.push(...corroborationLinks(raw),...externalOpportunities(raw),...sourcePreparationOpportunities(raw));
  const sourceUrls=new Set(opportunities.flatMap(o=>[o.page,...o.evidence.map((e:Row)=>e.url)]));
- opportunities.push(...corroborationLinks(raw),...externalOpportunities(raw));
  return {version:3,researchAgenda:entityResearchAgenda(raw,visibility),ecosystemResearch:raw.ecosystemResearch??{plan:ecosystemPlan(raw,visibility),sources:[]},coverage,opportunities,ownerQuestions,sourcePages:pages.filter(p=>sourceUrls.has(p.url)).map(p=>({url:p.url,text:p.text,links:p.links,headings:p.headings,structuredData:p.structuredData})),
    diagnosis:{observations:observations.map(o=>({responseId:o.id,question:o.query,recommended:!!o.recommended,mentioned:!!o.mentioned,cited:o.cited??null})),
      interpretations:opportunities.map(o=>({opportunityId:o.id,dimension:'Service relevance and credibility',interpretation:o.why,evidence:o.evidence})),
@@ -95,7 +96,7 @@ export function corroborationLinks(raw:Row):Row[]{
      official.value.split(/;|\s+and\s+/i).map((label:string)=>({official,fact:label.replace(/(?:[\u00ae\u2122]|\s+(?:contractor|certified|rated|rating))+$/gi,'').trim()})))
    .filter((c:Row)=>norm(c.fact).split(' ').length>=2&&c.official.excerpt.includes(c.fact));
  for(const {official,fact} of labels){
-   const source=sources.find(s=>host(s.url)!==host(raw.url)&&s.identity==='matched'&&s.status==='inspected'&&!(s.passages??[]).some((p:Row)=>contains(p.excerpt,fact)&&disputed.test(p.excerpt))&&(s.passages??[]).some((p:Row)=>contains(p.excerpt,fact)));
+   const source=sources.find(s=>(s.recordRole==='original issuer'||(raw.ecosystemResearch?.reviews??[]).some((r:Row)=>r.issuerRecordVerified===true&&r.credentialHolderConfirmed===true&&r.after?.url===s.url))&&host(s.url)!==host(raw.url)&&s.identity==='matched'&&s.status==='inspected'&&!(s.passages??[]).some((p:Row)=>contains(p.excerpt,fact)&&disputed.test(p.excerpt))&&(s.passages??[]).some((p:Row)=>contains(p.excerpt,fact)));
    if(!source)continue;
    const passage=source.passages.find((p:Row)=>contains(p.excerpt,fact)),issuer=host(source.url);
    const target=pages.filter(p=>host(p.url)===host(raw.url)&&Array.isArray(p.externalLinks)&&primaryServiceRelevant(raw,p)&&
@@ -107,7 +108,7 @@ export function corroborationLinks(raw:Row):Row[]{
    opportunities.push({id,key:'expertise',optimizationCategory:'competitive',strategyType:'Competitive optimization',status:'Improvement opportunity',confidence:'high',priority:'High',difficulty:'Low',
      problem:`Connect the published ${fact} statement with the identity-matched ${issuer} record in the service purchasing journey at ${target.url}.`,
      work:`On ${target.url}, contextualize the existing ${fact} statement with a visible descriptive link to ${source.url}. Preserve the issuer's eligibility and coverage limits and existing inquiry routes. This is evidence navigation, not a new credential claim. Cancel if current inspection finds an equivalent verification route already equally accessible.`,
-     why:'Let customers and source readers verify the exact credential or accreditation against the cited public record. Identity matching does not establish issuer authority or credential validity. This supports citation suitability and entity disambiguation; recommendation or ranking lift is unproven.',
+     why:'Let customers and source readers verify the exact credential or accreditation against the cited public record. The source is classified as an original issuer record; current credential validity and eligibility still require checking. This supports citation suitability and entity disambiguation; recommendation or ranking lift is unproven.',
      evidence:[official,{url:passage.url,excerpt:sentence,confidence:'high'},{url:target.url,excerpt:String(target.text).slice(0,350),confidence:'high'}],
      page:target.url,affectedUrls:[target.url],urls:[target.url],materials:[],
      supportingResearch:{sourceUrl:source.url,observedAt:source.observedAt,identityBasis:source.identityBasis,sourceHash:raw.ecosystemResearch?.sourceHash},
@@ -127,7 +128,7 @@ export function coordinatedStrategy(name:string,items:Row[],projects:Row[],workl
  return {objective:`Improve AI search discoverability, citation suitability, entity credibility and competitive recommendation potential for ${name} using verified ecosystem evidence.`,initialPrice:750,
    candidates,initialScope:projects.map(p=>({pages:p.pages,work:p.work,validation:p.validation})),
    externalResearch:holistic.ecosystemResearch,
-   externalWork:[...items.filter(o=>o.externalIntervention).map(o=>({...interventionDossier(o),target:o.page,status:o.planningOnly??'Independently verified; owner-authorized specific scope',change:o.work,evidence:o.evidence,ownerRequirements:o.required,effortHours:o.estimatedExternalHours,validation:o.independentAcceptance,scope:workload.recommended.some((r:Row)=>r.id===o.id)?'Explicitly agreed correction in coordinated one-day scope':'Deferred separate external scope'})),...((holistic.ecosystemResearch.admittedSources??holistic.ecosystemResearch.sources) as Row[]).filter(s=>s.identity==='matched'&&!items.some(o=>o.externalIntervention&&o.page===s.url)).map(s=>({target:s.url,evidence:s.passages,
+   externalWork:[...items.filter(o=>o.externalIntervention||o.offsitePreparation).map(o=>({...interventionDossier(o),target:o.page,status:o.offsitePreparation?'Source-supported draft preparation; no submission authorized':o.planningOnly??'Independently verified; owner-authorized specific scope',change:o.work,evidence:o.evidence,ownerRequirements:o.required,effortHours:o.estimatedExternalHours,validation:o.independentAcceptance,scope:workload.recommended.some((r:Row)=>r.id===o.id)?'Selected specific deliverable in coordinated one-day scope':'Deferred separate external scope'})),...((holistic.ecosystemResearch.admittedSources??holistic.ecosystemResearch.sources) as Row[]).filter(s=>s.identity==='matched'&&!items.some(o=>(o.externalIntervention||o.offsitePreparation)&&o.page===s.url)).map(s=>({target:s.url,evidence:s.passages,
      interventionEstablished:false,status:'Research lead only; no intervention established',nextResearchAction:'Compare this exact profile or independent record against current approved service, location and contact facts. Propose only specific verified discrepancies or material purchasing information improvements.',
      customerValue:'Accurate service eligibility and contact information at an external purchasing source.',mechanism:'Consistent, accessible business information may aid entity understanding; selection causation remains unproven.',
      ownerRequirements:['Approve exact facts and proposed changes','Provide authorized account access or approve a publisher correction request'],
@@ -149,4 +150,18 @@ export function proactiveSupport(o:Row,pages:Row[]){
  return !!target&&!!service&&primaryServiceRelevant({industry:service,pages},target,service)&&o.evidence?.length>=2&&o.evidence.every((c:Row)=>c.confidence==='high'&&contains(c.excerpt,c.value)&&
    pages.some(p=>canonicalPageKey(p.url)===canonicalPageKey(c.url)&&contains(p.text,c.excerpt)))&&
    o.evidence.slice(1).some((c:Row)=>!redundantPlacement({pages},target,c.value));
+}
+
+/** Executable drafting work, not an assertion of an erroneous record or permission to submit. */
+export function sourcePreparationOpportunities(raw:Row):Row[]{
+ return validatedResearchInterventions(raw,raw.ecosystemResearch?.findings).map(c=>({
+  id:'source-preparation:'+createHash('sha256').update(JSON.stringify(c)).digest('hex').slice(0,16),key:'external-evidence',offsitePreparation:true,
+  optimizationCategory:'competitive',status:'Improvement opportunity',confidence:'high',priority:'Medium',difficulty:'Low',
+  problem:`Prepare a specific factual update for ${c.targetUrl}: ${c.buyerBenefit}`,
+  work:`Prepare an owner-reviewable update packet for ${c.targetUrl}. Current inspected passage: ${JSON.stringify(c.before.excerpt)}. Proposed factual copy: ${JSON.stringify(c.proposedText)}. Cite ${c.after.url} and document the publisher update route at ${c.process.url}: ${JSON.stringify(c.process.excerpt)}. Include the exact proposed text, source dates and a comparison with the current record. Do not submit or edit an account within this deliverable.`,
+  why:c.buyerBenefit,evidence:[c.before,c.after,c.process],page:c.targetUrl,urls:[c.targetUrl],affectedUrls:[c.targetUrl],
+  sourcePreparation:c,materials:[],required:['Owner approves the factual draft before any submission','Publisher acceptance and actual authorized account access are required for subsequent publication'],
+  independentAcceptance:['A separate checker verifies current source passages and publisher process, checks the draft against official facts, and cancels equivalent or ineligible updates.','Deliver the exact draft, cited sources and update route; do not mark the external record changed or claim visibility lift.'],
+  causalStatus:'Specific update preparation; publication, independent endorsement and visibility outcomes remain unestablished',estimatedExternalHours:1.5
+ }));
 }

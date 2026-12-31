@@ -106,7 +106,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       o.status==='Confirmed issue'&&/critical|high/i.test(o.severity??'')?'Critical remediation':
       o.priority==='High'?'High-impact optimizations':'Supporting improvements';
     const module:ImplementationModule=/experiment/i.test(o.strategyType??'')||o.experimentalAeoStrategy===true?'experimental':
-      category==='Longer-term authority opportunities'?'external':
+      o.offsitePreparation||category==='Longer-term authority opportunities'?'external':
       /performance|vitals|render|speed/i.test(o.key??'')?'performance':
       /schema|structured-data/i.test(o.key??'')?'structured-data':
       /identity|locations|expertise|external-evidence/i.test(o.key??'')?'entity':

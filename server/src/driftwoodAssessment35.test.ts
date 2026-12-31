@@ -154,7 +154,7 @@ test('official outbound evidence survives extraction without crawling publishers
  const source={pages:[{url,status:200,text:'Driftwood Builders\nGAF Master Elite® - Certification\n(512) 894-0129',links:[raw.url]}]};
  assert.equal(inspectEcosystemSource(raw,{url},source,'2026-12-30').identity,'matched');
  assert.equal(inspectEcosystemSource(raw,{url},{pages:[{...source.pages[0],text:'Driftwood Builders',links:[]}]},'2026-12-30').identity,'unresolved');
- const inspected=inspectEcosystemSource(raw,{url},source,'2026-12-30');
+ const inspected={...inspectEcosystemSource(raw,{url},source,'2026-12-30'),recordRole:'original issuer'};
  const target={...raw.pages[0],url:raw.url+'roof-replacement-new-roof-installation-in-austin-tx/',externalLinks:[],links:[],text:'Driftwood Builders Roofing provides roof replacement in Austin. GAF Master Elite® contractor.'};
  const context={...raw,pages:[...raw.pages,target],ecosystemResearch:{sourceHash:manifest.sha256,expiresAt:new Date(Date.now()+86400000).toISOString(),sources:[inspected]}};
  const opportunities=corroborationLinks(context);assert.equal(opportunities.length,1);

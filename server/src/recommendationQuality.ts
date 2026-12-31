@@ -25,7 +25,7 @@ export function optionalContentRejection(o:Row){
 }
 export function recommendationRejection(o:Row,context:Row){
   const admission=evidenceAdmission(o,context);if(admission)return admission;
-  if(!o.externalIntervention&&context.industry&&context.pages?.length&&['services','questions','clarity','expertise','projects','cases'].includes(o.key)){
+  if(!o.externalIntervention&&!o.offsitePreparation&&context.industry&&context.pages?.length&&['services','questions','clarity','expertise','projects','cases'].includes(o.key)){
     const targets=o.affectedUrls??o.urls??[o.page];
     if(targets.some((url:string)=>{const p=(context.pages??[]).find((p:Row)=>sourceKey(p.url)===sourceKey(url));return !p||!primaryServiceRelevant(context,p);} ))return 'Implementation target lacks relevant service content in the primary page; shared navigation, footer and broad industry associations do not qualify';
   }
@@ -51,6 +51,7 @@ export function recommendationRejection(o:Row,context:Row){
   return '';
 }
 export function implementationPlan(o:Row){
+  if(o.offsitePreparation)return {pages:o.affectedUrls,evidence:uniqueEvidence(o.evidence),steps:[o.work],access:['Public original records; no publisher account action'],ownerApprovals:o.required,estimatedHours:{min:1,max:1.5},validation:o.independentAcceptance,oneDayEligible:true,estimateBasis:'Bounded exact factual draft and source packet preparation; excludes submission, outreach and publisher waiting time.'};
   if(o.externalIntervention)return {pages:o.affectedUrls,evidence:uniqueEvidence(o.evidence),steps:['Reinspect original records and confirm approved account permissions.',o.work,'Stage the exact correction and obtain owner draft approval.','Save dated before/after evidence and rollback.'],access:[o.externalReview?.accessMode],ownerApprovals:o.required,estimatedHours:{min:o.estimatedExternalHours,max:o.estimatedExternalHours},validation:o.independentAcceptance,oneDayEligible:!o.planningOnly,estimateBasis:'Independently reviewed external correction effort; publisher waiting time excluded.'};
   const pages=[...new Set<string>((o.affectedUrls??o.urls??o.evidence?.map((e:Row)=>e.url)??[]).filter(Boolean))];
   const complex=o.difficulty==='High'||pages.length>3||/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??'');
@@ -155,7 +156,7 @@ export function consolidatedWorkload(items:Row[]){
   const estimate=(chosen:Row[])=>{
     if(!chosen.length)return {min:0,max:0};
     const pages=new Set(chosen.flatMap(o=>o.pages??o.affectedUrls??o.urls??[]).map(sourceKey));
-    const external=chosen.filter(o=>o.externalIntervention).reduce((s,o)=>s+(o.estimatedExternalHours??8),0);
+    const external=chosen.filter(o=>o.externalIntervention||o.offsitePreparation).reduce((s,o)=>s+(o.estimatedExternalHours??8),0);
     return {min:Math.ceil((2+pages.size*.35+chosen.length*.25+external)*2)/2,max:Math.ceil((3+pages.size*.75+chosen.length*.5+external)*2)/2};
   };
   const recommended:Row[]=[],deferred:Row[]=[];

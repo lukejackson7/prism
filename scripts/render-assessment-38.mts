@@ -1,0 +1,18 @@
+import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
+import {gunzipSync} from 'node:zlib';
+import assert from 'node:assert/strict';
+process.env.NODE_ENV='test';process.env.DATABASE_PATH=':memory:';
+const {reportHtml,renderPdf}=await import('../server/src/commercialReport.js');
+const {reportPriorities}=await import('../server/src/clientReports.js');
+const capture=JSON.parse(gunzipSync(readFileSync('output/semantic-cohort/baseline.json.gz')).toString());
+const assessment=JSON.parse(capture.report.snapshot);
+const html=reportHtml(assessment);
+assert.ok(!html.includes('implement:'));
+assert.ok(!html.includes('Bring commercial property owners in Central Texas into'));
+assert.ok(!html.includes('â€¦')&&!html.includes('Â·'));
+const priorities=reportPriorities(assessment);
+mkdirSync('output/pdf',{recursive:true});
+writeFileSync('output/pdf/assessment-38-reviewed.html',html);
+writeFileSync('output/pdf/assessment-38-reviewed.pdf',await renderPdf(assessment,{draft:true}));
+writeFileSync('output/pdf/assessment-38-scope.json',JSON.stringify(priorities,null,2));
+console.log(JSON.stringify({report:38,selectedPriorities:priorities.length,output:'output/pdf/assessment-38-reviewed.pdf'}));

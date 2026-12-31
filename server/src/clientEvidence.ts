@@ -7,7 +7,6 @@ const esc=(s:unknown)=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 type Evidence={url:string;excerpt:string};
 type VerifiedComparison=Record<string,any>&{name:string;target:Evidence[];competitor:Evidence[]};
 const validEvidence=(items:Evidence[]|undefined)=> (items??[]).filter(e=>publicUrl(e.url)&&e.excerpt?.trim());
-const compact=(s:string,max=240)=>{const text=s.replace(/https?:\/\/\S+/g,'').replace(/\s+/g,' ').trim();return text.length<=max?text:text.slice(0,max).replace(/\s+\S*$/,'')+'…';};
 const topic=(c:VerifiedComparison)=>{
   const text=c.competitor.map(e=>e.excerpt).join(' ');
   const topics=[[/\bquot|estimat|pric|fees?\b/i,'quote or pricing information'],[/coverage|service area|serving|serve|throughout/i,'service coverage'],[/warranty|workmanship guarantee/i,'warranty terms'],[/credentials|licen[cs]|certif|insurance/i,'business credentials'],[/includ|scope|treatment|production|lighting|sound/i,'service scope'],[/schedul|availab|same.day|24.hour/i,'availability'] ] as const;
@@ -18,8 +17,7 @@ function comparisonSummary(c:VerifiedComparison){
   const label=labels[c.feature];
   if(label)return `The competitor explains ${label}. ${c.missingDetails?.length?'The assessed pages do not resolve the same details: '+c.missingDetails.join(', ')+'.':'Comparable detail could not be verified in the assessed pages.'} Confirm the applicable terms with the owner, then explain them where customers enquire.`;
 
-  const action=c.work||String(c.lesson||'').split('implement: ')[1]||'Clarify the relevant information using owner-confirmed facts.';
-  return `The competitor documents ${topic(c)}. ${compact(c.problem.replace(/^\w+:\s*/,''),200)} ${compact(action,260)}`;
+  return `The competitor documents ${topic(c)}. Compare the cited business and competitor passages for the same service and customer requirements before agreeing any change.`;
 }
 
 export function verifiedComparisons(a:Assessment):VerifiedComparison[]{

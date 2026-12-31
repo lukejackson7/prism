@@ -45,7 +45,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     responseIds:obs.filter(o=>(o.citations??[]).some((u:string)=>sourceKey(u)===url)).map(o=>o.id),
     recommendationResponseIds:obs.filter(o=>o.recommended&&!o.reviewRequired&&(o.citations??[]).some((u:string)=>sourceKey(u)===url)).map(o=>o.id),
     attribution:'Citation belongs to the response; it does not by itself support every business claim.'}));
-  const externalSourceReviews=sources.filter(s=>s.host!==targetHost).map(source=>{
+  const externalSourceReviews:Row[]=sources.filter(s=>s.host!==targetHost).map(source=>{
     const pages=[...(raw.pages??[]),...library.flatMap(b=>b.pages??[])].filter(p=>sourceKey(p.url)===source.url);
     const corroborated=pages.filter(p=>overlaps(p.text,name)&&targetHost&&
       (String(p.text||'').includes(targetHost)||(p.links??[]).some((url:string)=>host(url)===targetHost)));
@@ -59,6 +59,16 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
       nextStep:`Locate ${name||'the business'} on this source. Verify its name, official website, service coverage and contact details against saved official passages. Record the exact listing URL and conflicting text before proposing edits; obtain listing-owner access if correction is supported.`,
       limitation:'A source citation or missing text in the sampled page does not prove an inaccurate or missing business listing.'};
   });
+  // Independent inspections are reviews even when no customer measurement cites
+  // them. Keep unavailable and unresolved sources explicit; neither proves absence.
+  for(const source of raw.ecosystemResearch?.admittedSources??raw.ecosystemResearch?.sources??[]){
+    const reviewed={...source,status:source.status==='inspected'?'Original source inspected; factual accuracy and independence require review':'Source unavailable; no absence established',
+      inspectionStatus:source.status,existingRepresentation:source.identity==='matched'?'Identity-matched representation observed':'Identity unresolved',
+      representationStatus:source.identity==='matched'?'Present; individual claims require review':'Unknown',
+      evidence:source.passages??[],scope:'Research evidence; no client change authorized',limitation:source.causality??'Source inspection does not establish editorial independence, credential validity or selection causation.'};
+    const existing=externalSourceReviews.findIndex(s=>sourceKey(s.url)===sourceKey(source.url));
+    if(existing>=0)externalSourceReviews[existing]={...externalSourceReviews[existing],...reviewed};else externalSourceReviews.push(reviewed);
+  }
   const competitorNames=uniqueValues<string>(observed.map((c:Row)=>c.name),businessIdentity);
   const competitors=competitorNames.map(competitorName=>{
     const appearances=observed.filter((c:Row)=>businessIdentity(c.name)===businessIdentity(competitorName));
@@ -132,7 +142,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     status:'Partial comparison; unsupported descriptions require review',
     instruction:'Check the saved passage against the service evidence. A missing word match does not establish an inaccurate description.'}));
   for(const o of opportunities){
-    o.required=uniqueValues<string>([...(o.required??[]),o.externalIntervention?'Authorized profile account access or publisher correction permission':'Website CMS or template access','Owner approval of factual changes']);
+    o.required=uniqueValues<string>([...(o.required??[]),o.offsitePreparation?'Public record and official factual sources':o.externalIntervention?'Authorized profile account access or publisher correction permission':'Website CMS or template access','Owner approval of factual changes']);
     // Match explicit service context or geographic context; never attach all competitors to every gap.
     const gapText=[o.problem,o.work,...(o.evidence??[]).map((e:Row)=>e.excerpt)].join(' ');
     const services=(analysis.services??[]).filter((s:Row)=>overlaps(gapText,s.value)||serviceCategories([s] as any).some(label=>serviceCategories([{value:gapText}]).includes(label)));
@@ -156,7 +166,7 @@ export function actionableIntelligence(raw:Row,visibility:Row,opportunities:Row[
     const scopedPages=locationPages.filter((p:Row)=>/\/(?:locations?|service-areas?|areas-we-serve)\//i.test(new URL(p.url).pathname));
     const localFinding=o.key!=='locations'||!marketLocations.length||!scopedPages.length||scopedPages.every((p:Row)=>marketLocations.some(location=>placeMention(location,p.title||'')||placeMention(location,new URL(p.url).pathname.replace(/[-/]/g,' '))));
     const renderBarrier=o.key==='visual-rendering'&&o.status==='Confirmed issue';
-    const businessRelevant=localFinding&&!cosmetic&&(o.externalIntervention===true||verifiedCustomerImpact(o)||renderBarrier||materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&
+    const businessRelevant=localFinding&&!cosmetic&&(o.externalIntervention===true||o.offsitePreparation===true||verifiedCustomerImpact(o)||renderBarrier||materialConflict||inquiryBlocker||['services','locations','questions','expertise','clarity','accessibility'].includes(o.key)&&
       /\b(?:scope|estimate|quote|pric\w*|cost|coverage|boundar\w*|includ\w*|exclu\w*|process|schedul\w*|customer|contact|inquiry|book\w*|access|experience|expertise|warrant\w*|guarantee\w*|licen[cs]\w*|insurance|safety)\b/i.test(gapText));
     const missedQuestion=businessRelevant&&affected.some(r=>r.recommendationEligible!==false&&!r.reviewRequired&&!r.recommended);
     o.commercialRelevance=missedQuestion?'Related customer questions show a recommendation weakness':

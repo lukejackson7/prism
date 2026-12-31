@@ -21,7 +21,7 @@ export function parseAnalysis(answer:string):unknown{
   try{return JSON.parse(text.replace(/,\s*([}\]])/g,'$1'));}catch{}
   // Salvage only fully closed top-level values from interrupted output. Never invent evidence.
   const recovered:Record<string,unknown>={};
-  for(const key of ['identity','services','areas','customers','differentiators','contacts','conflicts','assessments','industryMatches','businesses','customerQuestions']){
+  for(const key of ['identity','services','areas','customers','differentiators','contacts','conflicts','assessments','industryMatches','businesses','customerQuestions','researchLeads','sources','findings']){
     const match=new RegExp('"'+key+'"\\s*:').exec(text);if(!match)continue;
     const start=match.index+match[0].length;let quoted=false,escape=false,depth=0;
     for(let n=start;n<text.length;n++){

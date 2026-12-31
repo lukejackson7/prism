@@ -1,3 +1,4 @@
+import {validatedResearchInterventions} from './semanticResearch.js';
 import {cachedTextTransform} from './textCache.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
 import {externalOpportunitySupported} from './ecosystemClaims.js';
@@ -26,6 +27,8 @@ export function originalClaimValidation(claim:Row,pages:Row[]=[]):string{
  return '';
 }
 export function evidenceAdmission(o:Row,context:Row={}){
+ if(String(o.id??'').startsWith('corroboration:')&&!(context.ecosystemResearch?.admittedSources??context.ecosystemResearch?.sources??[]).some((s:Row)=>s.url===o.supportingResearch?.sourceUrl&&(s.recordRole==='original issuer'||(context.ecosystemResearch?.reviews??[]).some((r:Row)=>r.issuerRecordVerified===true&&r.credentialHolderConfirmed===true&&r.after?.url===s.url))))return 'Credential navigation requires an original issuer record; a review-profile mirror is insufficient';
+ if(o.offsitePreparation&&(!(Date.parse(context.ecosystemResearch?.expiresAt)>Date.now())||!validatedResearchInterventions(context,context.ecosystemResearch?.findings).some((f:Row)=>JSON.stringify(f)===JSON.stringify(o.sourcePreparation))||!validatedResearchInterventions(context,[o.sourcePreparation]).length))return 'Off-site preparation lacks exact inspected facts and publisher process';
  if(o.externalIntervention&&!externalOpportunitySupported(o,context.ecosystemResearch))return 'External intervention lacks current independently reviewed original evidence and permissions';
  if(['Pass','Existing strength','Not applicable'].includes(o.status))return '';
  const key=o.key??'';

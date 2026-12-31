@@ -14,13 +14,13 @@ const website='https://lab.example/';
 function fixture(){
  const excerpt='Our acoustic laboratory publishes a measured equipment noise dataset with documented sampling methods.';
  const value='measured equipment noise dataset';
- return {url:website,industry:'Acoustic consulting',pages:[{url:website,text:excerpt}],analysis:{identity:{value:'Example Acoustic Lab'},services:[{value:'Acoustic consulting'}],differentiators:[{value,excerpt,url:website,confidence:'high'}]}};
+ return {url:website,industry:'Acoustic consulting',pages:[{url:website,text:excerpt}],analysis:{identity:{value:'Example Acoustic Lab'},services:[{value:'Acoustic consulting'}],researchLeads:[{dimension:'original',subject:value,rationale:'Documented noise measurements can inform a machinery buyer about acoustic suitability.',buyerQuestion:'What equipment noise levels should a purchaser expect?',query:'Example Acoustic Lab measured equipment noise dataset publication',evidence:[{url:website,excerpt}]}],differentiators:[{value,excerpt,url:website,confidence:'high'}]}};
 }
 test('original evidence searches adapt to grounded business facts and do not manufacture work',()=>{
  const raw=fixture(),before=JSON.stringify(raw),p=ecosystemPlan(raw);
  assert.ok(p.questions.some(q=>q.kind==='original evidence and publication'&&q.query.includes('measured equipment noise dataset')));
  assert.equal(JSON.stringify(raw),before);
- for(const modified of [{...raw,pages:[]},{...raw,analysis:{...raw.analysis,differentiators:[{...raw.analysis.differentiators[0],confidence:'low'}]}}]){
+ for(const modified of [{...raw,pages:[]},{...raw,analysis:{...raw.analysis,researchLeads:[]}}]){
    assert.equal(ecosystemPlan(modified).questions.some(q=>q.kind==='original evidence and publication'),false);
    assert.equal(entityResearchAgenda(modified,{}).researchLeads.length,0);
  }
@@ -66,10 +66,11 @@ test('corroboration derives from business evidence across issuers and cancels ex
  const text='We provide heating repair in Austin. North Star Institute certified contractor. Call to request heating repair.';
  const raw={url,industry:'HVAC',pages:[{url:page,text,headings:[{text:'Heating repair'}],links:[],externalLinks:[]}],
    analysis:{services:[{value:'Heating repair'}],differentiators:[{value:'North Star Institute certified contractor',url:page,excerpt:text,confidence:'high'}]},
-   ecosystemResearch:{sources:[{url:record,status:'inspected',identity:'matched',passages:[{url:record,excerpt:'Example Heating holds North Star Institute certification.'}]}]}};
+   ecosystemResearch:{sources:[{url:record,status:'inspected',identity:'matched',recordRole:'original issuer',passages:[{url:record,excerpt:'Example Heating holds North Star Institute certification.'}]}]}};
  const candidates=corroborationLinks(raw);assert.equal(candidates.length,1);
  assert.match(candidates[0].work,/North Star Institute/);assert.match(candidates[0].work,/visible descriptive link/);
  assert.match(candidates[0].limitations.join(' '),/not proof of issuer authority/);
+ assert.equal(corroborationLinks({...raw,ecosystemResearch:{sources:[{...raw.ecosystemResearch.sources[0],recordRole:'business-authored review profile'}]}}).length,0);
  assert.equal(corroborationLinks({...raw,pages:[{...raw.pages[0],externalLinks:[record]}]}).length,0);
  assert.equal(corroborationLinks({...raw,ecosystemResearch:{sources:[{...raw.ecosystemResearch.sources[0],identity:'unresolved'}]}}).length,0);
  assert.equal(corroborationLinks({...raw,ecosystemResearch:{sources:[{...raw.ecosystemResearch.sources[0],passages:[{url:record,excerpt:'Example Heating North Star Institute certification expired.'}]}]}}).length,0);

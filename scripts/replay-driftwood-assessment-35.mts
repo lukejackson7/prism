@@ -31,7 +31,7 @@ try{
  const source=(id:string)=>sourceReview.sources.find((s:any)=>s.id===id);
  const replacement=source('replacement'),issuer=source('gaf'),terms=source('about');
  const servicePage={url:replacement.url,title:'Roof Replacement And New Roof Installation in Austin, TX',text:replacement.excerpt,links:[],externalLinks:[],inspectionSummary:replacement.verifiedObservation,evidenceScope:'Selective source excerpt and reviewed tool-returned anchor destinations, not a complete HTML capture'};
- const issuerRecord={url:issuer.url,status:'inspected',identity:'matched',identityBasis:{named:true,officialLink:true,matchingContact:true,matchingStreetAddress:true},independence:'Manufacturer original record; editorial independence not asserted',observedAt:sourceReview.reviewedAt,passages:[{url:issuer.url,excerpt:issuer.excerpt,observedAt:sourceReview.reviewedAt}]};
+ const issuerRecord={recordRole:'original issuer',url:issuer.url,status:'inspected',identity:'matched',identityBasis:{named:true,officialLink:true,matchingContact:true,matchingStreetAddress:true},independence:'Manufacturer original record; editorial independence not asserted',observedAt:sourceReview.reviewedAt,passages:[{url:issuer.url,excerpt:issuer.excerpt,observedAt:sourceReview.reviewedAt}]};
  const research={...saved.ecosystem,sources:[issuerRecord],sourceReview,diagnosticInterpretation:normalizeProviderFailure(saved.failure),expiresAt:new Date(Date.parse(sourceReview.reviewedAt)+7*86400000).toISOString(),officialPages:[...saved.raw.pages,servicePage]};
  const reviewedRaw={...saved.raw,industry:'Roofing',analysis,pages:research.officialPages,ecosystemResearch:research};
  const opportunities=corroborationLinks(reviewedRaw);

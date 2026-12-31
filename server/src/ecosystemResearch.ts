@@ -1,3 +1,4 @@
+import {validatedResearchLeads} from './semanticResearch.js';
 import {canonicalPageKey} from './retrievalEvidence.js';
 import {sourceHost,sourceRole} from './competitiveSources.js';
 import {physicalAddress} from './scope.js';
@@ -16,13 +17,11 @@ export function ecosystemPlan(raw:Row,visibility:Row={}){
  // for every target, or repeat profile/directory/license synonyms as new questions.
  const questions=[{kind:'branded organic and local',query:`"${name}" ${areas.join(' ')} ${industry} business profile address phone`,value:'Verify target identity, local representation and inquiry route',expectedValue:10},
  {kind:'independent mentions',query:`"${name}" ${areas.join(' ')} ${services[0]??industry} projects reviews chamber industry certification manufacturer directory`,value:'Find service-specific records, reviews and original credential or business listings; assess attribution separately from editorial independence',expectedValue:7}];
- const grounded=(c:Row)=>c.confidence==='high'&&typeof c.value==='string'&&!!c.value.trim()&&typeof c.excerpt==='string'&&c.excerpt.includes(c.value)&&!!c.excerpt.trim()&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt));
- const verifiedDetails=(a.differentiators??[]).filter((c:Row)=>grounded(c)&&/certif|licen|authorized|dealer|member/i.test(c.value)).slice(0,1);
- for(const c of verifiedDetails)questions.push({kind:'credential verification',query:`"${name}" ${areas.join(' ')} ${c.value} issuer verification`,value:'Check the specific published credential against the issuer; do not infer eligibility from industry alone',expectedValue:9});
- const original=(a.differentiators??[]).filter((c:Row)=>grounded(c)&&/research|dataset|survey|measurement|study|project|case study/i.test(c.excerpt)).slice(0,1);
- for(const c of original)questions.push({kind:'original evidence and publication',query:`"${name}" ${c.value} ${services[0]??industry} research project publication`,value:'Trace actual business evidence to its original record and relevant editorial audience. Verify rights, methods, usefulness and publisher eligibility; discovery never authorizes production or outreach.',expectedValue:8});
- const rankedQuestions=questions.sort((a,b)=>b.expectedValue-a.expectedValue).filter((q,i,all)=>all.findIndex(x=>normalized(x.query)===normalized(q.query))===i);
- return {version:4,name,services,areas,sourcePool:candidates,candidates:prioritizeSources(raw,candidates),questions:rankedQuestions,limits:{maxPages:8,freshnessDays:7,additionalPaidRequests:0},
+ const leads=validatedResearchLeads(raw,raw.ecosystemResearch?.researchLeads??a.researchLeads);
+ for(const lead of leads)questions.push({kind:lead.dimension==='credentials'?'credential verification':lead.dimension==='original'||lead.dimension==='publication'?'original evidence and publication':'business-specific '+lead.dimension,query:lead.query,value:lead.rationale,expectedValue:lead.dimension==='credentials'?11:8});
+ if(raw.ecosystemResearch?.reviewInspectedSources)questions.push({kind:'inspected source opportunities',query:`"${name}" ${areas.join(' ')} verify useful updates to the supplied inspected public records and their publisher update routes`,value:'Resolve specific source-supported interventions from inspected records; empty findings are valid',expectedValue:12});
+ const rankedQuestions=questions.sort((a,b)=>b.expectedValue-a.expectedValue).filter((q,i,all)=>all.findIndex(x=>(x.kind===q.kind||normalized(x.query)===normalized(q.query)))===i).slice(0,4);
+ return {version:5,name,services,areas,sourcePool:candidates,candidates:prioritizeSources(raw,candidates),questions:rankedQuestions,limits:{maxPages:8,freshnessDays:7,additionalPaidRequests:0},
    deeperResearch:{authorizationRequired:true,proposedBudgetRange:[2,5],reason:'Authorize only unresolved purchasing, identity or corroboration questions after reviewing current coverage.',estimateStatus:'Planning envelope, not a provider quote. Existing provider reservation and operation cap must authorize dispatch.'},
    limitations:['Snippets and AI answers are discovery leads only.','Unavailable sources do not establish absent listings.','Repeated citations do not establish ranking factors or independent corroboration.']};
 }
@@ -31,7 +30,7 @@ export function prioritizeSources(raw:Row,candidates:Row[],limit=8):Row[]{
  const recordKey=(url:string)=>{try{return canonicalPageKey(decodeURIComponent(url)).replace(/\/(?:customer-reviews|addressId\/[^/]+)$/i,'');}catch{return canonicalPageKey(url);}};
  const terms=[raw.analysis?.identity?.value,...(raw.analysis?.services??[]).map((c:Row)=>c.value),...(raw.analysis?.areas??[]).map((c:Row)=>c.value)].flatMap(v=>normalized(v).split(' ')).filter(v=>v.length>3);
  const scored=candidates.filter(c=>sourceRelevance(raw,c).eligible).sort((a,b)=>Number(/customer-reviews|addressId/i.test(a.url))-Number(/customer-reviews|addressId/i.test(b.url))).filter((c,i,all)=>all.findIndex(s=>recordKey(s.url)===recordKey(c.url))===i).map((c):Row=>{const label=normalized(c.url+' '+(c.title??'')+' '+(c.kind??''));
- const role=/licen|registry|certif|credential|issuer|dealer/.test(label)?'credential':/profile|bbb|yelp|chamber|directory|business/.test(label)?'profile':/news|project|press|mention/.test(label)?'mention':'commercial';
+ const role=['credential','profile','mention','commercial'].includes(c.researchRole)?c.researchRole:/licen|registry|certif|credential|issuer|dealer/.test(label)?'credential':/profile|bbb|yelp|chamber|directory|business/.test(label)?'profile':/news|project|press|mention/.test(label)?'mention':'commercial';
  const score=(role==='credential'?9:role==='profile'?7:role==='mention'?5:2)+new Set(terms.filter(t=>label.includes(t))).size*2+(c.provenance?.includes('outbound')?4:0);
  return {...c,selectionRole:role,selectionScore:score,selectionReason:'Business/service/geographic relevance, original-record value and source diversity'};}).sort((a,b)=>b.selectionScore-a.selectionScore||a.url.localeCompare(b.url));
  const selected:Row[]=[],hosts=new Map<string,number>();
