@@ -191,9 +191,9 @@ export function consolidatedWorkload(items:Row[],configuration:{contentDevelopme
 }
 
 // Both live and historical qualification require the same executable, high-confidence task.
-export function commercialQualification(items:Row[],verified:boolean){
+export function commercialQualification(items:Row[],verified:boolean,configuration:{contentDevelopment?:boolean}={}){
  const meaningful=items.filter(o=>!maintenanceOnly(o)&&! /hypothes|partially verified/i.test(o.evidenceStatus??'')&&
    (!o.status||['Confirmed issue','Improvement opportunity'].includes(o.status)));
- const workload=consolidatedWorkload(meaningful);
+ const workload=consolidatedWorkload(meaningful,configuration);
  return {meaningful,workload,suitable:verified&&meaningful.some(o=>o.confidence==='high'&&!o.comparativeFeature&&inScope(workload,o))};
 }

@@ -57,14 +57,14 @@ const acceptance:Record<string,string>={
 };
 const buckets=['Critical remediation','High-impact optimizations','Supporting improvements','Longer-term authority opportunities','Controlled experiments'] as const;
 export function generateImplementationPrompt(input:{assessment:Assessment;analysis?:Row;pages?:Row[];reportId:number;revision:number;auditId:number|null;configuration?:ImplementationConfiguration}) {
-  input={...input,assessment:validatedAssessment(input.assessment,[...(input.pages??[]),...Object.values(input.analysis??{}).flatMap(v=>Array.isArray(v)?v:[])])};
+  const configuration=normalizeConfiguration(input.configuration),selected=new Set(configuration.modules);
+  input={...input,assessment:validatedAssessment(input.assessment,[...(input.pages??[]),...Object.values(input.analysis??{}).flatMap(v=>Array.isArray(v)?v:[])],configuration)};
   const {assessment:a,reportId,revision,auditId}=input;
   const originalAnalysis=input.analysis??{},geography=[...list(originalAnalysis.areas),...list(originalAnalysis.locations)];
   const groundedGeography=(c:Row)=>c.confidence==='high'&&texts([c.excerpt]).length&&list(input.pages).some(p=>p.url===c.url&&String(p.text??'').includes(c.excerpt));
   const analysis:Row={...originalAnalysis,areas:geography.filter(c=>groundedGeography(c)&&serviceAreaEvidence(c.excerpt)),
     locations:[...geography.filter(c=>groundedGeography(c)&&!serviceAreaEvidence(c.excerpt)&&physicalAddress(c.value)),
       ...list(originalAnalysis.contacts).filter(groundedGeography).flatMap(c=>{const value=physicalAddress(c.excerpt);return value?[{...c,value}]:[];})]};
-  const configuration=normalizeConfiguration(input.configuration),selected=new Set(configuration.modules);
   if(configuration.recurring)for(const [key] of recurringContextFields)
     if(configuration.recurring[key])configuration.recurring[key]=promptText(configuration.recurring[key],6000);
   let implementationPlaybook=configuredPlaybook(configuration);

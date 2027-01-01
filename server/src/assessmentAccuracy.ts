@@ -7,7 +7,7 @@ import {sourcePreparation,optimizationApproach} from './competitiveOptimization.
 
 // Saved assessments remain immutable. Revalidate derived commercial claims when
 // reading them, so a historical keyword match cannot become current paid scope.
-export function validatedAssessment(a:Assessment,targetEvidence:Record<string,any>[] = []):Assessment{
+export function validatedAssessment(a:Assessment,targetEvidence:Record<string,any>[] = [],configuration:{contentDevelopment?:boolean}={}):Assessment{
  const findings=(a.findings??[]).map(f=>evidenceAdmission({...f,problem:f.detail,evidence:(f.excerpts??[]).map(excerpt=>({excerpt}))})?{...f,status:'Needs review',detail:'Historical claim withheld from current qualification: original evidence and customer impact require review.',recommendation:'Review original saved evidence before proposing work.',details:[],excerpts:[]}:f);
  const p=a.optimizationPlan;if(!p)return {...a,findings,...(findings.some((f,i)=>f!==a.findings[i])?{plan:'Historical claims require original-evidence review before implementation.',summary:'Corrected historical projection; withheld claims do not establish paid scope.'}:{})};
  // Older plans stored their supporting passages only in report findings.
@@ -44,7 +44,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
    !recommendationRejection(o,{industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{services:(a.services??[]).map(value=>({value}))}})),true);
  const removed=opportunities.length!==(p.opportunities??[]).length||businessOpportunities.length!==(p.businessOpportunities??opportunities).length||
    competitors.some((c,i)=>c.comparisons.length!==(p.competitors?.[i].comparisons??[]).length);
- const qualification=commercialQualification(businessOpportunities,a.verification?.commercialEligible===true);
+ const qualification=commercialQualification(businessOpportunities,a.verification?.commercialEligible===true,configuration);
  const oneDayScope=qualification.workload;
  const recommendedPlan=oneDayScope.recommended.map(o=>o.work).join('\n')||'No supported implementation scope is established. Agree specific evidence-supported work before implementation.';
  const initialProject=p.initialProject?{...p.initialProject,status:oneDayScope.eligible?'Specific proposed scope; access and factual approval required':'No supported executable scope',oneDayScope,required:[oneDayScope.ownerConfirmationRequest],
@@ -54,7 +54,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  const discoveryDiagnosis=p.discoveryDiagnosis?{...p.discoveryDiagnosis,websiteEvidence:p.discoveryDiagnosis.websiteEvidence.filter(f=>!evidenceAdmission({...f,problem:f.observation}))}:undefined;
  return {...a,findings,...(requalified?{summary:`${a.business}: corrected evidence projection identifies ${oneDayScope.recommended.length} executable priorities. Rejected historical claims remain diagnostic; visibility outcomes are unproven.`}:{}),...(initialProject?{plan:recommendedPlan}:removed?{plan:businessOpportunities.map(o=>o.work).join('\n')||recommendedPlan}:{ }),optimizationPlan:{...p,competitors,opportunities,businessOpportunities,initialProject,discoveryDiagnosis,
    ...(p.holisticStrategy?{holisticStrategy:{...p.holisticStrategy,strategy:{...p.holisticStrategy.strategy,initialScope:oneDayScope.recommended,deferred:oneDayScope.deferred}}}:{}),
-   rejectedRecommendations:[...new Map([...(p.rejectedRecommendations??[]),...rejected.map(o=>({...o,rejectionReason:recommendationRejection(o,{})||'Comparative evidence no longer supports this claim'}))].map((o:Record<string,any>)=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()],
+   rejectedRecommendations:[...new Map([...(p.rejectedRecommendations??[]),...rejected.map(o=>({...o,rejectionReason:recommendationRejection(o,{industry:a.industry,pages:targetEvidence.filter(e=>typeof e.text==='string'),ecosystemResearch:p.holisticStrategy?.ecosystemResearch})||'Comparative evidence no longer supports this claim'}))].map((o:Record<string,any>)=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()],
    ...{priorities:businessOpportunities.filter(o=>inScope(oneDayScope,o)).slice(0,3),confirmedImplementationOpportunities:businessOpportunities},
    ...(p.prospectAssessment?{prospectAssessment:{...p.prospectAssessment,...(requalified?{decision:qualification.suitable?'Ready to pitch':'Research further',explanation:qualification.suitable?'Verified business with an executable high-confidence customer opportunity; confirm buyer value, access and factual approval.':'Confirm a verified business and a material high-confidence executable customer opportunity against original evidence before pitching.',commercialRelevance:{supported:businessOpportunities.length,status:'Revalidated current scope; buyer value requires confirmation'},opportunityQuality:{supported:businessOpportunities.length},opportunityState:businessOpportunities.length?'Scope requires review':'No supported executable opportunity'}:{}),competitiveDisadvantages:{verified:competitors.flatMap(c=>c.comparisons),status:'Revalidated saved comparative evidence'}}}:{}),
  }};

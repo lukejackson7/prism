@@ -73,8 +73,10 @@ export function semanticDiscovery(raw:Row,answer:string,returnedUrls:string[]){
    const p=competitiveFindingSchema.safeParse(v);if(!p.success||!competitiveFindingRejection(raw,v))return [];
    const c=p.data;
    if(!c.evidence.some(e=>(raw.pages??[]).some((p:Row)=>p.url===e.url&&String(p.text??'').includes(e.excerpt))))return [];
-   const verificationUrls=c.evidence.filter(e=>sourceHost(e.url)!==sourceHost(raw.url)&&allowed.has(e.url)).map(e=>e.url);
-   return verificationUrls.length?[{...c,verificationUrls,status:'Unverified proposal; inspection required',rejectionReason:competitiveFindingRejection(raw,v)}]:[];
+   const proseUrls=JSON.stringify(c).match(/https?:\/\/[^\s"<>]+/g)??[];
+   const verificationUrls=[...new Set([...c.evidence.map(e=>e.url),...proseUrls].filter(url=>sourceHost(url)!==sourceHost(raw.url)&&allowed.has(url)))];
+   const rejectionReason=competitiveFindingRejection(raw,v);
+   return verificationUrls.length||/^Verification dependency:|^Purchasing relevance/.test(rejectionReason)?[{...c,verificationUrls,status:'Unverified proposal; inspection and purchasing relevance required',rejectionReason,verificationDependencies:[rejectionReason]}]:[];
  });
  return {researchLeads:validatedResearchLeads(raw,parsed.researchLeads),findings:validatedResearchInterventions(raw,parsed.findings),pendingFindings,sources,validation:{parseStatus,proposedLeads:Array.isArray(parsed.researchLeads)?parsed.researchLeads.length:0,admittedLeads:validatedResearchLeads(raw,parsed.researchLeads).length,proposedFindings:Array.isArray(parsed.findings)?parsed.findings.length:0,admittedFindings:validatedResearchInterventions(raw,parsed.findings).length,pendingFindings:pendingFindings.length}};
 }
