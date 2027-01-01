@@ -1,0 +1,29 @@
+{
+  "verifiedAt": "2027-01-01T03:13:10.111Z",
+  "sourceOriginalUnchanged": true,
+  "sourceCopyUnchanged": true,
+  "baselineUnchanged": true,
+  "promptsUnchanged": true,
+  "candidateUnchangedSinceFreeze": true,
+  "changedFiles": [
+    "blog/austin-tx-model-homes-landscaping-case-study/index.html"
+  ],
+  "removedFiles": [],
+  "candidate": {
+    "about-us/index.html": "4e59e5e7fa470e2a90f94c7fd779d967f88728b5da99819cde3d269ff2038bc0",
+    "blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/index.html": "355176cfdaaa7bad1270018b5f75447c3eb625bdf47f7e45a04d029937953ad7",
+    "blog/apartment-complex-plant-selection-considerations-austin-tx/index.html": "e87e0cd7025eed174457eea284db8f1748d64e29f0ef7b0ee96ac47efb71673b",
+    "blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/index.html": "7932ceab2e337a64e9f4fb5839ab92694a5abaeda4659d703fa5178a559f1730",
+    "blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/index.html": "fd7898f8f8ce601b8b609d52e52d8b8b778cbec706a2b60d067a480cdbe4e33b",
+    "blog/austin-tx-model-homes-landscaping-case-study/index.html": "faf7f139a26a0bbfedfa89bd069262267e6fb25f8ea194e35c91f4599fd47f42",
+    "blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/index.html": "2bcf17046302b20f1cdbb884ea64aa13633437c6cf139aa220469bbe2c8bcfa6",
+    "blog/index.html": "0927d9a22959a4448789f5bb462c1a5a2061f19344b4c52eb82a1e18070aabb7",
+    "blog/tag/case-study/index.html": "d9a2922930782cb81727358ddc2d93241ef39c4a2130a2cf2f6717285e39f1c5",
+    "contact-us/index.html": "0a3b38f6fe4d72d8a72ad43814f1ca926325056534e4f89b37ae667a5ef8520b",
+    "index.html": "7decd8ee4f74a561a5a297382ef4cee15c332f1af40fc17874cb3ba12a568d31",
+    "request-a-consultation/index.html": "d9d4968abd44224c24ef16fb8084695ed4be6959ffa730a6a4e52b378567f0ab",
+    "services/commercial-irrigation-water-management/index.html": "0d29d6ddc9b5893a462e37f21067bb20f4bbceab5c47d6dd0981ad5d6d586b96",
+    "services/commercial-landscape-construction/index.html": "d5627f3a7417ed55758de0597eb96d858aaa697c08e9f035e51175adc3bc5eb0",
+    "services/index.html": "2db09537bcadf9481b7ddecc480f8719b61ecb8ff5d667fe637d323fb943b19b"
+  }
+}

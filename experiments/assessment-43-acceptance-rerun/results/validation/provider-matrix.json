@@ -1,0 +1,3838 @@
+[
+  {
+    "provider": "OpenAI",
+    "control": "OAI-SearchBot",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "OpenAI",
+    "control": "ChatGPT-User",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "OpenAI",
+    "control": "GPTBot",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Anthropic",
+    "control": "Claude-SearchBot",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Anthropic",
+    "control": "Claude-User",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Anthropic",
+    "control": "ClaudeBot",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Google",
+    "control": "Googlebot",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Google",
+    "control": "Google-Extended",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Google",
+    "control": "Search generative AI control",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Microsoft",
+    "control": "Bingbot",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Microsoft",
+    "control": "Bing/Copilot publishing controls",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Perplexity",
+    "control": "PerplexityBot",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Perplexity",
+    "control": "Perplexity-User",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "allowed",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  },
+  {
+    "provider": "Cross-provider",
+    "control": "__usage_ai-training",
+    "relevantURLs": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    ],
+    "previousHistorical": [
+      {
+        "url": "https://www.nxnwl.com/",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2504,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/about-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "directives": {
+          "robots": "",
+          "googlebot": "",
+          "bingbot": "",
+          "xRobotsTag": "",
+          "canonical": "https://www.nxnwl.com/about-us"
+        },
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2494,
+          "rendered": true,
+          "renderingStatus": "passed"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 1191,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2226,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Expected HTML page, received HTTP 404 text/html"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/request-a-consultation",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 674,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2115,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/contact-us?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": null,
+          "error": "Previously attempted URL"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 2127,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 4542,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 11175,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 5311,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/tag/case-study",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 3132,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8614,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 8065,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 6263,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      },
+      {
+        "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+        "date": "2026-12-31T17:29:06.889Z",
+        "declared": "unknown",
+        "diagnostic": {
+          "status": 200,
+          "sourceCharacters": 10986,
+          "rendered": false,
+          "renderingStatus": "not-tested"
+        },
+        "genuine": "not-verified",
+        "indexing": "not-verified"
+      }
+    ],
+    "current": "BLOCKED for production: offline-only test; local noindex is an isolation control",
+    "method": "Reopened compressed original; inspected all candidate files and loopback HTTP/DOM; no trusted logs, current robots, official current documentation or console access",
+    "implementedChanges": "No crawler/publishing control change",
+    "remainingRestrictions": "Current policy, verified genuine traffic, index confirmation and rollout unknown",
+    "evidence": "original-source-review.json; complete-diff.json; checks.json",
+    "limitations": "Declared robots permission only; HTTP evidence uses PrismAuditor, not this provider. No simulated user-agent probe, genuine crawler verification, account setting verification or index confirmation. Raw directives require provider-specific interpretation; preserve publication intent."
+  }
+]

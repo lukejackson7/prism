@@ -1,0 +1,15 @@
+﻿import fs from 'node:fs';
+import crypto from 'node:crypto';
+import {gunzipSync} from 'node:zlib';
+import {generateImplementationPrompt} from '../../server/src/implementationPrompt.js';
+const root='experiments/assessment-43-acceptance-rerun';
+const f=JSON.parse(gunzipSync(fs.readFileSync(root+'/evidence/assessment-43.json.gz')).toString());
+const p=generateImplementationPrompt({assessment:f.assessment,analysis:f.raw.analysis,pages:f.raw.pages,reportId:43,revision:1,auditId:f.auditId,configuration:f.configuration});
+const hash=(s:string|Buffer)=>crypto.createHash('sha256').update(s).digest('hex');
+const m=JSON.parse(fs.readFileSync(root+'/evidence/manifest.json','utf8'));
+for(const page of m.pages)if(hash(fs.readFileSync(root+'/candidate/site/'+page.file))!==page.baselineSha256)throw new Error('Candidate changed before final prompt freeze');
+fs.writeFileSync(root+'/prompts/implementation.md',p.markdown);
+fs.writeFileSync(root+'/prompts/independent-testing.md',p.testingMarkdown);
+Object.assign(m,{promptSourceHash:p.sourceHash,implementationSha256:hash(p.markdown),testingSha256:hash(p.testingMarkdown),promptFrozenAt:new Date().toISOString()});
+fs.writeFileSync(root+'/evidence/manifest.json',JSON.stringify(m,null,2));
+console.log('Final prompts frozen; candidate matches all 15 baseline hashes.');

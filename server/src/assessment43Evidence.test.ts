@@ -81,3 +81,31 @@ test('the selected package content setting reaches assessment qualification with
  assert.equal(prompt.configuration.contentDevelopment,true);assert.match(prompt.markdown,/Content Development: Enabled/);
  assert.ok(!validatedAssessment(a,raw.pages,configuration).optimizationPlan!.initialProject!.oneDayScope.recommended.some((o:any)=>o.work===packet.actions));
 });
+
+
+test('assessment 43 paired handoffs keep explicit selected IDs, gated work and bounded acceptance consistent',()=>{
+ const p=generateImplementationPrompt({assessment:a,analysis:raw.analysis,pages:raw.pages,reportId:43,revision:1,auditId:saved.auditId,configuration:saved.configuration});
+ const scope=(markdown:string)=>JSON.parse(markdown.split('## Consolidated implementation scope\n')[1].split('\nIndividual task estimates')[0]);
+ const implementation=scope(p.markdown),validation=scope(p.testingMarkdown);
+ assert.deepEqual(implementation,validation);
+ assert.deepEqual(new Set(implementation.recommendedTaskIds),new Set(['assessment:43:opportunity:1','assessment:43:opportunity:3']));
+ const batched=implementation.batches.flatMap((b:any)=>b.taskIds);
+ assert.equal(batched.length,new Set(batched).size);
+ assert.deepEqual(new Set(batched),new Set(implementation.recommendedTaskIds));
+ for(const deferred of implementation.deferred)assert.ok(!batched.includes(deferred.id));
+ assert.doesNotMatch(JSON.stringify(implementation),/taskIndexes/);
+ for(const markdown of [p.markdown,p.testingMarkdown]){
+  assert.doesNotMatch(markdown,/locate its documented planning and approval process/);
+  assert.match(markdown,/exact URL and local file\/CMS target/);
+  assert.match(markdown,/destination as BLOCKED until resolved/);
+  assert.match(markdown,/owner-dependent facts\/rights\/approvals and access-dependent work/);
+  assert.match(markdown,/local implementation acceptance/);
+  assert.match(markdown,/full selected engagement completion/);
+  assert.match(markdown,/production readiness/);
+  assert.match(markdown,/subsequent AI visibility measurement/);
+  assert.match(markdown,/active inspection, implementation, independent validation and handoff effort separately from elapsed waiting/);
+  assert.match(markdown,/Agent runtime is not the service delivery estimate/);
+  const shared='Published content matches approved facts and the agreed work.';
+  assert.equal(markdown.split(shared).length-1,1,'Repeated task validation appears once');
+ }
+});

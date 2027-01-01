@@ -1,0 +1,55 @@
+{
+  "sourceExperiment": "experiments/assessment-43-acceptance",
+  "sourceAssessment": 43,
+  "revision": 1,
+  "auditId": 1335,
+  "templateVersion": "5.3.3",
+  "implementationSession": "/root/implementation43_final",
+  "implementationFreshContext": true,
+  "implementationInputs": [
+    "prompts/implementation.md",
+    "TEST-ONLY-APPROVALS.md",
+    "environment location and preview URL"
+  ],
+  "prescribedPatch": false,
+  "minimumChangeCount": null,
+  "validationSession": "/root/validation43_final",
+  "productionAuthorized": false,
+  "paidMeasurementsAuthorized": false,
+  "preFreezeSession": {
+    "session": "/root/implementation43_repeat",
+    "status": "Interrupted during final prompt preparation; not used as the implementation test",
+    "candidatePristineAtFinalFreeze": true,
+    "resultsWritten": false
+  },
+  "harnessChanges": [
+    "isolated directory",
+    "loopback port 3044"
+  ],
+  "generatorChecks": {
+    "targetedTests": 20,
+    "passed": 20,
+    "command": "node scripts/test.mjs server/src/assessment43Evidence.test.ts server/src/implementationPrompt.test.ts server/src/implementationPromptUi.test.ts",
+    "gitDiffCheck": "passed",
+    "build": {
+      "command": "npm.cmd run build",
+      "result": "passed"
+    },
+    "frozenPromptsMatchFinalGenerator": true
+  },
+  "validationFreshContext": true,
+  "validationInputs": [
+    "prompts/independent-testing.md",
+    "TEST-ONLY-APPROVALS.md",
+    "environment location and preview URL",
+    "actual frozen baseline/candidate and retained originals"
+  ],
+  "candidateFrozenBeforeValidation": true,
+  "independentResult": {
+    "localImplementedSubset": "PASSED",
+    "fullSelectedEngagement": "BLOCKED",
+    "productionReadiness": "BLOCKED",
+    "subsequentVisibilityMeasurement": "BLOCKED",
+    "localCandidateDefects": 0
+  }
+}

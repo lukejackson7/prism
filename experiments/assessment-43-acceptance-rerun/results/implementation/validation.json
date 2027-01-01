@@ -1,0 +1,466 @@
+{
+  "date": "2027-01-01T03:08:55.575Z",
+  "changes": [
+    "blog/austin-tx-model-homes-landscaping-case-study/index.html"
+  ],
+  "http": [
+    {
+      "url": "http://127.0.0.1:3044/baseline/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "4110",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/about-us/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "4147",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/about-us"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/contact-us/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "2737",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/contact-us"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/services/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "3771",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/services"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/request-a-consultation/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "1691",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/request-a-consultation"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/services/commercial-irrigation-water-management/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "3679",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/services/commercial-irrigation-water-management"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/services/commercial-landscape-construction/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "3705",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/services/commercial-landscape-construction"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/blog/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "6272",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": ""
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/blog/austin-tx-model-homes-landscaping-case-study/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "12941",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "7276",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/blog/tag/case-study/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "5116",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": ""
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "10679",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "10238",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "8152",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping"
+    },
+    {
+      "url": "http://127.0.0.1:3044/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "12958",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "4119",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/about-us/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "4157",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/about-us"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/contact-us/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "2747",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/contact-us"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/services/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "3780",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/services"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/request-a-consultation/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "1694",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/request-a-consultation"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/services/commercial-irrigation-water-management/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "3688",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/services/commercial-irrigation-water-management"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/services/commercial-landscape-construction/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "3714",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/services/commercial-landscape-construction"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/blog/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "6283",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": ""
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/blog/austin-tx-model-homes-landscaping-case-study/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "13987",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "7287",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/blog/tag/case-study/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "5128",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": ""
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "10690",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "10249",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "8162",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping"
+    },
+    {
+      "url": "http://127.0.0.1:3044/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/",
+      "status": 200,
+      "headers": {
+        "connection": "keep-alive",
+        "content-length": "12968",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 03:08:55 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association"
+    }
+  ],
+  "browser": [
+    {
+      "variant": "baseline",
+      "size": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "errors": [],
+      "external": [],
+      "consultation": "http://127.0.0.1:3044/baseline/request-a-consultation",
+      "form": "Absent reconstruction; live delivery BLOCKED"
+    },
+    {
+      "variant": "candidate",
+      "size": {
+        "width": 1440,
+        "height": 1000
+      },
+      "overflow": false,
+      "errors": [],
+      "external": [],
+      "consultation": "http://127.0.0.1:3044/candidate/request-a-consultation",
+      "form": "Absent reconstruction; live delivery BLOCKED"
+    },
+    {
+      "variant": "baseline",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "overflow": false,
+      "errors": [],
+      "external": [],
+      "consultation": "http://127.0.0.1:3044/baseline/request-a-consultation",
+      "form": "Absent reconstruction; live delivery BLOCKED"
+    },
+    {
+      "variant": "candidate",
+      "size": {
+        "width": 390,
+        "height": 844
+      },
+      "overflow": false,
+      "errors": [],
+      "external": [],
+      "consultation": "http://127.0.0.1:3044/candidate/request-a-consultation",
+      "form": "Absent reconstruction; live delivery BLOCKED"
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "quote": "Peters has designed the landscaping at more than 20 model homes."
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "quote": "The builders give her a budget and the plot measurements of the house"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "quote": "She uses hydrozoning, positioning plants with similar water, soil, and sun needs together."
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "quote": "then maintain it for two or three years until all the homes in the development are sold."
+    }
+  ]
+}

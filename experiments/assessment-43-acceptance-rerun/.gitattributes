@@ -1,0 +1,3 @@
+# Preserve captured bytes and their recorded hashes, including original whitespace.
+* -text whitespace=cr-at-eol,-blank-at-eof
+prompts/*.md whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol
