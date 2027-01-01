@@ -8,6 +8,8 @@ function url(v:unknown){try{const u=new URL(String(v));return /^https?:$/.test(u
 function host(v:unknown){try{return new URL(String(v)).hostname.toLowerCase().replace(/^www\./,'');}catch{return '';}}
 function sameSite(a:unknown,b:unknown){const x=host(a),y=host(b);return !!x&&!!y&&(x===y||x.endsWith('.'+y));}
 export function canonicalPageKey(v:unknown){try{const u=new URL(String(v));u.hash='';for(const k of [...u.searchParams.keys()])if(/^utm_|^(?:fbclid|gclid|dclid|msclkid|gbraid|wbraid|mc_cid|mc_eid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return u.href.replace(/\/$/,'');}catch{return '';}}
+// Document pages share a fetch URL but are distinct inspected evidence locations.
+export function sourceEvidenceKey(v:unknown){try{const u=new URL(String(v));return canonicalPageKey(v)+(/^#page=[1-9]\d*$/.test(u.hash)?u.hash:'');}catch{return '';}}
 const pageKey=canonicalPageKey;
 export function referencePages(references:{url:string;[key:string]:any}[]){
  const pages=new Map<string,{url:string;references:typeof references}>();

@@ -76,7 +76,7 @@ export function sanitizeDiagnostic(input:unknown):Data{
   }
   return result;
 }
-export const eventNames=new Set(['stage_transition','operation_event','task_state','task_dispatched','request_configuration','provider_started','provider_finished','calculation_started','calculation_finished','cache_hit','business_failure','verification','cohort_membership','visibility_inputs','optimization_counts','publication','ecosystem_bounded_recovery','ecosystem_alternative_provider','ecosystem_alternative_unavailable','ecosystem_planning_unavailable']);
+export const eventNames=new Set(['stage_transition','operation_event','task_state','task_dispatched','request_configuration','provider_started','provider_finished','calculation_started','calculation_finished','cache_hit','business_failure','verification','cohort_membership','visibility_inputs','optimization_counts','publication','ecosystem_bounded_recovery','ecosystem_alternative_provider','ecosystem_alternative_unavailable','ecosystem_planning_unavailable','ecosystem_semantic_followup_unavailable','ecosystem_source_reasoning_unavailable']);
 export function recordDiagnostic(id:string|undefined,event:string,data:Data={}){
   if(!id||!eventNames.has(event))return;
   try{initRuntimeDiagnostics();
@@ -118,7 +118,7 @@ export function buildIdentity(){
   try{const result=execFileSync('git',['rev-parse','HEAD'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();if(/^[a-f0-9]{40}$/.test(result))commit=result;}catch{}
   try{modified=!!execFileSync('git',['status','--porcelain','--untracked-files=normal'],{cwd:projectRoot,encoding:'utf8',timeout:1000,windowsHide:true,stdio:['ignore','pipe','ignore']}).trim();}catch{}
   let sourceFingerprint:string|undefined;
-  try{const digest=createHash('sha256');for(const root of ['server/src','src','scripts'])for(const file of (readdirSync(path.join(projectRoot,root),{recursive:true}) as string[]).filter(f=>/\.(?:ts|tsx|mts|mjs)$/.test(f)).sort()){digest.update(root+'/'+file.replace(/\\/g,'/'));digest.update(readFileSync(path.join(projectRoot,root,file)));}for(const file of ['package.json','package-lock.json','tsconfig.json','vite.config.ts'])digest.update(readFileSync(path.join(projectRoot,file)));sourceFingerprint=digest.digest('hex');}catch{}
+  try{const digest=createHash('sha256');for(const root of ['server/src','src','scripts'])for(const file of (readdirSync(path.join(projectRoot,root),{recursive:true}) as string[]).filter(f=>/\.(?:ts|tsx|mts|mjs|ps1)$/.test(f)).sort()){digest.update(root+'/'+file.replace(/\\/g,'/'));digest.update(readFileSync(path.join(projectRoot,root,file)));}for(const file of ['package.json','package-lock.json','tsconfig.json','vite.config.ts'])digest.update(readFileSync(path.join(projectRoot,file)));sourceFingerprint=digest.digest('hex');}catch{}
   return build={version,commit,modified,sourceFingerprint};
 }
 

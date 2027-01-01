@@ -5,6 +5,7 @@ import cors from 'cors';
 import {z,ZodError} from 'zod';
 import {db,migrateCore,parse} from './db.js';
 import {auditSite,normalizeWebsite} from './audit.js';
+import {inspectSourceDocument} from './sourceDocument.js';
 import {initProspects,prospectsRouter} from './prospects.js';
 import {initIntelligence,intelligenceRouter} from './intelligence.js';
 import {initCommercial,commercialRouter} from './commercial.js';
@@ -55,17 +56,18 @@ export function createApp(runAudit:Runner=auditSite,discover:typeof discoverBusi
       const p=db.prepare('SELECT website FROM prospects WHERE id=?').get(input.prospectId) as {website:string}|undefined;
       if(!p || normalizeWebsite(p.website)!==url) throw new Error('Prospect and website must match.');
     }
-    const pending=db.prepare("SELECT id FROM audits WHERE prospect_id IS ? AND url=? AND status='running'").get(input.prospectId??null,url);
+    const sourcePageUrl=input.sourcePage&&/^#page=[1-9]\d*$/.test(new URL(input.url).hash)?url+new URL(input.url).hash:url;
+    const pending=db.prepare("SELECT id FROM audits WHERE prospect_id IS ? AND url=? AND status='running'").get(input.prospectId??null,sourcePageUrl);
     if(pending)return pending as {id:number};
     const cfg=limits.parse(settings());
     const previous=input.verification?db.prepare("SELECT findings FROM audits WHERE prospect_id=? AND status='complete' ORDER BY id DESC LIMIT 1").get(input.prospectId) as {findings:string}|undefined:undefined;
     const cachedPages=previous?parse<any>(previous.findings,{}).pages:undefined;
-    const id=db.prepare("INSERT INTO audits(prospect_id,url,status) VALUES(?,?,'running')").run(input.prospectId??null,url).lastInsertRowid;
+    const id=db.prepare("INSERT INTO audits(prospect_id,url,status) VALUES(?,?,'running')").run(input.prospectId??null,sourcePageUrl).lastInsertRowid;
     const host=new URL(url).hostname.replace(/^www\./,'');
     const previousCrawl=crawlHosts.get(host)??Promise.resolve();
     const job=previousCrawl.catch(()=>{}).then(()=>crawlSlot(async()=>{
       try {
-        const result=await runAudit(url,{maxPages:input.sourcePage?Math.min(4,Math.max(1,input.sourcePageLimit??4)):input.verification?15:cfg.max_pages,timeout:cfg.timeout_ms,delay:cfg.delay_ms,...(input.verification?{verification:true,cachedPages}:{})});
+        const result=input.sourcePage&&(/\.pdf$/i.test(new URL(url).pathname)||/^#page=\d+$/.test(new URL(input.url).hash))?await inspectSourceDocument(input.url):await runAudit(url,{maxPages:input.sourcePage?Math.min(4,Math.max(1,input.sourcePageLimit??4)):input.verification?15:cfg.max_pages,timeout:cfg.timeout_ms,delay:cfg.delay_ms,...(input.verification?{verification:true,cachedPages}:{})});
         if(!result.pages.length || result.score==null) throw new Error('No pages could be assessed.');
         db.transaction(()=>{
           db.prepare("UPDATE audits SET status='complete',finished_at=CURRENT_TIMESTAMP,score=?,findings=?,limitations=? WHERE id=?").run(result.score,JSON.stringify(result),JSON.stringify(result.limitations),id);

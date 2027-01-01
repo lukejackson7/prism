@@ -1,5 +1,7 @@
 import {savedPlanSummary,savedSummary,saveSummary,savedPlanRevision} from './savedResearchView.js';
 import {ecosystemEvidence,ecosystemEvidenceCurrent} from './ecosystemEvidence.js';
+import {sourceEvidenceKey} from './retrievalEvidence.js';
+import {validatedCompetitiveFindings} from './competitiveOptimization.js';
 import {ecosystemPlan,inspectEcosystemSource,prioritizeSources} from './ecosystemResearch.js';
 import {ecosystemSearchQuote,dispatchEcosystemSearch,ecosystemHash,savedEcosystemDiscovery} from './ecosystemDispatch.js';
 import {compareEcosystemClaims,validateExternalReview,externalOpportunitySupported} from './ecosystemClaims.js';
@@ -328,7 +330,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
               const q=ecosystemSearchQuote(context,item.id,provider,[],kinds);if(!q.allowed)continue;
               recordDiagnostic(op.id,'ecosystem_alternative_provider',{businessId:item.id,provider,kinds,estimate:q.estimate});
               const extra=await dispatchEcosystemSearch(context,item.id,{approved:true,token:q.token},provider,undefined,[],kinds);
-              independent={coverage:[...independent.coverage,...extra.coverage],candidates:[...independent.candidates,...extra.candidates],researchLeads:[...independent.researchLeads??[],...extra.researchLeads??[]],findings:[...independent.findings??[],...extra.findings??[]]};
+              independent={coverage:[...independent.coverage,...extra.coverage],candidates:[...independent.candidates,...extra.candidates],researchLeads:[...independent.researchLeads??[],...extra.researchLeads??[]],pendingFindings:[...independent.pendingFindings??[],...extra.pendingFindings??[]],findings:[...independent.findings??[],...extra.findings??[]]};
             }catch(error){recordDiagnostic(op.id,'ecosystem_alternative_unavailable',{businessId:item.id,provider,message:(error as Error).message});}
           }
           const unresolved=externalPlan.questions.filter(q=>!independent.coverage.some((c:Row)=>c.query===q.query&&c.status==='ecosystem_complete'));
@@ -346,22 +348,23 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
           const q=ecosystemSearchQuote(context,item.id,provider,[],[followup.query]);
           if(q.allowed){
             const result=await dispatchEcosystemSearch(context,item.id,{approved:true,token:q.token},provider,undefined,[],[followup.query]);
-            independent={...independent,coverage:[...independent.coverage,...result.coverage],candidates:[...independent.candidates,...result.candidates],researchLeads:[...researchLeads,...result.researchLeads],findings:[...independent.findings??[],...result.findings??[]]};
+            independent={...independent,pendingFindings:[...independent.pendingFindings??[],...result.pendingFindings??[]],coverage:[...independent.coverage,...result.coverage],candidates:[...independent.candidates,...result.candidates],researchLeads:[...researchLeads,...result.researchLeads],findings:[...independent.findings??[],...result.findings??[]]};
           }
         }catch(error){recordDiagnostic(op.id,'ecosystem_semantic_followup_unavailable',{businessId:item.id,message:(error as Error).message});}
       }
-      externalPlan.candidates=prioritizeSources({...targetRaw,industry:op.industry,researchLocation:op.location},[...independent.candidates,...externalPlan.sourcePool].filter((c,i,all)=>all.findIndex(s=>s.key===c.key)===i));
+      externalPlan.candidates=prioritizeSources({...targetRaw,industry:op.industry,researchLocation:op.location,ecosystemResearch:{pendingFindings:independent.pendingFindings??[]}},[...independent.candidates,...externalPlan.sourcePool].filter((c,i,all)=>all.findIndex(s=>s.key===c.key)===i));
       const officialPages:Row[]=[...(targetRaw.pages??[])];
       const serviceLeads=op.holisticResearch?(targetRaw.pages??[]).flatMap((p:Row)=>p.links??[]).filter((url:string,i:number,all:string[])=>
         all.indexOf(url)===i&&/\/roof-(?:replacement|repair)(?:-|\/)/i.test(url)&&new URL(url).hostname===new URL(targetRaw.url).hostname&&!officialPages.some(p=>p.url===url)).slice(0,2).map((url:string)=>({url,key:url,officialService:true})):[];
       const externalEvidence:Row[]=[];
       // Existing bounded source inspection also fills demonstrated primary-service
       // gaps; original website audits and source hashes remain immutable.
-      const inspectionCandidates=[...serviceLeads,...externalPlan.candidates].slice(0,externalPlan.limits.maxPages);
-      for(const candidate of inspectionCandidates){
+      const inspectionCandidates=[...serviceLeads,...externalPlan.candidates].slice(0,externalPlan.limits.maxPages-(op.holisticResearch&&op.authorization?2:0));
+      const inspectCandidate=async(candidate:Row)=>{
         const sourceKey='ecosystem-source:'+hash(candidate.key);
         const prior=task(op,sourceKey,'external ecosystem source inspection');
-        let cached=one("SELECT id,findings,finished_at FROM audits WHERE url=? AND status='complete' AND finished_at>=datetime('now','-7 days') ORDER BY id DESC LIMIT 1",candidate.url);
+        let cached=one("SELECT id,findings,finished_at FROM audits WHERE url=? AND status='complete' AND finished_at>=datetime('now','-7 days') ORDER BY id DESC LIMIT 1",new URL(candidate.url).href);
+        if(cached&&new URL(candidate.url).hash&&!parse<Row>(cached.findings,{}).pages?.some((p:Row)=>p.url===candidate.url))cached=undefined;
         if(cached)taskState(op,sourceKey,'complete',undefined,cached.id);
         if(!cached&&!['review','failed'].includes(prior.state)){
           try{
@@ -376,25 +379,36 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
         const source=parse<Row>(cached?.findings??'{}',{});
         if(candidate.officialService){officialPages.push(...(source.pages??[]).filter((p:Row)=>p.status===200&&new URL(p.url).hostname===new URL(targetRaw.url).hostname&&!officialPages.some(x=>x.url===p.url)));}
         else externalEvidence.push(inspectEcosystemSource(targetRaw,candidate,source,cached?.finished_at??new Date().toISOString()));
-      }
+      };
+      for(const candidate of inspectionCandidates)await inspectCandidate(candidate);
       // Resolve specific interventions from the inspected original evidence in the
       // same acquisition pass. One bounded request, atomically budgeted as usual.
-      let findings:Row[]=independent.findings??[];
+      let findings:Row[]=[...independent.findings??[],...validatedCompetitiveFindings({...targetRaw,pages:officialPages,ecosystemResearch:{sources:externalEvidence,expiresAt:new Date(Date.now()+7*86400000).toISOString()}},independent.pendingFindings??[])];
       if(op.holisticResearch&&op.authorization&&externalEvidence.some(s=>s.identity==='matched'))try{
-        const context={...targetRaw,pages:officialPages,industry:op.industry,researchLocation:op.location,ecosystemResearch:{sources:externalEvidence,reviewInspectedSources:true}};
+        const context={...targetRaw,pages:officialPages,industry:op.industry,researchLocation:op.location,ecosystemResearch:{sources:externalEvidence,reviewInspectedSources:true,expiresAt:new Date(Date.now()+7*86400000).toISOString(),pendingFindings:independent.pendingFindings??[]}};
         const provider=auth?.provider??'openai',kinds=['inspected source opportunities'];
         const q=ecosystemSearchQuote(context,item.id,provider,[],kinds);
         if(q.allowed){
           const result=await dispatchEcosystemSearch(context,item.id,{approved:true,token:q.token},provider,undefined,[],kinds);
-          findings=[...findings,...result.findings];
+          independent.pendingFindings=[...independent.pendingFindings??[],...result.pendingFindings??[]];
+          const remaining=externalPlan.limits.maxPages-inspectionCandidates.length;
+          const targeted=prioritizeSources({...context,ecosystemResearch:{pendingFindings:independent.pendingFindings}},result.candidates.filter(c=>independent.pendingFindings.some((f:Row)=>(f.verificationUrls??[]).includes(c.url))&&!inspectionCandidates.some(s=>sourceEvidenceKey(s.url)===sourceEvidenceKey(c.url))),remaining);
+          for(const candidate of targeted){await inspectCandidate(candidate);inspectionCandidates.push(candidate);}
+          findings=[...findings,...result.findings,...validatedCompetitiveFindings({...context,ecosystemResearch:{...context.ecosystemResearch,sources:externalEvidence}},independent.pendingFindings)];
           independent.researchLeads=[...independent.researchLeads??[],...result.researchLeads];
           independent.coverage.push(...result.coverage);
         }
       }catch(error){recordDiagnostic(op.id,'ecosystem_source_reasoning_unavailable',{businessId:item.id,message:(error as Error).message});}
+      for(const candidate of externalPlan.candidates){
+        if(inspectionCandidates.length>=externalPlan.limits.maxPages)break;
+        if(inspectionCandidates.some(s=>sourceEvidenceKey(s.url)===sourceEvidenceKey(candidate.url)))continue;
+        await inspectCandidate(candidate);inspectionCandidates.push(candidate);
+      }
+      findings=[...findings,...validatedCompetitiveFindings({...targetRaw,pages:officialPages,ecosystemResearch:{sources:externalEvidence,expiresAt:new Date(Date.now()+7*86400000).toISOString()}},independent.pendingFindings??[])].filter((f,i,all)=>all.findIndex(x=>JSON.stringify(x)===JSON.stringify(f))===i);
       if(original){
         const previous=ecosystemEvidence(parse<unknown>(one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+targetRaw.url)?.value??'{}',{}));
         const claims=compareEcosystemClaims({...targetRaw,pages:officialPages},externalEvidence);
-        const sidecar={auditId:item.auditId,sourceHash:hash(targetRaw),officialPages,expiresAt:new Date(Date.now()+7*86400000).toISOString(),plan:externalPlan,sources:externalEvidence,researchLeads:independent.researchLeads??[],findings,claims,dispatchCoverage:independent.coverage,
+        const sidecar={auditId:item.auditId,sourceHash:hash(targetRaw),officialPages,expiresAt:new Date(Date.now()+7*86400000).toISOString(),plan:externalPlan,sources:externalEvidence,pendingFindings:independent.pendingFindings??[],verificationDisposition:(independent.pendingFindings??[]).map((f:Row)=>({opportunity:f.opportunity,verificationUrls:f.verificationUrls,admitted:validatedCompetitiveFindings({...targetRaw,pages:officialPages,ecosystemResearch:{sources:externalEvidence,expiresAt:new Date(Date.now()+7*86400000).toISOString()}},[f]).length===1,status:findings.some(x=>x.opportunity===f.opportunity)?'Exact evidence admitted; implementation qualification still required':'Evidence unresolved; retained as an unverified lead'})),researchLeads:independent.researchLeads??[],findings,claims,dispatchCoverage:independent.coverage,
           reviews:previous.sourceHash===hash(targetRaw)&&hash(previous.sources)===hash(externalEvidence)?previous.reviews??[]:[],
           baselinePlan:previous.baselinePlan??parse<Row>(one('SELECT value FROM settings WHERE key=?','research.plan.'+op.id+'.'+item.id)?.value??'{}',{}),
           costs:rows("SELECT r.id,s.status,u.reserved,u.estimated,u.reported FROM market_runs r JOIN research_request_budgets b ON b.run_id=r.id JOIN provider_usage u ON u.run_id=r.id JOIN provider_responses s ON s.id=r.id WHERE b.operation_id=? AND r.channel='Ecosystem' AND json_extract(r.configuration,'$.businessId')=?",op.id,item.id),

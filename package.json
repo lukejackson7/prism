@@ -27,6 +27,7 @@
     "express": "^5.3.0",
     "ipaddr.js": "^2.5.0",
     "multer": "^2.5.0",
+    "pdfjs-dist": "5.4.624",
     "playwright": "^1.51.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

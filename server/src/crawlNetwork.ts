@@ -34,7 +34,7 @@ export function scopedUrl(raw: string, base: string, root: string) {
   return url.href;
 }
 
-export interface CrawlResponse { status: number; headers: http.IncomingHttpHeaders; body: string }
+export interface CrawlResponse { status: number; headers: http.IncomingHttpHeaders; body: string; bytes?: Buffer }
 export type Transport = (url: string, timeout: number) => Promise<CrawlResponse>;
 
 export function selectAddress(records: { address: string; family: number }[]) {
@@ -42,7 +42,9 @@ export function selectAddress(records: { address: string; family: number }[]) {
   return records.find(r => r.family === 4) ?? records[0];
 }
 
-export const pinnedRequest: Transport = async (raw, timeout) => {
+export const pinnedRequest: Transport = (raw,timeout)=>requestPinned(raw,timeout,byteLimit);
+export const pinnedDocumentRequest: Transport = (raw,timeout)=>requestPinned(raw,timeout,32*1024*1024);
+async function requestPinned(raw:string, timeout:number, documentLimit:number):Promise<CrawlResponse> {
   const url = new URL(normalizeWebsite(raw));
   const host = url.hostname.replace(/^\[|\]$/g, '');
   const controller = new AbortController();
@@ -75,10 +77,10 @@ export const pinnedRequest: Transport = async (raw, timeout) => {
         res.on('error', reject);
         res.on('data', (chunk: Buffer) => {
           bytes += chunk.length;
-          if (bytes > byteLimit) res.destroy(new Error('Response exceeds byte limit'));
+          if (bytes > (/^application\/(?:pdf|octet-stream)\b/i.test(String(res.headers['content-type']))?documentLimit:byteLimit)) res.destroy(new Error('Response exceeds byte limit'));
           else chunks.push(chunk);
         });
-        res.on('end', () => resolve({status, headers: res.headers, body: Buffer.concat(chunks).toString('utf8')}));
+        res.on('end', () => {const data=Buffer.concat(chunks);resolve({status, headers: res.headers, body: data.toString('utf8'),bytes:data});});
       });
       req.on('error', reject);
     });

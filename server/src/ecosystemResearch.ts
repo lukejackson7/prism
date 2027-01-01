@@ -1,5 +1,5 @@
 import {validatedResearchLeads} from './semanticResearch.js';
-import {canonicalPageKey} from './retrievalEvidence.js';
+import {canonicalPageKey,sourceEvidenceKey} from './retrievalEvidence.js';
 import {sourceHost,sourceRole} from './competitiveSources.js';
 import {physicalAddress} from './scope.js';
 type Row=Record<string,any>;
@@ -9,7 +9,7 @@ export function ecosystemPlan(raw:Row,visibility:Row={}){
  const a=raw.analysis??{},name=a.identity?.value??'',services=(a.services??[]).filter((s:Row)=>!['unrelated','adjacent'].includes(s.relevance)).slice(0,3).map((s:Row)=>s.value),areas=raw.researchLocation?[String(raw.researchLocation)]:[...new Set<string>((a.areas??[]).map((s:Row)=>s.value).filter(Boolean))].slice(0,1);
  const candidates:Row[]=[];
  const add=(url:unknown,provenance:string,responseId?:number,title?:string)=>{try{const u=new URL(String(url));if(!/^https?:$/.test(u.protocol)||u.username||u.password||(sourceHost(u.href)===sourceHost(raw.url)||sourceHost(u.href).endsWith('.'+sourceHost(raw.url))))return;
-   const key=canonicalPageKey(u.href);if(!candidates.some(c=>c.key===key))candidates.push({url:u.href,key,title,provenance,responseId,role:sourceRole(u.href,raw.url)});}catch{}};
+   const key=sourceEvidenceKey(u.href);if(!candidates.some(c=>c.key===key))candidates.push({url:u.href,key,title,provenance,responseId,role:sourceRole(u.href,raw.url)});}catch{}};
  for(const o of visibility.observations??[]){for(const c of o.citations??[])add(typeof c==='string'?c:c.url,'AI citation observation',o.id,c.title);for(const c of o.retrieval?.sources??[])add(c.url,'AI retrieved source; citation support unverified',o.id,c.title);}
  for(const p of raw.pages??[])for(const link of [...p.links??[],...p.externalLinks??[]])if(/licen|certif|dealer|contractor|member|association|chamber|review|bbb|yelp|gaf\.|guildquality|houzz/i.test(link))add(link,'Relevant official-site outbound link');
  const industry=String(raw.industry??'');
@@ -29,14 +29,17 @@ export function ecosystemPlan(raw:Row,visibility:Row={}){
 }
 /** Selection uses relevance, source role and diversity, never discovery order. */
 export function prioritizeSources(raw:Row,candidates:Row[],limit=8):Row[]{
- const recordKey=(url:string)=>{try{return canonicalPageKey(decodeURIComponent(url)).replace(/\/(?:customer-reviews|addressId\/[^/]+)$/i,'');}catch{return canonicalPageKey(url);}};
+ const recordKey=(url:string)=>{try{return sourceEvidenceKey(decodeURIComponent(url)).replace(/\/(?:customer-reviews|addressId\/[^/]+)$/i,'');}catch{return canonicalPageKey(url);}};
  const terms=[raw.analysis?.identity?.value,...(raw.analysis?.services??[]).map((c:Row)=>c.value),...(raw.analysis?.areas??[]).map((c:Row)=>c.value)].flatMap(v=>normalized(v).split(' ')).filter(v=>v.length>3);
- const scored=candidates.filter(c=>sourceRelevance(raw,c).eligible).sort((a,b)=>Number(/customer-reviews|addressId/i.test(a.url))-Number(/customer-reviews|addressId/i.test(b.url))).filter((c,i,all)=>all.findIndex(s=>recordKey(s.url)===recordKey(c.url))===i).map((c):Row=>{const label=normalized(c.url+' '+(c.title??'')+' '+(c.kind??''));
+ const scored=candidates.filter(c=>sourceRelevance(raw,c).eligible).sort((a,b)=>Number(/customer-reviews|addressId/i.test(a.url))-Number(/customer-reviews|addressId/i.test(b.url))).filter((c,i,all)=>all.findIndex(s=>recordKey(s.url)===recordKey(c.url))===i).map((c):Row=>{const label=normalized(c.url+' '+(c.title??''));
+ const intervention=(raw.ecosystemResearch?.pendingFindings??[]).filter((f:Row)=>(f.verificationUrls??[]).some((u:string)=>sourceEvidenceKey(u)===sourceEvidenceKey(c.url)));
+ const original=/agreement|invoice|public.contract|municipal|mud.*(?:packet|minutes)|project documentation|issuer|independent evidence/i.test(label+' '+(c.excerpt??''));
  const role=['credential','profile','mention','commercial'].includes(c.researchRole)?c.researchRole:/licen|registry|certif|credential|issuer|dealer/.test(label)?'credential':/profile|bbb|yelp|chamber|directory|business/.test(label)?'profile':/news|project|press|mention/.test(label)?'mention':'commercial';
- const score=(role==='credential'?9:role==='profile'?7:role==='mention'?5:2)+new Set(terms.filter(t=>label.includes(t))).size*2+(c.provenance?.includes('outbound')?4:0);
- return {...c,selectionRole:role,selectionScore:score,selectionReason:'Business/service/geographic relevance, original-record value and source diversity'};}).sort((a,b)=>b.selectionScore-a.selectionScore||a.url.localeCompare(b.url));
+ const score=(intervention.length?30:0)+(original?14:0)+(role==='credential'?9:role==='profile'?7:role==='mention'?5:2)+new Set(terms.filter(t=>label.includes(t))).size*2+(c.provenance?.includes('outbound')?4:0);
+ return {...c,interventionSupport:intervention.length,originalRecordLead:original,selectionRole:role,selectionScore:score,selectionReason:'Business/service/geographic relevance, original-record value and source diversity'};}).sort((a,b)=>b.selectionScore-a.selectionScore||a.url.localeCompare(b.url));
  const selected:Row[]=[],hosts=new Map<string,number>();
- for(const role of ['credential','profile','commercial','mention']){const c=scored.find(c=>c.selectionRole===role&&!hosts.has(sourceHost(c.url)))??scored.find(c=>c.selectionRole===role&&(hosts.get(sourceHost(c.url))??0)<2);if(c&&selected.length<limit){selected.push(c);hosts.set(sourceHost(c.url),(hosts.get(sourceHost(c.url))??0)+1);}}
+ for(const c of scored.filter(c=>c.interventionSupport||c.originalRecordLead))if(selected.length<limit&&(hosts.get(sourceHost(c.url))??0)<2){selected.push(c);hosts.set(sourceHost(c.url),(hosts.get(sourceHost(c.url))??0)+1);}
+ for(const role of ['credential','profile','commercial','mention']){const c=scored.find(c=>!selected.includes(c)&&c.selectionRole===role&&!hosts.has(sourceHost(c.url)))??scored.find(c=>!selected.includes(c)&&c.selectionRole===role&&(hosts.get(sourceHost(c.url))??0)<2);if(c&&!selected.includes(c)&&selected.length<limit){selected.push(c);hosts.set(sourceHost(c.url),(hosts.get(sourceHost(c.url))??0)+1);}}
  for(const c of scored)if(selected.length<limit&&!selected.some(s=>recordKey(s.url)===recordKey(c.url))&&(hosts.get(sourceHost(c.url))??0)<2){selected.push(c);hosts.set(sourceHost(c.url),(hosts.get(sourceHost(c.url))??0)+1);}
  return selected;
 }
@@ -66,16 +69,16 @@ export function sourceRelevance(raw:Row,c:Row){
 export function inspectEcosystemSource(raw:Row,candidate:Row,source:Row,observedAt:string):Row{
  const pages:Row[]=source.pages??[],name=normalized(raw.analysis?.identity?.value),own=sourceHost(raw.url);
  const contacts=(raw.analysis?.contacts??[]).map((c:Row)=>normalized(c.value)).filter((v:string)=>v.length>=7);
- const passages=pages.filter(p=>p.status===200&&typeof p.text==='string').map(p=>({url:p.url,excerpt:p.text.slice(0,24000),structuredData:p.structuredData,observedAt}));
+ const passages=pages.filter(p=>p.status===200&&typeof p.text==='string').map(p=>({url:p.url,page:p.documentPage,documentUrl:p.documentUrl,documentHash:p.documentHash,extraction:p.extraction,excerpt:p.text.slice(0,24000),structuredData:p.structuredData,observedAt}));
  const text=normalized(passages.map(p=>p.excerpt+' '+JSON.stringify(p.structuredData??[])).join(' '));
- const base=name.split(' ').filter(w=>!normalized(raw.industry).split(' ').includes(w));
- const named=!!name&&name.length>=5&&(text.includes(name)||base.length>=2&&text.includes(base.join(' '))),linked=pages.some(p=>(p.links??[]).some((u:string)=>sourceHost(u)===own));
+ const base=name.split(' ').filter(w=>!['llc','inc','corporation'].includes(w)&&!normalized(raw.industry).split(' ').includes(w));
+ const named=!!name&&name.length>=5&&(text.includes(name)||base.join(' ').length>=5&&text.includes(base.join(' '))),linked=pages.some(p=>(p.links??[]).some((u:string)=>sourceHost(u)===own));
  const contact=contacts.some((v:string)=>text.includes(v));
  const publishedIds=[...String((raw.pages??[]).map((p:Row)=>p.text??'').join(' ')).matchAll(/\bTACL[A-Z]*\d+[A-Z]*\b/gi)].map(m=>normalized(m[0]));
  const credential=publishedIds.some(id=>(' '+text+' ').includes(' '+id+' '));
  const identity=named&&(linked||contact||credential)?'matched':'unresolved';
  return {...candidate,observedAt,identity,identityBasis:{named,officialLink:linked,matchingContact:contact,matchingPublishedCredentialId:credential},passages,
-   status:passages.length?'inspected':'unavailable',independence:'unverified',
+   status:passages.length?'inspected':'unavailable',inspectionLimitation:source.limitations??source.error,independence:'unverified',
    disposition:identity==='matched'?'Verified identity association; individual factual claims still require passage review':'No target business fact admitted',
    missingListing:false,causality:'Observation only; no ranking mechanism established'};
 }

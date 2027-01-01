@@ -2,7 +2,7 @@ import {z} from 'zod';
 import {businessText} from './researchEvidence.js';
 import {parseAnalysis} from './aiResponse.js';
 import {sourceHost} from './competitiveSources.js';
-import {validatedCompetitiveFindings,competitiveOptimizationInstructions} from './competitiveOptimization.js';
+import {validatedCompetitiveFindings,competitiveOptimizationInstructions,competitiveFindingSchema,competitiveFindingRejection} from './competitiveOptimization.js';
 
 type Row=Record<string,any>;
 const passage=z.object({url:z.string().url(),excerpt:z.string().min(12).max(1800)});
@@ -51,9 +51,10 @@ export const semanticResearchInstructions=`Reason about this individual business
 /** Bounded, sanitized context includes actual business facts and inspected records, not CRM notes. */
 export function semanticResearchContext(raw:Row){
  const claims=['differentiators','customers','services','areas'].flatMap(k=>(raw.analysis?.[k]??[]).filter((c:Row)=>c.confidence==='high'&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt))).map((c:Row)=>({url:c.url,value:businessText(c.value,180),excerpt:businessText(c.excerpt,900)})));
- const context={name:raw.analysis?.identity?.value,industry:raw.industry,location:raw.researchLocation,claims:claims.slice(0,24),
+ const verificationEvidence=(raw.ecosystemResearch?.pendingFindings??[]).slice(0,3).flatMap((f:Row)=>(f.evidence??[]).filter((e:Row)=>(raw.pages??[]).some((p:Row)=>p.url===e.url&&String(p.text??'').includes(e.excerpt))).slice(0,2).map((e:Row)=>({url:e.url,excerpt:businessText(e.excerpt,1800)})));
+ const context={verificationEvidence,pendingProposals:(raw.ecosystemResearch?.pendingFindings??[]).slice(0,3).map((f:Row)=>({opportunity:f.opportunity,buyerQuestion:f.buyerQuestion,evidence:f.evidence,rejectionReason:f.rejectionReason,status:'Discovery only; verify exact inspected passages or return no finding'})),name:raw.analysis?.identity?.value,industry:raw.industry,location:raw.researchLocation,claims:claims.slice(0,24),
   pages:(raw.pages??[]).slice(0,10).map((p:Row)=>({url:p.url,text:businessText(p.text,1100)})),
-  inspectedSources:(raw.ecosystemResearch?.sources??[]).filter((s:Row)=>s.status==='inspected').slice(0,8).map((s:Row)=>({url:s.url,identity:s.identity,passages:(s.passages??[]).slice(0,1).map((p:Row)=>({url:p.url,excerpt:businessText(p.excerpt,4200)}))}))};
+  inspectedSources:(raw.ecosystemResearch?.sources??[]).filter((s:Row)=>s.status==='inspected').slice(0,8).map((s:Row)=>({url:s.url,identity:s.identity,passages:(s.passages??[]).slice(0,3).map((p:Row)=>({url:p.url,page:p.page,excerpt:businessText(p.excerpt,4200)}))}))};
  // Keep valid JSON and retain the grounded claims before broad page samples.
  while(Buffer.byteLength(JSON.stringify(context))>30000&&context.pages.length)context.pages.pop();
  while(Buffer.byteLength(JSON.stringify(context))>30000&&context.inspectedSources.length)context.inspectedSources.pop();
@@ -62,9 +63,18 @@ export function semanticResearchContext(raw:Row){
 }
 
 export function semanticDiscovery(raw:Row,answer:string,returnedUrls:string[]){
- let parsed:Row={};try{parsed=parseAnalysis(answer) as Row;}catch{}
+ let parsed:Row={},parseStatus='parsed';try{parsed=parseAnalysis(answer) as Row;}catch{parseStatus='unreadable';}
  const allowed=new Set(returnedUrls);
  const sources=(Array.isArray(parsed.sources)?parsed.sources:[]).slice(0,30).filter((s:Row)=>s&&allowed.has(s.url)&&typeof s.title==='string'&&typeof s.excerpt==='string')
   .map((s:Row)=>({url:s.url,title:s.title.slice(0,250),excerpt:s.excerpt.slice(0,1000),...(['credential','profile','mention','commercial'].includes(s.role)?{researchRole:s.role}:{})}));
- return {researchLeads:validatedResearchLeads(raw,parsed.researchLeads),findings:validatedResearchInterventions(raw,parsed.findings),sources,validation:{proposedLeads:Array.isArray(parsed.researchLeads)?parsed.researchLeads.length:0,admittedLeads:validatedResearchLeads(raw,parsed.researchLeads).length,proposedFindings:Array.isArray(parsed.findings)?parsed.findings.length:0,admittedFindings:validatedResearchInterventions(raw,parsed.findings).length}};
+ // Keep grounded proposals as verification leads, separately from admitted work.
+ // Only provider-returned external URLs can cause inspection; model URLs alone cannot.
+ const pendingFindings=(Array.isArray(parsed.findings)?parsed.findings:[]).slice(0,6).flatMap((v:unknown)=>{
+   const p=competitiveFindingSchema.safeParse(v);if(!p.success||!competitiveFindingRejection(raw,v))return [];
+   const c=p.data;
+   if(!c.evidence.some(e=>(raw.pages??[]).some((p:Row)=>p.url===e.url&&String(p.text??'').includes(e.excerpt))))return [];
+   const verificationUrls=c.evidence.filter(e=>sourceHost(e.url)!==sourceHost(raw.url)&&allowed.has(e.url)).map(e=>e.url);
+   return verificationUrls.length?[{...c,verificationUrls,status:'Unverified proposal; inspection required',rejectionReason:competitiveFindingRejection(raw,v)}]:[];
+ });
+ return {researchLeads:validatedResearchLeads(raw,parsed.researchLeads),findings:validatedResearchInterventions(raw,parsed.findings),pendingFindings,sources,validation:{parseStatus,proposedLeads:Array.isArray(parsed.researchLeads)?parsed.researchLeads.length:0,admittedLeads:validatedResearchLeads(raw,parsed.researchLeads).length,proposedFindings:Array.isArray(parsed.findings)?parsed.findings.length:0,admittedFindings:validatedResearchInterventions(raw,parsed.findings).length,pendingFindings:pendingFindings.length}};
 }

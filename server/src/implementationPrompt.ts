@@ -30,7 +30,7 @@ export function promptText(value:unknown,limit=1400):string {
 }
 export function promptUrl(value:unknown):string {
   try {const u=new URL(String(value));if(!['http:','https:'].includes(u.protocol)||u.username||u.password)return '';
-    u.search='';u.hash='';return u.href;
+    const documentId=/^#page=[1-9]\d*$/.test(u.hash)?u.searchParams.get('id'):null;u.search='';if(documentId&&/^\d{1,12}$/.test(documentId))u.searchParams.set('id',documentId);if(!/^#page=[1-9]\d*$/.test(u.hash))u.hash='';return u.href;
   }catch{return '';}
 }
 const uniq=(v:string[])=>[...new Set(v.filter(Boolean))];
