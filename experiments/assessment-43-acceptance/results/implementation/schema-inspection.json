@@ -1,0 +1,461 @@
+[
+  {
+    "url": "https://www.nxnwl.com/",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "contentUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/North%20By%20Northwest%20Commercial%20Landscaping%20Brand%20Video.mp4",
+        "dateModified": "2022-05-27T18:33:39.661Z",
+        "description": "Learn more about commercial landscaping services in Austin, TX by North By Northwest",
+        "duration": "PT1M13S",
+        "height": 1080,
+        "name": "North By Northwest Commercial Landscaping Austin, TX",
+        "thumbnailUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/North%20By%20Northwest%20Commercial%20Landscaping%20Brand%20Video.mp4/medium.jpg",
+        "uploadDate": "2020-09-21T11:32:15.507Z",
+        "width": 1920
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/about-us",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/contact-us",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/services",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/request-a-consultation",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/tag/case-study",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "contentUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/Ewing%20Office%20Complex%20Landscaping%20Case%20Study%20Video.mp4",
+        "dateModified": "2022-05-27T18:34:21.596Z",
+        "description": "Learn more about the office complex landscaping services North By Northwest provides in Austin, TX",
+        "duration": "PT1M33S",
+        "height": 1080,
+        "name": "Ewing Office Complex Landscaping Case Study Video",
+        "thumbnailUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/Ewing%20Office%20Complex%20Landscaping%20Case%20Study%20Video.mp4/medium.jpg",
+        "uploadDate": "2020-09-21T11:59:34.939Z",
+        "width": 1920
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+    "invalidJsonLd": 0,
+    "retainedStructuredData": [
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "contentUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/Lakewind%20HOA%20landscaping%20Austin%20TX%20-%20North%20By%20Northwest.mp4",
+        "dateModified": "2022-05-27T18:34:05.599Z",
+        "description": "Learn more about HOA landscaping in Austin, TX provided by North By Northwest",
+        "duration": "PT1M31S",
+        "height": 1080,
+        "name": "Lakewind HOA Landscaping Case Study in Austin, TX",
+        "thumbnailUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/Lakewind%20HOA%20landscaping%20Austin%20TX%20-%20North%20By%20Northwest.mp4/medium.jpg",
+        "uploadDate": "2020-09-21T16:03:26.741Z",
+        "width": 1920
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ]
+  }
+]

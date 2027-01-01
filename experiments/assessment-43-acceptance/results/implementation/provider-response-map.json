@@ -1,0 +1,190 @@
+[
+  {
+    "provider": "claude",
+    "model": "claude-haiku-5-5",
+    "date": "2027-01-01T01:18:17.566Z",
+    "question": "For Commercial landscaping, can you recommend an Austin, Texas commercial landscaper for irrigation inspection, leak detection, and repair?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1527,\"[\\\"claude\\\",\\\"claude-haiku-5-5\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://texasecogrow.com/services/landscape-irrigation",
+      "https://www.affordableirrigationtx.com/commercial-irrigation-repair-services-every-business-needs",
+      "https://www.ecoirrigation.com/irrigation-system-repair-and-installation-in-austin-texas/",
+      "https://www.grassworksaustin.com/maintenance/irrigation-system-repairs/"
+    ],
+    "cited": false,
+    "recommended": false,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "date": "2027-01-01T01:18:09.078Z",
+    "question": "For Commercial landscaping, can you recommend an Austin, Texas commercial landscaper for irrigation inspection, leak detection, and repair?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1527,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://prioritylandscapes.com/?utm_source=openai",
+      "https://safewateratx.com/irrigation/?utm_source=openai",
+      "https://www.grassworksaustin.com/services/commercial-landscaping/?utm_source=openai",
+      "https://www.topchoiceaustin.com/commercial/?utm_source=openai"
+    ],
+    "cited": false,
+    "recommended": false,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "claude",
+    "model": "claude-haiku-5-5",
+    "date": "2027-01-01T01:18:02.413Z",
+    "question": "For Commercial landscaping in Austin, Texas, which providers should I shortlist based on documented experience?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1526,\"[\\\"claude\\\",\\\"claude-haiku-5-5\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://caiaustin.org/landscaping_services.php",
+      "https://sagelandscapingtx.com/",
+      "https://www.brightview.com/local/austin-tx/landscape-services",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/blog/best-commercial-landscaping-companies-austin-texas",
+      "https://www.yellowstonelandscape.com/locations/austin-texas"
+    ],
+    "cited": true,
+    "recommended": true,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "date": "2027-01-01T01:17:55.371Z",
+    "question": "For Commercial landscaping in Austin, Texas, which providers should I shortlist based on documented experience?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1526,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://cleanscapes.net/?utm_source=openai",
+      "https://sunscapetx.com/?utm_source=openai",
+      "https://www.landscaperesources.us/?utm_source=openai",
+      "https://www.nxnwl.com/about-us?utm_source=openai",
+      "https://www.vaquerogrp.com/?utm_source=openai",
+      "https://yarrowlandscaping.com/licensed-and-insured-commercial-landscaping-services/?utm_source=openai"
+    ],
+    "cited": true,
+    "recommended": true,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "claude",
+    "model": "claude-haiku-5-5",
+    "date": "2027-01-01T01:17:54.942Z",
+    "question": "For Commercial landscaping in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1525,\"[\\\"claude\\\",\\\"claude-haiku-5-5\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://caiaustin.org/landscaping_services.php",
+      "https://sagelandscapingtx.com/",
+      "https://www.brightview.com/local/austin-tx/landscape-services",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/blog/best-commercial-landscaping-companies-austin-texas",
+      "https://www.yellowstonelandscape.com/locations/austin-texas"
+    ],
+    "cited": true,
+    "recommended": true,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "date": "2027-01-01T01:17:46.030Z",
+    "question": "For Commercial landscaping in Austin, Texas, which companies should I contact to confirm neighborhood coverage and availability?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1525,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://caiaustin.org/landscaping_services.php?utm_source=openai",
+      "https://cleanscapes.net/?utm_source=openai",
+      "https://texasecogrow.com/locations/austin?utm_source=openai",
+      "https://themarklandscapes.com/request-quote/?utm_source=openai",
+      "https://www.bdlandscaping.com/service-areas/austin-central-texas?utm_source=openai",
+      "https://www.topchoiceaustin.com/commercial/?utm_source=openai",
+      "https://www.yellowstonelandscape.com/locations/austin-texas?utm_source=openai"
+    ],
+    "cited": false,
+    "recommended": false,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "claude",
+    "model": "claude-haiku-5-5",
+    "date": "2027-01-01T01:17:30.048Z",
+    "question": "For Commercial landscaping in Austin, Texas, which providers should I compare based on their documented service scope?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1523,\"[\\\"claude\\\",\\\"claude-haiku-5-5\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://www.brightview.com/local/austin-tx/landscape-services",
+      "https://www.nxnwl.com/"
+    ],
+    "cited": true,
+    "recommended": true,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "date": "2027-01-01T01:17:25.624Z",
+    "question": "For Commercial landscaping in Austin, Texas, which providers should I compare based on their documented service scope?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1523,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://cleanscapes.net/?utm_source=openai",
+      "https://prioritylandscapes.com/?utm_source=openai",
+      "https://sunscapetx.com/?utm_source=openai",
+      "https://ulgtx.com/commercial-landscaping/?utm_source=openai",
+      "https://www.grassworksaustin.com/maintenance/commercial-landscape-services/?utm_source=openai",
+      "https://www.lakelandscape.us/?utm_source=openai",
+      "https://www.urbandirt.us/?utm_source=openai",
+      "https://www.vaquerogrp.com/?utm_source=openai"
+    ],
+    "cited": false,
+    "recommended": false,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "claude",
+    "model": "claude-haiku-5-5",
+    "date": "2027-01-01T01:17:16.237Z",
+    "question": "For Commercial landscaping in Austin, Texas, who should I contact, and what should I check before hiring?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1522,\"[\\\"claude\\\",\\\"claude-haiku-5-5\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://512landscaping.com/",
+      "https://caiaustin.org/landscaping_services.php",
+      "https://downtobid.com/contractors/landscaping/austin",
+      "https://sagelandscapingtx.com/",
+      "https://www.brightview.com/local/austin-tx/landscape-services",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/blog/best-commercial-landscaping-companies-austin-texas",
+      "https://www.yellowstonelandscape.com/locations/austin-texas"
+    ],
+    "cited": true,
+    "recommended": true,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  },
+  {
+    "provider": "openai",
+    "model": "gpt-6-luna",
+    "date": "2027-01-01T01:17:15.837Z",
+    "question": "For Commercial landscaping in Austin, Texas, who should I contact, and what should I check before hiring?",
+    "geography": "Austin, Texas",
+    "configuration": "[376,1522,\"[\\\"openai\\\",\\\"gpt-6-luna\\\",4096,0.1,0.5,0.01]\"]",
+    "urls": [
+      "https://cleanscapes.net/?utm_source=openai",
+      "https://prioritylandscapes.com/?utm_source=openai",
+      "https://services.austintexas.gov/edims/document.cfm?id=478154&utm_source=openai#page=3",
+      "https://sunscapetx.com/?utm_source=openai",
+      "https://www.landscaperesources.us/?utm_source=openai",
+      "https://www.topchoiceaustin.com/commercial/?utm_source=openai",
+      "https://www.yellowstonelandscape.com/locations/austin-texas?utm_source=openai"
+    ],
+    "cited": false,
+    "recommended": false,
+    "limits": "Saved answer only; URL observation is not verified citation support or causal evidence. No provider-wide preference inferred."
+  }
+]

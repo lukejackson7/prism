@@ -1,0 +1,16 @@
+{
+  "recordedAt": "2027-01-01T02:40:40.322Z",
+  "commit": "e36f3d8eb9baeb046aea377e0f1046c64b4b00b7",
+  "initialTrackedDiff": "",
+  "promptTemplate": "5.3.2",
+  "correctedPromptsByteIdenticalToRetainedReview": true,
+  "implementationSession": "/root/implementation43",
+  "implementationSessionContext": "fork_turns none; generated implementation prompt plus environment/authorization only; no prescribed edit or follow-up coaching",
+  "validationSession": "/root/validation43",
+  "productionAuthorization": false,
+  "paidRequestsAuthorization": false,
+  "environment": "loopback retained-text reconstruction; no original HTML/CSS/CMS",
+  "validationSessionContext": "fork_turns none; independent testing prompt, environment and actual candidate; independent original-source and technical checks; no fixes",
+  "previewServerStoppedAt": "2027-01-01T02:50:40.822Z",
+  "outcome": "Local opportunity 1 PASSED; full selected scope and production readiness BLOCKED"
+}

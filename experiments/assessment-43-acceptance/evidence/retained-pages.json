@@ -1,0 +1,2243 @@
+[
+  {
+    "url": "https://www.nxnwl.com/",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 2504,
+    "renderingValidation": {
+      "visibleCharacters": 2302,
+      "mainCharacters": 1988,
+      "exposedMarkup": false,
+      "errors": [
+        "Cannot read properties of null (reading 'addEventListener')"
+      ],
+      "blockedResources": 2,
+      "status": "passed",
+      "scope": "Isolated browser with pinned same-origin scripts and styles; external resources blocked. This is targeted validation, not a full normal-browser compatibility test.",
+      "observedAt": "2026-12-31T17:29:11.583Z"
+    },
+    "rendered": true,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Commercial Landscaping & Grounds Management for Busy Professionals You’ve got more important things to manage. Let us give you a competent, helping hand. Creating and Maintaining Worry-Free Commercial Properties Your job demands are serious business. You have prospects, clients, team members, and superiors that expect you to deliver. The last thing you need is the distraction of an inefficient, unreliable commercial landscaping company. Your reputation and your company’s image is on the line every day. We get it. We’re business owners too. We understand you have multiple people to please and a budget to work with. The last thing you need is unmet expectations and unpleasant surprises. Watch This Video to Learn More Proactive, Expert Commercial Landscaping & Grounds Management Partners You may have a clear idea of what your commercial property needs in order to look great. Or, you may really need some expert help both at the onset and for the years to come. Whether it’s maintaining your property according to exact specifications or creating a more welcoming and functional property, we would love the opportunity to help you and your property look its absolute best. Step Schedule a Time to Meet: We'll meet you onsite to gather the important details. Step Review Your Proposal: Together, we'll explore a customized solution to address your concerns. Step Stop Stressing: Our team of conscientious experts will improve and beautify your property. Serving the Greater Austin, TX Area Since 2003, our team of lawn and landscaping experts have been helping over-burdened and stressed commercial property managers and owners to become viewed as capable and efficient professionals. If you’re driving around and spot an amazing commercial property in the Austin, TX area and wonder how it looks so good, chances are they could be one of our longtime clients. We’d love to make you and your property look that great too. Our Customers Include... Looking for examples of our work? Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Commercial Landscaping Services | Design & Maintenance | Austin, TX",
+    "description": "North by Northwest provides commercial landscaping and grounds management throughout the greater Austin, TX area. Learn how we create & maintain worry-free commercial properties.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Commercial Landscaping & Grounds Management for Busy Professionals"
+      },
+      {
+        "level": "h2",
+        "text": "Creating and Maintaining Worry-Free Commercial Properties"
+      },
+      {
+        "level": "h3",
+        "text": "Watch This Video to Learn More"
+      },
+      {
+        "level": "h2",
+        "text": "Proactive, Expert Commercial Landscaping & Grounds Management Partners"
+      },
+      {
+        "level": "h5",
+        "text": "Schedule a Time to Meet:"
+      },
+      {
+        "level": "h5",
+        "text": "Review Your Proposal:"
+      },
+      {
+        "level": "h5",
+        "text": "Stop Stressing:"
+      },
+      {
+        "level": "h2",
+        "text": "Serving the Greater Austin, TX Area"
+      },
+      {
+        "level": "h2",
+        "text": "Our Customers Include..."
+      },
+      {
+        "level": "h1",
+        "text": "Looking for examples of our work?"
+      }
+    ],
+    "h1": [
+      "Commercial Landscaping & Grounds Management for Busy Professionals",
+      "Looking for examples of our work?"
+    ],
+    "canonical": "https://www.nxnwl.com/",
+    "structuredData": [
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "contentUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/North%20By%20Northwest%20Commercial%20Landscaping%20Brand%20Video.mp4",
+        "dateModified": "2022-05-27T18:33:39.661Z",
+        "description": "Learn more about commercial landscaping services in Austin, TX by North By Northwest",
+        "duration": "PT1M13S",
+        "height": 1080,
+        "name": "North By Northwest Commercial Landscaping Austin, TX",
+        "thumbnailUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/North%20By%20Northwest%20Commercial%20Landscaping%20Brand%20Video.mp4/medium.jpg",
+        "uploadDate": "2020-09-21T11:32:15.507Z",
+        "width": 1920
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/?hsLang=en",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/19bbe554-a7dc-417d-aa1f-7d9808d7da71",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [],
+      "locations": [
+        "Serving the Greater Austin, TX Area"
+      ],
+      "projects": [
+        "Looking for examples of our work?"
+      ],
+      "cases": [],
+      "questions": [
+        "Looking for examples of our work?"
+      ],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ],
+    "sourceIndexDirectives": {
+      "robots": "",
+      "googlebot": "",
+      "bingbot": "",
+      "xRobotsTag": "",
+      "canonical": "https://www.nxnwl.com/"
+    }
+  },
+  {
+    "url": "https://www.nxnwl.com/about-us",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 2494,
+    "renderingValidation": {
+      "visibleCharacters": 2293,
+      "mainCharacters": 1979,
+      "exposedMarkup": false,
+      "errors": [
+        "Cannot read properties of null (reading 'addEventListener')"
+      ],
+      "blockedResources": 1,
+      "status": "passed",
+      "scope": "Isolated browser with pinned same-origin scripts and styles; external resources blocked. This is targeted validation, not a full normal-browser compatibility test.",
+      "observedAt": "2026-12-31T17:29:16.257Z"
+    },
+    "rendered": true,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All About Us About North By Northwest You'll notice a lot of Martins around here. Yes, we’re a commercial landscaping company. But we’re also a family business, founded by Jay and Yolanda Martin. It means we’re great at communicating — not just with each other, but with our customers. Have a question? We get right back to you, so you can get on with your hundred other tasks. You’ll see us a lot, doing quality checks, looking for potential problems before they happen. Our vice president might show up. Our landscape designer is on the job, making sure every shrub goes in just the right spot, every paver is perfect. That’s who we are. We’ve been working together like this since 2003, offering landscape design, construction, and maintenance in Austin, Cedar Park, Leander and Georgetown, TX. Basically all communities from Waco to San Marcos! We maintain over 140 commercial properties, big and small. Our management team has more than 100 years of combined industry experience. But that’s not what impresses our customers. They love us because we make things easy. We keep your irrigation running smoothly and your property safe from hazards and liability issues. We don’t bug you about it. We just do it. We perfect your landscaping so it’s impressive enough to make people slow down, stop and ask about moving in. We boost your property’s value and appeal with the latest amenities in a process that goes so smoothly, you’ll wonder why you waited. We make you look good. That’s enough about us. We can’t wait to make you look great. Executive Team Tiffany Martin Peters President Jordan Martin VP Business Development Adam Martin VP Operations Jay & Yolanda Martin Owners Management Team Rob Teague Project Manager Destiny Morales Office Manager Sergio Oliva Operations Manager Morgan Barcuch Designer & Estimator Scott Coffey Project Manager Brian Rangel Project Superintendent Austin Spurlock Account Manager Cody Dunlap Fleet Manager Corey Schlichting Operations Manager Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "About Us | North by Northwest | Commercial Landscaping",
+    "description": "North by Northwest has been working together since 2003, offering landscape design, construction, and maintenance in Austin, Cedar Park, Leander and Georgetown, TX.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "About Us"
+      },
+      {
+        "level": "h2",
+        "text": "About North By Northwest"
+      },
+      {
+        "level": "h2",
+        "text": "Executive Team"
+      },
+      {
+        "level": "h5",
+        "text": "Tiffany Martin Peters"
+      },
+      {
+        "level": "h5",
+        "text": "Jordan Martin"
+      },
+      {
+        "level": "h5",
+        "text": "Adam Martin"
+      },
+      {
+        "level": "h5",
+        "text": "Jay & Yolanda Martin"
+      },
+      {
+        "level": "h2",
+        "text": "Management Team"
+      },
+      {
+        "level": "h5",
+        "text": "Rob Teague"
+      },
+      {
+        "level": "h5",
+        "text": "Destiny Morales"
+      },
+      {
+        "level": "h5",
+        "text": "Sergio Oliva"
+      },
+      {
+        "level": "h5",
+        "text": "Morgan Barcuch"
+      },
+      {
+        "level": "h5",
+        "text": "Scott Coffey"
+      },
+      {
+        "level": "h5",
+        "text": "Brian Rangel"
+      },
+      {
+        "level": "h5",
+        "text": "Austin Spurlock"
+      },
+      {
+        "level": "h5",
+        "text": "Cody Dunlap"
+      },
+      {
+        "level": "h5",
+        "text": "Corey Schlichting"
+      }
+    ],
+    "h1": [
+      "About Us"
+    ],
+    "canonical": "https://www.nxnwl.com/about-us",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/?hsLang=en",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management?hsLang=en",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "We’ve been working together like this since 2003, offering landscape design, construction, and maintenance in Austin, Cedar Park, Leander and Georgetown, TX. Basically all communities from Waco to San Marcos!"
+      ],
+      "locations": [],
+      "projects": [
+        "Project Manager",
+        "Project Superintendent"
+      ],
+      "cases": [],
+      "questions": [
+        "Have a question? We get right back to you, so you can get on with your hundred other tasks."
+      ],
+      "expertise": [
+        "We maintain over 140 commercial properties, big and small. Our management team has more than 100 years of combined industry experience."
+      ]
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ],
+    "sourceIndexDirectives": {
+      "robots": "",
+      "googlebot": "",
+      "bingbot": "",
+      "xRobotsTag": "",
+      "canonical": "https://www.nxnwl.com/about-us"
+    }
+  },
+  {
+    "url": "https://www.nxnwl.com/contact-us",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 1191,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Contact Us We're looking forward to speaking with you! Fill out the form on this page or call us at 512-569-0660 to get in touch with someone from our support team. We would love the opportunity to help you and your commercial property look its absolute best. If you're ready to start the conversation please fill out the form on this page to request a consultation. Phone 512-569-0660 Address 3801 Prairie LaneAustin, TX 78728, USA Visit our Facebook page It's so refreshing to do business with a company that does what they say they are going to do. It's obvious that they \"get it\" when it comes to customer service — punctual and professional. Richard Butcher - Austin, TX Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Contact Us | Commercial Landscaping Services | North by Northwest",
+    "description": "Contact us and let us know how North by Northwest can assist you with your commercial landscape maintenance, design, and construction",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Contact Us"
+      },
+      {
+        "level": "h3",
+        "text": ""
+      }
+    ],
+    "h1": [
+      "Contact Us"
+    ],
+    "canonical": "https://www.nxnwl.com/contact-us",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/?hsLang=en",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/contact-us/tel:+15125690660?hsLang=en",
+      "https://www.nxnwl.com/request-a-consultation?hsLang=en",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://www.facebook.com/NXNWL",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [],
+      "locations": [],
+      "projects": [],
+      "cases": [],
+      "questions": [],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/services",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 2226,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Services Landscaping Services If you just want your lawn mowed, we’ll have to pass. We have much bigger plans for your property — taking care of everything. Our commercial landscaping services include landscape maintenance, landscape design, commercial irrigation management and landscape construction in Austin, Cedar Park, Leander and Georgetown, TX. No need to juggle a bunch of different phone numbers, wondering who to call for irrigation help, a patio extension or a captivating landscaping redo out front. Call us. Done. Landscape Maintenance We admit it — we’re perfectionists. That’s why you won’t see a shaggy lawn, an outcropping of weeds or dangerous hanging tree limbs on our watch. We’ll catch all that before you do — so you can get on with your busy day, landscape handled. Landscape Design The landscaping on your commercial property has to make people stop, notice, and want to linger. Our talented landscape designer brings the wow, and we bring the design process to you. It couldn’t be easier. Landscape Construction This is where we shine. If you’re part of the construction boom in the Austin area, we have the fire pits, the patios, the rooftop gardens and all the amenities you need to compete with the most desirable properties in town. Need a renovation of your decades-old place? We do that, too — stress free. Commercial and Residential Irrigation Management You can’t be worrying about broken irrigation heads or outdated timers that waste water by turning on during a rainstorm. You need a healthy, vibrant property — hassle free. That’s what we deliver. We partner with some of the top names in irrigation technology to make sure you don’t waste a drop. Our Customers Include... Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Commercial Landscaping Services | Austin, TX | North by Northwest",
+    "description": "Learn about our commercial landscaping services in the greater Austin, TX area. Services include landscape maintenance, design, commercial irrigation management, and landscape construction",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Services"
+      },
+      {
+        "level": "h2",
+        "text": "Landscaping Services"
+      },
+      {
+        "level": "h3",
+        "text": ""
+      },
+      {
+        "level": "h3",
+        "text": "Landscape Maintenance"
+      },
+      {
+        "level": "h3",
+        "text": "Landscape Design"
+      },
+      {
+        "level": "h3",
+        "text": "Landscape Construction"
+      },
+      {
+        "level": "h3",
+        "text": "Commercial and Residential Irrigation Management"
+      },
+      {
+        "level": "h2",
+        "text": "Our Customers Include..."
+      }
+    ],
+    "h1": [
+      "Services"
+    ],
+    "canonical": "https://www.nxnwl.com/services",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/?hsLang=en",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/b46f1725-1ac9-4551-acdf-0bce954a4bca",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/d9f3a9b0-842f-4dc0-90cf-5eaf514d48e5",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/e86d8dce-f1d5-4723-ac0b-3802b6406414",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/d134799f-f0a2-4239-a211-76b3233e894a",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "Services",
+        "Landscaping Services",
+        "Our commercial landscaping services include landscape maintenance, landscape design, commercial irrigation management and landscape construction in Austin, Cedar Park, Leander and Georgetown, TX."
+      ],
+      "locations": [],
+      "projects": [],
+      "cases": [],
+      "questions": [
+        "Need a renovation of your decades-old place? We do that, too — stress free."
+      ],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/request-a-consultation",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 674,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone Request a Consultation Let's get to know each other. Please fill out the form on this page to tell us more about the specific needs on your commercial property and request a consultation with our team. Looking to contact us regarding something else (billing, invoices, general questions)? Contact us HERE Looking for a career in landscaping? Get started HERE It's so refreshing to do business with a company that does what they say they are going to do. It's obvious that they \"get it\" when it comes to customer service — punctual and professional. Richard Butcher - Austin, TX Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA © 2026 North By Northwest",
+    "title": "Schedule a Meeting With North By Northwest",
+    "description": "Request a Consultation with North by Northwest.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Request a Consultation"
+      },
+      {
+        "level": "h2",
+        "text": "Let's get to know each other."
+      },
+      {
+        "level": "h3",
+        "text": ""
+      }
+    ],
+    "h1": [
+      "Request a Consultation"
+    ],
+    "canonical": "https://www.nxnwl.com/request-a-consultation",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/?hsLang=en",
+      "https://www.nxnwl.com/contact-us?hsLang=en",
+      "https://www.nxnwl.com/careers/?hsLang=en",
+      "http://nxnwl.com/"
+    ],
+    "externalLinks": [],
+    "signals": {
+      "services": [],
+      "locations": [],
+      "projects": [],
+      "cases": [],
+      "questions": [],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+1",
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 2115,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Irrigation and Water Management Irrigation and Water Management We’re on top of your water issues — before you even ask for help. We just sent an email to all of our customers detailing the watering schedules in their area — and links to rebates the can get for switching to smart irrigation controls, using mulch and other water-saving tips. You’re busy, so we make commercial irrigation and water management in Austin, Cedar Park, Leander and Georgetown, TX easy. Honestly, if your irrigation system has been there a while, you’re probably wasting water. We’ll set you up with the latest irrigation technology that makes smart, efficient watering as easy as using an app on your phone. Add water-saving nozzles, drip irrigation, rain sensors. Your property will get the right amount of water, without waste. We believe details make the difference. We use a larger pipe size than most of our competitors, to make sure your irrigation system has maximum flow rate. Our designers will make your landscaping drought-tolerant, too, installing native plants that are both beautiful and worry free. You need your commercial property to look green, healthy and inviting, without the frustration of broken irrigation heads or wasted water. We partner with Rachio, Rain Bird and Hunter, the top names in irrigation technology, to bring you efficient watering, worry free. Other water management issues? Soggy soil? Persistent puddles? We tackle drainage issues, too. Trust your property's water management to our commercial irrigation services. You won’t waste a drop. Brands We Use Our Customers Include... Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Commercial Irrigation & Water Management | Landscaping Services Austin, TX",
+    "description": "Using the latest irrigation technology, North by Northwest provides superb irrigation & water management services in the greater Austin, TX area",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Irrigation and Water Management"
+      },
+      {
+        "level": "h2",
+        "text": "Irrigation and Water Management"
+      },
+      {
+        "level": "h2",
+        "text": "Brands We Use"
+      },
+      {
+        "level": "h2",
+        "text": "Our Customers Include..."
+      }
+    ],
+    "h1": [
+      "Irrigation and Water Management"
+    ],
+    "canonical": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/?hsLang=en",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "Trust your property's water management to our commercial irrigation services."
+      ],
+      "locations": [],
+      "projects": [],
+      "cases": [],
+      "questions": [
+        "Other water management issues? Soggy soil? Persistent puddles? We tackle drainage issues, too."
+      ],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 2127,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Landscape Construction Landscape Construction Your commercial property’s landscape construction is a big deal. Appealing patios with inviting seating make shoppers want to linger. Fun common areas with grilling stations and fire pits make renters want to call your place home. A healing garden in a hospital courtyard is a comforting destination. Sure, it has to look great and attract attention. But everything has to be done right and done on time. And done without hand-holding your commercial landscape construction company. We get it. That’s why we take care of everything, with no hassles for you. We have the skilled managers, designers and crews to handle the biggest projects, start to finish. But we love smaller projects, too. Some landscaping companies turn their nose up at smaller projects. We know your landscaping is every bit as important as the big guys. So bring on your convenience stores, your restaurants, your shopping centers, your apartment buildings. We know you’re out there. The boom in new construction in the Austin area is in full swing. We’ll bring the latest in landscaping updates and outdoor living trends to impress your customers, residents and visitors. Not all commercial landscape construction starts from the ground up. Maybe your existing property has outdated landscaping, with decades-old plants that really need a boost. We shine there, too. Our commercial landscape construction services in Austin, Cedar Park, Leander and Georgetown, TX will make sure your property can compete with the newest guys on the block. We’ll get you in the game. Our Customers Include... Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Commercial Landscape Construction | Austin, Cedar Park, & Georgetown, TX",
+    "description": "North by Northwest provides commercial landscape construction in Austin, Cedar Park, & Georgetown, TX. We perform both large and small commercial landscape construction projects.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Landscape Construction"
+      },
+      {
+        "level": "h2",
+        "text": "Landscape Construction"
+      },
+      {
+        "level": "h2",
+        "text": "Our Customers Include..."
+      }
+    ],
+    "h1": [
+      "Landscape Construction"
+    ],
+    "canonical": "https://www.nxnwl.com/services/commercial-landscape-construction",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/?hsLang=en",
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "We shine there, too. Our commercial landscape construction services in Austin, Cedar Park, Leander and Georgetown, TX will make sure your property can compete with the newest guys on the block."
+      ],
+      "locations": [],
+      "projects": [
+        "We have the skilled managers, designers and crews to handle the biggest projects, start to finish.",
+        "But we love smaller projects, too.",
+        "Some landscaping companies turn their nose up at smaller projects. We know your landscaping is every bit as important as the big guys."
+      ],
+      "cases": [],
+      "questions": [],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 4542,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Commercial Landscaping Advice Commercial Landscape Maintenance Commercial Landscape Design Hiring a Pro HOA Landscaping Apartment Complex Landscaping Commercial Landscape Construction Commercial Irrigation Case Study Commercial Landscape Lighting Company News by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study by North by Northwest Sep72021 Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty... Read More about Austin, TX Model Homes Landscaping Case Study by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? by North by Northwest Aug122021 The 3 Best Mulch Alternatives for Commercial Property Planting Beds Don’t get us wrong — we love mulch. We can give you a whole list of the great things about mulch. In fact, here it is: Mulch helps your soil retain moisture, keeping your plants happy without a lot... Read More about The 3 Best Mulch Alternatives for Commercial Property Planting Beds by North by Northwest Jul92021 7 Ways to Reduce Commercial Landscape Watering Costs If you were some sort of water wizard who could wave your wand and conjure up unlimited free water for your landscaping, this story wouldn’t interest you. (If you are, please stop over. We want to... Read More about 7 Ways to Reduce Commercial Landscape Watering Costs by North by Northwest Jul82021 Commercial Landscaping Contracts: 5 Items That Should Be Included Read any great commercial landscaping contracts lately, filled with mystery, drama, suspense?Okay, they’re not filled with any of that. But you should still read yours closely, hanging on every word.... Read More about Commercial Landscaping Contracts: 5 Items That Should Be Included by North by Northwest Jun252021 The 5 Best Flowering Trees for Commercial Landscapes in Austin, TX A stunning flowering tree dares you not to stop in your tracks and gawk.Those fluffy, beautiful blooms. That fragrance that makes you want to just lie down under the pretty pastel canopy and sniff... Read More about The 5 Best Flowering Trees for Commercial Landscapes in Austin, TX by North by Northwest Jun102021 Landscaping Around Business Signs: Design & Planting Tips Maybe you think those big letters on your business sign are enough to attract attention.But think about how many signs people see every day. Lots.So, you need to make your signage stand out and make... Read More about Landscaping Around Business Signs: Design & Planting Tips by North by Northwest Jun12021 8 Best Trees for Parking Lots in Austin, TX and How to Choose On a hot sunny day when you pull into a parking lot, what do you look for first? Sure, it’s great if there happens to be an ice cream truck there.OK, what’s the second thing you look for?A tree,... Read More about 8 Best Trees for Parking Lots in Austin, TX and How to Choose by North by Northwest May202021 Apartment Complex Landscapes: The Benefits of an Outdoor Fire Feature Want your tenants to brag about their great apartment on Instagram?Add an outdoor fire feature.These days, attracting the best renters and keeping up with the competition is all about amenities that... Read More about Apartment Complex Landscapes: The Benefits of an Outdoor Fire Feature Previous Search Next Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Commercial Landscaping Advice | North by Northwest",
+    "description": "Check out our helpful tips and advice on commercial landscaping in & around Austin, TX.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Commercial Landscaping Advice"
+      },
+      {
+        "level": "h2",
+        "text": "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Model Homes Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?"
+      },
+      {
+        "level": "h2",
+        "text": "The 3 Best Mulch Alternatives for Commercial Property Planting Beds"
+      },
+      {
+        "level": "h2",
+        "text": "7 Ways to Reduce Commercial Landscape Watering Costs"
+      },
+      {
+        "level": "h2",
+        "text": "Commercial Landscaping Contracts: 5 Items That Should Be Included"
+      },
+      {
+        "level": "h2",
+        "text": "The 5 Best Flowering Trees for Commercial Landscapes in Austin, TX"
+      },
+      {
+        "level": "h2",
+        "text": "Landscaping Around Business Signs: Design & Planting Tips"
+      },
+      {
+        "level": "h2",
+        "text": "8 Best Trees for Parking Lots in Austin, TX and How to Choose"
+      },
+      {
+        "level": "h2",
+        "text": "Apartment Complex Landscapes: The Benefits of an Outdoor Fire Feature"
+      }
+    ],
+    "h1": [
+      "Commercial Landscaping Advice"
+    ],
+    "canonical": "",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/tag/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/blog/tag/commercial-landscape-design",
+      "https://www.nxnwl.com/blog/tag/hiring-a-pro",
+      "https://www.nxnwl.com/blog/tag/hoa-landscaping",
+      "https://www.nxnwl.com/blog/tag/apartment-complex-landscaping",
+      "https://www.nxnwl.com/blog/tag/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog/tag/commercial-irrigation",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/tag/commercial-landscape-lighting",
+      "https://www.nxnwl.com/blog/tag/company-news",
+      "https://www.nxnwl.com/blog/tru-home2-suites-hilton-commercial-landscaping-case-study",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/commercial-landscape-maintenance-how-often-landscapers-visit",
+      "https://www.nxnwl.com/blog/best-mulch-alternatives-commercial-property-planting-beds",
+      "https://www.nxnwl.com/blog/ways-reduce-commercial-landscape-watering-costs",
+      "https://www.nxnwl.com/blog/commercial-landscaping-contracts-items-should-included",
+      "https://www.nxnwl.com/blog/best-flowering-trees-commercial-landscapes-austin-tx",
+      "https://www.nxnwl.com/blog/landscaping-around-business-signs-design-planting-tips",
+      "https://www.nxnwl.com/blog/best-trees-parking-lots-austin-tx-how-choose",
+      "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "https://www.nxnwl.com/blog/page/2",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [],
+      "locations": [],
+      "projects": [],
+      "cases": [
+        "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study",
+        "Austin, TX Model Homes Landscaping Case Study"
+      ],
+      "questions": [
+        "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?",
+        "Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch?",
+        "Read any great commercial landscaping contracts lately, filled with mystery, drama, suspense?Okay, they’re not filled with any of that. But you should still read yours closely, hanging on every word....",
+        "On a hot sunny day when you pull into a parking lot, what do you look for first? Sure, it’s great if there happens to be an ice cream truck there.OK, what’s the second thing you look for?A tree,...",
+        "Want your tenants to brag about their great apartment on Instagram?Add an outdoor fire feature.These days, attracting the best renters and keeping up with the competition is all about amenities that..."
+      ],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 11175,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty pergolas strung with festive twinkling lights. Why so picky? Nobody lives there. Not yet. But these are model homes, so hundreds of people pull up to these homes to see if this is a neighborhood where they want to buy a house. Peters, Operations Manager at North by Northwest Commercial, does her best to help convince them. Landscaping to Help Sell Several home builders in the Austin area hire North by Northwest to install landscaping and irrigation at these brand new model homes, then maintain it for two or three years until all the homes in the development are sold. Then, they convert the model homes into real homes and sell them. Peters has designed the landscaping at more than 20 model homes. The builders give her a budget and the plot measurements of the house, and she takes it from there, designing planting beds, pondering the perfect plants, planning irrigation design, and following up with attentive maintenance. Peters walks us through what it takes. First, Wow Them with Color The landscaping at these homes has to look great all year, as potential buyers stream through. That means seasonal color is key. “The builders always want a ton of color,” Peters says. She loves these plants that pack a colorful punch: Sweet Potato Vine This vigorous grower offers a punch of bright lime green or deep purple, depending on the variety. Coleus This leafy standout comes in a host of colors and textures, offering dependable, vibrant color without a petal in sight. Pentas Pretty star-shaped flowers go strong all summer long in bold hues of red, white, lavender, purple, or pink. Dusty Miller With its striking silver foliage and lacy texture, this plant looks good throughout the whole growing season. It’s a Peters favorite. Red Double ‘Knockout’ Roses These hardy, low-maintenance roses appear to have a secondary flower in the center, doubling the flower power. Lantana Famous for their showy clusters of brightly colored flowers, lantana can be yellow, orange, white, red, or purple, and often colors are mixed within the same cluster. It’s stunning. Variegated Liriope Regular old liriope is fine, but not exactly a stunner. But the variegated type adds an appealing stripey splash of vivid yellow and green to the landscape. Keep It Modern The trend these days is modern landscaping with clean lines. Peters brings that look to life with sleek steel planters, black gravel called “blackstar” and large, sculptural plants. A look she loves: Blue Star agave, with its impressive dark greenish-blue hue, against stark blackstar gravel. “Stick it in a steel planter and it’s golden,” she says. “It looks sleek and clean.” She loves 4x4-foot steel planters with large agave at the front of the home for impact and great curb appeal. Peters tends to use landscaping rock more than bark mulch at these model homes. It stays put better and doesn’t wash out with a hard rain. While bark munch fades and needs changing twice a year, rock is there for the long haul. “Rock is about three times more expensive,” she says, “but when you factor in all those mulch changes you get a return on investment in about three years. “The challenge is always budget,” she says. “Steel planters are expensive. So are the mature plants builders want. Large, mature plants are triple or quadruple the price, but they want instant gratification.” Backyard Fun While the front yards have to offer tantalizing curb appeal, the back yards are important, too, Peters says. “Some builders really want to appeal to families,” she says. So she brings the fun, often installing areas for rousing games of corn hole. The bean bag toss game is big in Texas. “If you designate an area for that, people think it’s really cool,” Peters says. “While everybody else is eating, you can have a corn hole tournament going on.” She gives each home her personal touch. “I would never install something I wouldn’t put at my own house,” Peters says. “I think, ‘What would I do? What would I like to see?’” She installs backyard paver patios with plenty of room for comfy lounge chairs and dining sets. Pergolas and fire pits encourage buyers to imagine leisurely backyard picnics and glowing evening parties capped off with irresistible s’mores. Her finishing touch: sparkling strings of bistro lightsthat brighten any gathering, from romantic patio dinners to lively parties that last long into the night. “It all gives people a sense that their yard can look like this, too,” she says. Irrigation Challenges “I want the landscaping to thrive,” Peters says, “so I beef up the irrigation.” She uses hydrozoning, positioning plants with similar water, soil, and sun needs together. This reduces water use and protects plants from being under or water watered. “If the side yard is shady, I don’t want it on the same zone as sunny areas,” she says. “It will get too much water.” Strategic irrigation design is important at these model homes, she says. “I do a lot of drip irrigation, but not where the seasonal color goes,” she says. “It gets changed so often the irrigation lines become a tangled mess. The annuals get their own zone, but it’s a spray, not drip. Then, in the winter, it can run more often than the grass zones.” Go Ahead, Call Her Picky “Nothing gets installed without me looking at it,” Peters says. “I handpick all the plants, going to multiple nurseries.” She’s on-site every morning throughout all phases of the landscape installation, from walking through the sites with the builders, her crew members, and irrigation installers to painting the lines for all the planting beds to inspecting each job as it’s done. She places each plant herself. “Who can you trust more than yourself?” Staying Nimble This is construction, which means there are always changes along the way that keep Peters on her toes. “Lots of times I have to make an on-the-spot decision,” she says. Sometimes it seems like a small thing, but it makes a big impact. Like gutter adapters. You hardly notice gutters, right? Until they don’t work quite right. “Sometimes I realize the gutter downspouts splash into a garden bed,” Peters says. “That can drown plants and wash out mulch.” So she calls for installation of gutter adapters that direct the water underground then up through the grass. Problem solved. Another common issue: Where does the irrigation controller go? “Most times, in the garage,” Peters says. “But model home garages are fake, typically housing the office. There might not be an outlet for the controller.” Sometimes they need to install one. Ongoing Maintenance Once a model home’s landscaping is installed, it’s just as important to keep it healthy and looking great, week in, week out. Top-notch maintenance is crucial for a model home, where first and impressions are so important. “We do the maintenance on most of them, and I prefer it that way,” Peters says. “That way, I know I can look at it in any season and it looks great. There’s a sense of pride there.” Regular maintenance includes changing seasonal color, refreshing mulch, keeping the landscaping fertilized and free of weeds. “They want it to look good all the time,” she says. Irrigation Maintenance, Too The maintenance contracts also include monthly irrigation inspections by technicians, crucial to keep the system running efficiently. They check the system for small issues like broken spray heads and leaky nozzles before they turn into big, costly problems. They'll run each of the zones for a couple of minutes to make sure heads are spraying where they should, no nozzles are clogged with debris. They check all the system’s run times to make sure it isn’t watering the landscaping too much or too little. Helping Homeowners Dream Big Peters knows she’s helping potential home buyers make a big life decision. “You’re going to look at this house to get an idea of what your own house could be like,” Peters says. “Whether you’re a plant nerd like me or know nothing about plants but just want it to look nice, your first impression is everything,” she says. “And when you drive up, landscaping is the first thing you see. A buyer might remember they really liked that house with the big steel planters in front.” Each new model home is a challenge, Peters says. She loves it. “I love seeing them come to life from beginning to end,” she says. “When I see my drawings come to life and everything looks just like I dreamed it should be, I’m a happy camper.”Trust Your Commercial Landscaping to North by Northwest Creating wow-worthy landscaping at model homes involves a lot of details, from knowing current trends to painstaking irrigation installation to keep every plant thriving, year-round. Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, and Georgetown, Texas. Are you ready for stress-free landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your Austin, TX property. Images: Sweet Potato Vine, Coleus, Pentas, Dusty Miller, Red Double Knockout Rose, Lantana, Lirirope Tweet by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study 1 by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? 2 by North by Northwest Jul92021 7 Ways to Reduce Commercial Landscape Watering Costs If you were some sort of water wizard who could wave your wand and conjure up unlimited free water for your landscaping, this story wouldn’t interest you. (If you are, please stop over. We want to... Read More about 7 Ways to Reduce Commercial Landscape Watering Costs 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Austin, TX Model Homes Landscaping Case Study",
+    "description": "How does landscaping help sell model homes? Learn how North By Northwest installs and manages landscaping at model homes in Austin, TX.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Austin, TX Model Homes Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Landscaping to Help Sell"
+      },
+      {
+        "level": "h2",
+        "text": "First, Wow Them with Color"
+      },
+      {
+        "level": "h3",
+        "text": "Sweet Potato Vine"
+      },
+      {
+        "level": "h3",
+        "text": "Coleus"
+      },
+      {
+        "level": "h3",
+        "text": "Pentas"
+      },
+      {
+        "level": "h3",
+        "text": "Dusty Miller"
+      },
+      {
+        "level": "h3",
+        "text": "Red Double ‘Knockout’ Roses"
+      },
+      {
+        "level": "h3",
+        "text": "Lantana"
+      },
+      {
+        "level": "h3",
+        "text": "Variegated Liriope"
+      },
+      {
+        "level": "h2",
+        "text": "Keep It Modern"
+      },
+      {
+        "level": "h2",
+        "text": "Backyard Fun"
+      },
+      {
+        "level": "h2",
+        "text": "Irrigation Challenges"
+      },
+      {
+        "level": "h2",
+        "text": "Go Ahead, Call Her Picky"
+      },
+      {
+        "level": "h2",
+        "text": "Staying Nimble"
+      },
+      {
+        "level": "h2",
+        "text": "Ongoing Maintenance"
+      },
+      {
+        "level": "h2",
+        "text": "Irrigation Maintenance, Too"
+      },
+      {
+        "level": "h2",
+        "text": "Helping Homeowners Dream Big"
+      },
+      {
+        "level": "h2",
+        "text": "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?"
+      },
+      {
+        "level": "h2",
+        "text": "7 Ways to Reduce Commercial Landscape Watering Costs"
+      }
+    ],
+    "h1": [
+      "Austin, TX Model Homes Landscaping Case Study"
+    ],
+    "canonical": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance?hsCtaTracking=b46f1725-1ac9-4551-acdf-0bce954a4bca%7C3968e617-b51d-4f25-aef4-4c6d9c73aca0",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/blog/tru-home2-suites-hilton-commercial-landscaping-case-study",
+      "https://www.nxnwl.com/blog/commercial-landscape-maintenance-how-often-landscapers-visit",
+      "https://www.nxnwl.com/blog/ways-reduce-commercial-landscape-watering-costs",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/6d5eaf6e-1082-4f07-a24d-2503a42c264e",
+      "https://commons.wikimedia.org/wiki/File:Ipomoea_batatas_Fripalligr_kz1.jpg",
+      "https://commons.wikimedia.org/wiki/File:Coleus_(Plectranthus_scutellarioides)_3.jpg",
+      "https://commons.wikimedia.org/wiki/File:Pentas_lanceolata_%27Butterfly_Deep_Pink%27.jpg",
+      "https://commons.wikimedia.org/wiki/File:Dusty_miller_--_Jacobaea_maritima_%27Silverdust%27.jpg",
+      "https://commons.wikimedia.org/wiki/File:Red_Double_Knockout_Rose_close.jpg",
+      "https://commons.wikimedia.org/wiki/File:Twin_lantana_camara_edit.jpg",
+      "https://commons.wikimedia.org/wiki/File:Liriope_muscari_Variegata_1zz.jpg",
+      "https://twitter.com/share",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "This leafy standout comes in a host of colors and textures, offering dependable, vibrant color without a petal in sight.",
+        "She’s on-site every morning throughout all phases of the landscape installation, from walking through the sites with the builders, her crew members, and irrigation installers to painting the lines for all the planting beds to inspecting each job as it’s done.",
+        "So she calls for installation of gutter adapters that direct the water underground then up through the grass. Problem solved.",
+        "“I love seeing them come to life from beginning to end,” she says. “When I see my drawings come to life and everything looks just like I dreamed it should be, I’m a happy camper.”Trust Your Commercial Landscaping to North by Northwest Creating wow-worthy landscaping at model homes involves a lot of details, from knowing current trends to painstaking irrigation installation to keep every plant thriving, year-round.",
+        "Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, and Georgetown, Texas."
+      ],
+      "locations": [],
+      "projects": [],
+      "cases": [
+        "Austin, TX Model Homes Landscaping Case Study",
+        "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study"
+      ],
+      "questions": [
+        "Why so picky? Nobody lives there. Not yet. But these are model homes, so hundreds of people pull up to these homes to see if this is a neighborhood where they want to buy a house.",
+        "“I would never install something I wouldn’t put at my own house,” Peters says. “I think, ‘What would I do? What would I like to see?’”",
+        "“Who can you trust more than yourself?”",
+        "Like gutter adapters. You hardly notice gutters, right? Until they don’t work quite right.",
+        "Another common issue: Where does the irrigation controller go?",
+        "Are you ready for stress-free landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your Austin, TX property.",
+        "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?",
+        "Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch?"
+      ],
+      "expertise": [
+        "Hire pros with experience at handling all the pieces — and the stress — so you can rest easy."
+      ]
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 5311,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Apartment Complex Landscapes: The Benefits of an Outdoor Fire Feature Want your tenants to brag about their great apartment on Instagram?Add an outdoor fire feature.These days, attracting the best renters and keeping up with the competition is all about amenities that make life fun. And that includes outdoor fire features for apartment landscapes.Whether it’s a fire pit or a fireplace, an outdoor fire feature adds a real boost to your apartment complex landscaping. Here’s how fire features improve apartment complex landscapes: 1. Outdoor Fire Features are Crowd Pleasers Everybody’s entranced by flickering flames, a chance to gather with friends, and the promise of a gooey, warm s’more. When the sun starts to set, there’s no more magical place than a welcoming, mesmerizing fire and a place to meet up for fun conversation and laughter. It could be enough to make the difference between a tenant signing a lease and passing you by for the more enticing place across town. 2. Outside Gatherings Are Safer Than Inside These days, everybody wants to gather outside. Science tells us it’s safer during these times of Covid-19 to get together in groups outside than indoors. Outdoor fire features create the perfect place for safe interaction. 3. An Outdoor Fire Feature Extends the Seasons When you have a fire pit or a fireplace with toasty, welcoming flames, nobody minds if there’s a nip in the air. Scoot a little closer to the fire and enjoy some outdoor time year round. It’s perfect for a fall get-together or a Christmas Eve hot cocoa party — a factor tenants will love. 4. Outdoor Fire Features Add More Usable Living Space When you live in a small apartment, you love any chance to extend your living space. Add outdoor landscaping with a fire feature and boom — suddenly tenants have a second living room. 5. Fire Features Are Social Media Magnets Everybody loves to post cool selfies on social media that show them having fun, looking good, and showing off their great surroundings. Outdoor fire features are the perfect setting — which means free advertising for you. Don’t Forget the Perfect Surroundings A fire feature is a great start to your inviting outdoor space, but it’s just the beginning of great apartment complex landscape design. Add plenty of outdoor seating. Some big, impressive planters packed with colorful flowers that change with the seasons. Strings of twinkling lights overhead that automatically signal festive fun. Outdoor Fire Feature Safety Follow a few important safety measures to keep your tenants safe: Be sure your fire feature is located in an open area, away from buildings and trees. Have a fire extinguisher or hose nearby. Require the use of a fire screen. Make sure to extinguish fires completely, with water, after every use. Ready to Add Fun with Outdoor Fire Features? Trust North by Northwest Landscape construction is where we shine. If you’re part of the construction boom in the Austin area, we have the fire pits, the patios, the rooftop gardens and all the amenities you need to compete with the most desirable properties in town.Need a renovation of your decades-old place? We do that, too — stress free.We’d love to partner with you to make your landscaping impressive and your job hassle-free. And once we add the perfect outdoor fire features to your apartment complex landscape design, please save us a s’more. Actually, three. Are you ready for stress-free landscaping in Austin, TX? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your landscaping. Image source: fire Tweet by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study 1 by North by Northwest Sep72021 Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty... Read More about Austin, TX Model Homes Landscaping Case Study 2 by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Apartment Complex Landscapes: The Benefits of an Outdoor Fire Feature",
+    "description": "Have you thought about adding a fire feature to your apartment complex landscape? Learn the benefits of outdoor fireplaces and fire pits at apartment complexes.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Apartment Complex Landscapes: The Benefits of an Outdoor Fire Feature"
+      },
+      {
+        "level": "h2",
+        "text": "1. Outdoor Fire Features are Crowd Pleasers"
+      },
+      {
+        "level": "h2",
+        "text": "2. Outside Gatherings Are Safer Than Inside"
+      },
+      {
+        "level": "h2",
+        "text": "3. An Outdoor Fire Feature Extends the Seasons"
+      },
+      {
+        "level": "h2",
+        "text": "4. Outdoor Fire Features Add More Usable Living Space"
+      },
+      {
+        "level": "h2",
+        "text": "5. Fire Features Are Social Media Magnets"
+      },
+      {
+        "level": "h2",
+        "text": "Don’t Forget the Perfect Surroundings"
+      },
+      {
+        "level": "h2",
+        "text": "Outdoor Fire Feature Safety"
+      },
+      {
+        "level": "h2",
+        "text": "Ready to Add Fun with Outdoor Fire Features? Trust North by Northwest"
+      },
+      {
+        "level": "h2",
+        "text": "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Model Homes Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?"
+      }
+    ],
+    "h1": [
+      "Apartment Complex Landscapes: The Benefits of an Outdoor Fire Feature"
+    ],
+    "canonical": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/best-landscaping-enhancements-apartment-complexes",
+      "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/blog/tru-home2-suites-hilton-commercial-landscaping-case-study",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/commercial-landscape-maintenance-how-often-landscapers-visit",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/6d5eaf6e-1082-4f07-a24d-2503a42c264e",
+      "https://pixabay.com/photos/fire-bonfire-firepit-black-fire-1647007/",
+      "https://twitter.com/share",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [],
+      "locations": [],
+      "projects": [],
+      "cases": [
+        "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study",
+        "Austin, TX Model Homes Landscaping Case Study"
+      ],
+      "questions": [
+        "Want your tenants to brag about their great apartment on Instagram?Add an outdoor fire feature.These days, attracting the best renters and keeping up with the competition is all about amenities that make life fun. And that includes outdoor fire features for apartment landscapes.Whether it’s a fire pit or a fireplace, an outdoor fire feature adds a real boost to your apartment complex landscaping. Here’s how fire features improve apartment complex landscapes:",
+        "Ready to Add Fun with Outdoor Fire Features? Trust North by Northwest",
+        "Landscape construction is where we shine. If you’re part of the construction boom in the Austin area, we have the fire pits, the patios, the rooftop gardens and all the amenities you need to compete with the most desirable properties in town.Need a renovation of your decades-old place? We do that, too — stress free.We’d love to partner with you to make your landscaping impressive and your job hassle-free. And once we add the perfect outdoor fire features to your apartment complex landscape desig",
+        "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?",
+        "Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch?"
+      ],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/tag/case-study",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 3132,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Commercial Landscaping Advice Commercial Landscape Maintenance Commercial Landscape Design Hiring a Pro HOA Landscaping Apartment Complex Landscaping Commercial Landscape Construction Commercial Irrigation Case Study Commercial Landscape Lighting Company News by North by Northwest Sep72021 Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty... Read More about Austin, TX Model Homes Landscaping Case Study by North by Northwest Dec182020 Commercial Landscape Case Study: Mueller Retail Center The Mueller Retail Center is a bustling 400,000 square feet along 51st Street in East Austin where shoppers flock to Bed Bath and Beyond, Best Buy, and Home Depot. Grab some new jeans at Old Navy,... Read More about Commercial Landscape Case Study: Mueller Retail Center by North by Northwest Dec92020 Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association Lakewind Estates, an exclusive, gated community on the south shore of Lake Travis, offers all kinds of luxury.Custom home sites of at least an acre, with panoramic views of the lake. Sprawling homes... Read More about Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association by North by Northwest Nov62020 Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply You want your hairstylist to have great hair, your personal trainer to be ripped, and your dentist to flash an impressive smile.And when you show up to your landscaping supply company to buy... Read More about Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply by North by Northwest Sep302020 First Citizens Bank: Austin, TX Commercial Landscape Construction Case Study A brand-new property is always an enticing blank slate for Austin landscaping companies. Bare dirt. No trees, shrubs, or flowers. So many possibilities. You can almost hear their hands rubbing... Read More about First Citizens Bank: Austin, TX Commercial Landscape Construction Case Study by North by Northwest Apr272020 Case Study: Austin Commercial Landscapers Renovate Detention Basin at Chase Bank When Jordan Martin says “We handle the whole shootin’ match,” he means it. The services North by Northwest Commercial Landscaping and Grounds Managementprovides for Austin customer Chase Bank go way... Read More about Case Study: Austin Commercial Landscapers Renovate Detention Basin at Chase Bank Previous Search Next Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Commercial Landscaping Advice | North by Northwest | Case Study",
+    "description": "Case Study | Check out our helpful tips and advice on commercial landscaping in & around Austin, TX.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Commercial Landscaping Advice"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Model Homes Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Commercial Landscape Case Study: Mueller Retail Center"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply"
+      },
+      {
+        "level": "h2",
+        "text": "First Citizens Bank: Austin, TX Commercial Landscape Construction Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Case Study: Austin Commercial Landscapers Renovate Detention Basin at Chase Bank"
+      }
+    ],
+    "h1": [
+      "Commercial Landscaping Advice"
+    ],
+    "canonical": "",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/tag/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/blog/tag/commercial-landscape-design",
+      "https://www.nxnwl.com/blog/tag/hiring-a-pro",
+      "https://www.nxnwl.com/blog/tag/hoa-landscaping",
+      "https://www.nxnwl.com/blog/tag/apartment-complex-landscaping",
+      "https://www.nxnwl.com/blog/tag/commercial-landscape-construction",
+      "https://www.nxnwl.com/blog/tag/commercial-irrigation",
+      "https://www.nxnwl.com/blog/tag/case-study",
+      "https://www.nxnwl.com/blog/tag/commercial-landscape-lighting",
+      "https://www.nxnwl.com/blog/tag/company-news",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/commercial-landscape-case-study-mueller-retail-center",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "https://www.nxnwl.com/blog/first-citizens-bank-austin-tx-commercial-landscape-construction-case-study",
+      "https://www.nxnwl.com/blog/case-study-austin-commercial-landscapers-detention-basin-chase-bank",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "The services North by Northwest Commercial Landscaping and Grounds Managementprovides for Austin customer Chase Bank go way..."
+      ],
+      "locations": [],
+      "projects": [],
+      "cases": [
+        "Austin, TX Model Homes Landscaping Case Study",
+        "Commercial Landscape Case Study: Mueller Retail Center",
+        "Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association",
+        "Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply",
+        "First Citizens Bank: Austin, TX Commercial Landscape Construction Case Study",
+        "Case Study: Austin Commercial Landscapers Renovate Detention Basin at Chase Bank"
+      ],
+      "questions": [],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 8614,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Apartment Complex Plant Selection: Our 5 Expert Considerations for Austin, TX Imagine you spent thousands on apartment complex landscaping last year, and you’re already seeing some alarming problems. Fast-growing plants are already close to obstructing your signage. The perennials by your entrance look shriveled in the heat. And the shrubs out front seem to need an endless supply of water. Whoever planned this landscaping got it all wrong. You’ll have to start over. (We’ll pause here while you scream, or swear.) Or take some apartment complex landscaping tips from Cory Essman, division manager at North by Northwest. Let’s do this right the first time. 1. Apartment Complex Plants: Consider Future Maintenance It’s easy to install apartment complex plants that look great now, and a year from now. Imagine your landscaping a few years down the road. What happens if plants, shrubs, and trees get too big? A lot happens. Trees and shrubs that have outgrown their spots need extra pruning and trimming. Grass that’s become too shaded from mature trees takes more effort to keep it looking good. Signage landscaping that’s grown too tall needs frequent trimming. Plants get too crowded, and need replacing. It’s a lot of extra work — and money. Essman tells of a new Austin landscape maintenance client facing an expensive mistake. “Whoever put the landscape design together wasn’t thinking of the future,” Essman says. “The tops of the palm trees are just below the bank’s sign. By next year, the sign will be completely covered. They’ll have to take all those trees out.” Essman likes dwarf shrubs, like Dwarf Indian Hawthorn, a small flowering shrub that’s happy in shade or sun, offers pretty color in the spring and evergreen foliage in the winter. Its best feature is its compact size — a tidy 2-4 feet tall. Too-tall shrubs are a safety issue, too. If you plant shrubs that will grow too big, they can easily grow over your security cameras and lighting or block the signage tenants and visitors need to navigate. Overgrown shrubs are also perfect places for intruders to hide. Make smart apartment complex plant choices the first time, to protect your investment and ensure your apartment complex landscaping has staying power. 2. Right Plant, Right Spot This is a big one. Landscape designers aren’t just pondering which pink rose variety is the prettiest. They’re thinking hard about how plants have to be placed in just the right spot, for so many reasons. If you plop them just anywhere they can end up overcrowded, vulnerable to diseases and insect damage, or die from not enough water. You don’t want a shade-loving plant next to a sun-loving plant. One of them will suffer. Essman tells of an apartment complex where too many trees were planted too close together. The trees grew so thick the shade killed the lawn and plants, leaving mostly dirt. The resulting erosion has damaged a building foundation, creating a huge expense. Experienced landscape pros choose plant material that functions for the long haul. That will save you money down the road. 3. Put Apartment Complex Plants to Work Plants add great curb appeal to apartment complex landscaping, but good designers know how to put them to work, too. It’s all about choosing the right plants for the right task. There are plenty of jobs around your place they can tackle: Screen Time Apartment complexes have a lot of areas that can use a nice natural screen, whether to offer poolside privacy or to hide unsightly dumpsters. Essman loves tall, sturdy Texas shrubs like Flowering Cotoneaster, Green Cloud Texas Sage, and Esperanza, with clusters of showy yellow flowers shaped like trumpets. Remember, plants aren’t just pretty. Put them to work. Pool Plants Plants soften a pool’s hard edges, provide shade, and add plenty of poolside pizzazz. The trick is choosing the right ones. You don’t want plants that drop messy fruit, have prickly thorns or needles, or attract pesky bugs. What works? Think tropical. Palms, hibiscus, and elephant ears lend a beachy, relaxing vacation vibe. Apartment Complex Plants as Erosion Control Plants are great storm water problem solvers. Strategically installed on steep slopes, they slow down water and soil. Ground covers spread quickly and help keep soil in place. Hydroseeding gets grass established lickety-split. “If you have enough light, the best kind of erosion control is turf,” Essman says. “It has a strong root system.” 4. Plants to Protect Windows The sound of breaking glass makes everybody cringe. Have you counted all your windows lately? When turf is planted too close to an apartment building, landscaping crews have to operate weed eaters dangerously close to windows and sliding patio doors. Despite crews’ best efforts, weed eaters can throw stray stones and break the glass. Install a low-growing hedge as a protective barrier, Essman says. He likes Yaupon holly, with a dense and shrubby evergreen growth ideal for screens or hedges. Bonus: pretty red berries and a perfect habitat for songbirds. 5. Choose Landscaping Superstars When you’re in charge of a bustling apartment complex, you don’t want a bunch of fussy, needy, high-maintenance plants — no matter how pretty they are. You need tough guys that look great, need little maintenance, and basically take care of themselves. We’re talking about apartment complex plants that are drought-tolerant, disease-tolerant, and pest-tolerant. That’s right — the whole shebang. Plants that need little water means you’ll save on your water bill. Use less water, and you’re also helping the environment. Tenants appreciate that. Plants that can survive pests and diseases won’t need replacing as often as less sturdy plants. They’re more likely to hang in there through whatever nature dishes out. The sturdier the plant, the longer it will last in your landscape. Less worry — and expense — for you. Do these superstar plants exist? You bet. Just ask a pro. Autumn sage. Mexican bush sage. Copper Canyon daisy. Red yucca. No regrets. Need Apartment Complex Landscaping Done Right the First Time? Trust North by Northwest Anybody can grab some cheap leafy shrubs and plants, line them up and call it apartment complex landscaping. Then, welcome to your nightmare. If they didn’t choose wisely, your new plants might soon outgrow their spot, obscure your signage, or die of thirst. Then, out they go. You don’t mind starting over with all new plants, right? Or partner with a skilled, experienced designer who not only knows what plants work great for every situation, but knows the unique challenges of apartment complex landscaping. We’d love to partner with you to make your apartment complex impressive and appealing and your job hassle-free. Are you ready for stress-free apartment complex landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop worrying as we improve and beautify your apartment complex. Tweet by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study 1 by North by Northwest Sep72021 Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty... Read More about Austin, TX Model Homes Landscaping Case Study 2 by North by Northwest Aug122021 The 3 Best Mulch Alternatives for Commercial Property Planting Beds Don’t get us wrong — we love mulch. We can give you a whole list of the great things about mulch. In fact, here it is: Mulch helps your soil retain moisture, keeping your plants happy without a lot... Read More about The 3 Best Mulch Alternatives for Commercial Property Planting Beds 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Apartment Complex Plant Selection: Our 5 Expert Considerations for Austin, TX",
+    "description": "Choosing the right plants is a crucial step in apartment complex landscape design. Check out these tips to help you choose plants for apartment complex landscaping.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Apartment Complex Plant Selection: Our 5 Expert Considerations for Austin, TX"
+      },
+      {
+        "level": "h2",
+        "text": "1. Apartment Complex Plants: Consider Future Maintenance"
+      },
+      {
+        "level": "h2",
+        "text": "2. Right Plant, Right Spot"
+      },
+      {
+        "level": "h2",
+        "text": "3. Put Apartment Complex Plants to Work"
+      },
+      {
+        "level": "h3",
+        "text": "Screen Time"
+      },
+      {
+        "level": "h3",
+        "text": "Pool Plants"
+      },
+      {
+        "level": "h3",
+        "text": "Apartment Complex Plants as Erosion Control"
+      },
+      {
+        "level": "h2",
+        "text": "4. Plants to Protect Windows"
+      },
+      {
+        "level": "h2",
+        "text": "5. Choose Landscaping Superstars"
+      },
+      {
+        "level": "h2",
+        "text": "Need Apartment Complex Landscaping Done Right the First Time? Trust North by Northwest"
+      },
+      {
+        "level": "h2",
+        "text": "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Model Homes Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "The 3 Best Mulch Alternatives for Commercial Property Planting Beds"
+      }
+    ],
+    "h1": [
+      "Apartment Complex Plant Selection: Our 5 Expert Considerations for Austin, TX"
+    ],
+    "canonical": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/blog/tru-home2-suites-hilton-commercial-landscaping-case-study",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/best-mulch-alternatives-commercial-property-planting-beds",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/6d5eaf6e-1082-4f07-a24d-2503a42c264e",
+      "https://twitter.com/share",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [],
+      "locations": [],
+      "projects": [],
+      "cases": [
+        "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study",
+        "Austin, TX Model Homes Landscaping Case Study"
+      ],
+      "questions": [
+        "What happens if plants, shrubs, and trees get too big? A lot happens.",
+        "What works? Think tropical. Palms, hibiscus, and elephant ears lend a beachy, relaxing vacation vibe.",
+        "The sound of breaking glass makes everybody cringe. Have you counted all your windows lately?",
+        "Do these superstar plants exist? You bet. Just ask a pro.",
+        "Need Apartment Complex Landscaping Done Right the First Time? Trust North by Northwest",
+        "Then, out they go. You don’t mind starting over with all new plants, right?",
+        "Are you ready for stress-free apartment complex landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop worrying as we improve and beautify your apartment complex."
+      ],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 8065,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply You want your hairstylist to have great hair, your personal trainer to be ripped, and your dentist to flash an impressive smile.And when you show up to your landscaping supply company to buy fertilizer, well, Sean Wimble sums it up pretty well. “We’re in the landscape irrigation business. If our facilities don’t look good, how are our customers going to trust that the products we sell will make their properties look good?” says Wimble, divisional Vice President of Texas and Louisiana for Ewing Irrigation & Landscape Supply. Watch this Video to Learn More When the irrigation and landscaping experts chose a company to do the landscape maintenance at their six Central Texas locations, they hired North by Northwest.Here’s a look at how the Austin landscaping company takes care of one of its own. A “Crown Jewel” Location Ewing Irrigation & Landscape Supply is the largest family-owned supplier of landscape and irrigation products in the country, with more than 200 locations.The company supplies professional landscaping contractors with irrigation supplies, landscape and turf products, outdoor living needs, landscape lighting, water features, erosion control, and more.The company’s main headquarters is in Phoenix, but they operate six properties in central Texas, including a main office at 1400 Cottonwood Creek Trail in Cedar Park, outside Austin.While Ewing's other area locations are mainly warehouses filled with irrigation parts, fertilizer, holiday lights, edging, and shovels, Cedar Park is a hands-on showroom, showcasing an outdoor kitchen, landscape lighting, water features, and more.“Customers can go there to get an up-close look at products and ideas,” says Jordan Martin, vice president at North by Northwest. “It’s like their crown jewel location. It’s important for it to look good.”This is where most of the landscape maintenance happens. While the warehouse locations mostly need just mowing and weeding, Cedar Park has a full 42 visits a year packed with services.But unlike most of North by Northwest customers, Ewing handles its own irrigation and fertilizing, so they can test their own products. North by Northwest crews tackle the big and little tasks that keep the property looking great, from weeding to pruning, mowing and blowing.When Ewing opens a new location, they handle the land clearing in preparation for construction. They keep the mulch fresh, collect the debris that falls from the property’s mature pecan trees, change out seasonal flowers three times a year, from vinca and petunias in spring to snapdragons, zinnias, and ruffly purple kale in the fall. “They’re creative, so we have them do bed work for us,” Wimble says. “We change out the color in front of the building three or four times a year. And It never looks the same.” “They’ve Watched Us Grow” When Ewing hired North by Northwest for its landscape maintenance in 2006, the Austin commercial landscaping company was already pretty familiar with the property.They were regular customers. “They provided us with quality products and helped us develop skills,” Martin says. Those skills helped them land Ewing as a customer.“The drawback of working for a landscape supply company is there are other landscapers there,” Martin says, “so it’s easy to criticize. But on the flip side, all these landscapers have watched us grow from a mom and pop operation into a multi-million-dollar landscaping company. We get a lot of compliments, and now people ask us for advice.”Here’s some advice: your landscaping should always look great, no matter what you’re selling.“Other supply companies don’t always consider landscaping a priority,” Martin says. “They figure they’re just selling pipe, so it doesn’t really matter. They might have weeds or unkept beds.“But Ewing’s approach is different,” he says. “They want a really nice-looking property. When you pull up and see that nice, thick turf you think, ‘Wow, I want to use whatever they’re using.’”Bingo. Finding That “Just Right” Company “We’ve succeeded so well because we’re versatile,” Martin says. “We’re willing to learn new things. We offer multiple services, not just mowing.“And we charge a fair rate.”That part was important to Ewing, Wimble says.“The first company we had doing the property maintenance here was extremely expensive,” he says. “We were actually being overcharged for a lot of services they weren’t doing. Then we went with a significantly cheaper company and that didn’t work out so well, either.”It sort of reminds you of Goldilocks and the three bears. One company was priced too high. One company was priced too low and offered service that reflected it.Enter the company that was just right — North by Northwest.“We didn’t want to be ripped off, but we weren’t afraid to pay what the service was worth,” Wimble says. This is Personal “It’s a business relationship, but it’s also a personal relationship,” Martin says. “We still buy products from them three times a week. Sean and I go fishing together and play golf. “I've known all the current managers now since they were behind-the-counter employees.”Longtime relationships pay off.“I really enjoy working with these guys,” Wimble says. “They’re able to meet every need we throw at them.”The result? An impressive property that reflects the high-quality products and stellar service inside.“It’s very important to us that when our customers come in, they notice, ‘Hey, our landscaping company’s landscape looks good,’” Wimble says. “I don’t want to have to worry about it, and North by Northwest does that for us.” Need an Austin Landscape Company that Handles it All? Trust North by Northwest It means a lot to us that a premiere landscaping supply company trusts us with their landscape maintenance.We bring that same level of service and attention to detail to all the properties in our care. Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management and landscape construction in Austin, Cedar Park, Leander and Georgetown, TX. Are you ready for stress-free landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your Austin, TX property. Tweet by North by Northwest Sep72021 Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty... Read More about Austin, TX Model Homes Landscaping Case Study 1 by North by Northwest Dec182020 Commercial Landscape Case Study: Mueller Retail Center The Mueller Retail Center is a bustling 400,000 square feet along 51st Street in East Austin where shoppers flock to Bed Bath and Beyond, Best Buy, and Home Depot. Grab some new jeans at Old Navy,... Read More about Commercial Landscape Case Study: Mueller Retail Center 2 by North by Northwest Dec92020 Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association Lakewind Estates, an exclusive, gated community on the south shore of Lake Travis, offers all kinds of luxury.Custom home sites of at least an acre, with panoramic views of the lake. Sprawling homes... Read More about Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply",
+    "description": "Learn how North By Northwest maintains Ewing Irrigation and Landscape Supply Showroom in Cedar Park, TX. ",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply"
+      },
+      {
+        "level": "h2",
+        "text": "Watch this Video to Learn More"
+      },
+      {
+        "level": "h2",
+        "text": "A “Crown Jewel” Location"
+      },
+      {
+        "level": "h2",
+        "text": "“They’ve Watched Us Grow”"
+      },
+      {
+        "level": "h2",
+        "text": "Finding That “Just Right” Company"
+      },
+      {
+        "level": "h2",
+        "text": "This is Personal"
+      },
+      {
+        "level": "h2",
+        "text": "Need an Austin Landscape Company that Handles it All? Trust North by Northwest"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Model Homes Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Commercial Landscape Case Study: Mueller Retail Center"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association"
+      }
+    ],
+    "h1": [
+      "Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply"
+    ],
+    "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+    "structuredData": [
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "contentUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/Ewing%20Office%20Complex%20Landscaping%20Case%20Study%20Video.mp4",
+        "dateModified": "2022-05-27T18:34:21.596Z",
+        "description": "Learn more about the office complex landscaping services North By Northwest provides in Austin, TX",
+        "duration": "PT1M33S",
+        "height": 1080,
+        "name": "Ewing Office Complex Landscaping Case Study Video",
+        "thumbnailUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/Ewing%20Office%20Complex%20Landscaping%20Case%20Study%20Video.mp4/medium.jpg",
+        "uploadDate": "2020-09-21T11:59:34.939Z",
+        "width": 1920
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/weekly-vs-bi-weekly-mowing-frequency-best-austin-commercial-properties",
+      "https://www.nxnwl.com/blog/commercial-landscaping-budget-cuts-how-where-reduce-costs",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/commercial-landscape-case-study-mueller-retail-center",
+      "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/6d5eaf6e-1082-4f07-a24d-2503a42c264e",
+      "https://twitter.com/share",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "“We’ve succeeded so well because we’re versatile,” Martin says. “We’re willing to learn new things. We offer multiple services, not just mowing.“And we charge a fair rate.”That part was important to Ewing, Wimble says.“The first company we had doing the property maintenance here was extremely expensive,” he says. “We were actually being overcharged for a lot of services they weren’t doing. Then we went with a significantly cheaper company and that didn’t work out so well, either.”It sort of remi",
+        "It means a lot to us that a premiere landscaping supply company trusts us with their landscape maintenance.We bring that same level of service and attention to detail to all the properties in our care. Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management and landscape construction in Austin, Cedar Park, Leander and Georgetown, TX. Are you ready for stress-free l"
+      ],
+      "locations": [
+        "When the irrigation and landscaping experts chose a company to do the landscape maintenance at their six Central Texas locations, they hired North by Northwest.Here’s a look at how the Austin landscaping company takes care of one of its own.",
+        "A “Crown Jewel” Location",
+        "Ewing Irrigation & Landscape Supply is the largest family-owned supplier of landscape and irrigation products in the country, with more than 200 locations.The company supplies professional landscaping contractors with irrigation supplies, landscape and turf products, outdoor living needs, landscape lighting, water features, erosion control, and more.The company’s main headquarters is in Phoenix, but they operate six properties in central Texas, including a main office at 1400 Cottonwood Creek Tr"
+      ],
+      "projects": [],
+      "cases": [
+        "Austin, TX Commercial Landscape Maintenance Case Study: Ewing Irrigation and Landscape Supply",
+        "Austin, TX Model Homes Landscaping Case Study",
+        "Commercial Landscape Case Study: Mueller Retail Center",
+        "Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association"
+      ],
+      "questions": [
+        "You want your hairstylist to have great hair, your personal trainer to be ripped, and your dentist to flash an impressive smile.And when you show up to your landscaping supply company to buy fertilizer, well, Sean Wimble sums it up pretty well. “We’re in the landscape irrigation business. If our facilities don’t look good, how are our customers going to trust that the products we sell will make their properties look good?” says Wimble, divisional Vice President of Texas and Louisiana for Ewing I",
+        "“It’s a business relationship, but it’s also a personal relationship,” Martin says. “We still buy products from them three times a week. Sean and I go fishing together and play golf. “I've known all the current managers now since they were behind-the-counter employees.”Longtime relationships pay off.“I really enjoy working with these guys,” Wimble says. “They’re able to meet every need we throw at them.”The result? An impressive property that reflects the high-quality products and stellar servic",
+        "Need an Austin Landscape Company that Handles it All? Trust North by Northwest"
+      ],
+      "expertise": [
+        "It means a lot to us that a premiere landscaping supply company trusts us with their landscape maintenance.We bring that same level of service and attention to detail to all the properties in our care. Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management and landscape construction in Austin, Cedar Park, Leander and Georgetown, TX. Are you ready for stress-free l"
+      ]
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 6263,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Best Drought, Heat, Disease, and Pest-Tolerant Plants for Commercial Landscaping in Austin, TX When you’re in charge of a commercial property, you need landscaping superstars — plants that look great, need little maintenance and basically take care of themselves. What are the best drought-tolerant plants? The best disease-tolerant plants? The best pest-tolerant plants, ideal for Austin, TX? We have some great options. First, why choose these superstar plants? Lots of reasons: Drought, Heat, Pest, and Disease-Tolerant Plants Save You Money Plants that need little water means you’ll save on your water bill. Use less water, and you’re also helping the environment. Customers and tenants appreciate that. Plants that can survive pests and diseases won’t need replacing as often as less sturdy plants. They’re more likely to hang in there through whatever nature dishes out. The sturdier the plant, the longer it will last in your landscape. Less worry for you. They Look Great Year-Round Use the best heat-tolerant plants and best pest-tolerant plants and your landscaping will look better in hot weather and through pest-heavy summer. Fewer worries about faded flower petals, wilted plants, or unsightly bug-nibbled leaves. Plant these sturdy beauties, then just let them shine. Drought-Tolerant Plants Need Less Maintenance Hardy plants that love the Texas heat and need little water love where they grow, so they don’t need extra water, fertilizer, or pesticides. Some rarely need trimming. Less hassle for you. The Best Drought and Pest-Tolerant Plants Will Impress Customers and Tenants These days, people are impressed by earth-friendly companies that plant wisely, with practices that use less water, fertilizer, and pesticides. And using drought and pest-tolerant plants doesn’t mean you give up beauty and appeal. Some of the best drought-tolerant plants are also stunning. Here’s a look at a few of our favorites: Salvia greggii Also called Autumn Sage, this soft, mounding shrub has small mint-scented leaves and flowers that can be red, pink, purple, orange, or white. Hummingbirds love it. It’s one of the best drought-tolerant plants, resists pests and diseases, and once it’s established doesn’t need fertilizer. Mexican Bush Sage Velvety purple flower spikes that hummingbirds love bloom summer through fall. Pretty grayish green leaves are a bonus. Esperanza (Yellow Bells) Clusters of large, showy, trumpet-shaped, yellow flowers highlight this no-fuss plant. It’s found growing wild on rocky slopes near San Antonio, so you know it’s not fussy. Bees love its nectar. Bulbine Drought tolerant and happy in poor soil, this sturdy plant blooms repeatedly with cheerful yellow or orange flowers. It makes a great ground cover, as each plant will grow over time to form a clump that can reach up to four feet wide. Copper Canyon Daisy Native to the Sonoran Desert, it blooms with pretty golden flowers that attract bees and butterflies. Its strong-smelling leaves typically repel deer. Spineless Prickly Pear That’s right — a prickly pear that’s not so prickly. But during the summer, it grows large, bright yellow blossoms that attract hummingbirds. It also produces bright red fruits called tunas. Red Yucca There’s a lot to love about red yucca: A towering, five-foot flower stalk boasts stunning, coral-hued tubular flowers. Its stems are pink. The leaves are a bluish-green, but in winter turn a pretty plum. This is one of our favorites. Need Superstar, Drought-Tolerant Plants? Replacing fussy, water-hogging, disease-prone plants in your commercial property landscaping is an investment that will pay off if you’re considering a renovation of your outdated landscaping. These plants should also be at the top of your list if you’re embarking on a new installation. Why not start out with superstar plants from the beginning? You have enough worries on your property management list without the added hassle of plants that wilt or die in our Texas heat, need too much precious water, or get devoured by bugs before they can shine. Invest in the best heat-tolerant plants that resist disease and pests, and your property becomes less hassle and more environmentally friendly — both wins. Are you ready for stress-free landscaping? Schedule a time to meet with one of our commercial landscaping experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your commercial property. Image sources: salvia greggii, spineless prickly pear cactus, mexican bush sage, esperanza, bulbine, copper canyon daisy, red yucca Tweet by North by Northwest Sep72021 Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty... Read More about Austin, TX Model Homes Landscaping Case Study 1 by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? 2 by North by Northwest Aug122021 The 3 Best Mulch Alternatives for Commercial Property Planting Beds Don’t get us wrong — we love mulch. We can give you a whole list of the great things about mulch. In fact, here it is: Mulch helps your soil retain moisture, keeping your plants happy without a lot... Read More about The 3 Best Mulch Alternatives for Commercial Property Planting Beds 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Best Drought, Heat, Disease, and Pest-Tolerant Plants for Commercial Landscaping in Austin, TX",
+    "description": "Looking for the best drought-tolerant plants? The best disease-tolerant plants? The best pest-tolerant plants, ideal for Austin, TX? We have the list just for you!",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Best Drought, Heat, Disease, and Pest-Tolerant Plants for Commercial Landscaping in Austin, TX"
+      },
+      {
+        "level": "h2",
+        "text": "Drought, Heat, Pest, and Disease-Tolerant Plants Save You Money"
+      },
+      {
+        "level": "h2",
+        "text": "They Look Great Year-Round"
+      },
+      {
+        "level": "h2",
+        "text": "Drought-Tolerant Plants Need Less Maintenance"
+      },
+      {
+        "level": "h2",
+        "text": "The Best Drought and Pest-Tolerant Plants Will Impress Customers and Tenants"
+      },
+      {
+        "level": "h3",
+        "text": "Salvia greggii"
+      },
+      {
+        "level": "h3",
+        "text": "Mexican Bush Sage"
+      },
+      {
+        "level": "h3",
+        "text": "Esperanza (Yellow Bells)"
+      },
+      {
+        "level": "h3",
+        "text": "Bulbine"
+      },
+      {
+        "level": "h3",
+        "text": "Copper Canyon Daisy"
+      },
+      {
+        "level": "h3",
+        "text": "Spineless Prickly Pear"
+      },
+      {
+        "level": "h3",
+        "text": "Red Yucca"
+      },
+      {
+        "level": "h2",
+        "text": "Need Superstar, Drought-Tolerant Plants?"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Model Homes Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?"
+      },
+      {
+        "level": "h2",
+        "text": "The 3 Best Mulch Alternatives for Commercial Property Planting Beds"
+      }
+    ],
+    "h1": [
+      "Best Drought, Heat, Disease, and Pest-Tolerant Plants for Commercial Landscaping in Austin, TX"
+    ],
+    "canonical": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+    "structuredData": [
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/blog/commercial-landscape-renovation-considerations-austin-tx",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/commercial-landscape-maintenance-how-often-landscapers-visit",
+      "https://www.nxnwl.com/blog/best-mulch-alternatives-commercial-property-planting-beds",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/6d5eaf6e-1082-4f07-a24d-2503a42c264e",
+      "https://commons.wikimedia.org/wiki/File:Salvia_greggii_kz7.jpg",
+      "https://commons.wikimedia.org/wiki/File:Coastal_Georgia_Botanical_Gardens,_Spineless_Pricklybear_Opuntia_engelmannii_%27Ellisiana%27.jpg",
+      "https://commons.wikimedia.org/wiki/File:Salvia_leucantha_(Mexican_bush_sage)_w_%26_g_Madeira_(32936495760).jpg",
+      "https://commons.wikimedia.org/wiki/File:Yellow_Bells_-_%E0%B4%AE%E0%B4%9E%E0%B5%8D%E0%B4%9E_%E0%B4%AE%E0%B4%A3%E0%B4%BF%E0%B4%95%E0%B5%BE_06.JPG",
+      "https://commons.wikimedia.org/wiki/File:Bulbine_frutescens_2.jpg",
+      "https://commons.wikimedia.org/wiki/File:Tageteslemmonii1.JPG",
+      "https://commons.wikimedia.org/wiki/File:Hesperaloe_(Agavaceae)_Hesperaloe_parviflora_Kulturpflanze_in_Arizona_fh.jpg",
+      "https://twitter.com/share",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "These plants should also be at the top of your list if you’re embarking on a new installation. Why not start out with superstar plants from the beginning?"
+      ],
+      "locations": [],
+      "projects": [],
+      "cases": [
+        "Austin, TX Model Homes Landscaping Case Study"
+      ],
+      "questions": [
+        "What are the best drought-tolerant plants? The best disease-tolerant plants? The best pest-tolerant plants, ideal for Austin, TX?",
+        "First, why choose these superstar plants?",
+        "Need Superstar, Drought-Tolerant Plants?",
+        "These plants should also be at the top of your list if you’re embarking on a new installation. Why not start out with superstar plants from the beginning?",
+        "Are you ready for stress-free landscaping? Schedule a time to meet with one of our commercial landscaping experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your commercial property.",
+        "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?",
+        "Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch?"
+      ],
+      "expertise": []
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  },
+  {
+    "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+    "status": 200,
+    "httpAvailable": true,
+    "sourceCharacters": 10986,
+    "rendered": false,
+    "scriptShell": true,
+    "text": "Phone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association Lakewind Estates, an exclusive, gated community on the south shore of Lake Travis, offers all kinds of luxury.Custom home sites of at least an acre, with panoramic views of the lake. Sprawling homes with as many as six bedrooms and four baths. Wine rooms. Four-car garages.But after 20 years, this community of multi-million-dollar homes needed an update, from the outdated sea-green roofs to the tired landscaping.The Lakewind HOA board called on North by Northwest Landscaping and Grounds Management.“They said, ‘We want you to make it more modern,’” says Jordan Martin, vice president of North by Northwest. That meant a lot more than updating plants. “It was a pretty involved process,” Martin says, including sandblasters, welders, painters, and a nationwide search for just the right caps for damaged stone columns.HOA landscape construction in Austin, TXBut Lakewind only had to work with one company, North by Northwest, who took control of the expansive job, start to finish.Here’s a look at the transformation. Hello, Sleek New Look It’s easy to tell what the high-end design style was in 2001 by the face Lakewind presented — lots of white limestone walls and columns, pale green metal roofs, Sago palms.Planting beds were filled with ceramic pots packed with succulents. “Grandma pots,” Martin calls them.“All of this made the place look outdated,” he says. He created a 3-D rendering of what it could look like. Sleek contemporary steel raised planters to cover the pale limestone walls and highlight the entrance gates. Dark, sophisticated colors for everything from roofs to stone columns to gravel mulch. Contrasting plant colors like red and yellow that pack a design punch. A dry creek bed for modern texture and appeal. Impressive specimen plants that make an impact, rather than crowded beds packed with ho-hum plants. “In modern landscaping, less is more,” Martin says. Landscapers as Contractor While North by Northwest crews would handle the landscaping, irrigation updates, and lighting, Martin hired outside pros to tackle other projects: Sandblasters to remove the old sea green paint from Lakewind’s massive iron gates. Painters to paint the iron gates, outdated white stone columns, and green steel lamp posts a more contemporary dark gray. Welders to craft custom steel planters. Meanwhile, Martin and his team had their hands full: Martin did a nationwide search for new concrete caps to replace damaged 12-foot stone columns. He found them in Utah. North by Northwest construction crews created a mirror image of Lakewind’s large monument entrance sign to make the sign two-sided, visible coming and going. They installed new coach lights on the entrance gate’s 12-foot columns. “We did things not all landscapers do,” Martin says. “Some landscapers are just landscapers. We acted more like a general contractor for them.” Not Your Grandma’s Plants Landscaping doesn’t last forever. After 20 years, the plants, shrubs, and palm trees at Lakewind were either outdated or just worn out.Crews removed old plants, including several old Sago Palms that were transplanted into homeowners’ yards. Martin selected new landscape plants that are modern, low maintenance, and add appeal with color and texture. No “Grandma plants” allowed. (No offense, Gram.)Here are the standouts: Bi-color Iris This evergreen iris with graceful swordlike foliage and yellow blooms offers a modern look if planted to stand on their own as opposed to playing them in clumps, Martin says. Desert Willow An intriguing twisting trunk and open, spreading crown highlights this willow, used as a small tree or large shrub. Bonus: its funnel-shaped, ruffled blossoms, typically dark pink or purple. ‘Color Guard’ Yucca Stunning yellow and green striped foliage offers great architectural interest, on its own as a specimen plant, in containers, or used in mass plantings. Showy spires of fragrant snow white blooms appear in summer. Bamboo Muhly You get double duty from this one: the exotic look of bamboo and the easy care of ornamental grass. Its billowy lacy green foliage adds graceful movement to the landscape in the breeze. Gulf Muhly Also called Pink Muhly, this spectacular vibrant grass is a landscape stunner. Wispy pink-purple foliage explodes in the fall. Mexican Sage Gray-green leaves and velvety purple flower spikes make this bushy plant a landscape standout. It’s also drought tolerant and attracts hummingbirds. Agave Parryi This low-care succulent boasts silvery blue leaves and reddish brown “teeth,” making a striking statement in the steel planters at Lakewind's gated entrance. Whale’s Tongue Agave This one’s worth grabbing for its cool name alone. The evergreen succulent sports a unique thick rosette of powder blue and gray leaves. Live Oak Locate an 8-inch diameter native live oak for the Lakewind entrance? No problem. Well, sort of a problem. A tree this size requires a crane and a bunch of muscle. Meanwhile, Maintenance Lakewind hired North by Northwest to continue to care for the impressive new landscaping they installed. Crews visit weekly throughout the growing season and bi-weekly during the winter months, mowing, trimming, edging, fertilizing, and treating weeds.They install seasonal color plants twice a year, do monthly irrigation checks, install sparkling holiday lights and swoop in as needed for what Martin calls “emergency services,” like clearing debris from a sudden rockslide. Meeting High Expectations “In this kind of neighborhood, people are moving in from New York and California,” Martin says. “Everybody’s moving to Austin and they have money to spend. They don’t want to pull into a neighborhood that looks like it’s stuck in 1999, especially if they’re going to spend a million dollars.“If they see those light green roofs they’re going to think a bunch of old people live there,” he says. “But if you drive around the neighborhood you see it’s a lot of people in their mid-30s.“Perception is everything,” Martin says. “You only get one chance to impress.” “So Much Has Improved” Dustin Hunt, President of the Lakewind Homeowners Association, hired North by Northwest for his community’s comprehensive upgrade after he was impressed with the job they did installing the community’s holiday lighting. It’s not just the quality of work that’s impressive, Hunt says. It’s the quality of people.“There’s so much different about North by Northwest compared to what we have had in the past,” Hunt says. “What I really wanted and needed was that personal touch. Someone who we can call on the phone directly and say, ‘This is what we need from you, this is what we would like you to do, this is our vision for the neighborhood.’ We did not have that previously.“When I spoke to Jordan and he acknowledged that he’s the one who handles everything personally, yet they have a large experienced crew, it just felt like that was a good combination for what we needed for the neighborhood.“The results, he says, are dramatic.“So much has improved since we hired North by Northwest,” Hunt says. “They have a real true vision about the modern yet comfortable feel of landscaping.”People are noticing.“We’ve had multiple houses go on the market in the last few weeks since we had the landscape upgrade and the feedback from the realtors is that this neighborhood looks so much better than it has previously,” Hunt says. “We’re definitely seeing an improvement.“ Keeping Everybody Happy The relationship between HOAs and landscaping companies can be rocky. “You have an opinionated group of people,” Hunt says. “Keeping an entire group of people happy is very, very difficult.“Martin seconds that. “A lot of times HOAs can be a challenge, because there are so many board members involved,” he says. “With Lakewind, I was dealing with just two board members, and that made it easy. It worked out well, having fewer hands in the pot.“They were open to ideas, they trusted me, they kept me updated on what they liked,” he says. “Is it like that all the time? Absolutely not.”Martin loved the opportunity to make a real difference for one of the area’s most luxurious communities. “They were willing to do bold enhancements, not just subtle changes like switching from mulch to gravel,” he says. “I love to see significant changes.”Hunt is happy, too. “They’re able to understand what your vision is,” he says, “and create something that’s cohesive and works well for everyone.” Need an Austin Landscape Company that Handles it All? Trust North by Northwest When you need a landscaping renovation, chances are you need more than plants. You might need experts in drainage, construction, irrigation, plant material, and the innovative new practices that keep a property’s landscape thriving for years to come.Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, and Georgetown, TX. Are you ready for stress-free landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your Austin, TX property. Tweet by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study 1 by North by Northwest Sep72021 Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty... Read More about Austin, TX Model Homes Landscaping Case Study 2 by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+    "title": "Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association",
+    "description": "Learn how North by Northwest refreshed a landscape and entrance for Lakewind Homeowners Association in Austin, TX.",
+    "robots": "",
+    "googlebot": "",
+    "bingbot": "",
+    "xRobotsTag": "",
+    "headings": [
+      {
+        "level": "h1",
+        "text": "Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association"
+      },
+      {
+        "level": "h2",
+        "text": "Hello, Sleek New Look"
+      },
+      {
+        "level": "h2",
+        "text": "Landscapers as Contractor"
+      },
+      {
+        "level": "h2",
+        "text": "Not Your Grandma’s Plants"
+      },
+      {
+        "level": "h3",
+        "text": "Bi-color Iris"
+      },
+      {
+        "level": "h3",
+        "text": "Desert Willow"
+      },
+      {
+        "level": "h3",
+        "text": "‘Color Guard’ Yucca"
+      },
+      {
+        "level": "h3",
+        "text": "Bamboo Muhly"
+      },
+      {
+        "level": "h3",
+        "text": "Gulf Muhly"
+      },
+      {
+        "level": "h3",
+        "text": "Mexican Sage"
+      },
+      {
+        "level": "h3",
+        "text": "Agave Parryi"
+      },
+      {
+        "level": "h3",
+        "text": "Whale’s Tongue Agave"
+      },
+      {
+        "level": "h3",
+        "text": "Live Oak"
+      },
+      {
+        "level": "h2",
+        "text": "Meanwhile, Maintenance"
+      },
+      {
+        "level": "h3",
+        "text": "Meeting High Expectations"
+      },
+      {
+        "level": "h2",
+        "text": "“So Much Has Improved”"
+      },
+      {
+        "level": "h2",
+        "text": "Keeping Everybody Happy"
+      },
+      {
+        "level": "h2",
+        "text": "Need an Austin Landscape Company that Handles it All? Trust North by Northwest"
+      },
+      {
+        "level": "h2",
+        "text": "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Austin, TX Model Homes Landscaping Case Study"
+      },
+      {
+        "level": "h2",
+        "text": "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?"
+      }
+    ],
+    "h1": [
+      "Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association"
+    ],
+    "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+    "structuredData": [
+      {
+        "@context": "https://schema.org",
+        "@type": "VideoObject",
+        "contentUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/Lakewind%20HOA%20landscaping%20Austin%20TX%20-%20North%20By%20Northwest.mp4",
+        "dateModified": "2022-05-27T18:34:05.599Z",
+        "description": "Learn more about HOA landscaping in Austin, TX provided by North By Northwest",
+        "duration": "PT1M31S",
+        "height": 1080,
+        "name": "Lakewind HOA Landscaping Case Study in Austin, TX",
+        "thumbnailUrl": "https://5350735.fs1.hubspotusercontent-na2.net/hubfs/5350735/Videos/Lakewind%20HOA%20landscaping%20Austin%20TX%20-%20North%20By%20Northwest.mp4/medium.jpg",
+        "uploadDate": "2020-09-21T16:03:26.741Z",
+        "width": 1920
+      },
+      {
+        "@context": "http://schema.org",
+        "@type": "LocalBusiness",
+        "name": "North By Northwest",
+        "image": "https://www.nxnwl.com/hubfs/North%20by%20Northwest%20Logo_Main-1.png",
+        "telephone": "512-569-0660",
+        "address": {
+          "@type": "PostalAddress",
+          "streetAddress": "3801 Prairie Ln.",
+          "addressLocality": "Austin",
+          "addressRegion": "TX",
+          "addressCountry": "USA",
+          "postalCode": "78728",
+          "areaServed": [
+            {
+              "@type": "City",
+              "name": "Austin",
+              "sameAs": "https://en.wikipedia.org/wiki/Austin,_Texas"
+            }
+          ]
+        }
+      }
+    ],
+    "invalidJsonLd": 0,
+    "links": [
+      "https://www.nxnwl.com/",
+      "https://www.nxnwl.com/about-us",
+      "https://www.nxnwl.com/services",
+      "https://www.nxnwl.com/services/commercial-landscape-maintenance",
+      "https://www.nxnwl.com/services/commercial-landscape-design",
+      "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "https://www.nxnwl.com/videos",
+      "https://www.nxnwl.com/gallery",
+      "https://www.nxnwl.com/gallery/landscape-maintenance",
+      "https://www.nxnwl.com/gallery/commercial-landscape-design",
+      "https://www.nxnwl.com/gallery/commercial-landscape-construction",
+      "https://www.nxnwl.com/gallery/commercial-irrigation-and-water-management",
+      "https://www.nxnwl.com/careers/",
+      "https://www.nxnwl.com/blog",
+      "https://www.nxnwl.com/request-a-consultation",
+      "https://www.nxnwl.com/blog/tru-home2-suites-hilton-commercial-landscaping-case-study",
+      "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "https://www.nxnwl.com/blog/commercial-landscape-maintenance-how-often-landscapers-visit",
+      "http://nxnwl.com/",
+      "https://www.nxnwl.com/contact-us",
+      "https://www.nxnwl.com/privacy-policy",
+      "https://www.nxnwl.com/text-message-terms"
+    ],
+    "externalLinks": [
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/09b0ae5e-ec9d-4bf7-b123-ea4a5500e7cb",
+      "https://hubspot-cta-redirect-na2-prod.s3.amazonaws.com/cta/redirect/5350735/6d5eaf6e-1082-4f07-a24d-2503a42c264e",
+      "https://twitter.com/share",
+      "https://www.facebook.com/NXNWL/",
+      "https://www.linkedin.com/company/9875149",
+      "https://nxnw.propertyserviceportal.com/"
+    ],
+    "signals": {
+      "services": [
+        "Lakewind hired North by Northwest to continue to care for the impressive new landscaping they installed. Crews visit weekly throughout the growing season and bi-weekly during the winter months, mowing, trimming, edging, fertilizing, and treating weeds.They install seasonal color plants twice a year, do monthly irrigation checks, install sparkling holiday lights and swoop in as needed for what Martin calls “emergency services,” like clearing debris from a sudden rockslide.",
+        "When you need a landscaping renovation, chances are you need more than plants. You might need experts in drainage, construction, irrigation, plant material, and the innovative new practices that keep a property’s landscape thriving for years to come.Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, a"
+      ],
+      "locations": [],
+      "projects": [
+        "While North by Northwest crews would handle the landscaping, irrigation updates, and lighting, Martin hired outside pros to tackle other projects:"
+      ],
+      "cases": [
+        "Austin, TX Commercial Landscaping Case Study: Lakewind Homeowners Association",
+        "Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study",
+        "Austin, TX Model Homes Landscaping Case Study"
+      ],
+      "questions": [
+        "Locate an 8-inch diameter native live oak for the Lakewind entrance? No problem. Well, sort of a problem. A tree this size requires a crane and a bunch of muscle.",
+        "Need an Austin Landscape Company that Handles it All? Trust North by Northwest",
+        "Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit?",
+        "Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch?"
+      ],
+      "expertise": [
+        "When you need a landscaping renovation, chances are you need more than plants. You might need experts in drainage, construction, irrigation, plant material, and the innovative new practices that keep a property’s landscape thriving for years to come.Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, a"
+      ]
+    },
+    "companyName": "North By Northwest",
+    "contactEmails": [],
+    "phones": [
+      "+15125690660",
+      "512-569-0660"
+    ]
+  }
+]

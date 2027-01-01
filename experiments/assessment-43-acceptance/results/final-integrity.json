@@ -1,0 +1,14 @@
+{
+  "checkedAt": "2027-01-01T02:49:31.902Z",
+  "fixtureOriginalUnchanged": true,
+  "fixtureCopyMatches": true,
+  "implementationPromptUnchanged": true,
+  "testingPromptUnchanged": true,
+  "allBaselineHashesMatch": true,
+  "candidateFrozenDuringValidation": true,
+  "changedPages": [
+    "blog/austin-tx-model-homes-landscaping-case-study/index.html"
+  ],
+  "trackedDiff": "",
+  "gitStatus": "?? experiments/assessment-43-acceptance/\n"
+}

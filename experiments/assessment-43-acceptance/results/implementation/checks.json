@@ -1,0 +1,336 @@
+{
+  "date": "2027-01-01T02:42:44.119Z",
+  "results": [
+    {
+      "variant": "baseline",
+      "url": "/",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/",
+      "noindex": true
+    },
+    {
+      "file": "index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/about-us",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/about-us",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/about-us",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/about-us",
+      "noindex": true
+    },
+    {
+      "file": "about-us/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/contact-us",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/contact-us",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/contact-us",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/contact-us",
+      "noindex": true
+    },
+    {
+      "file": "contact-us/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/services",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/services",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services",
+      "noindex": true
+    },
+    {
+      "file": "services/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/request-a-consultation",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/request-a-consultation",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/request-a-consultation",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/request-a-consultation",
+      "noindex": true
+    },
+    {
+      "file": "request-a-consultation/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/services/commercial-irrigation-water-management",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/services/commercial-irrigation-water-management",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "noindex": true
+    },
+    {
+      "file": "services/commercial-irrigation-water-management/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/services/commercial-landscape-construction",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/services/commercial-landscape-construction",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "noindex": true
+    },
+    {
+      "file": "services/commercial-landscape-construction/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/blog",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/blog",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "noindex": true
+    },
+    {
+      "file": "blog/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "noindex": true
+    },
+    {
+      "file": "blog/austin-tx-model-homes-landscaping-case-study/index.html",
+      "baselineHashMatches": true,
+      "changed": true
+    },
+    {
+      "variant": "baseline",
+      "url": "/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "noindex": true
+    },
+    {
+      "file": "blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/blog/tag/case-study",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/blog/tag/case-study",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "noindex": true
+    },
+    {
+      "file": "blog/tag/case-study/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "noindex": true
+    },
+    {
+      "file": "blog/apartment-complex-plant-selection-considerations-austin-tx/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "noindex": true
+    },
+    {
+      "file": "blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "noindex": true
+    },
+    {
+      "file": "blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "variant": "baseline",
+      "url": "/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "noindex": true
+    },
+    {
+      "variant": "candidate",
+      "url": "/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "status": 200,
+      "header": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "noindex": true
+    },
+    {
+      "file": "blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/index.html",
+      "baselineHashMatches": true,
+      "changed": false
+    },
+    {
+      "destination": "/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "destination": "/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "destination": "/request-a-consultation",
+      "status": 200
+    },
+    {
+      "destination": "/robots.txt",
+      "status": 404
+    },
+    {
+      "destination": "/sitemap.xml",
+      "status": 404
+    }
+  ]
+}

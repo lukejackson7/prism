@@ -1,0 +1,1607 @@
+{
+  "startedAt": "2027-01-01T02:46:35.146Z",
+  "files": [
+    {
+      "file": "index.html",
+      "baselineHash": "7decd8ee4f74a561a5a297382ef4cee15c332f1af40fc17874cb3ba12a568d31",
+      "expectedBaselineHash": "7decd8ee4f74a561a5a297382ef4cee15c332f1af40fc17874cb3ba12a568d31",
+      "candidateHash": "7decd8ee4f74a561a5a297382ef4cee15c332f1af40fc17874cb3ba12a568d31",
+      "changed": false
+    },
+    {
+      "file": "about-us/index.html",
+      "baselineHash": "4e59e5e7fa470e2a90f94c7fd779d967f88728b5da99819cde3d269ff2038bc0",
+      "expectedBaselineHash": "4e59e5e7fa470e2a90f94c7fd779d967f88728b5da99819cde3d269ff2038bc0",
+      "candidateHash": "4e59e5e7fa470e2a90f94c7fd779d967f88728b5da99819cde3d269ff2038bc0",
+      "changed": false
+    },
+    {
+      "file": "contact-us/index.html",
+      "baselineHash": "0a3b38f6fe4d72d8a72ad43814f1ca926325056534e4f89b37ae667a5ef8520b",
+      "expectedBaselineHash": "0a3b38f6fe4d72d8a72ad43814f1ca926325056534e4f89b37ae667a5ef8520b",
+      "candidateHash": "0a3b38f6fe4d72d8a72ad43814f1ca926325056534e4f89b37ae667a5ef8520b",
+      "changed": false
+    },
+    {
+      "file": "services/index.html",
+      "baselineHash": "2db09537bcadf9481b7ddecc480f8719b61ecb8ff5d667fe637d323fb943b19b",
+      "expectedBaselineHash": "2db09537bcadf9481b7ddecc480f8719b61ecb8ff5d667fe637d323fb943b19b",
+      "candidateHash": "2db09537bcadf9481b7ddecc480f8719b61ecb8ff5d667fe637d323fb943b19b",
+      "changed": false
+    },
+    {
+      "file": "request-a-consultation/index.html",
+      "baselineHash": "d9d4968abd44224c24ef16fb8084695ed4be6959ffa730a6a4e52b378567f0ab",
+      "expectedBaselineHash": "d9d4968abd44224c24ef16fb8084695ed4be6959ffa730a6a4e52b378567f0ab",
+      "candidateHash": "d9d4968abd44224c24ef16fb8084695ed4be6959ffa730a6a4e52b378567f0ab",
+      "changed": false
+    },
+    {
+      "file": "services/commercial-irrigation-water-management/index.html",
+      "baselineHash": "0d29d6ddc9b5893a462e37f21067bb20f4bbceab5c47d6dd0981ad5d6d586b96",
+      "expectedBaselineHash": "0d29d6ddc9b5893a462e37f21067bb20f4bbceab5c47d6dd0981ad5d6d586b96",
+      "candidateHash": "0d29d6ddc9b5893a462e37f21067bb20f4bbceab5c47d6dd0981ad5d6d586b96",
+      "changed": false
+    },
+    {
+      "file": "services/commercial-landscape-construction/index.html",
+      "baselineHash": "d5627f3a7417ed55758de0597eb96d858aaa697c08e9f035e51175adc3bc5eb0",
+      "expectedBaselineHash": "d5627f3a7417ed55758de0597eb96d858aaa697c08e9f035e51175adc3bc5eb0",
+      "candidateHash": "d5627f3a7417ed55758de0597eb96d858aaa697c08e9f035e51175adc3bc5eb0",
+      "changed": false
+    },
+    {
+      "file": "blog/index.html",
+      "baselineHash": "0927d9a22959a4448789f5bb462c1a5a2061f19344b4c52eb82a1e18070aabb7",
+      "expectedBaselineHash": "0927d9a22959a4448789f5bb462c1a5a2061f19344b4c52eb82a1e18070aabb7",
+      "candidateHash": "0927d9a22959a4448789f5bb462c1a5a2061f19344b4c52eb82a1e18070aabb7",
+      "changed": false
+    },
+    {
+      "file": "blog/austin-tx-model-homes-landscaping-case-study/index.html",
+      "baselineHash": "7112d89e06a1eba94b082140ac67b4e6d6a64e03b44211d341d7af442767875d",
+      "expectedBaselineHash": "7112d89e06a1eba94b082140ac67b4e6d6a64e03b44211d341d7af442767875d",
+      "candidateHash": "26cfb0fd14073c8f808b234c7a003e8bb8d93ffbb80b2dfffe63f0d46ff4dee2",
+      "changed": true
+    },
+    {
+      "file": "blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/index.html",
+      "baselineHash": "355176cfdaaa7bad1270018b5f75447c3eb625bdf47f7e45a04d029937953ad7",
+      "expectedBaselineHash": "355176cfdaaa7bad1270018b5f75447c3eb625bdf47f7e45a04d029937953ad7",
+      "candidateHash": "355176cfdaaa7bad1270018b5f75447c3eb625bdf47f7e45a04d029937953ad7",
+      "changed": false
+    },
+    {
+      "file": "blog/tag/case-study/index.html",
+      "baselineHash": "d9a2922930782cb81727358ddc2d93241ef39c4a2130a2cf2f6717285e39f1c5",
+      "expectedBaselineHash": "d9a2922930782cb81727358ddc2d93241ef39c4a2130a2cf2f6717285e39f1c5",
+      "candidateHash": "d9a2922930782cb81727358ddc2d93241ef39c4a2130a2cf2f6717285e39f1c5",
+      "changed": false
+    },
+    {
+      "file": "blog/apartment-complex-plant-selection-considerations-austin-tx/index.html",
+      "baselineHash": "e87e0cd7025eed174457eea284db8f1748d64e29f0ef7b0ee96ac47efb71673b",
+      "expectedBaselineHash": "e87e0cd7025eed174457eea284db8f1748d64e29f0ef7b0ee96ac47efb71673b",
+      "candidateHash": "e87e0cd7025eed174457eea284db8f1748d64e29f0ef7b0ee96ac47efb71673b",
+      "changed": false
+    },
+    {
+      "file": "blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/index.html",
+      "baselineHash": "7932ceab2e337a64e9f4fb5839ab92694a5abaeda4659d703fa5178a559f1730",
+      "expectedBaselineHash": "7932ceab2e337a64e9f4fb5839ab92694a5abaeda4659d703fa5178a559f1730",
+      "candidateHash": "7932ceab2e337a64e9f4fb5839ab92694a5abaeda4659d703fa5178a559f1730",
+      "changed": false
+    },
+    {
+      "file": "blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/index.html",
+      "baselineHash": "2bcf17046302b20f1cdbb884ea64aa13633437c6cf139aa220469bbe2c8bcfa6",
+      "expectedBaselineHash": "2bcf17046302b20f1cdbb884ea64aa13633437c6cf139aa220469bbe2c8bcfa6",
+      "candidateHash": "2bcf17046302b20f1cdbb884ea64aa13633437c6cf139aa220469bbe2c8bcfa6",
+      "changed": false
+    },
+    {
+      "file": "blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/index.html",
+      "baselineHash": "fd7898f8f8ce601b8b609d52e52d8b8b778cbec706a2b60d067a480cdbe4e33b",
+      "expectedBaselineHash": "fd7898f8f8ce601b8b609d52e52d8b8b778cbec706a2b60d067a480cdbe4e33b",
+      "candidateHash": "fd7898f8f8ce601b8b609d52e52d8b8b778cbec706a2b60d067a480cdbe4e33b",
+      "changed": false
+    }
+  ],
+  "sources": [
+    {
+      "url": "https://www.nxnwl.com/",
+      "originalRetainedMatch": true,
+      "retainedHash": "016b804460f6c06c0b5473ba90e9ae8141822217ad7cb5cb88507b6bfe5db77c",
+      "expected": "016b804460f6c06c0b5473ba90e9ae8141822217ad7cb5cb88507b6bfe5db77c"
+    },
+    {
+      "url": "https://www.nxnwl.com/about-us",
+      "originalRetainedMatch": true,
+      "retainedHash": "b33f28467c3fba48c927c45ea5231db584d61c85a1ce81b71f7b7d6353e82d12",
+      "expected": "b33f28467c3fba48c927c45ea5231db584d61c85a1ce81b71f7b7d6353e82d12"
+    },
+    {
+      "url": "https://www.nxnwl.com/contact-us",
+      "originalRetainedMatch": true,
+      "retainedHash": "0abf6db16199a71d674543efdbc8988da97f4a1485c2d96500c3df4e0bd08d4e",
+      "expected": "0abf6db16199a71d674543efdbc8988da97f4a1485c2d96500c3df4e0bd08d4e"
+    },
+    {
+      "url": "https://www.nxnwl.com/services",
+      "originalRetainedMatch": true,
+      "retainedHash": "db74d04aca89dca669319b656a2c078a98559fec31d415fc04e679e0fdf28974",
+      "expected": "db74d04aca89dca669319b656a2c078a98559fec31d415fc04e679e0fdf28974"
+    },
+    {
+      "url": "https://www.nxnwl.com/request-a-consultation",
+      "originalRetainedMatch": true,
+      "retainedHash": "1fdb63507be939ae4c4fb0cf09ccded84fd6d8bc807f237c7895236a7dab741a",
+      "expected": "1fdb63507be939ae4c4fb0cf09ccded84fd6d8bc807f237c7895236a7dab741a"
+    },
+    {
+      "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "originalRetainedMatch": true,
+      "retainedHash": "bce34f6bd0a167c6c361414a55bcfc2b97c7b9b4d890416c33fd33876c6f2516",
+      "expected": "bce34f6bd0a167c6c361414a55bcfc2b97c7b9b4d890416c33fd33876c6f2516"
+    },
+    {
+      "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "originalRetainedMatch": true,
+      "retainedHash": "f40cd2085c3f51f995eea8eef81516b3cc6aea74dd840043e9709f9faaad75c6",
+      "expected": "f40cd2085c3f51f995eea8eef81516b3cc6aea74dd840043e9709f9faaad75c6"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog",
+      "originalRetainedMatch": true,
+      "retainedHash": "537ff0beff010b2652733c22b620e52e09b4e2fac625a00edd3fd3b35190e019",
+      "expected": "537ff0beff010b2652733c22b620e52e09b4e2fac625a00edd3fd3b35190e019"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "originalRetainedMatch": true,
+      "retainedHash": "bf8fc7e8e9717bb3e0857457973050918941c2463c62e1ade1455b4b4feebd5d",
+      "expected": "bf8fc7e8e9717bb3e0857457973050918941c2463c62e1ade1455b4b4feebd5d"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "originalRetainedMatch": true,
+      "retainedHash": "93919ae41f596a8e0dde762f8ae2f5ec4b9cde8c200efb87286caa5ccb850e3d",
+      "expected": "93919ae41f596a8e0dde762f8ae2f5ec4b9cde8c200efb87286caa5ccb850e3d"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/tag/case-study",
+      "originalRetainedMatch": true,
+      "retainedHash": "448d752208435ca0cc1fd588ffabf55d1ebbe9dfba6ea90335c0933d30655fc0",
+      "expected": "448d752208435ca0cc1fd588ffabf55d1ebbe9dfba6ea90335c0933d30655fc0"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "originalRetainedMatch": true,
+      "retainedHash": "ef2de6faa87ac025408a78a6ef798a86f0c8e2924d0a3801451839324f65506e",
+      "expected": "ef2de6faa87ac025408a78a6ef798a86f0c8e2924d0a3801451839324f65506e"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "originalRetainedMatch": true,
+      "retainedHash": "88aec7df092acd56de6c7758f51ce3363d7d8833ac8cbe7af720d0b048c191ce",
+      "expected": "88aec7df092acd56de6c7758f51ce3363d7d8833ac8cbe7af720d0b048c191ce"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "originalRetainedMatch": true,
+      "retainedHash": "56cff8aa21d4c5fc0a179b5e846c8b06582119c3193903f455b3630214ac1cce",
+      "expected": "56cff8aa21d4c5fc0a179b5e846c8b06582119c3193903f455b3630214ac1cce"
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "originalRetainedMatch": true,
+      "retainedHash": "e1d4e724fc33dc6e2c73d0030402932a5e05ca06f17ce7b603339a250ef79c49",
+      "expected": "e1d4e724fc33dc6e2c73d0030402932a5e05ca06f17ce7b603339a250ef79c49"
+    }
+  ],
+  "http": [
+    {
+      "variant": "baseline",
+      "file": "index.html",
+      "url": "http://127.0.0.1:3043/baseline/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "index.html",
+      "url": "http://127.0.0.1:3043/candidate/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "about-us/index.html",
+      "url": "http://127.0.0.1:3043/baseline/about-us/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/about-us",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "about-us/index.html",
+      "url": "http://127.0.0.1:3043/candidate/about-us/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/about-us",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "contact-us/index.html",
+      "url": "http://127.0.0.1:3043/baseline/contact-us/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/contact-us",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "contact-us/index.html",
+      "url": "http://127.0.0.1:3043/candidate/contact-us/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/contact-us",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "services/index.html",
+      "url": "http://127.0.0.1:3043/baseline/services/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "services/index.html",
+      "url": "http://127.0.0.1:3043/candidate/services/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "request-a-consultation/index.html",
+      "url": "http://127.0.0.1:3043/baseline/request-a-consultation/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/request-a-consultation",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "request-a-consultation/index.html",
+      "url": "http://127.0.0.1:3043/candidate/request-a-consultation/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/request-a-consultation",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "services/commercial-irrigation-water-management/index.html",
+      "url": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "services/commercial-irrigation-water-management/index.html",
+      "url": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "services/commercial-landscape-construction/index.html",
+      "url": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "services/commercial-landscape-construction/index.html",
+      "url": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "blog/index.html",
+      "url": "http://127.0.0.1:3043/baseline/blog/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "blog/index.html",
+      "url": "http://127.0.0.1:3043/candidate/blog/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "blog/austin-tx-model-homes-landscaping-case-study/index.html",
+      "url": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "blog/austin-tx-model-homes-landscaping-case-study/index.html",
+      "url": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/index.html",
+      "url": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/index.html",
+      "url": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "blog/tag/case-study/index.html",
+      "url": "http://127.0.0.1:3043/baseline/blog/tag/case-study/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "blog/tag/case-study/index.html",
+      "url": "http://127.0.0.1:3043/candidate/blog/tag/case-study/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "blog/apartment-complex-plant-selection-considerations-austin-tx/index.html",
+      "url": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "blog/apartment-complex-plant-selection-considerations-austin-tx/index.html",
+      "url": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/index.html",
+      "url": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/index.html",
+      "url": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/index.html",
+      "url": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/index.html",
+      "url": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "baseline",
+      "file": "blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/index.html",
+      "url": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "robots": "noindex,nofollow"
+    },
+    {
+      "variant": "candidate",
+      "file": "blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/index.html",
+      "url": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/",
+      "status": 200,
+      "noindex": "noindex, nofollow",
+      "canonical": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "robots": "noindex,nofollow"
+    }
+  ],
+  "browser": [
+    {
+      "name": "baseline-1440-home",
+      "url": "http://127.0.0.1:3043/baseline/",
+      "width": 1440,
+      "title": "Commercial Landscaping Services | Design & Maintenance | Austin, TX",
+      "text": "Commercial Landscaping & Grounds Management for Busy Professionals\nPhone 512-569-0660 Menu Home About Services Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Commercial Landscaping & Grounds Management for Busy Professionals You’ve got more important things to manage. Let us give you a competent, helping hand. Creating and Maintaining Worry-Free Commercial Properties Your job demands are serious business. You have prospects, clients, team members, and superiors that expect you to deliver. The last thing you need is the distraction of an inefficient, unreliable commercial landscaping company. Your reputation and your company’s image is on the line every day. We get it. We’re business owners too. We understand you have multiple people to please and a budget to work with. The last thing you need is unmet expectations and unpleasant surprises. Watch This Video to Learn More Proactive, Expert Commercial Landscaping & Grounds Management Partners You may have a clear idea of what your commercial property needs in order to look great. Or, you may really need some expert help both at the onset and for the years to come. Whether it’s maintaining your property according to exact specifications or creating a more welcoming and functional property, we would love the opportunity to help you and your property look its absolute best. Step Schedule a Time to Meet: We'll meet you onsite to gather the important details. Step Review Your Proposal: Together, we'll explore a customized solution to address your concerns. Step Stop Stressing: Our team of conscientious experts will improve and beautify your property. Serving the Greater Austin, TX Area Since 2003, our team of lawn and landscaping experts have been helping over-burdened and stressed commercial property managers and owners to become viewed as capable and efficient professionals. If you’re driving around and spot an amazing commercial property in the Austin, TX area and wonder how it looks so good, chances are they could be one of our longtime clients. We’d love to make you and your property look that great too. Our Customers Include... Looking for examples of our work? Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Commercial Landscaping & Grounds Management for Busy Professionals"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/baseline/about-us"
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/baseline/services"
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction"
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/baseline/blog"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/baseline/about-us",
+          "status": 200
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/baseline/services",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/baseline/blog",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/baseline/",
+        "outline": "auto"
+      },
+      "buyer": null,
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "baseline-1440-case",
+      "url": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study/",
+      "width": 1440,
+      "title": "Austin, TX Model Homes Landscaping Case Study",
+      "text": "Austin, TX Model Homes Landscaping Case Study\nPhone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty pergolas strung with festive twinkling lights. Why so picky? Nobody lives there. Not yet. But these are model homes, so hundreds of people pull up to these homes to see if this is a neighborhood where they want to buy a house. Peters, Operations Manager at North by Northwest Commercial, does her best to help convince them. Landscaping to Help Sell Several home builders in the Austin area hire North by Northwest to install landscaping and irrigation at these brand new model homes, then maintain it for two or three years until all the homes in the development are sold. Then, they convert the model homes into real homes and sell them. Peters has designed the landscaping at more than 20 model homes. The builders give her a budget and the plot measurements of the house, and she takes it from there, designing planting beds, pondering the perfect plants, planning irrigation design, and following up with attentive maintenance. Peters walks us through what it takes. First, Wow Them with Color The landscaping at these homes has to look great all year, as potential buyers stream through. That means seasonal color is key. “The builders always want a ton of color,” Peters says. She loves these plants that pack a colorful punch: Sweet Potato Vine This vigorous grower offers a punch of bright lime green or deep purple, depending on the variety. Coleus This leafy standout comes in a host of colors and textures, offering dependable, vibrant color without a petal in sight. Pentas Pretty star-shaped flowers go strong all summer long in bold hues of red, white, lavender, purple, or pink. Dusty Miller With its striking silver foliage and lacy texture, this plant looks good throughout the whole growing season. It’s a Peters favorite. Red Double ‘Knockout’ Roses These hardy, low-maintenance roses appear to have a secondary flower in the center, doubling the flower power. Lantana Famous for their showy clusters of brightly colored flowers, lantana can be yellow, orange, white, red, or purple, and often colors are mixed within the same cluster. It’s stunning. Variegated Liriope Regular old liriope is fine, but not exactly a stunner. But the variegated type adds an appealing stripey splash of vivid yellow and green to the landscape. Keep It Modern The trend these days is modern landscaping with clean lines. Peters brings that look to life with sleek steel planters, black gravel called “blackstar” and large, sculptural plants. A look she loves: Blue Star agave, with its impressive dark greenish-blue hue, against stark blackstar gravel. “Stick it in a steel planter and it’s golden,” she says. “It looks sleek and clean.” She loves 4x4-foot steel planters with large agave at the front of the home for impact and great curb appeal. Peters tends to use landscaping rock more than bark mulch at these model homes. It stays put better and doesn’t wash out with a hard rain. While bark munch fades and needs changing twice a year, rock is there for the long haul. “Rock is about three times more expensive,” she says, “but when you factor in all those mulch changes you get a return on investment in about three years. “The challenge is always budget,” she says. “Steel planters are expensive. So are the mature plants builders want. Large, mature plants are triple or quadruple the price, but they want instant gratification.” Backyard Fun While the front yards have to offer tantalizing curb appeal, the back yards are important, too, Peters says. “Some builders really want to appeal to families,” she says. So she brings the fun, often installing areas for rousing games of corn hole. The bean bag toss game is big in Texas. “If you designate an area for that, people think it’s really cool,” Peters says. “While everybody else is eating, you can have a corn hole tournament going on.” She gives each home her personal touch. “I would never install something I wouldn’t put at my own house,” Peters says. “I think, ‘What would I do? What would I like to see?’” She installs backyard paver patios with plenty of room for comfy lounge chairs and dining sets. Pergolas and fire pits encourage buyers to imagine leisurely backyard picnics and glowing evening parties capped off with irresistible s’mores. Her finishing touch: sparkling strings of bistro lightsthat brighten any gathering, from romantic patio dinners to lively parties that last long into the night. “It all gives people a sense that their yard can look like this, too,” she says. Irrigation Challenges “I want the landscaping to thrive,” Peters says, “so I beef up the irrigation.” She uses hydrozoning, positioning plants with similar water, soil, and sun needs together. This reduces water use and protects plants from being under or water watered. “If the side yard is shady, I don’t want it on the same zone as sunny areas,” she says. “It will get too much water.” Strategic irrigation design is important at these model homes, she says. “I do a lot of drip irrigation, but not where the seasonal color goes,” she says. “It gets changed so often the irrigation lines become a tangled mess. The annuals get their own zone, but it’s a spray, not drip. Then, in the winter, it can run more often than the grass zones.” Go Ahead, Call Her Picky “Nothing gets installed without me looking at it,” Peters says. “I handpick all the plants, going to multiple nurseries.” She’s on-site every morning throughout all phases of the landscape installation, from walking through the sites with the builders, her crew members, and irrigation installers to painting the lines for all the planting beds to inspecting each job as it’s done. She places each plant herself. “Who can you trust more than yourself?” Staying Nimble This is construction, which means there are always changes along the way that keep Peters on her toes. “Lots of times I have to make an on-the-spot decision,” she says. Sometimes it seems like a small thing, but it makes a big impact. Like gutter adapters. You hardly notice gutters, right? Until they don’t work quite right. “Sometimes I realize the gutter downspouts splash into a garden bed,” Peters says. “That can drown plants and wash out mulch.” So she calls for installation of gutter adapters that direct the water underground then up through the grass. Problem solved. Another common issue: Where does the irrigation controller go? “Most times, in the garage,” Peters says. “But model home garages are fake, typically housing the office. There might not be an outlet for the controller.” Sometimes they need to install one. Ongoing Maintenance Once a model home’s landscaping is installed, it’s just as important to keep it healthy and looking great, week in, week out. Top-notch maintenance is crucial for a model home, where first and impressions are so important. “We do the maintenance on most of them, and I prefer it that way,” Peters says. “That way, I know I can look at it in any season and it looks great. There’s a sense of pride there.” Regular maintenance includes changing seasonal color, refreshing mulch, keeping the landscaping fertilized and free of weeds. “They want it to look good all the time,” she says. Irrigation Maintenance, Too The maintenance contracts also include monthly irrigation inspections by technicians, crucial to keep the system running efficiently. They check the system for small issues like broken spray heads and leaky nozzles before they turn into big, costly problems. They'll run each of the zones for a couple of minutes to make sure heads are spraying where they should, no nozzles are clogged with debris. They check all the system’s run times to make sure it isn’t watering the landscaping too much or too little. Helping Homeowners Dream Big Peters knows she’s helping potential home buyers make a big life decision. “You’re going to look at this house to get an idea of what your own house could be like,” Peters says. “Whether you’re a plant nerd like me or know nothing about plants but just want it to look nice, your first impression is everything,” she says. “And when you drive up, landscaping is the first thing you see. A buyer might remember they really liked that house with the big steel planters in front.” Each new model home is a challenge, Peters says. She loves it. “I love seeing them come to life from beginning to end,” she says. “When I see my drawings come to life and everything looks just like I dreamed it should be, I’m a happy camper.”Trust Your Commercial Landscaping to North by Northwest Creating wow-worthy landscaping at model homes involves a lot of details, from knowing current trends to painstaking irrigation installation to keep every plant thriving, year-round. Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, and Georgetown, Texas. Are you ready for stress-free landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your Austin, TX property. Images: Sweet Potato Vine, Coleus, Pentas, Dusty Miller, Red Double Knockout Rose, Lantana, Lirirope Tweet by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study 1 by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? 2 by North by Northwest Jul92021 7 Ways to Reduce Commercial Landscape Watering Costs If you were some sort of water wizard who could wave your wand and conjure up unlimited free water for your landscaping, this story wouldn’t interest you. (If you are, please stop over. We want to... Read More about 7 Ways to Reduce Commercial Landscape Watering Costs 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Austin, TX Model Homes Landscaping Case Study"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/baseline/about-us"
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/baseline/services"
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction"
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/baseline/blog"
+        },
+        {
+          "text": "/request-a-consultation",
+          "href": "http://127.0.0.1:3043/baseline/request-a-consultation"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/baseline/about-us",
+          "status": 200
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/baseline/services",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/baseline/blog",
+          "status": 200
+        },
+        {
+          "text": "/request-a-consultation",
+          "href": "http://127.0.0.1:3043/baseline/request-a-consultation",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/baseline/",
+        "outline": "auto"
+      },
+      "buyer": {
+        "destination": "http://127.0.0.1:3043/baseline/request-a-consultation",
+        "heading": "Request a Consultation",
+        "forms": 0
+      },
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "baseline-1440-consultation",
+      "url": "http://127.0.0.1:3043/baseline/request-a-consultation/",
+      "width": 1440,
+      "title": "Schedule a Meeting With North By Northwest",
+      "text": "Request a Consultation\nPhone Request a Consultation Let's get to know each other. Please fill out the form on this page to tell us more about the specific needs on your commercial property and request a consultation with our team. Looking to contact us regarding something else (billing, invoices, general questions)? Contact us HERE Looking for a career in landscaping? Get started HERE It's so refreshing to do business with a company that does what they say they are going to do. It's obvious that they \"get it\" when it comes to customer service — punctual and professional. Richard Butcher - Austin, TX Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Request a Consultation"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/baseline/",
+        "outline": "auto"
+      },
+      "buyer": null,
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "candidate-1440-home",
+      "url": "http://127.0.0.1:3043/candidate/",
+      "width": 1440,
+      "title": "Commercial Landscaping Services | Design & Maintenance | Austin, TX",
+      "text": "Commercial Landscaping & Grounds Management for Busy Professionals\nPhone 512-569-0660 Menu Home About Services Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Commercial Landscaping & Grounds Management for Busy Professionals You’ve got more important things to manage. Let us give you a competent, helping hand. Creating and Maintaining Worry-Free Commercial Properties Your job demands are serious business. You have prospects, clients, team members, and superiors that expect you to deliver. The last thing you need is the distraction of an inefficient, unreliable commercial landscaping company. Your reputation and your company’s image is on the line every day. We get it. We’re business owners too. We understand you have multiple people to please and a budget to work with. The last thing you need is unmet expectations and unpleasant surprises. Watch This Video to Learn More Proactive, Expert Commercial Landscaping & Grounds Management Partners You may have a clear idea of what your commercial property needs in order to look great. Or, you may really need some expert help both at the onset and for the years to come. Whether it’s maintaining your property according to exact specifications or creating a more welcoming and functional property, we would love the opportunity to help you and your property look its absolute best. Step Schedule a Time to Meet: We'll meet you onsite to gather the important details. Step Review Your Proposal: Together, we'll explore a customized solution to address your concerns. Step Stop Stressing: Our team of conscientious experts will improve and beautify your property. Serving the Greater Austin, TX Area Since 2003, our team of lawn and landscaping experts have been helping over-burdened and stressed commercial property managers and owners to become viewed as capable and efficient professionals. If you’re driving around and spot an amazing commercial property in the Austin, TX area and wonder how it looks so good, chances are they could be one of our longtime clients. We’d love to make you and your property look that great too. Our Customers Include... Looking for examples of our work? Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Commercial Landscaping & Grounds Management for Busy Professionals"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/candidate/about-us"
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/candidate/services"
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction"
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/candidate/blog"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/candidate/about-us",
+          "status": 200
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/candidate/services",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/candidate/blog",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/candidate/",
+        "outline": "auto"
+      },
+      "buyer": null,
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "candidate-1440-case",
+      "url": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study/",
+      "width": 1440,
+      "title": "Austin, TX Model Homes Landscaping Case Study",
+      "text": "Austin, TX Model Homes Landscaping Case Study\nModel-home landscaping: decision summary for builders\n\nThis case study describes Tiffany Martin Peters designing landscaping at more than 20 model homes in the Austin area.\n\nPlanning inputs: builders supplied a budget and house plot measurements for planting beds, plant selection and irrigation design.\nIrrigation approach: hydrozoning grouped plants with similar water, soil and sun needs.\nMaintenance horizon: the published account describes installation followed by maintenance for two or three years until the development homes were sold.\n\nExplore commercial landscape construction and irrigation and water management, or request a consultation.\n\nPhone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty pergolas strung with festive twinkling lights. Why so picky? Nobody lives there. Not yet. But these are model homes, so hundreds of people pull up to these homes to see if this is a neighborhood where they want to buy a house. Peters, Operations Manager at North by Northwest Commercial, does her best to help convince them. Landscaping to Help Sell Several home builders in the Austin area hire North by Northwest to install landscaping and irrigation at these brand new model homes, then maintain it for two or three years until all the homes in the development are sold. Then, they convert the model homes into real homes and sell them. Peters has designed the landscaping at more than 20 model homes. The builders give her a budget and the plot measurements of the house, and she takes it from there, designing planting beds, pondering the perfect plants, planning irrigation design, and following up with attentive maintenance. Peters walks us through what it takes. First, Wow Them with Color The landscaping at these homes has to look great all year, as potential buyers stream through. That means seasonal color is key. “The builders always want a ton of color,” Peters says. She loves these plants that pack a colorful punch: Sweet Potato Vine This vigorous grower offers a punch of bright lime green or deep purple, depending on the variety. Coleus This leafy standout comes in a host of colors and textures, offering dependable, vibrant color without a petal in sight. Pentas Pretty star-shaped flowers go strong all summer long in bold hues of red, white, lavender, purple, or pink. Dusty Miller With its striking silver foliage and lacy texture, this plant looks good throughout the whole growing season. It’s a Peters favorite. Red Double ‘Knockout’ Roses These hardy, low-maintenance roses appear to have a secondary flower in the center, doubling the flower power. Lantana Famous for their showy clusters of brightly colored flowers, lantana can be yellow, orange, white, red, or purple, and often colors are mixed within the same cluster. It’s stunning. Variegated Liriope Regular old liriope is fine, but not exactly a stunner. But the variegated type adds an appealing stripey splash of vivid yellow and green to the landscape. Keep It Modern The trend these days is modern landscaping with clean lines. Peters brings that look to life with sleek steel planters, black gravel called “blackstar” and large, sculptural plants. A look she loves: Blue Star agave, with its impressive dark greenish-blue hue, against stark blackstar gravel. “Stick it in a steel planter and it’s golden,” she says. “It looks sleek and clean.” She loves 4x4-foot steel planters with large agave at the front of the home for impact and great curb appeal. Peters tends to use landscaping rock more than bark mulch at these model homes. It stays put better and doesn’t wash out with a hard rain. While bark munch fades and needs changing twice a year, rock is there for the long haul. “Rock is about three times more expensive,” she says, “but when you factor in all those mulch changes you get a return on investment in about three years. “The challenge is always budget,” she says. “Steel planters are expensive. So are the mature plants builders want. Large, mature plants are triple or quadruple the price, but they want instant gratification.” Backyard Fun While the front yards have to offer tantalizing curb appeal, the back yards are important, too, Peters says. “Some builders really want to appeal to families,” she says. So she brings the fun, often installing areas for rousing games of corn hole. The bean bag toss game is big in Texas. “If you designate an area for that, people think it’s really cool,” Peters says. “While everybody else is eating, you can have a corn hole tournament going on.” She gives each home her personal touch. “I would never install something I wouldn’t put at my own house,” Peters says. “I think, ‘What would I do? What would I like to see?’” She installs backyard paver patios with plenty of room for comfy lounge chairs and dining sets. Pergolas and fire pits encourage buyers to imagine leisurely backyard picnics and glowing evening parties capped off with irresistible s’mores. Her finishing touch: sparkling strings of bistro lightsthat brighten any gathering, from romantic patio dinners to lively parties that last long into the night. “It all gives people a sense that their yard can look like this, too,” she says. Irrigation Challenges “I want the landscaping to thrive,” Peters says, “so I beef up the irrigation.” She uses hydrozoning, positioning plants with similar water, soil, and sun needs together. This reduces water use and protects plants from being under or water watered. “If the side yard is shady, I don’t want it on the same zone as sunny areas,” she says. “It will get too much water.” Strategic irrigation design is important at these model homes, she says. “I do a lot of drip irrigation, but not where the seasonal color goes,” she says. “It gets changed so often the irrigation lines become a tangled mess. The annuals get their own zone, but it’s a spray, not drip. Then, in the winter, it can run more often than the grass zones.” Go Ahead, Call Her Picky “Nothing gets installed without me looking at it,” Peters says. “I handpick all the plants, going to multiple nurseries.” She’s on-site every morning throughout all phases of the landscape installation, from walking through the sites with the builders, her crew members, and irrigation installers to painting the lines for all the planting beds to inspecting each job as it’s done. She places each plant herself. “Who can you trust more than yourself?” Staying Nimble This is construction, which means there are always changes along the way that keep Peters on her toes. “Lots of times I have to make an on-the-spot decision,” she says. Sometimes it seems like a small thing, but it makes a big impact. Like gutter adapters. You hardly notice gutters, right? Until they don’t work quite right. “Sometimes I realize the gutter downspouts splash into a garden bed,” Peters says. “That can drown plants and wash out mulch.” So she calls for installation of gutter adapters that direct the water underground then up through the grass. Problem solved. Another common issue: Where does the irrigation controller go? “Most times, in the garage,” Peters says. “But model home garages are fake, typically housing the office. There might not be an outlet for the controller.” Sometimes they need to install one. Ongoing Maintenance Once a model home’s landscaping is installed, it’s just as important to keep it healthy and looking great, week in, week out. Top-notch maintenance is crucial for a model home, where first and impressions are so important. “We do the maintenance on most of them, and I prefer it that way,” Peters says. “That way, I know I can look at it in any season and it looks great. There’s a sense of pride there.” Regular maintenance includes changing seasonal color, refreshing mulch, keeping the landscaping fertilized and free of weeds. “They want it to look good all the time,” she says. Irrigation Maintenance, Too The maintenance contracts also include monthly irrigation inspections by technicians, crucial to keep the system running efficiently. They check the system for small issues like broken spray heads and leaky nozzles before they turn into big, costly problems. They'll run each of the zones for a couple of minutes to make sure heads are spraying where they should, no nozzles are clogged with debris. They check all the system’s run times to make sure it isn’t watering the landscaping too much or too little. Helping Homeowners Dream Big Peters knows she’s helping potential home buyers make a big life decision. “You’re going to look at this house to get an idea of what your own house could be like,” Peters says. “Whether you’re a plant nerd like me or know nothing about plants but just want it to look nice, your first impression is everything,” she says. “And when you drive up, landscaping is the first thing you see. A buyer might remember they really liked that house with the big steel planters in front.” Each new model home is a challenge, Peters says. She loves it. “I love seeing them come to life from beginning to end,” she says. “When I see my drawings come to life and everything looks just like I dreamed it should be, I’m a happy camper.”Trust Your Commercial Landscaping to North by Northwest Creating wow-worthy landscaping at model homes involves a lot of details, from knowing current trends to painstaking irrigation installation to keep every plant thriving, year-round. Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, and Georgetown, Texas. Are you ready for stress-free landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your Austin, TX property. Images: Sweet Potato Vine, Coleus, Pentas, Dusty Miller, Red Double Knockout Rose, Lantana, Lirirope Tweet by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study 1 by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? 2 by North by Northwest Jul92021 7 Ways to Reduce Commercial Landscape Watering Costs If you were some sort of water wizard who could wave your wand and conjure up unlimited free water for your landscaping, this story wouldn’t interest you. (If you are, please stop over. We want to... Read More about 7 Ways to Reduce Commercial Landscape Watering Costs 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+      "summary": "Model-home landscaping: decision summary for builders\n\nThis case study describes Tiffany Martin Peters designing landscaping at more than 20 model homes in the Austin area.\n\nPlanning inputs: builders supplied a budget and house plot measurements for planting beds, plant selection and irrigation design.\nIrrigation approach: hydrozoning grouped plants with similar water, soil and sun needs.\nMaintenance horizon: the published account describes installation followed by maintenance for two or three years until the development homes were sold.\n\nExplore commercial landscape construction and irrigation and water management, or request a consultation.",
+      "overflow": false,
+      "headings": [
+        "Austin, TX Model Homes Landscaping Case Study",
+        "Model-home landscaping: decision summary for builders"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/candidate/about-us"
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/candidate/services"
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction"
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/candidate/blog"
+        },
+        {
+          "text": "/request-a-consultation",
+          "href": "http://127.0.0.1:3043/candidate/request-a-consultation"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us"
+        },
+        {
+          "text": "commercial landscape construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction"
+        },
+        {
+          "text": "irrigation and water management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "request a consultation",
+          "href": "http://127.0.0.1:3043/candidate/request-a-consultation"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/candidate/about-us",
+          "status": 200
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/candidate/services",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/candidate/blog",
+          "status": 200
+        },
+        {
+          "text": "/request-a-consultation",
+          "href": "http://127.0.0.1:3043/candidate/request-a-consultation",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us",
+          "status": 200
+        },
+        {
+          "text": "commercial landscape construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "irrigation and water management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "request a consultation",
+          "href": "http://127.0.0.1:3043/candidate/request-a-consultation",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/candidate/",
+        "outline": "auto"
+      },
+      "buyer": {
+        "destination": "http://127.0.0.1:3043/candidate/request-a-consultation",
+        "heading": "Request a Consultation",
+        "forms": 0
+      },
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "candidate-1440-consultation",
+      "url": "http://127.0.0.1:3043/candidate/request-a-consultation/",
+      "width": 1440,
+      "title": "Schedule a Meeting With North By Northwest",
+      "text": "Request a Consultation\nPhone Request a Consultation Let's get to know each other. Please fill out the form on this page to tell us more about the specific needs on your commercial property and request a consultation with our team. Looking to contact us regarding something else (billing, invoices, general questions)? Contact us HERE Looking for a career in landscaping? Get started HERE It's so refreshing to do business with a company that does what they say they are going to do. It's obvious that they \"get it\" when it comes to customer service — punctual and professional. Richard Butcher - Austin, TX Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Request a Consultation"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/candidate/",
+        "outline": "auto"
+      },
+      "buyer": null,
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "baseline-390-home",
+      "url": "http://127.0.0.1:3043/baseline/",
+      "width": 390,
+      "title": "Commercial Landscaping Services | Design & Maintenance | Austin, TX",
+      "text": "Commercial Landscaping & Grounds Management for Busy Professionals\nPhone 512-569-0660 Menu Home About Services Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Commercial Landscaping & Grounds Management for Busy Professionals You’ve got more important things to manage. Let us give you a competent, helping hand. Creating and Maintaining Worry-Free Commercial Properties Your job demands are serious business. You have prospects, clients, team members, and superiors that expect you to deliver. The last thing you need is the distraction of an inefficient, unreliable commercial landscaping company. Your reputation and your company’s image is on the line every day. We get it. We’re business owners too. We understand you have multiple people to please and a budget to work with. The last thing you need is unmet expectations and unpleasant surprises. Watch This Video to Learn More Proactive, Expert Commercial Landscaping & Grounds Management Partners You may have a clear idea of what your commercial property needs in order to look great. Or, you may really need some expert help both at the onset and for the years to come. Whether it’s maintaining your property according to exact specifications or creating a more welcoming and functional property, we would love the opportunity to help you and your property look its absolute best. Step Schedule a Time to Meet: We'll meet you onsite to gather the important details. Step Review Your Proposal: Together, we'll explore a customized solution to address your concerns. Step Stop Stressing: Our team of conscientious experts will improve and beautify your property. Serving the Greater Austin, TX Area Since 2003, our team of lawn and landscaping experts have been helping over-burdened and stressed commercial property managers and owners to become viewed as capable and efficient professionals. If you’re driving around and spot an amazing commercial property in the Austin, TX area and wonder how it looks so good, chances are they could be one of our longtime clients. We’d love to make you and your property look that great too. Our Customers Include... Looking for examples of our work? Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Commercial Landscaping & Grounds Management for Busy Professionals"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/baseline/about-us"
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/baseline/services"
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction"
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/baseline/blog"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/baseline/about-us",
+          "status": 200
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/baseline/services",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/baseline/blog",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/baseline/",
+        "outline": "auto"
+      },
+      "buyer": null,
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "baseline-390-case",
+      "url": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study/",
+      "width": 390,
+      "title": "Austin, TX Model Homes Landscaping Case Study",
+      "text": "Austin, TX Model Homes Landscaping Case Study\nPhone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty pergolas strung with festive twinkling lights. Why so picky? Nobody lives there. Not yet. But these are model homes, so hundreds of people pull up to these homes to see if this is a neighborhood where they want to buy a house. Peters, Operations Manager at North by Northwest Commercial, does her best to help convince them. Landscaping to Help Sell Several home builders in the Austin area hire North by Northwest to install landscaping and irrigation at these brand new model homes, then maintain it for two or three years until all the homes in the development are sold. Then, they convert the model homes into real homes and sell them. Peters has designed the landscaping at more than 20 model homes. The builders give her a budget and the plot measurements of the house, and she takes it from there, designing planting beds, pondering the perfect plants, planning irrigation design, and following up with attentive maintenance. Peters walks us through what it takes. First, Wow Them with Color The landscaping at these homes has to look great all year, as potential buyers stream through. That means seasonal color is key. “The builders always want a ton of color,” Peters says. She loves these plants that pack a colorful punch: Sweet Potato Vine This vigorous grower offers a punch of bright lime green or deep purple, depending on the variety. Coleus This leafy standout comes in a host of colors and textures, offering dependable, vibrant color without a petal in sight. Pentas Pretty star-shaped flowers go strong all summer long in bold hues of red, white, lavender, purple, or pink. Dusty Miller With its striking silver foliage and lacy texture, this plant looks good throughout the whole growing season. It’s a Peters favorite. Red Double ‘Knockout’ Roses These hardy, low-maintenance roses appear to have a secondary flower in the center, doubling the flower power. Lantana Famous for their showy clusters of brightly colored flowers, lantana can be yellow, orange, white, red, or purple, and often colors are mixed within the same cluster. It’s stunning. Variegated Liriope Regular old liriope is fine, but not exactly a stunner. But the variegated type adds an appealing stripey splash of vivid yellow and green to the landscape. Keep It Modern The trend these days is modern landscaping with clean lines. Peters brings that look to life with sleek steel planters, black gravel called “blackstar” and large, sculptural plants. A look she loves: Blue Star agave, with its impressive dark greenish-blue hue, against stark blackstar gravel. “Stick it in a steel planter and it’s golden,” she says. “It looks sleek and clean.” She loves 4x4-foot steel planters with large agave at the front of the home for impact and great curb appeal. Peters tends to use landscaping rock more than bark mulch at these model homes. It stays put better and doesn’t wash out with a hard rain. While bark munch fades and needs changing twice a year, rock is there for the long haul. “Rock is about three times more expensive,” she says, “but when you factor in all those mulch changes you get a return on investment in about three years. “The challenge is always budget,” she says. “Steel planters are expensive. So are the mature plants builders want. Large, mature plants are triple or quadruple the price, but they want instant gratification.” Backyard Fun While the front yards have to offer tantalizing curb appeal, the back yards are important, too, Peters says. “Some builders really want to appeal to families,” she says. So she brings the fun, often installing areas for rousing games of corn hole. The bean bag toss game is big in Texas. “If you designate an area for that, people think it’s really cool,” Peters says. “While everybody else is eating, you can have a corn hole tournament going on.” She gives each home her personal touch. “I would never install something I wouldn’t put at my own house,” Peters says. “I think, ‘What would I do? What would I like to see?’” She installs backyard paver patios with plenty of room for comfy lounge chairs and dining sets. Pergolas and fire pits encourage buyers to imagine leisurely backyard picnics and glowing evening parties capped off with irresistible s’mores. Her finishing touch: sparkling strings of bistro lightsthat brighten any gathering, from romantic patio dinners to lively parties that last long into the night. “It all gives people a sense that their yard can look like this, too,” she says. Irrigation Challenges “I want the landscaping to thrive,” Peters says, “so I beef up the irrigation.” She uses hydrozoning, positioning plants with similar water, soil, and sun needs together. This reduces water use and protects plants from being under or water watered. “If the side yard is shady, I don’t want it on the same zone as sunny areas,” she says. “It will get too much water.” Strategic irrigation design is important at these model homes, she says. “I do a lot of drip irrigation, but not where the seasonal color goes,” she says. “It gets changed so often the irrigation lines become a tangled mess. The annuals get their own zone, but it’s a spray, not drip. Then, in the winter, it can run more often than the grass zones.” Go Ahead, Call Her Picky “Nothing gets installed without me looking at it,” Peters says. “I handpick all the plants, going to multiple nurseries.” She’s on-site every morning throughout all phases of the landscape installation, from walking through the sites with the builders, her crew members, and irrigation installers to painting the lines for all the planting beds to inspecting each job as it’s done. She places each plant herself. “Who can you trust more than yourself?” Staying Nimble This is construction, which means there are always changes along the way that keep Peters on her toes. “Lots of times I have to make an on-the-spot decision,” she says. Sometimes it seems like a small thing, but it makes a big impact. Like gutter adapters. You hardly notice gutters, right? Until they don’t work quite right. “Sometimes I realize the gutter downspouts splash into a garden bed,” Peters says. “That can drown plants and wash out mulch.” So she calls for installation of gutter adapters that direct the water underground then up through the grass. Problem solved. Another common issue: Where does the irrigation controller go? “Most times, in the garage,” Peters says. “But model home garages are fake, typically housing the office. There might not be an outlet for the controller.” Sometimes they need to install one. Ongoing Maintenance Once a model home’s landscaping is installed, it’s just as important to keep it healthy and looking great, week in, week out. Top-notch maintenance is crucial for a model home, where first and impressions are so important. “We do the maintenance on most of them, and I prefer it that way,” Peters says. “That way, I know I can look at it in any season and it looks great. There’s a sense of pride there.” Regular maintenance includes changing seasonal color, refreshing mulch, keeping the landscaping fertilized and free of weeds. “They want it to look good all the time,” she says. Irrigation Maintenance, Too The maintenance contracts also include monthly irrigation inspections by technicians, crucial to keep the system running efficiently. They check the system for small issues like broken spray heads and leaky nozzles before they turn into big, costly problems. They'll run each of the zones for a couple of minutes to make sure heads are spraying where they should, no nozzles are clogged with debris. They check all the system’s run times to make sure it isn’t watering the landscaping too much or too little. Helping Homeowners Dream Big Peters knows she’s helping potential home buyers make a big life decision. “You’re going to look at this house to get an idea of what your own house could be like,” Peters says. “Whether you’re a plant nerd like me or know nothing about plants but just want it to look nice, your first impression is everything,” she says. “And when you drive up, landscaping is the first thing you see. A buyer might remember they really liked that house with the big steel planters in front.” Each new model home is a challenge, Peters says. She loves it. “I love seeing them come to life from beginning to end,” she says. “When I see my drawings come to life and everything looks just like I dreamed it should be, I’m a happy camper.”Trust Your Commercial Landscaping to North by Northwest Creating wow-worthy landscaping at model homes involves a lot of details, from knowing current trends to painstaking irrigation installation to keep every plant thriving, year-round. Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, and Georgetown, Texas. Are you ready for stress-free landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your Austin, TX property. Images: Sweet Potato Vine, Coleus, Pentas, Dusty Miller, Red Double Knockout Rose, Lantana, Lirirope Tweet by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study 1 by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? 2 by North by Northwest Jul92021 7 Ways to Reduce Commercial Landscape Watering Costs If you were some sort of water wizard who could wave your wand and conjure up unlimited free water for your landscaping, this story wouldn’t interest you. (If you are, please stop over. We want to... Read More about 7 Ways to Reduce Commercial Landscape Watering Costs 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Austin, TX Model Homes Landscaping Case Study"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/baseline/about-us"
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/baseline/services"
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction"
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/baseline/blog"
+        },
+        {
+          "text": "/request-a-consultation",
+          "href": "http://127.0.0.1:3043/baseline/request-a-consultation"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/baseline/about-us",
+          "status": 200
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/baseline/services",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/baseline/blog",
+          "status": 200
+        },
+        {
+          "text": "/request-a-consultation",
+          "href": "http://127.0.0.1:3043/baseline/request-a-consultation",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/baseline/",
+        "outline": "auto"
+      },
+      "buyer": {
+        "destination": "http://127.0.0.1:3043/baseline/request-a-consultation",
+        "heading": "Request a Consultation",
+        "forms": 0
+      },
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "baseline-390-consultation",
+      "url": "http://127.0.0.1:3043/baseline/request-a-consultation/",
+      "width": 390,
+      "title": "Schedule a Meeting With North By Northwest",
+      "text": "Request a Consultation\nPhone Request a Consultation Let's get to know each other. Please fill out the form on this page to tell us more about the specific needs on your commercial property and request a consultation with our team. Looking to contact us regarding something else (billing, invoices, general questions)? Contact us HERE Looking for a career in landscaping? Get started HERE It's so refreshing to do business with a company that does what they say they are going to do. It's obvious that they \"get it\" when it comes to customer service — punctual and professional. Richard Butcher - Austin, TX Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Request a Consultation"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/baseline/contact-us",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/baseline/",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/baseline/",
+        "outline": "auto"
+      },
+      "buyer": null,
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "candidate-390-home",
+      "url": "http://127.0.0.1:3043/candidate/",
+      "width": 390,
+      "title": "Commercial Landscaping Services | Design & Maintenance | Austin, TX",
+      "text": "Commercial Landscaping & Grounds Management for Busy Professionals\nPhone 512-569-0660 Menu Home About Services Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Commercial Landscaping & Grounds Management for Busy Professionals You’ve got more important things to manage. Let us give you a competent, helping hand. Creating and Maintaining Worry-Free Commercial Properties Your job demands are serious business. You have prospects, clients, team members, and superiors that expect you to deliver. The last thing you need is the distraction of an inefficient, unreliable commercial landscaping company. Your reputation and your company’s image is on the line every day. We get it. We’re business owners too. We understand you have multiple people to please and a budget to work with. The last thing you need is unmet expectations and unpleasant surprises. Watch This Video to Learn More Proactive, Expert Commercial Landscaping & Grounds Management Partners You may have a clear idea of what your commercial property needs in order to look great. Or, you may really need some expert help both at the onset and for the years to come. Whether it’s maintaining your property according to exact specifications or creating a more welcoming and functional property, we would love the opportunity to help you and your property look its absolute best. Step Schedule a Time to Meet: We'll meet you onsite to gather the important details. Step Review Your Proposal: Together, we'll explore a customized solution to address your concerns. Step Stop Stressing: Our team of conscientious experts will improve and beautify your property. Serving the Greater Austin, TX Area Since 2003, our team of lawn and landscaping experts have been helping over-burdened and stressed commercial property managers and owners to become viewed as capable and efficient professionals. If you’re driving around and spot an amazing commercial property in the Austin, TX area and wonder how it looks so good, chances are they could be one of our longtime clients. We’d love to make you and your property look that great too. Our Customers Include... Looking for examples of our work? Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Commercial Landscaping & Grounds Management for Busy Professionals"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/candidate/about-us"
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/candidate/services"
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction"
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/candidate/blog"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/candidate/about-us",
+          "status": 200
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/candidate/services",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/candidate/blog",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/candidate/",
+        "outline": "auto"
+      },
+      "buyer": null,
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "candidate-390-case",
+      "url": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study/",
+      "width": 390,
+      "title": "Austin, TX Model Homes Landscaping Case Study",
+      "text": "Austin, TX Model Homes Landscaping Case Study\nModel-home landscaping: decision summary for builders\n\nThis case study describes Tiffany Martin Peters designing landscaping at more than 20 model homes in the Austin area.\n\nPlanning inputs: builders supplied a budget and house plot measurements for planting beds, plant selection and irrigation design.\nIrrigation approach: hydrozoning grouped plants with similar water, soil and sun needs.\nMaintenance horizon: the published account describes installation followed by maintenance for two or three years until the development homes were sold.\n\nExplore commercial landscape construction and irrigation and water management, or request a consultation.\n\nPhone 512-569-0660 Menu Home About Services Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Videos Gallery Landscape Maintenance Landscape Design Landscape Construction Irrigation and Water Management Careers Blog Close All Austin, TX Model Homes Landscaping Case Study Tiffany Martin Peters spends a lot of time making the landscaping perfect at homes where nobody lives. She handpicks all the plants herself. She plans fun backyard corn hole courts and pretty pergolas strung with festive twinkling lights. Why so picky? Nobody lives there. Not yet. But these are model homes, so hundreds of people pull up to these homes to see if this is a neighborhood where they want to buy a house. Peters, Operations Manager at North by Northwest Commercial, does her best to help convince them. Landscaping to Help Sell Several home builders in the Austin area hire North by Northwest to install landscaping and irrigation at these brand new model homes, then maintain it for two or three years until all the homes in the development are sold. Then, they convert the model homes into real homes and sell them. Peters has designed the landscaping at more than 20 model homes. The builders give her a budget and the plot measurements of the house, and she takes it from there, designing planting beds, pondering the perfect plants, planning irrigation design, and following up with attentive maintenance. Peters walks us through what it takes. First, Wow Them with Color The landscaping at these homes has to look great all year, as potential buyers stream through. That means seasonal color is key. “The builders always want a ton of color,” Peters says. She loves these plants that pack a colorful punch: Sweet Potato Vine This vigorous grower offers a punch of bright lime green or deep purple, depending on the variety. Coleus This leafy standout comes in a host of colors and textures, offering dependable, vibrant color without a petal in sight. Pentas Pretty star-shaped flowers go strong all summer long in bold hues of red, white, lavender, purple, or pink. Dusty Miller With its striking silver foliage and lacy texture, this plant looks good throughout the whole growing season. It’s a Peters favorite. Red Double ‘Knockout’ Roses These hardy, low-maintenance roses appear to have a secondary flower in the center, doubling the flower power. Lantana Famous for their showy clusters of brightly colored flowers, lantana can be yellow, orange, white, red, or purple, and often colors are mixed within the same cluster. It’s stunning. Variegated Liriope Regular old liriope is fine, but not exactly a stunner. But the variegated type adds an appealing stripey splash of vivid yellow and green to the landscape. Keep It Modern The trend these days is modern landscaping with clean lines. Peters brings that look to life with sleek steel planters, black gravel called “blackstar” and large, sculptural plants. A look she loves: Blue Star agave, with its impressive dark greenish-blue hue, against stark blackstar gravel. “Stick it in a steel planter and it’s golden,” she says. “It looks sleek and clean.” She loves 4x4-foot steel planters with large agave at the front of the home for impact and great curb appeal. Peters tends to use landscaping rock more than bark mulch at these model homes. It stays put better and doesn’t wash out with a hard rain. While bark munch fades and needs changing twice a year, rock is there for the long haul. “Rock is about three times more expensive,” she says, “but when you factor in all those mulch changes you get a return on investment in about three years. “The challenge is always budget,” she says. “Steel planters are expensive. So are the mature plants builders want. Large, mature plants are triple or quadruple the price, but they want instant gratification.” Backyard Fun While the front yards have to offer tantalizing curb appeal, the back yards are important, too, Peters says. “Some builders really want to appeal to families,” she says. So she brings the fun, often installing areas for rousing games of corn hole. The bean bag toss game is big in Texas. “If you designate an area for that, people think it’s really cool,” Peters says. “While everybody else is eating, you can have a corn hole tournament going on.” She gives each home her personal touch. “I would never install something I wouldn’t put at my own house,” Peters says. “I think, ‘What would I do? What would I like to see?’” She installs backyard paver patios with plenty of room for comfy lounge chairs and dining sets. Pergolas and fire pits encourage buyers to imagine leisurely backyard picnics and glowing evening parties capped off with irresistible s’mores. Her finishing touch: sparkling strings of bistro lightsthat brighten any gathering, from romantic patio dinners to lively parties that last long into the night. “It all gives people a sense that their yard can look like this, too,” she says. Irrigation Challenges “I want the landscaping to thrive,” Peters says, “so I beef up the irrigation.” She uses hydrozoning, positioning plants with similar water, soil, and sun needs together. This reduces water use and protects plants from being under or water watered. “If the side yard is shady, I don’t want it on the same zone as sunny areas,” she says. “It will get too much water.” Strategic irrigation design is important at these model homes, she says. “I do a lot of drip irrigation, but not where the seasonal color goes,” she says. “It gets changed so often the irrigation lines become a tangled mess. The annuals get their own zone, but it’s a spray, not drip. Then, in the winter, it can run more often than the grass zones.” Go Ahead, Call Her Picky “Nothing gets installed without me looking at it,” Peters says. “I handpick all the plants, going to multiple nurseries.” She’s on-site every morning throughout all phases of the landscape installation, from walking through the sites with the builders, her crew members, and irrigation installers to painting the lines for all the planting beds to inspecting each job as it’s done. She places each plant herself. “Who can you trust more than yourself?” Staying Nimble This is construction, which means there are always changes along the way that keep Peters on her toes. “Lots of times I have to make an on-the-spot decision,” she says. Sometimes it seems like a small thing, but it makes a big impact. Like gutter adapters. You hardly notice gutters, right? Until they don’t work quite right. “Sometimes I realize the gutter downspouts splash into a garden bed,” Peters says. “That can drown plants and wash out mulch.” So she calls for installation of gutter adapters that direct the water underground then up through the grass. Problem solved. Another common issue: Where does the irrigation controller go? “Most times, in the garage,” Peters says. “But model home garages are fake, typically housing the office. There might not be an outlet for the controller.” Sometimes they need to install one. Ongoing Maintenance Once a model home’s landscaping is installed, it’s just as important to keep it healthy and looking great, week in, week out. Top-notch maintenance is crucial for a model home, where first and impressions are so important. “We do the maintenance on most of them, and I prefer it that way,” Peters says. “That way, I know I can look at it in any season and it looks great. There’s a sense of pride there.” Regular maintenance includes changing seasonal color, refreshing mulch, keeping the landscaping fertilized and free of weeds. “They want it to look good all the time,” she says. Irrigation Maintenance, Too The maintenance contracts also include monthly irrigation inspections by technicians, crucial to keep the system running efficiently. They check the system for small issues like broken spray heads and leaky nozzles before they turn into big, costly problems. They'll run each of the zones for a couple of minutes to make sure heads are spraying where they should, no nozzles are clogged with debris. They check all the system’s run times to make sure it isn’t watering the landscaping too much or too little. Helping Homeowners Dream Big Peters knows she’s helping potential home buyers make a big life decision. “You’re going to look at this house to get an idea of what your own house could be like,” Peters says. “Whether you’re a plant nerd like me or know nothing about plants but just want it to look nice, your first impression is everything,” she says. “And when you drive up, landscaping is the first thing you see. A buyer might remember they really liked that house with the big steel planters in front.” Each new model home is a challenge, Peters says. She loves it. “I love seeing them come to life from beginning to end,” she says. “When I see my drawings come to life and everything looks just like I dreamed it should be, I’m a happy camper.”Trust Your Commercial Landscaping to North by Northwest Creating wow-worthy landscaping at model homes involves a lot of details, from knowing current trends to painstaking irrigation installation to keep every plant thriving, year-round. Hire pros with experience at handling all the pieces — and the stress — so you can rest easy. Our services include landscape maintenance, landscape design, commercial irrigation management, and landscape construction in Austin, Cedar Park, Leander, and Georgetown, Texas. Are you ready for stress-free landscaping? Schedule a time to meet with one of our experts today. We’ll gather the details, create a customized plan just for you, and you can stop stressing as we improve and beautify your Austin, TX property. Images: Sweet Potato Vine, Coleus, Pentas, Dusty Miller, Red Double Knockout Rose, Lantana, Lirirope Tweet by North by Northwest Oct52021 Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study The new Tru and Home2 Suites By Hilton in Pflugerville, outside Austin, has the kind of cool amenities that make guests want to check in, from fire pits to outdoor grills, and an inviting outdoor... Read More about Tru and Home2 Suites by Hilton: Commercial Landscaping Case Study 1 by North by Northwest Sep12021 Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? Wouldn’t it be great if your commercial landscape maintenance company just lived on your property, pulling every weed, adding constant improvements, and maybe ducking out to grab you lunch? What a... Read More about Commercial Landscape Maintenance Frequency: How Often Should Landscapers Visit? 2 by North by Northwest Jul92021 7 Ways to Reduce Commercial Landscape Watering Costs If you were some sort of water wizard who could wave your wand and conjure up unlimited free water for your landscaping, this story wouldn’t interest you. (If you are, please stop over. We want to... Read More about 7 Ways to Reduce Commercial Landscape Watering Costs 3 Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA Visit our Facebook page Visit our LinkedIn Profile Home About Services Gallery Blog Careers Contact Customer Portal Link Privacy Policy Text Message Terms © 2026 North By Northwest",
+      "summary": "Model-home landscaping: decision summary for builders\n\nThis case study describes Tiffany Martin Peters designing landscaping at more than 20 model homes in the Austin area.\n\nPlanning inputs: builders supplied a budget and house plot measurements for planting beds, plant selection and irrigation design.\nIrrigation approach: hydrozoning grouped plants with similar water, soil and sun needs.\nMaintenance horizon: the published account describes installation followed by maintenance for two or three years until the development homes were sold.\n\nExplore commercial landscape construction and irrigation and water management, or request a consultation.",
+      "overflow": false,
+      "headings": [
+        "Austin, TX Model Homes Landscaping Case Study",
+        "Model-home landscaping: decision summary for builders"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/candidate/about-us"
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/candidate/services"
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction"
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/candidate/blog"
+        },
+        {
+          "text": "/request-a-consultation",
+          "href": "http://127.0.0.1:3043/candidate/request-a-consultation"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us"
+        },
+        {
+          "text": "commercial landscape construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction"
+        },
+        {
+          "text": "irrigation and water management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management"
+        },
+        {
+          "text": "request a consultation",
+          "href": "http://127.0.0.1:3043/candidate/request-a-consultation"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/about-us",
+          "href": "http://127.0.0.1:3043/candidate/about-us",
+          "status": 200
+        },
+        {
+          "text": "/services",
+          "href": "http://127.0.0.1:3043/candidate/services",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-landscape-construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "/services/commercial-irrigation-water-management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "/blog",
+          "href": "http://127.0.0.1:3043/candidate/blog",
+          "status": 200
+        },
+        {
+          "text": "/request-a-consultation",
+          "href": "http://127.0.0.1:3043/candidate/request-a-consultation",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us",
+          "status": 200
+        },
+        {
+          "text": "commercial landscape construction",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+          "status": 200
+        },
+        {
+          "text": "irrigation and water management",
+          "href": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+          "status": 200
+        },
+        {
+          "text": "request a consultation",
+          "href": "http://127.0.0.1:3043/candidate/request-a-consultation",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/candidate/",
+        "outline": "auto"
+      },
+      "buyer": {
+        "destination": "http://127.0.0.1:3043/candidate/request-a-consultation",
+        "heading": "Request a Consultation",
+        "forms": 0
+      },
+      "errors": [],
+      "external": []
+    },
+    {
+      "name": "candidate-390-consultation",
+      "url": "http://127.0.0.1:3043/candidate/request-a-consultation/",
+      "width": 390,
+      "title": "Schedule a Meeting With North By Northwest",
+      "text": "Request a Consultation\nPhone Request a Consultation Let's get to know each other. Please fill out the form on this page to tell us more about the specific needs on your commercial property and request a consultation with our team. Looking to contact us regarding something else (billing, invoices, general questions)? Contact us HERE Looking for a career in landscaping? Get started HERE It's so refreshing to do business with a company that does what they say they are going to do. It's obvious that they \"get it\" when it comes to customer service — punctual and professional. Richard Butcher - Austin, TX Phone 512-569-0660 Address 3801 Prairie Ln.Austin, TX 78728, USA © 2026 North By Northwest",
+      "overflow": false,
+      "headings": [
+        "Request a Consultation"
+      ],
+      "forms": 0,
+      "jsonld": [],
+      "links": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us"
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/"
+        }
+      ],
+      "linkStatuses": [
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        },
+        {
+          "text": "/contact-us",
+          "href": "http://127.0.0.1:3043/candidate/contact-us",
+          "status": 200
+        },
+        {
+          "text": "/",
+          "href": "http://127.0.0.1:3043/candidate/",
+          "status": 200
+        }
+      ],
+      "keyboard": {
+        "tag": "A",
+        "href": "/candidate/",
+        "outline": "auto"
+      },
+      "buyer": null,
+      "errors": [],
+      "external": []
+    }
+  ],
+  "sourceHash": {
+    "actual": "1ccb9ad0130f065c8ccda39ec8485c057f683feede8389f8e9f3740b50ceedaa",
+    "expected": "1ccb9ad0130f065c8ccda39ec8485c057f683feede8389f8e9f3740b50ceedaa"
+  },
+  "endedAt": "2027-01-01T02:46:41.099Z"
+}

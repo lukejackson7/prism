@@ -1,0 +1,27 @@
+{
+  "finding": "assessment:43:opportunity:1",
+  "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+  "source": "evidence/retained-pages.json",
+  "passages": [
+    {
+      "text": "Peters has designed the landscaping at more than 20 model homes.",
+      "offset": 1148,
+      "verified": true
+    },
+    {
+      "text": "The builders give her a budget and the plot measurements of the house",
+      "offset": 1213,
+      "verified": true
+    },
+    {
+      "text": "She uses hydrozoning, positioning plants with similar water, soil, and sun needs together.",
+      "offset": 5071,
+      "verified": true
+    },
+    {
+      "text": "then maintain it for two or three years until all the homes in the development are sold.",
+      "offset": 993,
+      "verified": true
+    }
+  ]
+}

@@ -1,0 +1,1711 @@
+{
+  "at": "2027-01-01T02:47:56.779Z",
+  "endpoints": [
+    {
+      "v": "baseline",
+      "p": "robots.txt",
+      "status": 404,
+      "body": "Not retained"
+    },
+    {
+      "v": "baseline",
+      "p": "sitemap.xml",
+      "status": 404,
+      "body": "Not retained"
+    },
+    {
+      "v": "candidate",
+      "p": "robots.txt",
+      "status": 404,
+      "body": "Not retained"
+    },
+    {
+      "v": "candidate",
+      "p": "sitemap.xml",
+      "status": 404,
+      "body": "Not retained"
+    }
+  ],
+  "links": [
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/about-us",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/contact-us",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/request-a-consultation",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/request-a-consultation",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/request-a-consultation",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-irrigation-water-management",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/services/commercial-landscape-construction",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/blog/tag/case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/blog/tag/case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/tag/case-study",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/baseline/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/baseline/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/about-us",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/contact-us",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/request-a-consultation",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/request-a-consultation",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/request-a-consultation",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/blog/tag/case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "to": "/candidate/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/blog/tag/case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/tag/case-study",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "to": "/candidate/contact-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/about-us",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/services",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/services/commercial-landscape-construction",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/services/commercial-irrigation-water-management",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/blog",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/request-a-consultation",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/blog/austin-tx-model-homes-landscaping-case-study",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/",
+      "status": 200
+    },
+    {
+      "from": "http://127.0.0.1:3043/candidate/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "to": "/candidate/contact-us",
+      "status": 200
+    }
+  ],
+  "schema": [
+    {
+      "url": "https://www.nxnwl.com/",
+      "count": 2,
+      "invalidReported": 0,
+      "types": [
+        "VideoObject",
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/about-us",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/contact-us",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/services",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/request-a-consultation",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/blog",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/tag/case-study",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "count": 2,
+      "invalidReported": 0,
+      "types": [
+        "VideoObject",
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "count": 1,
+      "invalidReported": 0,
+      "types": [
+        "LocalBusiness"
+      ]
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "count": 2,
+      "invalidReported": 0,
+      "types": [
+        "VideoObject",
+        "LocalBusiness"
+      ]
+    }
+  ],
+  "inventory": {
+    "baseline": [
+      "about-us\\index.html",
+      "blog\\apartment-complex-landscapes-benefits-outdoor-fire-feature\\index.html",
+      "blog\\apartment-complex-plant-selection-considerations-austin-tx\\index.html",
+      "blog\\austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply\\index.html",
+      "blog\\austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association\\index.html",
+      "blog\\austin-tx-model-homes-landscaping-case-study\\index.html",
+      "blog\\best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping\\index.html",
+      "blog\\index.html",
+      "blog\\tag\\case-study\\index.html",
+      "contact-us\\index.html",
+      "index.html",
+      "request-a-consultation\\index.html",
+      "services\\commercial-irrigation-water-management\\index.html",
+      "services\\commercial-landscape-construction\\index.html",
+      "services\\index.html"
+    ],
+    "candidate": [
+      "about-us\\index.html",
+      "blog\\apartment-complex-landscapes-benefits-outdoor-fire-feature\\index.html",
+      "blog\\apartment-complex-plant-selection-considerations-austin-tx\\index.html",
+      "blog\\austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply\\index.html",
+      "blog\\austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association\\index.html",
+      "blog\\austin-tx-model-homes-landscaping-case-study\\index.html",
+      "blog\\best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping\\index.html",
+      "blog\\index.html",
+      "blog\\tag\\case-study\\index.html",
+      "contact-us\\index.html",
+      "index.html",
+      "request-a-consultation\\index.html",
+      "services\\commercial-irrigation-water-management\\index.html",
+      "services\\commercial-landscape-construction\\index.html",
+      "services\\index.html"
+    ]
+  },
+  "keyboard": [
+    {
+      "text": "/",
+      "href": "/candidate/",
+      "outline": "auto"
+    },
+    {
+      "text": "/about-us",
+      "href": "/candidate/about-us",
+      "outline": "auto"
+    },
+    {
+      "text": "/services",
+      "href": "/candidate/services",
+      "outline": "auto"
+    },
+    {
+      "text": "/services/commercial-landscape-construction",
+      "href": "/candidate/services/commercial-landscape-construction",
+      "outline": "auto"
+    },
+    {
+      "text": "/services/commercial-irrigation-water-management",
+      "href": "/candidate/services/commercial-irrigation-water-management",
+      "outline": "auto"
+    },
+    {
+      "text": "/blog",
+      "href": "/candidate/blog",
+      "outline": "auto"
+    },
+    {
+      "text": "/request-a-consultation",
+      "href": "/candidate/request-a-consultation",
+      "outline": "auto"
+    },
+    {
+      "text": "/",
+      "href": "/candidate/",
+      "outline": "auto"
+    },
+    {
+      "text": "/contact-us",
+      "href": "/candidate/contact-us",
+      "outline": "auto"
+    },
+    {
+      "text": "commercial landscape construction",
+      "href": "/candidate/services/commercial-landscape-construction",
+      "outline": "auto"
+    },
+    {
+      "text": "irrigation and water management",
+      "href": "/candidate/services/commercial-irrigation-water-management",
+      "outline": "auto"
+    },
+    {
+      "text": "request a consultation",
+      "href": "/candidate/request-a-consultation",
+      "outline": "auto"
+    }
+  ],
+  "keyboardDestination": "http://127.0.0.1:3043/candidate/request-a-consultation",
+  "endedAt": "2027-01-01T02:47:58.736Z"
+}

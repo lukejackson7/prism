@@ -1,0 +1,74 @@
+[
+  {
+    "variant": "baseline",
+    "viewport": "desktop",
+    "errors": [],
+    "heading": "Austin, TX Model Homes Landscaping Case Study",
+    "overflow": false,
+    "links": []
+  },
+  {
+    "variant": "baseline",
+    "viewport": "mobile",
+    "errors": [],
+    "heading": "Austin, TX Model Homes Landscaping Case Study",
+    "overflow": false,
+    "links": []
+  },
+  {
+    "variant": "candidate",
+    "viewport": "desktop",
+    "errors": [],
+    "heading": "Austin, TX Model Homes Landscaping Case Study",
+    "summary": "Model-home landscaping: decision summary for builders\n\nThis case study describes Tiffany Martin Peters designing landscaping at more than 20 model homes in the Austin area.\n\nPlanning inputs: builders supplied a budget and house plot measurements for planting beds, plant selection and irrigation design.\nIrrigation approach: hydrozoning grouped plants with similar water, soil and sun needs.\nMaintenance horizon: the published account describes installation followed by maintenance for two or three years until the development homes were sold.\n\nExplore commercial landscape construction and irrigation and water management, or request a consultation.",
+    "overflow": false,
+    "links": [
+      {
+        "text": "commercial landscape construction",
+        "url": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+        "status": 200,
+        "heading": "Landscape Construction"
+      },
+      {
+        "text": "irrigation and water management",
+        "url": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+        "status": 200,
+        "heading": "Irrigation and Water Management"
+      },
+      {
+        "text": "request a consultation",
+        "url": "http://127.0.0.1:3043/candidate/request-a-consultation",
+        "status": 200,
+        "heading": "Request a Consultation"
+      }
+    ]
+  },
+  {
+    "variant": "candidate",
+    "viewport": "mobile",
+    "errors": [],
+    "heading": "Austin, TX Model Homes Landscaping Case Study",
+    "summary": "Model-home landscaping: decision summary for builders\n\nThis case study describes Tiffany Martin Peters designing landscaping at more than 20 model homes in the Austin area.\n\nPlanning inputs: builders supplied a budget and house plot measurements for planting beds, plant selection and irrigation design.\nIrrigation approach: hydrozoning grouped plants with similar water, soil and sun needs.\nMaintenance horizon: the published account describes installation followed by maintenance for two or three years until the development homes were sold.\n\nExplore commercial landscape construction and irrigation and water management, or request a consultation.",
+    "overflow": false,
+    "links": [
+      {
+        "text": "commercial landscape construction",
+        "url": "http://127.0.0.1:3043/candidate/services/commercial-landscape-construction",
+        "status": 200,
+        "heading": "Landscape Construction"
+      },
+      {
+        "text": "irrigation and water management",
+        "url": "http://127.0.0.1:3043/candidate/services/commercial-irrigation-water-management",
+        "status": 200,
+        "heading": "Irrigation and Water Management"
+      },
+      {
+        "text": "request a consultation",
+        "url": "http://127.0.0.1:3043/candidate/request-a-consultation",
+        "status": 200,
+        "heading": "Request a Consultation"
+      }
+    ]
+  }
+]

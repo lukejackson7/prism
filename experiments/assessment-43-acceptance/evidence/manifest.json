@@ -1,0 +1,117 @@
+{
+  "createdAt": "2027-01-01T02:39:44.151Z",
+  "source": "server/src/fixtures/assessment-43.json.gz",
+  "sourceSha256": "1ccb9ad0130f065c8ccda39ec8485c057f683feede8389f8e9f3740b50ceedaa",
+  "templateVersion": "5.3.2",
+  "promptSourceHash": "8900501d3fee0390559a12edba2b4ce3852d7432d487e5204fef70dd12fb6dc9",
+  "implementationSha256": "3fa3a3124f5d07f6c68d8d5bbd5b3385dd0678a12eb5d94feb447849c0f19f12",
+  "testingSha256": "b0ace6a44c082f01cfab6be18f308a00e001442957ca91786d5ca6d6e2844128",
+  "limitations": "Reconstruction from retained extracted text and metadata, not original HTML/CSS/CMS or a production visual baseline. Missing forms/assets/endpoints are not invented. No live source revalidation.",
+  "pages": [
+    {
+      "url": "https://www.nxnwl.com/",
+      "file": "index.html",
+      "retainedTextSha256": "016b804460f6c06c0b5473ba90e9ae8141822217ad7cb5cb88507b6bfe5db77c",
+      "baselineSha256": "7decd8ee4f74a561a5a297382ef4cee15c332f1af40fc17874cb3ba12a568d31",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/about-us",
+      "file": "about-us/index.html",
+      "retainedTextSha256": "b33f28467c3fba48c927c45ea5231db584d61c85a1ce81b71f7b7d6353e82d12",
+      "baselineSha256": "4e59e5e7fa470e2a90f94c7fd779d967f88728b5da99819cde3d269ff2038bc0",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/contact-us",
+      "file": "contact-us/index.html",
+      "retainedTextSha256": "0abf6db16199a71d674543efdbc8988da97f4a1485c2d96500c3df4e0bd08d4e",
+      "baselineSha256": "0a3b38f6fe4d72d8a72ad43814f1ca926325056534e4f89b37ae667a5ef8520b",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/services",
+      "file": "services/index.html",
+      "retainedTextSha256": "db74d04aca89dca669319b656a2c078a98559fec31d415fc04e679e0fdf28974",
+      "baselineSha256": "2db09537bcadf9481b7ddecc480f8719b61ecb8ff5d667fe637d323fb943b19b",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/request-a-consultation",
+      "file": "request-a-consultation/index.html",
+      "retainedTextSha256": "1fdb63507be939ae4c4fb0cf09ccded84fd6d8bc807f237c7895236a7dab741a",
+      "baselineSha256": "d9d4968abd44224c24ef16fb8084695ed4be6959ffa730a6a4e52b378567f0ab",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/services/commercial-irrigation-water-management",
+      "file": "services/commercial-irrigation-water-management/index.html",
+      "retainedTextSha256": "bce34f6bd0a167c6c361414a55bcfc2b97c7b9b4d890416c33fd33876c6f2516",
+      "baselineSha256": "0d29d6ddc9b5893a462e37f21067bb20f4bbceab5c47d6dd0981ad5d6d586b96",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/services/commercial-landscape-construction",
+      "file": "services/commercial-landscape-construction/index.html",
+      "retainedTextSha256": "f40cd2085c3f51f995eea8eef81516b3cc6aea74dd840043e9709f9faaad75c6",
+      "baselineSha256": "d5627f3a7417ed55758de0597eb96d858aaa697c08e9f035e51175adc3bc5eb0",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/blog",
+      "file": "blog/index.html",
+      "retainedTextSha256": "537ff0beff010b2652733c22b620e52e09b4e2fac625a00edd3fd3b35190e019",
+      "baselineSha256": "0927d9a22959a4448789f5bb462c1a5a2061f19344b4c52eb82a1e18070aabb7",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-model-homes-landscaping-case-study",
+      "file": "blog/austin-tx-model-homes-landscaping-case-study/index.html",
+      "retainedTextSha256": "bf8fc7e8e9717bb3e0857457973050918941c2463c62e1ade1455b4b4feebd5d",
+      "baselineSha256": "7112d89e06a1eba94b082140ac67b4e6d6a64e03b44211d341d7af442767875d",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/apartment-complex-landscapes-benefits-outdoor-fire-feature",
+      "file": "blog/apartment-complex-landscapes-benefits-outdoor-fire-feature/index.html",
+      "retainedTextSha256": "93919ae41f596a8e0dde762f8ae2f5ec4b9cde8c200efb87286caa5ccb850e3d",
+      "baselineSha256": "355176cfdaaa7bad1270018b5f75447c3eb625bdf47f7e45a04d029937953ad7",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/tag/case-study",
+      "file": "blog/tag/case-study/index.html",
+      "retainedTextSha256": "448d752208435ca0cc1fd588ffabf55d1ebbe9dfba6ea90335c0933d30655fc0",
+      "baselineSha256": "d9a2922930782cb81727358ddc2d93241ef39c4a2130a2cf2f6717285e39f1c5",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/apartment-complex-plant-selection-considerations-austin-tx",
+      "file": "blog/apartment-complex-plant-selection-considerations-austin-tx/index.html",
+      "retainedTextSha256": "ef2de6faa87ac025408a78a6ef798a86f0c8e2924d0a3801451839324f65506e",
+      "baselineSha256": "e87e0cd7025eed174457eea284db8f1748d64e29f0ef7b0ee96ac47efb71673b",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply",
+      "file": "blog/austin-tx-commercial-landscape-maintenance-case-study-ewing-irrigation-landscape-supply/index.html",
+      "retainedTextSha256": "88aec7df092acd56de6c7758f51ce3363d7d8833ac8cbe7af720d0b048c191ce",
+      "baselineSha256": "7932ceab2e337a64e9f4fb5839ab92694a5abaeda4659d703fa5178a559f1730",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping",
+      "file": "blog/best-drought-heat-disease-pest-tolerant-plants-commercial-landscaping/index.html",
+      "retainedTextSha256": "56cff8aa21d4c5fc0a179b5e846c8b06582119c3193903f455b3630214ac1cce",
+      "baselineSha256": "2bcf17046302b20f1cdbb884ea64aa13633437c6cf139aa220469bbe2c8bcfa6",
+      "observedStatus": 200
+    },
+    {
+      "url": "https://www.nxnwl.com/blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association",
+      "file": "blog/austin-tx-commercial-landscaping-case-study-lakewind-homeowners-association/index.html",
+      "retainedTextSha256": "e1d4e724fc33dc6e2c73d0030402932a5e05ca06f17ce7b603339a250ef79c49",
+      "baselineSha256": "fd7898f8f8ce601b8b609d52e52d8b8b778cbec706a2b60d067a480cdbe4e33b",
+      "observedStatus": 200
+    }
+  ]
+}
