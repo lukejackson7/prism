@@ -1,0 +1,38 @@
+{
+  "synthetic": true,
+  "source": {
+    "url": "https://directory.example/target",
+    "identity": "matched",
+    "status": "inspected",
+    "passages": [
+      {
+        "url": "https://directory.example/target",
+        "excerpt": "Target Heating\nPhone: 512-555-9999\nIndependent directory\nPhone: 561-377-6341"
+      }
+    ]
+  },
+  "officialPages": [
+    {
+      "url": "https://target.example/",
+      "text": "Target Heating\nPhone: 512-555-1212\nServices offered: Heat pump repair in Austin"
+    }
+  ],
+  "authorization": {
+    "comparisonId": "b3de7d43160ea466b7ce5f9fe3c19dbe64fd0f8fa92c90270b421950a300dc71",
+    "evidenceHash": "56b332bce3249caaeea644759081fd905761f76ad8f8479d70119e9367e8462f",
+    "sourceHash": "00f6de346e9b9c60b9271054696d6231414498bab6db1f1c056eed89de64a860",
+    "beforeClaimId": "e62324ac11f136774576f08298ad368309de65870b563bfac343823d6d0b13bf",
+    "afterClaimId": "6533a7a6cc8491968940eddf8677147cc12671a6c7899e6150ce42489e9cd064",
+    "proposer": "Synthetic researcher",
+    "reviewer": "Synthetic independent source reviewer",
+    "sameEntityAndRole": true,
+    "currentFactsVerified": true,
+    "ownerApproved": true,
+    "separateScopeApproved": true,
+    "customerBenefit": "Restore the approved inquiry route for heat-pump repair buyers contacting the business through this specific profile.",
+    "permissionReference": "Synthetic account owner grants this exact phone edit; no other profile fields or production account authorized.",
+    "validationPlan": "Separate checker compares frozen profile against both original subject fields and authorization, preserving unrelated fields and revision history.",
+    "accessMode": "authorized account edit",
+    "estimatedHours": 1
+  }
+}

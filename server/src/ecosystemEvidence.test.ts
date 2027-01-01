@@ -49,7 +49,9 @@ async function holisticRegression(f:Awaited<ReturnType<typeof fixture>>){
    return original(input,init);
   };
   const start=await f.call('/research',{kind:'analyze',website:'https://holistic.example/',location:'Austin',approved:true,maxBudget:4,holisticResearch:true});
-  let done=await f.wait(start.id);assert.equal(done.holisticResearch,true);assert.equal(searches,2);assert.ok(done.committed<=done.maxBudget);
+  let done=await f.wait(start.id);assert.equal(done.holisticResearch,true);assert.equal(searches,3,'Two source-discovery questions plus bounded official-evidence synthesis when external routes find no record');assert.ok(done.committed<=done.maxBudget);
+  const synthesized=(await f.call(`/research/${start.id}/ecosystem-results`)).businesses[0].evidence;
+  assert.equal(synthesized.findings.length,0,'Unsuccessful research never forces an opportunity');
   const before=searches,analysis=f.calls.analysis,visibility=f.calls.visibility;
   await f.call(`/research/${start.id}/businesses/${done.results[0].id}/recover`,{});
   const quote=await f.call(`/research/${start.id}/ecosystem-estimate`,{businessIds:[done.results[0].id]});

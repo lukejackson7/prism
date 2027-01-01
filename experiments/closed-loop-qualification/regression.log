@@ -1,0 +1,1776 @@
+
+> aeo-intelligence@0.1.0 test
+> node scripts/test.mjs
+
+TAP version 13
+# Subtest: question dimensions preserve uncertainty and configuration; low visibility alone does not create work
+ok 1 - question dimensions preserve uncertainty and configuration; low visibility alone does not create work
+  ---
+  duration_ms: 14.656
+  ...
+# Subtest: commercial plans link only related questions, separate maintenance, and never imply causation
+ok 2 - commercial plans link only related questions, separate maintenance, and never imply causation
+  ---
+  duration_ms: 15.1522
+  ...
+# Subtest: competitor advantages need matched identity and grounded saved page evidence
+ok 3 - competitor advantages need matched identity and grounded saved page evidence
+  ---
+  duration_ms: 10.7039
+  ...
+# Subtest: domain labels resolve to saved identities, source labels stay outside competitors, and external listings stay unverified
+ok 4 - domain labels resolve to saved identities, source labels stay outside competitors, and external listings stay unverified
+  ---
+  duration_ms: 4.7322
+  ...
+# Subtest: website benchmarks require saved service and market relevance independently of quantitative eligibility
+ok 5 - website benchmarks require saved service and market relevance independently of quantitative eligibility
+  ---
+  duration_ms: 2.6876
+  ...
+# Subtest: authorized worker reuses shared competitor crawls without additional paid analysis or duplicate collection
+ok 6 - authorized worker reuses shared competitor crawls without additional paid analysis or duplicate collection
+  ---
+  duration_ms: 1936.8065
+  ...
+# Subtest: arbitrary industries use grounded semantic relationships and preserve supplier and unsupported exclusions
+ok 7 - arbitrary industries use grounded semantic relationships and preserve supplier and unsupported exclusions
+  ---
+  duration_ms: 19.7754
+  ...
+# Subtest: recommendation tables retain their introductory context across sentences and distinguish source lists
+ok 8 - recommendation tables retain their introductory context across sentences and distinguish source lists
+  ---
+  duration_ms: 11.5539
+  ...
+# Subtest: bounded workers drain in-flight work after a fatal failure and never admit the rest
+ok 9 - bounded workers drain in-flight work after a fatal failure and never admit the rest
+  ---
+  duration_ms: 79.8823
+  ...
+# Subtest: prompt compaction reduces repeated navigation while original evidence and source attribution survive
+ok 10 - prompt compaction reduces repeated navigation while original evidence and source attribution survive
+  ---
+  duration_ms: 1.4141
+  ...
+# Subtest: completed business evidence is available during concurrent analysis; individual offline recovery preserves paid results and recalculates plans
+ok 11 - completed business evidence is available during concurrent analysis; individual offline recovery preserves paid results and recalculates plans
+  ---
+  duration_ms: 1770.8766
+  ...
+# Subtest: builder targets qualify through explicit building work and supporting contact routes without shared-menu leakage
+ok 12 - builder targets qualify through explicit building work and supporting contact routes without shared-menu leakage
+  ---
+  duration_ms: 7.8356
+  ...
+# Subtest: assessment 40 consolidates purchasing work and reduces the handoff without losing original sources
+not ok 13 - assessment 40 consolidates purchasing work and reduces the handoff without losing original sources
+  ---
+  duration_ms: 59.1684
+  location: 'C:\\Users\\LukeJ\\Prism AEO\\server\\src\\assessment40Execution.test.ts:1:1897'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\LukeJ\Prism AEO\server\src\assessment40Execution.test.ts:29:9)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:931:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:629:18)
+    Test.postRun (node:internal/test_runner/test:1042:19)
+    Test.run (node:internal/test_runner/test:970:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: legacy award packet is preparation; publication and invented passages still fail their boundaries
+not ok 14 - legacy award packet is preparation; publication and invented passages still fail their boundaries
+  ---
+  duration_ms: 28.2758
+  location: 'C:\\Users\\LukeJ\\Prism AEO\\server\\src\\assessment40Execution.test.ts:1:2986'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      test('legacy award packet is preparation; publication and invented passages still fail their boundaries',()=>{
+      const e=fixture.angelo.ecosystemResearch;
+      const raw={url:'https://jangelodesignbuild.com/',pages:e.officialPages,ecosystemResearch:e};
+      const o=competitiveOptimizations(raw)[0];assert.ok(o);
+      assert.equal(sourcePreparation(o.competitiveFinding),true);
+      assert.equal(o.contentDevelopmentRequired,false);assert.equal(o.planningOnly,undefined);
+      assert.equal(recommendationRejection(o,raw),'');
+      assert.equal(consolidatedWorkload([o]).recommended.length,1);
+      const c={...o.competitiveFinding,actions:'Prepare a source packet and publish a new guide on the website.'};
+      assert.equal(sourcePreparation(c),false);
+      assert.ok(recommendationRejection({...o,work:c.actions},raw));
+      assert.equal(competitiveOptimizations({...raw,ecosystemResearch:{...e,findings:[{...o.competitiveFinding,evidence:[{url:raw.url,excerpt:'Invented award credential unsupported by saved original records'}]}]}}).length,0);
+      })
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (C:\Users\LukeJ\Prism AEO\server\src\assessment40Execution.test.ts:46:50)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:931:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:629:18)
+    Test.postRun (node:internal/test_runner/test:1042:19)
+    Test.run (node:internal/test_runner/test:970:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: explicit initial strategic drafting is bounded by configuration, evidence and one-day effort
+not ok 15 - explicit initial strategic drafting is bounded by configuration, evidence and one-day effort
+  ---
+  duration_ms: 72.5516
+  location: 'C:\\Users\\LukeJ\\Prism AEO\\server\\src\\assessment40Execution.test.ts:1:3968'
+  failureType: 'testCodeFailure'
+  error: "Cannot read properties of undefined (reading 'optimizationCategory')"
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    optimizationApproach (C:\Users\LukeJ\Prism AEO\server\src\competitiveOptimization.ts:12:11)
+    withEvidence (C:\Users\LukeJ\Prism AEO\server\src\assessmentAccuracy.ts:16:33)
+    Array.map (<anonymous>)
+    validatedAssessment (C:\Users\LukeJ\Prism AEO\server\src\assessmentAccuracy.ts:40:44)
+    generateImplementationPrompt (C:\Users\LukeJ\Prism AEO\server\src\implementationPrompt.ts:61:30)
+    TestContext.<anonymous> (C:\Users\LukeJ\Prism AEO\server\src\assessment40Execution.test.ts:74:15)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:931:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:629:18)
+    Test.postRun (node:internal/test_runner/test:1042:19)
+  ...
+# Subtest: assessment 43 withholds municipal assertions while preserving the model-home intervention and source history
+ok 16 - assessment 43 withholds municipal assertions while preserving the model-home intervention and source history
+  ---
+  duration_ms: 654.4868
+  ...
+# Subtest: material external references cannot be hidden in any competitive proposal field
+ok 17 - material external references cannot be hidden in any competitive proposal field
+  ---
+  duration_ms: 2.9639
+  ...
+# Subtest: each named original requires its own exact inspected support, independently of preparation or public delivery
+ok 18 - each named original requires its own exact inspected support, independently of preparation or public delivery
+  ---
+  duration_ms: 1.5877
+  ...
+# Subtest: scope relevance is separate from evidence availability and preserves relevant strategic preparation
+ok 19 - scope relevance is separate from evidence availability and preserves relevant strategic preparation
+  ---
+  duration_ms: 0.606
+  ...
+# Subtest: the selected package content setting reaches assessment qualification without bypassing missing evidence
+ok 20 - the selected package content setting reaches assessment qualification without bypassing missing evidence
+  ---
+  duration_ms: 558.5582
+  ...
+# Subtest: assessment 43 paired handoffs keep explicit selected IDs, gated work and bounded acceptance consistent
+not ok 21 - assessment 43 paired handoffs keep explicit selected IDs, gated work and bounded acceptance consistent
+  ---
+  duration_ms: 551.2506
+  location: 'C:\\Users\\LukeJ\\Prism AEO\\server\\src\\assessment43Evidence.test.ts:1:7535'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + Set(1) {
+    - Set(2) {
+        'assessment:43:opportunity:1',
+    -   'assessment:43:opportunity:3'
+      }
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\LukeJ\Prism AEO\server\src\assessment43Evidence.test.ts:91:9)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:931:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:629:18)
+    Test.postRun (node:internal/test_runner/test:1042:19)
+    Test.run (node:internal/test_runner/test:970:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: exact areas[1].value regression, malformed neighboring fields and incomplete JSON retain supported evidence
+ok 22 - exact areas[1].value regression, malformed neighboring fields and incomplete JSON retain supported evidence
+  ---
+  duration_ms: 27.1994
+  ...
+# Subtest: authorized lifecycle survives absent browsers, concurrent sessions, shared multiple services, budgets and persisted recovery
+ok 23 - authorized lifecycle survives absent browsers, concurrent sessions, shared multiple services, budgets and persisted recovery
+  ---
+  duration_ms: 4064.3071
+  ...
+# Subtest: revalidation keeps empty scopes reviewable without requesting speculative facts or access
+ok 24 - revalidation keeps empty scopes reviewable without requesting speculative facts or access
+  ---
+  duration_ms: 4.6297
+  ...
+# Subtest: assessment 24 rejects the actual automation, DIY, satisfaction and weekly-route false positives
+ok 25 - assessment 24 rejects the actual automation, DIY, satisfaction and weekly-route false positives
+  ---
+  duration_ms: 11.4148
+  ...
+# Subtest: explicit service commitments and actual quotation policies survive
+ok 26 - explicit service commitments and actual quotation policies survive
+  ---
+  duration_ms: 1.4118
+  ...
+# Subtest: offline assessment replay preserves findings and measurements while removing unsupported advantages
+ok 27 - offline assessment replay preserves findings and measurements while removing unsupported advantages
+  ---
+  duration_ms: 1742.2023
+  ...
+# Subtest: shared-page batches count setup once and optional capabilities are deferred
+ok 28 - shared-page batches count setup once and optional capabilities are deferred
+  ---
+  duration_ms: 61.5258
+  ...
+# Subtest: all estimates use only the owning budget; concurrent analysis, migration and free reuse preserve accounting
+ok 29 - all estimates use only the owning budget; concurrent analysis, migration and free reuse preserve accounting
+  ---
+  duration_ms: 489.337
+  ...
+# Subtest: representative searches are verbatim, unique, evaluated purchasing questions from the saved measurement
+ok 30 - representative searches are verbatim, unique, evaluated purchasing questions from the saved measurement
+  ---
+  duration_ms: 7.6438
+  ...
+# Subtest: client assessment follows the requested section order, hides model IDs and fees, and retains internal evidence
+ok 31 - client assessment follows the requested section order, hides model IDs and fees, and retains internal evidence
+  ---
+  duration_ms: 50.026
+  ...
+# Subtest: comparative claims require saved passages on both sides and matching measured competitors
+ok 32 - comparative claims require saved passages on both sides and matching measured competitors
+  ---
+  duration_ms: 3.8187
+  ...
+# Subtest: maintenance and partially verified claims cannot become major implementation priorities
+ok 33 - maintenance and partially verified claims cannot become major implementation priorities
+  ---
+  duration_ms: 1.9242
+  ...
+# Subtest: download names include business and assessment date, distinguish drafts and proposals, and prevent unsafe paths
+ok 34 - download names include business and assessment date, distinguish drafts and proposals, and prevent unsafe paths
+  ---
+  duration_ms: 0.6678
+  ...
+# Subtest: saved One Way assessment presents actual counts and supported work without internal commercial labels or aggregate scores
+ok 35 - saved One Way assessment presents actual counts and supported work without internal commercial labels or aggregate scores
+  ---
+  duration_ms: 45.8187
+  ...
+# Subtest: proposal freezes configurable fees, factual requirements, affected pages and measurable acceptance
+not ok 36 - proposal freezes configurable fees, factual requirements, affected pages and measurable acceptance
+  ---
+  duration_ms: 11.3574
+  location: 'C:\\Users\\LukeJ\\Prism AEO\\server\\src\\clientReports.test.ts:1:1414'
+  failureType: 'testCodeFailure'
+  error: '$920.00'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (C:\Users\LukeJ\Prism AEO\server\src\clientReports.test.ts:27:156)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:931:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:629:18)
+    Test.postRun (node:internal/test_runner/test:1042:19)
+    Test.run (node:internal/test_runner/test:970:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: comparison keeps the business first, sorts peers, and scales empty and full bars to the eligible sample
+ok 37 - comparison keeps the business first, sorts peers, and scales empty and full bars to the eligible sample
+  ---
+  duration_ms: 11.0907
+  ...
+# Subtest: report rendering preserves saved evidence and retains authored notes without repeating generated summaries
+ok 38 - report rendering preserves saved evidence and retains authored notes without repeating generated summaries
+  ---
+  duration_ms: 4.5171
+  ...
+# Subtest: monthly report compares only fresh matching measurements and distinguishes observed change from impact
+ok 39 - monthly report compares only fresh matching measurements and distinguishes observed change from impact
+  ---
+  duration_ms: 7.7292
+  ...
+# Subtest: missing research and stale website evidence do not fabricate performance or implementation work
+ok 40 - missing research and stale website evidence do not fabricate performance or implementation work
+  ---
+  duration_ms: 2.7009
+  ...
+# Subtest: coverage keeps perfect conclusive results while exposing unresolved checks and content findings
+ok 41 - coverage keeps perfect conclusive results while exposing unresolved checks and content findings
+  ---
+  duration_ms: 0.6573
+  ...
+# Subtest: reports embed official wordmarks offline and explain missing platform results
+ok 42 - reports embed official wordmarks offline and explain missing platform results
+  ---
+  duration_ms: 91.4085
+  ...
+# Subtest: platform cards show percentage first, evaluated counts second, and preserve the overall denominator
+ok 43 - platform cards show percentage first, evaluated counts second, and preserve the overall denominator
+  ---
+  duration_ms: 11.2433
+  ...
+# Subtest: partial results exclude missing and unreviewed searches without turning them into zero
+ok 44 - partial results exclude missing and unreviewed searches without turning them into zero
+  ---
+  duration_ms: 6.3551
+  ...
+# Subtest: unavailable, unmeasured and informational-only results never display a zero rate
+ok 45 - unavailable, unmeasured and informational-only results never display a zero rate
+  ---
+  duration_ms: 25.9051
+  ...
+# Subtest: Premier replay: a retained empty Organization name is unknown, and missing history facts cannot enter executable scope
+ok 46 - Premier replay: a retained empty Organization name is unknown, and missing history facts cannot enter executable scope
+  ---
+  duration_ms: 592.4274
+  ...
+# {"sourceSha256":"bc90882772db18a1eb2c901c42759d828a2ad6012d559529f2547082284a7c1b","mode":"investigation_only","productionDefect":"Not established from projected schema","completion":"No executable task; original schema and owner history unresolved"}
+# Subtest: J. Angelo replay: all referenced award originals must exist before a packet is executable
+ok 47 - J. Angelo replay: all referenced award originals must exist before a packet is executable
+  ---
+  duration_ms: 486.3122
+  ...
+# {"sourceSha256":"56dfbad98a3e23c34c7fe7bb46b1252d047cdfd29a640e12608679b8b9fbd7eb","mode":"investigation_only","rejection":"Verification dependency: original issuer or third-party records are required; official claims and repeated profiles are not verification; required numbered original is not mapped: 2024 winners book page 52; required numbered original is not mapped: 2025 winners book page 48; required numbered original is not mapped: 2025 winners book page 50; required numbered original is not mapped: 2025 finalists list page 9","deliverables":0}
+# Subtest: Caden replay: publisher footer phone is excluded and the stale fully-approved comparison is rejected
+ok 48 - Caden replay: publisher footer phone is excluded and the stale fully-approved comparison is rejected
+  ---
+  duration_ms: 611.9636
+  ...
+# {"sourceSha256":"94af07d14db8711eb09a565ac0ac9cca19a49060928e81a95a883f143e08ac06","phoneClaims":["(512) 364-0278","+1-512-364-0278","(512) 364-0278","+1-512-364-0278"],"profileCorrection":"Not applicable; already satisfied","accountChanged":false,"websiteTasks":"Separate conditional website scope; no account-only authorization inferred"}
+# Subtest: attribution boundaries exclude headers, publisher prose/schema, reviews and unrelated similarly named businesses
+ok 49 - attribution boundaries exclude headers, publisher prose/schema, reviews and unrelated similarly named businesses
+  ---
+  duration_ms: 1.7957
+  ...
+# Subtest: positive strategic asset: sufficient originals, rights and enabled capacity support draft development without mandatory output
+ok 50 - positive strategic asset: sufficient originals, rights and enabled capacity support draft development without mandatory output
+  ---
+  duration_ms: 171.7851
+  ...
+# Subtest: positive external profile: a real subject-field difference and explicit account scope qualify; satisfied or unauthorized variants do not
+ok 51 - positive external profile: a real subject-field difference and explicit account scope qualify; satisfied or unauthorized variants do not
+  ---
+  duration_ms: 186.7857
+  ...
+# Subtest: confirmed original schema discrepancy remains eligible; a projected omission or unavailable expected fact does not
+ok 52 - confirmed original schema discrepancy remains eligible; a projected omission or unavailable expected fact does not
+  ---
+  duration_ms: 0.8754
+  ...
+# Subtest: single-run research retrieves generic original-document dependencies within existing caps and retains admission on read
+ok 53 - single-run research retrieves generic original-document dependencies within existing caps and retains admission on read
+  ---
+  duration_ms: 687.1374
+  ...
+# Subtest: document pages outrank repeated profiles without a per-host cap blocking required originals; undiscovered model URLs stay unrequested
+ok 54 - document pages outrank repeated profiles without a per-host cap blocking required originals; undiscovered model URLs stay unrequested
+  ---
+  duration_ms: 2.626
+  ...
+# Subtest: review, export, outreach, client delivery and comparable monitoring
+ok 55 - review, export, outreach, client delivery and comparable monitoring
+  ---
+  duration_ms: 2858.5795
+  ...
+# Subtest: fresh and historical qualification require a high-confidence task inside the executable scope
+ok 56 - fresh and historical qualification require a high-confidence task inside the executable scope
+  ---
+  duration_ms: 13.6116
+  ...
+# Subtest: structured claims use original values and expected-fact passages independently of proposed wording
+ok 57 - structured claims use original values and expected-fact passages independently of proposed wording
+  ---
+  duration_ms: 3.5487
+  ...
+# Subtest: offline saved responses distinguish requested selections, examples, citations and identities
+ok 58 - offline saved responses distinguish requested selections, examples, citations and identities
+  ---
+  duration_ms: 16.3918
+  ...
+# Subtest: independent competitor research creates scoped opportunities from an empty initial plan
+ok 59 - independent competitor research creates scoped opportunities from an empty initial plan
+  ---
+  duration_ms: 47.1693
+  ...
+# Subtest: qualification evaluates visibility independently and never equates missing evidence with no opportunity
+ok 60 - qualification evaluates visibility independently and never equates missing evidence with no opportunity
+  ---
+  duration_ms: 5.8043
+  ...
+# Subtest: evidence validates individual findings and automatically recovers only exact same-site passages
+ok 61 - evidence validates individual findings and automatically recovers only exact same-site passages
+  ---
+  duration_ms: 37.3561
+  ...
+# Subtest: legacy question fallback avoids assumed recurring plans or hardcoded equipment scenarios
+ok 62 - legacy question fallback avoids assumed recurring plans or hardcoded equipment scenarios
+  ---
+  duration_ms: 1.0823
+  ...
+# Subtest: executive website-only assessment excludes charts, unverified priorities and invented visibility
+ok 63 - executive website-only assessment excludes charts, unverified priorities and invented visibility
+  ---
+  duration_ms: 19.6576
+  ...
+# Subtest: executive measured assessment reports zero recommendations with sample and compares only equal eligible samples
+ok 64 - executive measured assessment reports zero recommendations with sample and compares only equal eligible samples
+  ---
+  duration_ms: 1.8063
+  ...
+# Subtest: competitive contract qualifies on an already-correct business with successful recommendations and survives the handoff
+ok 65 - competitive contract qualifies on an already-correct business with successful recommendations and survives the handoff
+  ---
+  duration_ms: 90.2593
+  ...
+# Subtest: source summaries, invented passages, unrelated external identities and absent originals cannot establish competitive work
+ok 66 - source summaries, invented passages, unrelated external identities and absent originals cannot establish competitive work
+  ---
+  duration_ms: 0.6132
+  ...
+# Subtest: owner, longer-term and new-content opportunities remain useful strategy context without becoming one-day work
+ok 67 - owner, longer-term and new-content opportunities remain useful strategy context without becoming one-day work
+  ---
+  duration_ms: 4.6327
+  ...
+# Subtest: serialized proposals cannot change actions, evidence or delivery stage after validation
+ok 68 - serialized proposals cannot change actions, evidence or delivery stage after validation
+  ---
+  duration_ms: 1.2052
+  ...
+# Subtest: preparation delivers only a source packet and is budgeted within the one-day allowance
+ok 69 - preparation delivers only a source packet and is budgeted within the one-day allowance
+  ---
+  duration_ms: 31.9755
+  ...
+# Subtest: single-click acquisition retains competitive findings from existing discovery requests without requiring an external defect or extra request
+ok 70 - single-click acquisition retains competitive findings from existing discovery requests without requiring an external defect or extra request
+  ---
+  duration_ms: 467.3673
+  ...
+# Subtest: complete observations and zero recommendations retain their measured denominator
+ok 71 - complete observations and zero recommendations retain their measured denominator
+  ---
+  duration_ms: 0.9758
+  ...
+# Subtest: target uncertainty, peer uncertainty and partial providers use actual ID intersections
+ok 72 - target uncertainty, peer uncertainty and partial providers use actual ID intersections
+  ---
+  duration_ms: 0.6369
+  ...
+# Subtest: equal denominator with different IDs does not establish comparability
+ok 73 - equal denominator with different IDs does not establish comparability
+  ---
+  duration_ms: 0.2001
+  ...
+# Subtest: website benchmarks survive absent quantitative eligibility but require verified relevance and two sources
+ok 74 - website benchmarks survive absent quantitative eligibility but require verified relevance and two sources
+  ---
+  duration_ms: 3.0104
+  ...
+# Subtest: chart recalculates the business on the shared sample and rejects stale IDs
+ok 75 - chart recalculates the business on the shared sample and rejects stale IDs
+  ---
+  duration_ms: 30.9655
+  ...
+# Subtest: pairwise overlap without a global intersection cannot produce a ranked chart
+ok 76 - pairwise overlap without a global intersection cannot produce a ranked chart
+  ---
+  duration_ms: 3.3974
+  ...
+# Subtest: saved Longhorn replay retains safeguards and restores all verified peers on 11 actual answers
+ok 77 - saved Longhorn replay retains safeguards and restores all verified peers on 11 actual answers
+  ---
+  duration_ms: 3.1924
+  ...
+# Subtest: upgrade preserves v1 rows and invalidates unsupported scores
+ok 78 - upgrade preserves v1 rows and invalidates unsupported scores
+  ---
+  duration_ms: 1.8979
+  ...
+# Subtest: API validates origins and settings and records failed attempts without a score
+ok 79 - API validates origins and settings and records failed attempts without a score
+  ---
+  duration_ms: 91.474
+  ...
+# Subtest: audit 645 title/description work never qualifies through finding wording or category
+ok 80 - audit 645 title/description work never qualifies through finding wording or category
+  ---
+  duration_ms: 2058.3893
+  ...
+# Subtest: cosmetic exception needs inspectable customer impact; wording cannot manufacture it
+ok 81 - cosmetic exception needs inspectable customer impact; wording cannot manufacture it
+  ---
+  duration_ms: 1.0049
+  ...
+# Subtest: substantive and mixed customer work survives metadata words in the finding
+ok 82 - substantive and mixed customer work survives metadata words in the finding
+  ---
+  duration_ms: 0.5626
+  ...
+# Subtest: discovery rejects missing key, unconfirmed pricing, missing approval and stale quotes without spending
+ok 83 - discovery rejects missing key, unconfirmed pricing, missing approval and stale quotes without spending
+  ---
+  duration_ms: 6.0706
+  ...
+# Subtest: safe sourced discovery, persistent deduplication, shared budgets, caching and visibility isolation
+ok 84 - safe sourced discovery, persistent deduplication, shared budgets, caching and visibility isolation
+  ---
+  duration_ms: 18.6443
+  ...
+# Subtest: failures and interrupted requests retain reservations and are never retried automatically
+ok 85 - failures and interrupted requests retain reservations and are never retried automatically
+  ---
+  duration_ms: 2.6511
+  ...
+# Subtest: candidate validation retains incomplete source evidence for review and rejects unsafe URLs and redirects
+ok 86 - candidate validation retains incomplete source evidence for review and rejects unsafe URLs and redirects
+  ---
+  duration_ms: 1.8199
+  ...
+# Subtest: OpenAI discovery uses bounded Responses web search with source inclusion and no retries
+ok 87 - OpenAI discovery uses bounded Responses web search with source inclusion and no retries
+  ---
+  duration_ms: 3.5386
+  ...
+# Subtest: real Responses search sources remain separate from inline citations and preserve incomplete output
+ok 88 - real Responses search sources remain separate from inline citations and preserve incomplete output
+  ---
+  duration_ms: 0.3353
+  ...
+# Subtest: directory discovery, normalized source paths, safe redirects and partial failures retain reviewable candidates
+ok 89 - directory discovery, normalized source paths, safe redirects and partial failures retain reviewable candidates
+  ---
+  duration_ms: 1.7143
+  ...
+# Subtest: common JSON wrappers, arrays and trailing commas parse without rewriting string values
+ok 90 - common JSON wrappers, arrays and trailing commas parse without rewriting string values
+  ---
+  duration_ms: 0.7875
+  ...
+# Subtest: empty and malformed discovery persist paid output and diagnostic reasons, and retries require fresh approval and budgets
+ok 91 - empty and malformed discovery persist paid output and diagnostic reasons, and retries require fresh approval and budgets
+  ---
+  duration_ms: 6.2696
+  ...
+# Subtest: provider failures distinguish authentication, credits, rate limits, model access and configuration
+ok 92 - provider failures distinguish authentication, credits, rate limits, model access and configuration
+  ---
+  duration_ms: 1.0317
+  ...
+# Subtest: malformed successful HTTP responses retain raw output separately from authentication or search success
+ok 93 - malformed successful HTTP responses retain raw output separately from authentication or search success
+  ---
+  duration_ms: 0.7133
+  ...
+# Subtest: discovery saves the precise sanitized 429 error and request ID without automatically repeating the paid request
+ok 94 - discovery saves the precise sanitized 429 error and request ID without automatically repeating the paid request
+  ---
+  duration_ms: 3.3609
+  ...
+# Subtest: Continue explicitly replaces timed-out discovery batches for 10, 25 and 50 targets, preserving paid successes and reservations
+ok 95 - Continue explicitly replaces timed-out discovery batches for 10, 25 and 50 targets, preserving paid successes and reservations
+  ---
+  duration_ms: 18881.7724
+  ...
+# Subtest: assessment \#35 original diagnostics establish an ambiguous provider block, not a proven malformed request
+ok 96 - assessment \#35 original diagnostics establish an ambiguous provider block, not a proven malformed request
+  ---
+  duration_ms: 10.7288
+  ...
+# Subtest: assessment \#35 service-area table is coverage; only the evidenced Manchaca street address is physical
+ok 97 - assessment \#35 service-area table is coverage; only the evidenced Manchaca street address is physical
+  ---
+  duration_ms: 41.3713
+  ...
+# Subtest: assessment \#35 prompt excludes full ecosystem records, retains verifiable task evidence and paired independent checks
+ok 98 - assessment \#35 prompt excludes full ecosystem records, retains verifiable task evidence and paired independent checks
+  ---
+  duration_ms: 350.5617
+  ...
+# Subtest: a blocked first ecosystem question retains its failure and reservation while other questions finish and cache independently
+ok 99 - a blocked first ecosystem question retains its failure and reservation while other questions finish and cache independently
+  ---
+  duration_ms: 72.0052
+  ...
+# Subtest: recoverable HTTP failure gets one budgeted replacement, with immutable failed rows and no retry loop
+ok 100 - recoverable HTTP failure gets one budgeted replacement, with immutable failed rows and no retry loop
+  ---
+  duration_ms: 98.3328
+  ...
+# Subtest: budget exhaustion, uncertain completion and long Retry-After retain truthful per-question coverage without paid recovery
+ok 101 - budget exhaustion, uncertain completion and long Retry-After retain truthful per-question coverage without paid recovery
+  ---
+  duration_ms: 158.6793
+  ...
+# Subtest: official outbound evidence survives extraction without crawling publishers and manufacturer aliases need identity corroboration
+not ok 102 - official outbound evidence survives extraction without crawling publishers and manufacturer aliases need identity corroboration
+  ---
+  duration_ms: 12.9956
+  location: 'C:\\Users\\LukeJ\\Prism AEO\\server\\src\\driftwoodAssessment35.test.ts:1:11599'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + 'Verification dependency: map each required original and material external claim to its exact inspected passage'
+    - ''
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: ''
+  actual: 'Verification dependency: map each required original and material external claim to its exact inspected passage'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\LukeJ\Prism AEO\server\src\driftwoodAssessment35.test.ts:163:9)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:931:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:629:18)
+    Test.postRun (node:internal/test_runner/test:1042:19)
+    Test.run (node:internal/test_runner/test:970:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: one-click roofing research continues independent questions, uses configured alternatives within budget and never reroutes blocked questions
+ok 103 - one-click roofing research continues independent questions, uses configured alternatives within budget and never reroutes blocked questions
+  ---
+  duration_ms: 1177.442
+  ...
+# Subtest: historical evidence is safe and cannot acquire current evidence or review authority through normalization
+ok 104 - historical evidence is safe and cannot acquire current evidence or review authority through normalization
+  ---
+  duration_ms: 2444.3262
+  ...
+# Subtest: external discovery preserves provenance, suppresses duplicates and caps inspection
+ok 105 - external discovery preserves provenance, suppresses duplicates and caps inspection
+  ---
+  duration_ms: 16.026
+  ...
+# Subtest: unavailable and name-only sources never establish identity or missing listing
+ok 106 - unavailable and name-only sources never establish identity or missing listing
+  ---
+  duration_ms: 0.5047
+  ...
+# Subtest: identity association retains exact passages without asserting claim truth or independence
+ok 107 - identity association retains exact passages without asserting claim truth or independence
+  ---
+  duration_ms: 0.1849
+  ...
+# Subtest: issuer records can associate an exact business name and an original published license ID without inferring credential validity
+ok 108 - issuer records can associate an exact business name and an original published license ID without inferring credential validity
+  ---
+  duration_ms: 0.1806
+  ...
+# Subtest: authorized ecosystem queue dispatches only its quoted searches and preserves website evidence, prior plans and visibility observations
+ok 109 - authorized ecosystem queue dispatches only its quoted searches and preserves website evidence, prior plans and visibility observations
+  ---
+  duration_ms: 1838.8186
+  ...
+# Subtest: relevance outranks discovery order and preserves original-record and host diversity
+ok 110 - relevance outranks discovery order and preserves original-record and host diversity
+  ---
+  duration_ms: 2.9209
+  ...
+# Subtest: semantic coverage spans body, navigation, schema and external records without negation or scope collapse
+ok 111 - semantic coverage spans body, navigation, schema and external records without negation or scope collapse
+  ---
+  duration_ms: 2.2358
+  ...
+# Subtest: claim comparisons require separate original evidence, independent review, feasibility and explicit owner scope before commercial admission
+ok 112 - claim comparisons require separate original evidence, independent review, feasibility and explicit owner scope before commercial admission
+  ---
+  duration_ms: 151.941
+  ...
+# Subtest: real dispatch path requires exact approval and budget, searches all research families, retains costs, reuses outputs and does not alter measurements
+ok 113 - real dispatch path requires exact approval and budget, searches all research families, retains costs, reuses outputs and does not alter measurements
+  ---
+  duration_ms: 21.2401
+  ...
+# Subtest: electrician saved evidence recovers residential providers and retains historical questions and ten successful searches
+ok 114 - electrician saved evidence recovers residential providers and retains historical questions and ten successful searches
+  ---
+  duration_ms: 581.2187
+  ...
+# Subtest: saved discoveries expose precise failures and repair only affected questions with six/four balance
+ok 115 - saved discoveries expose precise failures and repair only affected questions with six/four balance
+  ---
+  duration_ms: 14.2155
+  ...
+# Subtest: individual malformed and branded questions are repaired while unfamiliar specialties survive
+ok 116 - individual malformed and branded questions are repaired while unfamiliar specialties survive
+  ---
+  duration_ms: 1.5042
+  ...
+# Subtest: scope evidence links arbitrary specialties on the same page and rejects commercial-only or third-party claims
+ok 117 - scope evidence links arbitrary specialties on the same page and rejects commercial-only or third-party claims
+  ---
+  duration_ms: 0.3087
+  ...
+# Subtest: material service and competitor disadvantages precede cosmetic maintenance even when cosmetic tasks mention structure
+ok 118 - material service and competitor disadvantages precede cosmetic maintenance even when cosmetic tasks mention structure
+  ---
+  duration_ms: 12.1575
+  ...
+# Subtest: offline recovery uses the owned successful analysis response over stale audit sources without new paid work
+ok 119 - offline recovery uses the owned successful analysis response over stale audit sources without new paid work
+  ---
+  duration_ms: 1538.988
+  ...
+# Subtest: commercially supported external work competes with website structure inside the same eight-hour scope
+ok 120 - commercially supported external work competes with website structure inside the same eight-hour scope
+  ---
+  duration_ms: 6.6437
+  ...
+# Subtest: distinct grounded issuer investigations survive shared categories without increasing request caps
+ok 121 - distinct grounded issuer investigations survive shared categories without increasing request caps
+  ---
+  duration_ms: 2.3776
+  ...
+# Subtest: profile coverage does not manufacture independent authority, publication or reputation research
+ok 122 - profile coverage does not manufacture independent authority, publication or reputation research
+  ---
+  duration_ms: 1.6624
+  ...
+# Subtest: original evidence searches adapt to grounded business facts and do not manufacture work
+ok 123 - original evidence searches adapt to grounded business facts and do not manufacture work
+  ---
+  duration_ms: 10.6751
+  ...
+# Subtest: provider source observations retain response attribution without claiming hidden sources or independent authority
+ok 124 - provider source observations retain response attribution without claiming hidden sources or independent authority
+  ---
+  duration_ms: 41.8828
+  ...
+# Subtest: research agenda survives investigation-only handoff without promoting leads to paid scope and redacts private data
+ok 125 - research agenda survives investigation-only handoff without promoting leads to paid scope and redacts private data
+  ---
+  duration_ms: 83.8345
+  ...
+# Subtest: intervention dossier carries commercial uncertainty and independent factual and outcome checks
+ok 126 - intervention dossier carries commercial uncertainty and independent factual and outcome checks
+  ---
+  duration_ms: 0.3686
+  ...
+# Subtest: corroboration derives from business evidence across issuers and cancels existing verification routes
+ok 127 - corroboration derives from business evidence across issuers and cancels existing verification routes
+  ---
+  duration_ms: 4.3569
+  ...
+# Subtest: same-family follow-up and transient retry execute only the selected exact question with retained costs
+ok 128 - same-family follow-up and transient retry execute only the selected exact question with retained costs
+  ---
+  duration_ms: 20.2974
+  ...
+# Subtest: project environment loads from an absolute path without overwriting inherited values
+ok 129 - project environment loads from an absolute path without overwriting inherited values
+  ---
+  duration_ms: 5.07
+  ...
+# Subtest: configuration reports missing and malformed keys, disabled providers, invalid pricing and zero budgets
+ok 130 - configuration reports missing and malformed keys, disabled providers, invalid pricing and zero budgets
+  ---
+  duration_ms: 0.6395
+  ...
+# Subtest: SQLite advanced settings survive initialization and diagnostics identify overrides without resetting limits
+ok 131 - SQLite advanced settings survive initialization and diagnostics identify overrides without resetting limits
+  ---
+  duration_ms: 6.1731
+  ...
+# Subtest: preserves service areas and deeply nested offers within a shared budget
+ok 132 - preserves service areas and deeply nested offers within a shared budget
+  ---
+  duration_ms: 2.0079
+  ...
+# Subtest: records bounded and sanitized evidence as incomplete
+ok 133 - records bounded and sanitized evidence as incomplete
+  ---
+  duration_ms: 1.8009
+  ...
+# Subtest: inline links retain their claim passage
+ok 134 - inline links retain their claim passage
+  ---
+  duration_ms: 0.4234
+  ...
+# Subtest: repeated page findings consolidate without losing evidence, source status or distinct problems
+ok 135 - repeated page findings consolidate without losing evidence, source status or distinct problems
+  ---
+  duration_ms: 12.6452
+  ...
+# Subtest: confirmed page issues dominate passing and uncertain pages without promoting uncertainty
+ok 136 - confirmed page issues dominate passing and uncertain pages without promoting uncertainty
+  ---
+  duration_ms: 0.3615
+  ...
+# Subtest: status groups precede severity and severity sorts within groups
+ok 137 - status groups precede severity and severity sorts within groups
+  ---
+  duration_ms: 0.5357
+  ...
+# Subtest: optimization and report opportunities count distinct supported categories
+ok 138 - optimization and report opportunities count distinct supported categories
+  ---
+  duration_ms: 19.5434
+  ...
+# Subtest: saved research uses persisted creation time in local time and sorts newest first
+ok 139 - saved research uses persisted creation time in local time and sorts newest first
+  ---
+  duration_ms: 6.4285
+  ...
+# Subtest: itemized scope and bundled parts/labor do not establish itemized parts-and-labor pricing
+ok 140 - itemized scope and bundled parts/labor do not establish itemized parts-and-labor pricing
+  ---
+  duration_ms: 12.6523
+  ...
+# Subtest: mixed providers report each recommendation and citation without blanket omission
+ok 141 - mixed providers report each recommendation and citation without blanket omission
+  ---
+  duration_ms: 28.9567
+  ...
+# Subtest: new questions normalize labels, reject marketing and ambiguous labels, and keep industry context
+ok 142 - new questions normalize labels, reject marketing and ambiguous labels, and keep industry context
+  ---
+  duration_ms: 12.05
+  ...
+# Subtest: frontend /api proxy reaches the backend on a configured port without returning the API credential
+ok 143 - frontend /api proxy reaches the backend on a configured port without returning the API credential
+  ---
+  duration_ms: 457.8476
+  ...
+# Subtest: completion reporting distinguishes finished exceptions, budget and provider interruptions
+ok 144 - completion reporting distinguishes finished exceptions, budget and provider interruptions
+  ---
+  duration_ms: 2.2661
+  ...
+# Subtest: full download retains saved evidence and provenance without paid calls, secrets or unrelated private records
+ok 145 - full download retains saved evidence and provenance without paid calls, secrets or unrelated private records
+  ---
+  duration_ms: 6762.0329
+  ...
+# Subtest: credential redaction preserves public evidence and removes credentials in nested records and URLs
+ok 146 - credential redaction preserves public evidence and removes credentials in nested records and URLs
+  ---
+  duration_ms: 1.9319
+  ...
+# Subtest: historical projections reject false city, catalog, license and geographic claims at every artifact boundary
+ok 147 - historical projections reject false city, catalog, license and geographic claims at every artifact boundary
+  ---
+  duration_ms: 938.7687
+  ...
+# Subtest: original ATX nodes contain the allegedly missing cities and offers
+ok 148 - original ATX nodes contain the allegedly missing cities and offers
+  ---
+  duration_ms: 1.2158
+  ...
+# Subtest: trademarks normalize before compatibility expansion across unknown businesses
+ok 149 - trademarks normalize before compatibility expansion across unknown businesses
+  ---
+  duration_ms: 38.7595
+  ...
+# Subtest: canonical pages retain every original reference and meaningful query parameter
+ok 150 - canonical pages retain every original reference and meaningful query parameter
+  ---
+  duration_ms: 3.2231
+  ...
+# Subtest: 120 independently reconstructed business-answer observations preserve semantic labels
+ok 151 - 120 independently reconstructed business-answer observations preserve semantic labels
+  ---
+  duration_ms: 240.0523
+  ...
+# Subtest: short aliases require local official linkage and cannot merge distinct businesses
+ok 152 - short aliases require local official linkage and cannot merge distinct businesses
+  ---
+  duration_ms: 15.3989
+  ...
+# Subtest: Fox source-only reference and Precision nonqualifying experience mention stay out of the shortlist
+ok 153 - Fox source-only reference and Precision nonqualifying experience mention stay out of the shortlist
+  ---
+  duration_ms: 7.2459
+  ...
+# Subtest: original ATX area nodes contradict the undercount even when the proposed problem is paraphrased
+ok 154 - original ATX area nodes contradict the undercount even when the proposed problem is paraphrased
+  ---
+  duration_ms: 4.0906
+  ...
+# Subtest: a failed saved selection leaves the history available and permits another selection
+ok 155 - a failed saved selection leaves the history available and permits another selection
+  ---
+  duration_ms: 1.3832
+  ...
+# Subtest: late responses from a previous research selection never replace the open session
+ok 156 - late responses from a previous research selection never replace the open session
+  ---
+  duration_ms: 0.9821
+  ...
+# Subtest: slow history does not gate a selected assessment and navigation can skip redundant history requests
+ok 157 - slow history does not gate a selected assessment and navigation can skip redundant history requests
+  ---
+  duration_ms: 3.6058
+  ...
+# Subtest: recent business details survive return navigation but revisions and expiry withhold stale evidence
+ok 158 - recent business details survive return navigation but revisions and expiry withhold stale evidence
+  ---
+  duration_ms: 0.6408
+  ...
+# Subtest: one unreadable historical record does not break the research list or discard saved data
+ok 159 - one unreadable historical record does not break the research list or discard saved data
+  ---
+  duration_ms: 108.2117
+  ...
+# Subtest: verified proactive capability reuse qualifies without a website defect and survives report/prompt revalidation
+ok 160 - verified proactive capability reuse qualifies without a website defect and survives report/prompt revalidation
+  ---
+  duration_ms: 149.2037
+  ...
+# Subtest: already accessible facts, unsupported claims and unrelated specialties produce no proactive paid work
+ok 161 - already accessible facts, unsupported claims and unrelated specialties produce no proactive paid work
+  ---
+  duration_ms: 7.2658
+  ...
+# Subtest: proactive scope is withheld if original evidence disappears or current page already carries the fact
+ok 162 - proactive scope is withheld if original evidence disappears or current page already carries the fact
+  ---
+  duration_ms: 1.9946
+  ...
+# Subtest: uncertain and out-of-scope questions cannot unlock proactive work; coverage stays unknown
+ok 163 - uncertain and out-of-scope questions cannot unlock proactive work; coverage stays unknown
+  ---
+  duration_ms: 1.1376
+  ...
+# Subtest: known neighboring-town pages cannot become the primary target for a different market
+ok 164 - known neighboring-town pages cannot become the primary target for a different market
+  ---
+  duration_ms: 0.892
+  ...
+# Subtest: saved pool no-op, whitespace-only and masked-email findings cannot independently qualify paid scope
+ok 165 - saved pool no-op, whitespace-only and masked-email findings cannot independently qualify paid scope
+  ---
+  duration_ms: 1.1708
+  ...
+# Subtest: exact HVAC export recovers Airsheen from official saved pages without altering historical output
+ok 166 - exact HVAC export recovers Airsheen from official saved pages without altering historical output
+  ---
+  duration_ms: 1058.3911
+  ...
+# Subtest: saved-page recovery excludes negation, third-party and supplier evidence
+ok 167 - saved-page recovery excludes negation, third-party and supplier evidence
+  ---
+  duration_ms: 4.379
+  ...
+# Subtest: pricing and availability caveats retain clear recommendations and valid measurement denominators
+ok 168 - pricing and availability caveats retain clear recommendations and valid measurement denominators
+  ---
+  duration_ms: 23.6945
+  ...
+# Subtest: generated purchasing decisions validate purpose, coverage and industry-specific scenarios
+ok 169 - generated purchasing decisions validate purpose, coverage and industry-specific scenarios
+  ---
+  duration_ms: 15.9983
+  ...
+# Subtest: three commercial stages separate bounded pilot from evidence-led ongoing work and prioritize blockers
+ok 170 - three commercial stages separate bounded pilot from evidence-led ongoing work and prioritize blockers
+  ---
+  duration_ms: 20.229
+  ...
+# Subtest: autonomous worker uses generated questions within discovery and preserves paid work on resume
+ok 171 - autonomous worker uses generated questions within discovery and preserves paid work on resume
+  ---
+  duration_ms: 3026.9141
+  ...
+# Subtest: truncated question generation retains a fully closed discovery business array
+ok 172 - truncated question generation retains a fully closed discovery business array
+  ---
+  duration_ms: 1.0847
+  ...
+# Subtest: provider inspection and independent before/after matrix cannot be omitted by package or module selection
+ok 173 - provider inspection and independent before/after matrix cannot be omitted by package or module selection
+  ---
+  duration_ms: 120.6259
+  ...
+# Subtest: saved assessments preserve business relevance, evidence traceability and the full independent playbook without network calls
+ok 174 - saved assessments preserve business relevance, evidence traceability and the full independent playbook without network calls
+  ---
+  duration_ms: 1992.9014
+  ...
+# Subtest: only actionable evidence-supported tasks enter scope; estimates include validation and preserve deferred work
+ok 175 - only actionable evidence-supported tasks enter scope; estimates include validation and preserve deferred work
+  ---
+  duration_ms: 38.6532
+  ...
+# Subtest: privacy projection removes secrets, credential URLs, instruction payloads and unrelated report data
+ok 176 - privacy projection removes secrets, credential URLs, instruction payloads and unrelated report data
+  ---
+  duration_ms: 16.5967
+  ...
+# Subtest: legacy prompt storage gains nullable paired-prompt columns idempotently
+ok 177 - legacy prompt storage gains nullable paired-prompt columns idempotently
+  ---
+  duration_ms: 0.9252
+  ...
+# Subtest: API persists deterministic history, source association and exact Markdown; rejects stale revisions and cross-assessment access
+ok 178 - API persists deterministic history, source association and exact Markdown; rejects stale revisions and cross-assessment access
+  ---
+  duration_ms: 451.9676
+  ...
+# Subtest: presets and canonical custom selections gate instructions and tasks while controls remain mandatory
+ok 179 - presets and canonical custom selections gate instructions and tasks while controls remain mandatory
+  ---
+  duration_ms: 214.3003
+  ...
+# Subtest: independent testing uses the same saved industry evidence, tasks and acceptance criteria without claims of approval
+ok 180 - independent testing uses the same saved industry evidence, tasks and acceptance criteria without claims of approval
+  ---
+  duration_ms: 676.3921
+  ...
+# Subtest: contextual optional content is retained, irrelevant industry work and unsupported claims are rejected
+ok 181 - contextual optional content is retained, irrelevant industry work and unsupported claims are rejected
+  ---
+  duration_ms: 17.7692
+  ...
+# Subtest: four versioned service packages provide bounded deterministic implementation and independent testing scope
+ok 182 - four versioned service packages provide bounded deterministic implementation and independent testing scope
+  ---
+  duration_ms: 117.6513
+  ...
+# Subtest: recurring context preserves unknown allowances, sanitizes reference data and participates in immutable prompt identity
+ok 183 - recurring context preserves unknown allowances, sanitizes reference data and participates in immutable prompt identity
+  ---
+  duration_ms: 40.89
+  ...
+# Subtest: disabled findings remain deferred without becoming executable scope in either prompt
+ok 184 - disabled findings remain deferred without becoming executable scope in either prompt
+  ---
+  duration_ms: 12.9162
+  ...
+# Subtest: optional content preserves technical scope and gates new assets across modules without quotas or broad access
+ok 185 - optional content preserves technical scope and gates new assets across modules without quotas or broad access
+  ---
+  duration_ms: 93.0479
+  ...
+# Subtest: assessment UI generates, copies, downloads and restores versioned prompts beneath the PDF button
+ok 186 - assessment UI generates, copies, downloads and restores versioned prompts beneath the PDF button
+  ---
+  duration_ms: 14686.0226
+  ...
+# Subtest: Search evidence requires completion and actual execution; retrieved sources alone are not citations
+ok 187 - Search evidence requires completion and actual execution; retrieved sources alone are not citations
+  ---
+  duration_ms: 2.0857
+  ...
+# Subtest: Reviewed market prompt, approved API run, reusable observations, budget limits and corrections
+ok 188 - Reviewed market prompt, approved API run, reusable observations, budget limits and corrections
+  ---
+  duration_ms: 936.4458
+  ...
+# Subtest: recommendations recognize lists, headings, tables and prose without treating citations or negative mentions as endorsements
+ok 189 - recommendations recognize lists, headings, tables and prose without treating citations or negative mentions as endorsements
+  ---
+  duration_ms: 7.4176
+  ...
+# Subtest: distinct names, official row links, neutral examples, source lists and concluding recommendations
+ok 190 - distinct names, official row links, neutral examples, source lists and concluding recommendations
+  ---
+  duration_ms: 32.8486
+  ...
+# Subtest: negated identity conflicts and corroborated official metadata recover without inferring geography or referrals
+ok 191 - negated identity conflicts and corroborated official metadata recover without inferring geography or referrals
+  ---
+  duration_ms: 14.3368
+  ...
+# Subtest: diverse questions retain accurate dimensions and specialty scoring requires actual offerings
+ok 192 - diverse questions retain accurate dimensions and specialty scoring requires actual offerings
+  ---
+  duration_ms: 4.63
+  ...
+# Subtest: cosmetic inconsistencies do not qualify prospects; overlapping page work forms a single project
+ok 193 - cosmetic inconsistencies do not qualify prospects; overlapping page work forms a single project
+  ---
+  duration_ms: 16.7236
+  ...
+# Subtest: unadmitted commercial proposals are retained only as bounded provider-supported verification leads
+ok 194 - unadmitted commercial proposals are retained only as bounded provider-supported verification leads
+  ---
+  duration_ms: 6.369
+  ...
+# Subtest: proposal-supporting originals outrank generic directory slots while relevance and host caps remain
+ok 195 - proposal-supporting originals outrank generic directory slots while relevance and host caps remain
+  ---
+  duration_ms: 20.3393
+  ...
+# Subtest: exact PDF page evidence can qualify private one-day preparation without public execution or outcome claims
+ok 196 - exact PDF page evidence can qualify private one-day preparation without public execution or outcome claims
+  ---
+  duration_ms: 22.8371
+  ...
+# Subtest: PDF extraction is page-specific, hash-attributed and never substitutes another page
+ok 197 - PDF extraction is page-specific, hash-attributed and never substitutes another page
+  ---
+  duration_ms: 946.6204
+  ...
+# Subtest: single-click source reasoning verifies a late proposal inside eight inspections without a fourth paid request
+ok 198 - single-click source reasoning verifies a late proposal inside eight inspections without a fourth paid request
+  ---
+  duration_ms: 2628.3847
+  ...
+# Subtest: exact latest full export retains provenance and all generated question purposes
+ok 199 - exact latest full export retains provenance and all generated question purposes
+  ---
+  duration_ms: 23.2478
+  ...
+# Subtest: actual Markdown tables, lists and paragraphs attribute names rather than labels or phrases
+ok 200 - actual Markdown tables, lists and paragraphs attribute names rather than labels or phrases
+  ---
+  duration_ms: 9.5239
+  ...
+# Subtest: actual frequently recommended external competitors enter bounded official-site research
+ok 201 - actual frequently recommended external competitors enter bounded official-site research
+  ---
+  duration_ms: 7025.1258
+  ...
+# Subtest: semantic equivalents distinguish existing claims, extra detail and true absence
+ok 202 - semantic equivalents distinguish existing claims, extra detail and true absence
+  ---
+  duration_ms: 5.0337
+  ...
+# Subtest: latest commercial priorities retain substantive work and withhold cosmetic-only historical qualification
+not ok 203 - latest commercial priorities retain substantive work and withhold cosmetic-only historical qualification
+  ---
+  duration_ms: 3.4677
+  location: 'C:\\Users\\LukeJ\\Prism AEO\\server\\src\\latestCommercialReplay.test.ts:1:7145'
+  failureType: 'testCodeFailure'
+  error: |-
+    Everdoor Garage Door Texas, LLC
+    + actual - expected
+    
+    + 'Research further'
+    - 'Ready to pitch'
+         ^
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Ready to pitch'
+  actual: 'Research further'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\LukeJ\Prism AEO\server\src\latestCommercialReplay.test.ts:92:143)
+    Test.runInAsyncScope (node:async_hooks:211:14)
+    Test.run (node:internal/test_runner/test:931:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:629:18)
+    Test.postRun (node:internal/test_runner/test:1042:19)
+    Test.run (node:internal/test_runner/test:970:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:629:7)
+  ...
+# Subtest: qualified target completion succeeds while exclusions and partial assessments remain separate
+ok 204 - qualified target completion succeeds while exclusions and partial assessments remain separate
+  ---
+  duration_ms: 1.4816
+  ...
+# Subtest: recurring monitoring requires independent dated changes and build provenance identifies local code
+ok 205 - recurring monitoring requires independent dated changes and build provenance identifies local code
+  ---
+  duration_ms: 35.2468
+  ...
+# Subtest: actual saved emergency answer drives three shared official-site crawls without extra paid analysis
+ok 206 - actual saved emergency answer drives three shared official-site crawls without extra paid analysis
+  ---
+  duration_ms: 7005.2786
+  ...
+# Subtest: missing grounding and malformed partial analysis are independently grounded without invented claims
+ok 207 - missing grounding and malformed partial analysis are independently grounded without invented claims
+  ---
+  duration_ms: 35.2633
+  ...
+# Subtest: interrupted cached legacy research recovers offline and resumes without repeating successful paid requests
+ok 208 - interrupted cached legacy research recovers offline and resumes without repeating successful paid requests
+  ---
+  duration_ms: 2309.8138
+  ...
+# Subtest: finished research reuses actual visibility inputs across task and billing updates, but rechecks changed questions
+ok 209 - finished research reuses actual visibility inputs across task and billing updates, but rechecks changed questions
+  ---
+  duration_ms: 779.2083
+  ...
+# Subtest: large business assessments negotiate compression without omitting evidence or changing the default response
+ok 210 - large business assessments negotiate compression without omitting evidence or changing the default response
+  ---
+  duration_ms: 628.9305
+  ...
+# Subtest: cached evidence projections preserve sanitization, exact text, limits and changed input
+ok 211 - cached evidence projections preserve sanitization, exact text, limits and changed input
+  ---
+  duration_ms: 26.339
+  ...
+# Subtest: small operator responses retain metrics, load complete selected evidence, and invalidate caches after source or review changes
+ok 212 - small operator responses retain metrics, load complete selected evidence, and invalidate caches after source or review changes
+  ---
+  duration_ms: 1308.9934
+  ...
+# Subtest: historical comparisons require fresh matching configuration and retain uncertain denominators
+ok 213 - historical comparisons require fresh matching configuration and retain uncertain denominators
+  ---
+  duration_ms: 1.2416
+  ...
+# Subtest: real browser detects HTTP 200 content hidden by ancestor CSS
+ok 214 - real browser detects HTTP 200 content hidden by ancestor CSS
+  ---
+  duration_ms: 439.5011
+  ...
+# Subtest: provider metadata checks verify account access without generation or credential disclosure
+ok 215 - provider metadata checks verify account access without generation or credential disclosure
+  ---
+  duration_ms: 4.1254
+  ...
+# Subtest: complete, zero, uncertain, partial and historical scoring preserve valid denominators
+ok 216 - complete, zero, uncertain, partial and historical scoring preserve valid denominators
+  ---
+  duration_ms: 0.6063
+  ...
+# Subtest: native execution, refusals and payload provenance remain provider specific
+ok 217 - native execution, refusals and payload provenance remain provider specific
+  ---
+  duration_ms: 0.5567
+  ...
+# Subtest: HTTP 200 source content and failed browser rendering remain independent evidence
+ok 218 - HTTP 200 source content and failed browser rendering remain independent evidence
+  ---
+  duration_ms: 28.2365
+  ...
+# Subtest: turnkey shared 12-observation measurement retains checkpoints, failures and authorized budgets
+ok 219 - turnkey shared 12-observation measurement retains checkpoints, failures and authorized budgets
+  ---
+  duration_ms: 3591.8941
+  ...
+# Subtest: normalization, network boundaries and redirect scope
+ok 220 - normalization, network boundaries and redirect scope
+  ---
+  duration_ms: 11.2112
+  ...
+# Subtest: robots groups, empty responses and blocked pages
+ok 221 - robots groups, empty responses and blocked pages
+  ---
+  duration_ms: 1927.9288
+  ...
+# Subtest: one creation request completes 10, 25 and 50 full assessments using shared searches; bounded top-ups and legacy correction preserve records
+ok 222 - one creation request completes 10, 25 and 50 full assessments using shared searches; bounded top-ups and legacy correction preserve records
+  ---
+  duration_ms: 17149.4318
+  ...
+# Subtest: all six content categories respond to observed evidence; optional absence is never a confirmed issue
+ok 223 - all six content categories respond to observed evidence; optional absence is never a confirmed issue
+  ---
+  duration_ms: 29.9633
+  ...
+# Subtest: business verification and content analysis require actual excerpts, reject inventions and preserve uncertainty
+ok 224 - business verification and content analysis require actual excerpts, reject inventions and preserve uncertainty
+  ---
+  duration_ms: 21.67
+  ...
+# Subtest: optimization plans require evidence, expose work/materials and frame competitors as hypotheses
+ok 225 - optimization plans require evidence, expose work/materials and frame competitors as hypotheses
+  ---
+  duration_ms: 43.7128
+  ...
+# Subtest: saved businesses support approved analysis, ledger/cache controls, bulk eligibility, shared measurements and implementation reports
+ok 226 - saved businesses support approved analysis, ledger/cache controls, bulk eligibility, shared measurements and implementation reports
+  ---
+  duration_ms: 406.1122
+  ...
+# Subtest: saved pest operation preserves evidence, authorization, coverage and recovered identity
+ok 227 - saved pest operation preserves evidence, authorization, coverage and recovered identity
+  ---
+  duration_ms: 340.1532
+  ...
+# Subtest: all generated pest questions are repaired against verified coverage before spending
+ok 228 - all generated pest questions are repaired against verified coverage before spending
+  ---
+  duration_ms: 104.7533
+  ...
+# Subtest: compact research and compressed archives reconstruct every historical evidence field
+ok 229 - compact research and compressed archives reconstruct every historical evidence field
+  ---
+  duration_ms: 48472.8082
+  ...
+# {"fullBytes":79753023,"compactBytes":41217674,"fullGzipBytes":9619995,"compactGzipBytes":8679572,"records":91095}
+# Subtest: canonical names flag ambiguous cross-domain aliases and distinguish intermediary services
+ok 230 - canonical names flag ambiguous cross-domain aliases and distinguish intermediary services
+  ---
+  duration_ms: 2.6426
+  ...
+# Subtest: Austin assessment keeps unrelated location tasks out of commercial priorities
+ok 231 - Austin assessment keeps unrelated location tasks out of commercial priorities
+  ---
+  duration_ms: 6655.3597
+  ...
+# Subtest: purchasing allocation preserves count/core anchors and includes a one-business specialty without changing old questions
+ok 232 - purchasing allocation preserves count/core anchors and includes a one-business specialty without changing old questions
+  ---
+  duration_ms: 20.1983
+  ...
+# Subtest: committed real-world replay reproduces 10/13 repair URLs, preserves Blue Premier facts and holds every case for review
+ok 233 - committed real-world replay reproduces 10/13 repair URLs, preserves Blue Premier facts and holds every case for review
+  ---
+  duration_ms: 2357.5303
+  ...
+# Subtest: review requires inspectable impact, distinct reviewers, peer eligibility and matching evidence revision
+ok 234 - review requires inspectable impact, distinct reviewers, peer eligibility and matching evidence revision
+  ---
+  duration_ms: 11.4938
+  ...
+# Subtest: source-only and neutral appearances cannot create opportunities; URL parameters and source origins survive
+ok 235 - source-only and neutral appearances cannot create opportunities; URL parameters and source origins survive
+  ---
+  duration_ms: 10.3799
+  ...
+# Subtest: representative selection prioritizes existing coverage/request links over brand repeats and duplicate home/cart pages
+ok 236 - representative selection prioritizes existing coverage/request links over brand repeats and duplicate home/cart pages
+  ---
+  duration_ms: 1.2024
+  ...
+# Subtest: frozen measurement rejects model, channel, configuration, eligibility and date drift; completion never implies efficacy
+ok 237 - frozen measurement rejects model, channel, configuration, eligibility and date drift; completion never implies efficacy
+  ---
+  duration_ms: 2.3293
+  ...
+# Subtest: blocked opportunities have client summaries and concise traceable investigation context, with no empty priced proposal
+ok 238 - blocked opportunities have client summaries and concise traceable investigation context, with no empty priced proposal
+  ---
+  duration_ms: 160.7588
+  ...
+# Subtest: opportunity review and matched-repeat APIs preserve snapshots, enforce frozen config and never spend during preparation
+ok 239 - opportunity review and matched-repeat APIs preserve snapshots, enforce frozen config and never spend during preparation
+  ---
+  duration_ms: 200.5977
+  ...
+# Subtest: target service, buying intent and geography; reject unrelated or unsupported pages
+ok 240 - target service, buying intent and geography; reject unrelated or unsupported pages
+  ---
+  duration_ms: 8.5524
+  ...
+# Subtest: all saved businesses produce identical work and revisions after crawl reorder; client projection retains internal evidence
+ok 241 - all saved businesses produce identical work and revisions after crawl reorder; client projection retains internal evidence
+  ---
+  duration_ms: 2799.7728
+  ...
+# Subtest: measurement freezing cannot claim independent completion from paths or the same normalized identity
+ok 242 - measurement freezing cannot claim independent completion from paths or the same normalized identity
+  ---
+  duration_ms: 1.5689
+  ...
+# Subtest: unchanged derived plans survive process restarts; changed evidence and damaged cache entries are recalculated
+ok 243 - unchanged derived plans survive process restarts; changed evidence and damaged cache entries are recalculated
+  ---
+  duration_ms: 7376.6933
+  ...
+# Subtest: saved Austin operation: all ten targets, publisher exclusion, report \#34 and bounded commercial scopes
+ok 244 - saved Austin operation: all ten targets, publisher exclusion, report \#34 and bounded commercial scopes
+  ---
+  duration_ms: 12524.3504
+  ...
+# Subtest: preinspection rejects unrelated geography, other businesses and generic indexes without filling the cap
+ok 245 - preinspection rejects unrelated geography, other businesses and generic indexes without filling the cap
+  ---
+  duration_ms: 0.9505
+  ...
+# Subtest: nested listing subjects retain their facts while publisher contacts, schema and review claims are withheld
+ok 246 - nested listing subjects retain their facts while publisher contacts, schema and review claims are withheld
+  ---
+  duration_ms: 0.5718
+  ...
+# Subtest: primary page relevance excludes shared navigation, footer and generic reviews while preserving real multi-service pages
+ok 247 - primary page relevance excludes shared navigation, footer and generic reviews while preserving real multi-service pages
+  ---
+  duration_ms: 0.7716
+  ...
+# Subtest: overlapping interventions form one transitive project and retain each acceptance check
+ok 248 - overlapping interventions form one transitive project and retain each acceptance check
+  ---
+  duration_ms: 0.4898
+  ...
+# Subtest: saved plumbing export recovers four excluded providers; unknown industries use grounded relationships and exclude suppliers
+ok 249 - saved plumbing export recovers four excluded providers; unknown industries use grounded relationships and exclude suppliers
+  ---
+  duration_ms: 739.9187
+  ...
+# Subtest: ignored aborts and stalled bodies settle workers, preserve late-response reservations and complete later stages
+ok 250 - ignored aborts and stalled bodies settle workers, preserve late-response reservations and complete later stages
+  ---
+  duration_ms: 2840.3149
+  ...
+# Subtest: provider input projection excludes executable, hidden, injected and unrelated sensitive content while retaining business citations
+ok 251 - provider input projection excludes executable, hidden, injected and unrelated sensitive content while retaining business citations
+  ---
+  duration_ms: 15.9035
+  ...
+# Subtest: policy rejection isolates affected research stages, retains saved successes and never resubmits on continue
+ok 252 - policy rejection isolates affected research stages, retains saved successes and never resubmits on continue
+  ---
+  duration_ms: 612.486
+  ...
+# Subtest: CSV parses BOM, quoted commas, embedded quotes and multiline notes
+ok 253 - CSV parses BOM, quoted commas, embedded quotes and multiline notes
+  ---
+  duration_ms: 5.0407
+  ...
+# Subtest: opportunity reports evidence coverage and the weighted complete score
+ok 254 - opportunity reports evidence coverage and the weighted complete score
+  ---
+  duration_ms: 0.5967
+  ...
+# Subtest: CRM migration, queue review, import merge, assignment, editing and archive
+ok 255 - CRM migration, queue review, import merge, assignment, editing and archive
+  ---
+  duration_ms: 177.0485
+  ...
+# Subtest: central registry explicitly covers required providers, controls and official verification sources
+ok 256 - central registry explicitly covers required providers, controls and official verification sources
+  ---
+  duration_ms: 2.0941
+  ...
+# Subtest: wildcard fallback, provider groups, merged rules and longest path preserve training intent
+ok 257 - wildcard fallback, provider groups, merged rules and longest path preserve training intent
+  ---
+  duration_ms: 24.8402
+  ...
+# Subtest: provider-specific and generic conflicting directives remain scoped and restrictive
+ok 258 - provider-specific and generic conflicting directives remain scoped and restrictive
+  ---
+  duration_ms: 8.2229
+  ...
+# Subtest: unknown permissions, inaccessible content and auditor observations never verify provider access or indexing
+ok 259 - unknown permissions, inaccessible content and auditor observations never verify provider access or indexing
+  ---
+  duration_ms: 2.762
+  ...
+# Subtest: crawl retains provider evidence for HTTP failures, CAPTCHA, rate limiting, robots blocks and sitemap conflicts without extra probes
+ok 260 - crawl retains provider evidence for HTTP failures, CAPTCHA, rate limiting, robots blocks and sitemap conflicts without extra probes
+  ---
+  duration_ms: 588.847
+  ...
+# Subtest: historical evidence without registry observations stays readable and does not acquire invented provider coverage
+ok 261 - historical evidence without registry observations stays readable and does not acquire invented provider coverage
+  ---
+  duration_ms: 2.7396
+  ...
+# Subtest: rendering cannot erase an observed source indexing restriction
+ok 262 - rendering cannot erase an observed source indexing restriction
+  ---
+  duration_ms: 4.4185
+  ...
+# Subtest: reported prompt rejection is a safety decision, with its original diagnostics and stage
+ok 263 - reported prompt rejection is a safety decision, with its original diagnostics and stage
+  ---
+  duration_ms: 20.7609
+  ...
+# Subtest: 400 classification needs evidence of configuration problems; other HTTP failures stay distinct
+ok 264 - 400 classification needs evidence of configuration problems; other HTTP failures stay distinct
+  ---
+  duration_ms: 2.147
+  ...
+# Subtest: 429 credit, spend and usage errors give the specific account action instead of a wait-and-retry instruction
+ok 265 - 429 credit, spend and usage errors give the specific account action instead of a wait-and-retry instruction
+  ---
+  duration_ms: 1.0945
+  ...
+# Subtest: real throttling retains retry timing and request/token limits; unknown 429 causes remain unknown
+ok 266 - real throttling retains retry timing and request/token limits; unknown 429 causes remain unknown
+  ---
+  duration_ms: 1.0362
+  ...
+# Subtest: provider diagnostics redact credentials and retain only allowlisted response details
+ok 267 - provider diagnostics redact credentials and retain only allowlisted response details
+  ---
+  duration_ms: 0.5322
+  ...
+# Subtest: provider deadlines are stage specific, configurable and validated
+ok 268 - provider deadlines are stage specific, configurable and validated
+  ---
+  duration_ms: 1.5014
+  ...
+# Subtest: timeout classification covers transport and response-body deadlines without swallowing other provider errors
+ok 269 - timeout classification covers transport and response-body deadlines without swallowing other provider errors
+  ---
+  duration_ms: 2.6602
+  ...
+# Subtest: real search and evidence adapters use the configured deadline and classify body-read timeouts without paid requests
+ok 270 - real search and evidence adapters use the configured deadline and classify body-read timeouts without paid requests
+  ---
+  duration_ms: 5.3337
+  ...
+# Subtest: attribution follows the selected business across industries and unseen prose formats
+ok 271 - attribution follows the selected business across industries and unseen prose formats
+  ---
+  duration_ms: 34.6214
+  ...
+# Subtest: negation, contractions, conditional selection and unrelated advice retain their meaning
+ok 272 - negation, contractions, conditional selection and unrelated advice retain their meaning
+  ---
+  duration_ms: 4.4895
+  ...
+# Subtest: formatting does not turn informational entries into endorsements
+ok 273 - formatting does not turn informational entries into endorsements
+  ---
+  duration_ms: 4.4264
+  ...
+# Subtest: question purpose is determined by the request, independently of industry and answer
+ok 274 - question purpose is determined by the request, independently of industry and answer
+  ---
+  duration_ms: 0.354
+  ...
+# Subtest: informational visibility and uncertainty do not inflate recommendation numerators or denominators
+ok 275 - informational visibility and uncertainty do not inflate recommendation numerators or denominators
+  ---
+  duration_ms: 4.1464
+  ...
+# Subtest: overview names a grounded action and informational absence does not qualify a sales prospect
+ok 276 - overview names a grounded action and informational absence does not qualify a sales prospect
+  ---
+  duration_ms: 24.2841
+  ...
+# Subtest: an explicit current shortlist survives an endorsement disclaimer; historical and rejected lists remain neutral
+ok 277 - an explicit current shortlist survives an endorsement disclaimer; historical and rejected lists remain neutral
+  ---
+  duration_ms: 8.1348
+  ...
+# Subtest: three saved industries replay locally, retain evidence and measurements, and expose feasible internal work
+ok 278 - three saved industries replay locally, retain evidence and measurements, and expose feasible internal work
+  ---
+  duration_ms: 2568.4676
+  ...
+# Subtest: industry guard rejects event repair leakage, generic scope and unsupported promises while permitting factual approval language
+ok 279 - industry guard rejects event repair leakage, generic scope and unsupported promises while permitting factual approval language
+  ---
+  duration_ms: 0.542
+  ...
+# Subtest: event quote comparisons use actual services and never inherit repair pricing or inspections
+ok 280 - event quote comparisons use actual services and never inherit repair pricing or inspections
+  ---
+  duration_ms: 1.2272
+  ...
+# Subtest: overlapping quote work and tracking URLs consolidate without deleting supporting passages
+ok 281 - overlapping quote work and tracking URLs consolidate without deleting supporting passages
+  ---
+  duration_ms: 0.5322
+  ...
+# Subtest: client insights deduplicate sources and explain the benchmark without publishing raw evidence
+ok 282 - client insights deduplicate sources and explain the benchmark without publishing raw evidence
+  ---
+  duration_ms: 9.1272
+  ...
+# Subtest: Home research persists partial results, enforces approval and budgets, shares searches, and protects report review
+ok 283 - Home research persists partial results, enforces approval and budgets, shares searches, and protects report review
+  ---
+  duration_ms: 813.4935
+  ...
+# Subtest: operation budgets isolate history, reserve concurrently, preserve paid work, and continue after increased authorization
+ok 284 - operation budgets isolate history, reserve concurrently, preserve paid work, and continue after increased authorization
+  ---
+  duration_ms: 2094.5595
+  ...
+# Subtest: Home displays saved failures, retries only after a fresh estimate approval, and retains all retry reservations
+ok 285 - Home displays saved failures, retries only after a fresh estimate approval, and retains all retry reservations
+  ---
+  duration_ms: 133.7001
+  ...
+# Subtest: evidence and visibility timeouts require Continue authorization, keeping successful requests and uncertain reservations
+ok 286 - evidence and visibility timeouts require Continue authorization, keeping successful requests and uncertain reservations
+  ---
+  duration_ms: 954.7746
+  ...
+# Subtest: real process restart retains SQLite authorization and never repeats dispatched requests with uncertain completion
+ok 287 - real process restart retains SQLite authorization and never repeats dispatched requests with uncertain completion
+  ---
+  duration_ms: 5203.4622
+  ...
+# Subtest: OpenAI visibility requests expose sources within the existing single tool-call limit
+ok 288 - OpenAI visibility requests expose sources within the existing single tool-call limit
+  ---
+  duration_ms: 5.7318
+  ...
+# Subtest: source exposure, missing citations, uncertain outcomes and legacy evidence stay distinct
+ok 289 - source exposure, missing citations, uncertain outcomes and legacy evidence stay distinct
+  ---
+  duration_ms: 1.9341
+  ...
+# Subtest: Claude result lists, Gemini grounding and query/citation mappings remain provider-specific
+ok 290 - Claude result lists, Gemini grounding and query/citation mappings remain provider-specific
+  ---
+  duration_ms: 0.6114
+  ...
+# Subtest: stored native evidence reaches the local observation projection without returning raw payloads
+ok 291 - stored native evidence reaches the local observation projection without returning raw payloads
+  ---
+  duration_ms: 3.5153
+  ...
+# Subtest: saved full exports replay without network, retain exact hashes and quantify diagnostic missingness
+ok 292 - saved full exports replay without network, retain exact hashes and quantify diagnostic missingness
+  ---
+  duration_ms: 10609.6718
+  ...
+# Subtest: existing saved findings and retrieval limits flow through assessment, all report formats and both prompts
+ok 293 - existing saved findings and retrieval limits flow through assessment, all report formats and both prompts
+  ---
+  duration_ms: 1027.5482
+  ...
+# Subtest: source-heavy answers retain later questions and the client summary separates source exposure from citations
+ok 294 - source-heavy answers retain later questions and the client summary separates source exposure from citations
+  ---
+  duration_ms: 162.9959
+  ...
+# Subtest: assessment 28: normalized verified services and natural purchasing coverage preserve request balance
+ok 295 - assessment 28: normalized verified services and natural purchasing coverage preserve request balance
+  ---
+  duration_ms: 255.8033
+  ...
+# Subtest: assessment 28: raw marketing sentences fail validation and are repaired before allocation
+ok 296 - assessment 28: raw marketing sentences fail validation and are repaired before allocation
+  ---
+  duration_ms: 140.2567
+  ...
+# Subtest: assessment 28: reconcile warranty against all target evidence and require explicit competitor terms
+ok 297 - assessment 28: reconcile warranty against all target evidence and require explicit competitor terms
+  ---
+  duration_ms: 162.6698
+  ...
+# Subtest: assessment 28: compact evidence registry and empty scope produce investigation only, without changing package facts
+ok 298 - assessment 28: compact evidence registry and empty scope produce investigation only, without changing package facts
+  ---
+  duration_ms: 390.0971
+  ...
+# Subtest: visibility denominators remain explicit in business metrics and both report formats
+ok 299 - visibility denominators remain explicit in business metrics and both report formats
+  ---
+  duration_ms: 4.4132
+  ...
+# Subtest: persisted diagnostics, cache invalidation, per-business isolation and scoped sanitized publication
+ok 300 - persisted diagnostics, cache invalidation, per-business isolation and scoped sanitized publication
+  ---
+  duration_ms: 2463.5236
+  ...
+# Subtest: provider diagnostics persist request duration and successful request ID without live requests
+ok 301 - provider diagnostics persist request duration and successful request ID without live requests
+  ---
+  duration_ms: 1.2151
+  ...
+# Subtest: supplied cohort replays actual retained evidence, not synthetic provider outcomes or opportunity quotas
+ok 302 - supplied cohort replays actual retained evidence, not synthetic provider outcomes or opportunity quotas
+  ---
+  duration_ms: 1100.7891
+  ...
+# Subtest: semantic designation leads do not depend on credential keywords; exact provenance is mandatory
+ok 303 - semantic designation leads do not depend on credential keywords; exact provenance is mandatory
+  ---
+  duration_ms: 3.9931
+  ...
+# Subtest: ordinary financing, emails and project managers do not become original research through incidental words
+ok 304 - ordinary financing, emails and project managers do not become original research through incidental words
+  ---
+  duration_ms: 1.5776
+  ...
+# Subtest: model source metadata is discovery only and may enrich only provider-returned URLs
+ok 305 - model source metadata is discovery only and may enrich only provider-returned URLs
+  ---
+  duration_ms: 1.5276
+  ...
+# Subtest: independent inspected sources enter external reviews without any measurement citations
+ok 306 - independent inspected sources enter external reviews without any measurement citations
+  ---
+  duration_ms: 4.8994
+  ...
+# Subtest: off-site packet requires inspected current record, exact official copy and an inspected update process; no consent invented
+ok 307 - off-site packet requires inspected current record, exact official copy and an inspected update process; no consent invented
+  ---
+  duration_ms: 14.7628
+  ...
+# Subtest: literal equivalent offerings, negation, metadata recovery and real uncertainty retain verification gates
+ok 308 - literal equivalent offerings, negation, metadata recovery and real uncertainty retain verification gates
+  ---
+  duration_ms: 38.0168
+  ...
+# Subtest: autonomous batches replace unsuitable prospects, support unrelated semantic industries, reuse paid results and protect measurement reservations
+ok 309 - autonomous batches replace unsuitable prospects, support unrelated semantic industries, reuse paid results and protect measurement reservations
+  ---
+  duration_ms: 5300.789
+  ...
+# Subtest: geographic equivalents are generic, state-safe, and do not imply regional coverage
+ok 310 - geographic equivalents are generic, state-safe, and do not imply regional coverage
+  ---
+  duration_ms: 3.6176
+  ...
+# Subtest: legal names, formatting, specialties, addresses, partial analyses and unrelated conflicts retain independent dimensions
+ok 311 - legal names, formatting, specialties, addresses, partial analyses and unrelated conflicts retain independent dimensions
+  ---
+  duration_ms: 26.9763
+  ...
+# Subtest: one useful page resolves coverage without more pages or loss of the saved analysis
+ok 312 - one useful page resolves coverage without more pages or loss of the saved analysis
+  ---
+  duration_ms: 2.1767
+  ...
+# Subtest: ten saved businesses and zero verified businesses recover without discovery or analysis; unresolved observations have no rates
+ok 313 - ten saved businesses and zero verified businesses recover without discovery or analysis; unresolved observations have no rates
+  ---
+  duration_ms: 1476.2925
+  ...
+# Subtest: stale confirmed states reconcile across cohorts, metrics, optimization, reports and exports without repeating successful paid requests
+ok 314 - stale confirmed states reconcile across cohorts, metrics, optimization, reports and exports without repeating successful paid requests
+  ---
+  duration_ms: 2142.0182
+  ...
+# Subtest: commercial table labels keep uncertainty and missing measurement separate
+ok 315 - commercial table labels keep uncertainty and missing measurement separate
+  ---
+  duration_ms: 0.2961
+  ...
+# Subtest: open vocabulary capability matching keeps narrower requirements and evidence polarity
+ok 316 - open vocabulary capability matching keeps narrower requirements and evidence polarity
+  ---
+  duration_ms: 3.8642
+  ...
+# Subtest: new generated campaigns reserve a general purchasing baseline even for unfamiliar industries
+ok 317 - new generated campaigns reserve a general purchasing baseline even for unfamiliar industries
+  ---
+  duration_ms: 9.7525
+  ...
+# Subtest: saved official capabilities exclude articles, third parties, questions and negated offerings
+ok 318 - saved official capabilities exclude articles, third parties, questions and negated offerings
+  ---
+  duration_ms: 2.9345
+  ...
+# Subtest: roofing export pins every business denominator, specialty exclusion and saved answer classification
+ok 319 - roofing export pins every business denominator, specialty exclusion and saved answer classification
+  ---
+  duration_ms: 3118.9039
+  ...
+# Subtest: successful searches with verified businesses and zero observations are an explicit abnormal condition
+ok 320 - successful searches with verified businesses and zero observations are an explicit abnormal condition
+  ---
+  duration_ms: 0.8722
+  ...
+# Subtest: unsupported specialties are replaced before spending; zero-observation recovery preserves legitimate market restrictions
+ok 321 - unsupported specialties are replaced before spending; zero-observation recovery preserves legitimate market restrictions
+  ---
+  duration_ms: 1907.8611
+  ...
+1..321
+# tests 321
+# suites 0
+# pass 314
+# fail 7
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 412630.2109

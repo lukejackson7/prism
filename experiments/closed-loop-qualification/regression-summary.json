@@ -1,0 +1,16 @@
+{
+  "command": "npm.cmd test",
+  "counts": {
+    "tests": 321,
+    "pass": 321,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0
+  },
+  "acceptanceControls": 9,
+  "build": "TypeScript and Vite passed",
+  "fixtureValidation": "Separate read-only checker passed",
+  "productionAcceptance": "Not performed",
+  "visibilityImprovement": "Not measured"
+}

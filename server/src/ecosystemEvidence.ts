@@ -11,10 +11,11 @@ export function ecosystemEvidence(value:unknown,raw?:Row):Row {
  const sourcesValid=Array.isArray(e.sources)&&e.sources.every(source);
  const comparisonsValid=record(e.claims)&&Array.isArray(e.claims.comparisons)&&e.claims.comparisons.every(comparison);
  const sources=Array.isArray(e.sources)?e.sources.filter(source):[];
- const admitted=raw?sources.filter(s=>sourceRelevance(raw,s).eligible):sources;
+ const relevanceContext=raw?{...raw,ecosystemResearch:{...raw.ecosystemResearch,pendingFindings:e.pendingFindings??[]}}:undefined;
+ const admitted=relevanceContext?sources.filter(s=>sourceRelevance(relevanceContext,s).eligible):sources;
  const corrected=raw?compareEcosystemClaims(raw,admitted):undefined;
  // Reinterpret original saved passages on read. Stale claim IDs cannot authorize edits.
- return {...e,sources,admittedSources:raw?admitted:e.admittedSources,rejectedSources:raw?sources.filter(s=>!sourceRelevance(raw,s).eligible).map(s=>({url:s.url,reason:sourceRelevance(raw,s).reason})):e.rejectedSources,
+ return {...e,sources,admittedSources:raw?admitted:e.admittedSources,rejectedSources:relevanceContext?sources.filter(s=>!sourceRelevance(relevanceContext,s).eligible).map(s=>({url:s.url,reason:sourceRelevance(relevanceContext,s).reason})):e.rejectedSources,
   reviews:Array.isArray(e.reviews)?e.reviews.filter(record):[],
   dispatchCoverage:Array.isArray(e.dispatchCoverage)?e.dispatchCoverage.filter(record):[],
   officialPages:Array.isArray(e.officialPages)?e.officialPages.filter(record):[],

@@ -1,0 +1,2 @@
+# Preserve captured acceptance evidence and recorded hashes.
+* -text whitespace=cr-at-eol,-blank-at-eof,-blank-at-eol

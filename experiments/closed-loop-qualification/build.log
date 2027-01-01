@@ -1,0 +1,29 @@
+
+> aeo-intelligence@0.1.0 build
+> tsc -p tsconfig.json && vite build
+
+vite v6.4.6 building for production...
+transforming...
+✓ 964 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                0.37 kB │ gzip:   0.28 kB
+dist/assets/index-BTsUGAZI.css                 6.12 kB │ gzip:   1.91 kB
+dist/assets/TableContainer-Cya6zTPT.js         0.57 kB │ gzip:   0.36 kB
+dist/assets/Markets-B4TRibo1.js                1.68 kB │ gzip:   0.94 kB
+dist/assets/researchLabels-DBNMj6mi.js         1.85 kB │ gzip:   0.89 kB
+dist/assets/Auditor-sFlQFsAd.js                1.91 kB │ gzip:   0.99 kB
+dist/assets/TableSortLabel-C_Gr1MrS.js         2.15 kB │ gzip:   1.02 kB
+dist/assets/FindingSections-DOmEI5pg.js        6.10 kB │ gzip:   2.25 kB
+dist/assets/DialogTitle-CYmnWOw2.js            7.01 kB │ gzip:   2.40 kB
+dist/assets/Settings-DzXSq4V4.js               8.98 kB │ gzip:   3.41 kB
+dist/assets/Discover-FL52CqaN.js               9.52 kB │ gzip:   3.64 kB
+dist/assets/MenuItem-mA1ZtOaq.js              11.56 kB │ gzip:   3.99 kB
+dist/assets/Intelligence-DhJO5tys.js          14.53 kB │ gzip:   5.44 kB
+dist/assets/Prospects-B0J_FD3B.js             20.24 kB │ gzip:   6.91 kB
+dist/assets/ResearchDiagnostics-DFOWSAib.js   26.63 kB │ gzip:   8.15 kB
+dist/assets/Commercial-BN5s57Fw.js            57.87 kB │ gzip:  17.87 kB
+dist/assets/api-n7hO61jH.js                   85.33 kB │ gzip:  25.16 kB
+dist/assets/OperatorHome-Cge-u30t.js          94.15 kB │ gzip:  27.70 kB
+dist/assets/index-CZM7SO7w.js                402.26 kB │ gzip: 130.43 kB
+✓ built in 5.65s

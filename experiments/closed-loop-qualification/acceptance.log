@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: Premier replay: a retained empty Organization name is unknown, and missing history facts cannot enter executable scope
+ok 1 - Premier replay: a retained empty Organization name is unknown, and missing history facts cannot enter executable scope
+  ---
+  duration_ms: 680.3481
+  ...
+# {"sourceSha256":"bc90882772db18a1eb2c901c42759d828a2ad6012d559529f2547082284a7c1b","mode":"investigation_only","productionDefect":"Not established from projected schema","completion":"No executable task; original schema and owner history unresolved"}
+# Subtest: J. Angelo replay: all referenced award originals must exist before a packet is executable
+ok 2 - J. Angelo replay: all referenced award originals must exist before a packet is executable
+  ---
+  duration_ms: 551.5681
+  ...
+# {"sourceSha256":"56dfbad98a3e23c34c7fe7bb46b1252d047cdfd29a640e12608679b8b9fbd7eb","mode":"investigation_only","rejection":"Verification dependency: original issuer or third-party records are required; official claims and repeated profiles are not verification; required numbered original is not mapped: 2024 winners book page 52; required numbered original is not mapped: 2025 winners book page 48; required numbered original is not mapped: 2025 winners book page 50; required numbered original is not mapped: 2025 finalists list page 9","deliverables":0}
+# Subtest: Caden replay: publisher footer phone is excluded and the stale fully-approved comparison is rejected
+ok 3 - Caden replay: publisher footer phone is excluded and the stale fully-approved comparison is rejected
+  ---
+  duration_ms: 707.7892
+  ...
+# {"sourceSha256":"94af07d14db8711eb09a565ac0ac9cca19a49060928e81a95a883f143e08ac06","phoneClaims":["(512) 364-0278","+1-512-364-0278","(512) 364-0278","+1-512-364-0278"],"profileCorrection":"Not applicable; already satisfied","accountChanged":false,"websiteTasks":"Separate conditional website scope; no account-only authorization inferred"}
+# Subtest: attribution boundaries exclude headers, publisher prose/schema, reviews and unrelated similarly named businesses
+ok 4 - attribution boundaries exclude headers, publisher prose/schema, reviews and unrelated similarly named businesses
+  ---
+  duration_ms: 1.4763
+  ...
+# Subtest: positive strategic asset: sufficient originals, rights and enabled capacity support draft development without mandatory output
+ok 5 - positive strategic asset: sufficient originals, rights and enabled capacity support draft development without mandatory output
+  ---
+  duration_ms: 133.1562
+  ...
+# Subtest: positive external profile: a real subject-field difference and explicit account scope qualify; satisfied or unauthorized variants do not
+ok 6 - positive external profile: a real subject-field difference and explicit account scope qualify; satisfied or unauthorized variants do not
+  ---
+  duration_ms: 134.8392
+  ...
+# Subtest: confirmed original schema discrepancy remains eligible; a projected omission or unavailable expected fact does not
+ok 7 - confirmed original schema discrepancy remains eligible; a projected omission or unavailable expected fact does not
+  ---
+  duration_ms: 1.2981
+  ...
+# Subtest: single-run research retrieves generic original-document dependencies within existing caps and retains admission on read
+ok 8 - single-run research retrieves generic original-document dependencies within existing caps and retains admission on read
+  ---
+  duration_ms: 677.0034
+  ...
+# Subtest: document pages outrank repeated profiles without a per-host cap blocking required originals; undiscovered model URLs stay unrequested
+ok 9 - document pages outrank repeated profiles without a per-host cap blocking required originals; undiscovered model URLs stay unrequested
+  ---
+  duration_ms: 3.8474
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 5322.1073

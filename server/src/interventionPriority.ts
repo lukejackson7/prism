@@ -11,11 +11,18 @@ export function interventionPriority(o:Row){
  const question=o.supportingResearch?.question??o.researchReferences?.question??o.competitiveFinding?.buyerQuestion;
  const commercial=!!question||!!(o.externalReview??o.externalVerification)?.customerBenefit||(o.relatedQuestions??[]).some((q:Row)=>q.recommendationEligible===true&&!q.uncertain);
  const mechanism=typeof (o.why??o.benefit)==='string'&&(o.why??o.benefit).trim().length>30;
+ // Source utility can distinguish substantial evidence work from a cosmetic
+ // entity edit. Count only an admitted, buyer-specific proposal; words about
+ // citations alone are not support and never imply a measured visibility gain.
+ const sourceUtility=supported&&commercial&&mechanism&&!!o.competitiveFinding&&
+  ((o.competitiveFinding.externalClaims??[]).length>0||(o.competitiveFinding.requiredOriginals??[]).length>0||
+   /measurement|test conditions|documented (?:project|method)|completed.work/i.test(evidence.map((e:Row)=>e.excerpt).join(' ')));
  const feasible=!o.planningOnly&&o.difficulty!=='High';
- return {order:[maintenance?1:0,blocker?0:1,supported?0:1,commercial?0:1,mechanism?0:1,feasible?0:1],
+ return {order:[maintenance?1:0,blocker?0:1,supported?0:1,commercial?0:1,mechanism?0:1,sourceUtility?0:1,feasible?0:1],
   evidence:supported?'High-confidence cited support; current facts still require verification':'Evidence incomplete or provisional',
   commercialRelevance:commercial?'Specific purchasing question or reviewed customer benefit':'Specific buyer relevance remains unestablished',
   plausibleImpact:mechanism?'Mechanism described; visibility effect unproven':'Mechanism requires investigation',
+  sourceUtility:sourceUtility?'Attributable evidence supports a specific buyer comparison and potential citation or recommendation use; impact unmeasured':'No additional source contribution established',
   feasibility:feasible?'Candidate for bounded delivery; actual access and approvals required':'Dependencies or complexity require separate scope',
   permissions:o.required??[],
   rationale:blocker?'Supported material identity, discovery or inquiry blocker takes precedence':maintenance?'Maintenance cannot displace commercially supported interventions':'Compare evidence, purchasing relevance, plausible mechanism and feasibility across all destinations'};

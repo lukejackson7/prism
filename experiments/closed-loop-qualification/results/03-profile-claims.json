@@ -1,0 +1,58 @@
+[
+  {
+    "category": "identity",
+    "field": "phone",
+    "value": "(512) 364-0278",
+    "excerpt": "(512) 364-0278",
+    "url": "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+    "origin": "external source",
+    "observedAt": "2026-12-31 03:59:19",
+    "id": "2498496e563c53dcb20bad4f1083bafd8fe0ad0d05757418a715cb0859c77299",
+    "subject": "Caden Roofing",
+    "attribution": "Listing subject; publisher and unrelated entities excluded",
+    "sourceIdentity": "matched",
+    "independence": "unverified"
+  },
+  {
+    "category": "identity",
+    "field": "phone",
+    "value": "+1-512-364-0278",
+    "excerpt": "{\"@context\":\"https://schema.org\",\"@type\":\"RoofingContractor\",\"@id\":\"https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing#business\",\"name\":\"Caden Roofing\",\"description\":\"Caden Roofing offers a range of roofing services for residential and commercial clients in Austin, TX. Caden Roofing has been in business since 2009.\",\"url\":\"https://www.cadenroofing.com/\",\"mainEntityOfPage\":\"https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing\",\"telephone\":\"+1-512-364-0278\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"7703 Brodie Ln Ste C\",\"addressLocality\":\"Austin\",\"addressRegion\":\"TX\",\"postalCode\":\"78745\",\"addressCountry\":\"US\"},\"sameAs\":[\"https://www.cadenroofing.com/\"],\"areaServed\":\"Austin\",\"hasMap\":\"https://www.google.com/maps/search/?api=1&query=Caden%20Roofing%2C%207703%20Brodie%20Ln%20Ste%20C%2C%20Austin%2C%20TX%2078745\"}",
+    "url": "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+    "origin": "external source",
+    "observedAt": "2026-12-31 03:59:19",
+    "id": "57b31b1a6b44a73eb2b73335277c3f24021213cabc371247d2147aeddb140350",
+    "subject": "Caden Roofing",
+    "attribution": "Listing subject; publisher and unrelated entities excluded",
+    "sourceIdentity": "matched",
+    "independence": "unverified"
+  },
+  {
+    "category": "identity",
+    "field": "phone",
+    "value": "(512) 364-0278",
+    "excerpt": "(512) 364-0278",
+    "url": "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+    "origin": "external source",
+    "observedAt": "2026-12-31 03:59:41",
+    "id": "aad8e6816cb25073e26693b2c5872b4334e0ab44d9e629a84b338d9397777127",
+    "subject": "Caden Roofing",
+    "attribution": "Listing subject; publisher and unrelated entities excluded",
+    "sourceIdentity": "matched",
+    "independence": "unverified"
+  },
+  {
+    "category": "identity",
+    "field": "phone",
+    "value": "+1-512-364-0278",
+    "excerpt": "{\"@context\":\"https://schema.org\",\"@type\":\"RoofingContractor\",\"@id\":\"https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing#business\",\"name\":\"Caden Roofing\",\"description\":\"Caden Roofing offers a range of roofing services for residential and commercial clients in Austin, TX. Caden Roofing has been in business since 2009.\",\"url\":\"https://www.cadenroofing.com/\",\"mainEntityOfPage\":\"https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing\",\"telephone\":\"+1-512-364-0278\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"7703 Brodie Ln Ste C\",\"addressLocality\":\"Austin\",\"addressRegion\":\"TX\",\"postalCode\":\"78745\",\"addressCountry\":\"US\"},\"sameAs\":[\"https://www.cadenroofing.com/\"],\"areaServed\":\"Austin\",\"hasMap\":\"https://www.google.com/maps/search/?api=1&query=Caden%20Roofing%2C%207703%20Brodie%20Ln%20Ste%20C%2C%20Austin%2C%20TX%2078745\"}",
+    "url": "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+    "origin": "external source",
+    "observedAt": "2026-12-31 03:59:41",
+    "id": "4cd1956cb13af77c5ee5d70625141f9cd23b0bcaf79d57f3599bbe8561189d71",
+    "subject": "Caden Roofing",
+    "attribution": "Listing subject; publisher and unrelated entities excluded",
+    "sourceIdentity": "matched",
+    "independence": "unverified"
+  }
+]

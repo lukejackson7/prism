@@ -88,7 +88,8 @@ test('assessment 43 paired handoffs keep explicit selected IDs, gated work and b
  const scope=(markdown:string)=>JSON.parse(markdown.split('## Consolidated implementation scope\n')[1].split('\nIndividual task estimates')[0]);
  const implementation=scope(p.markdown),validation=scope(p.testingMarkdown);
  assert.deepEqual(implementation,validation);
- assert.deepEqual(new Set(implementation.recommendedTaskIds),new Set(['assessment:43:opportunity:1','assessment:43:opportunity:3']));
+ assert.deepEqual(new Set(implementation.recommendedTaskIds),new Set(['assessment:43:opportunity:1']));
+ assert.ok(implementation.deferred.some((o:any)=>o.id==='assessment:43:opportunity:3'&&/Owner-dependent/.test(o.reason)));
  const batched=implementation.batches.flatMap((b:any)=>b.taskIds);
  assert.equal(batched.length,new Set(batched).size);
  assert.deepEqual(new Set(batched),new Set(implementation.recommendedTaskIds));

@@ -3,6 +3,7 @@ import {ecosystemEvidence,ecosystemEvidenceCurrent} from './ecosystemEvidence.js
 import {sourceEvidenceKey} from './retrievalEvidence.js';
 import {validatedCompetitiveFindings} from './competitiveOptimization.js';
 import {ecosystemPlan,inspectEcosystemSource,prioritizeSources} from './ecosystemResearch.js';
+import {distinctResearchQuestions} from './researchQuestionIdentity.js';
 import {ecosystemSearchQuote,dispatchEcosystemSearch,ecosystemHash,savedEcosystemDiscovery} from './ecosystemDispatch.js';
 import {compareEcosystemClaims,validateExternalReview,externalOpportunitySupported} from './ecosystemClaims.js';
 import {newMeasurementPlan,type MeasurementPlan} from './measurementPlan.js';
@@ -342,7 +343,7 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       const researchLeads=independent.researchLeads??[];
       if(op.holisticResearch&&op.authorization&&researchLeads.length){
         const context={...targetRaw,industry:op.industry,researchLocation:op.location,analysis:{...targetRaw.analysis,researchLeads}};
-        const followup=ecosystemPlan(context).questions.find(q=>!externalPlan.questions.some(old=>old.query===q.query)&&!independent.coverage.some((c:Row)=>c.query===q.query)&&['credential verification','original evidence and publication'].includes(q.kind));
+        const followup=distinctResearchQuestions(ecosystemPlan(context).questions,[...externalPlan.questions,...independent.coverage]).find(q=>['credential verification','original evidence and publication'].includes(q.kind));
         if(followup)try{
           const provider=auth?.provider??'openai';
           const q=ecosystemSearchQuote(context,item.id,provider,[],[followup.query]);
@@ -384,7 +385,10 @@ export function researchRouter(enqueueAudit:(input:{url:string;prospectId?:numbe
       // Resolve specific interventions from the inspected original evidence in the
       // same acquisition pass. One bounded request, atomically budgeted as usual.
       let findings:Row[]=[...independent.findings??[],...validatedCompetitiveFindings({...targetRaw,pages:officialPages,ecosystemResearch:{sources:externalEvidence,expiresAt:new Date(Date.now()+7*86400000).toISOString()}},independent.pendingFindings??[])];
-      if(op.holisticResearch&&op.authorization&&externalEvidence.some(s=>s.identity==='matched'))try{
+      // Verified official evidence can support competitive work without any
+      // external match. An inaccessible credential must not end exploration.
+      if(op.holisticResearch&&op.authorization&&item.confirmed&&officialPages.length&&
+        (!findings.some(f=>['existing-page','preparation'].includes(f.delivery)&&f.content==='existing')||externalEvidence.some(s=>s.status==='inspected')))try{
         const context={...targetRaw,pages:officialPages,industry:op.industry,researchLocation:op.location,ecosystemResearch:{sources:externalEvidence,reviewInspectedSources:true,expiresAt:new Date(Date.now()+7*86400000).toISOString(),pendingFindings:independent.pendingFindings??[]}};
         const provider=auth?.provider??'openai',kinds=['inspected source opportunities'];
         const q=ecosystemSearchQuote(context,item.id,provider,[],kinds);

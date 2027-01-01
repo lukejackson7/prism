@@ -7,7 +7,7 @@ import {businessText} from './researchEvidence.js';
 import {serviceAreaEvidence,physicalAddress} from './scope.js';
 import {supportedComparison,validatedComparison} from './serviceSemantics.js';
 import {validatedAssessment} from './assessmentAccuracy.js';
-import {contentRestrictions,maintenanceOnly,recommendationRejection,implementationPlan,consolidatedWorkload} from './recommendationQuality.js';
+import {businessFactDependency,contentRestrictions,maintenanceOnly,recommendationRejection,implementationPlan,consolidatedWorkload} from './recommendationQuality.js';
 import {configuredPlaybook,implementationTemplateVersion,entityIntelligenceMethodology} from './implementationPlaybook.js';
 import {interventionDossier} from './entityIntelligence.js';
 
@@ -95,7 +95,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
   for(const [index,o] of candidates.entries()) {
     if(maintenanceOnly(o)||/hypothes|partially verified/i.test(o.evidenceStatus??""))continue;
     if(o.status&&!['Confirmed issue','Improvement opportunity'].includes(o.status))continue;
-    if(recommendationRejection(o,{industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{...analysis,services:analysis.services??a.services?.map(value=>({value}))}}))continue;
+    if(recommendationRejection(o,{url:a.website,pages:input.pages,industry:a.industry,ecosystemResearch:a.optimizationPlan?.holisticStrategy?.ecosystemResearch,analysis:{...analysis,services:analysis.services??a.services?.map(value=>({value}))}}))continue;
     const support=evidence(o.evidence),work=promptText(o.work,6000),finding=promptText(o.problem??o.detail),dossier=interventionDossier(o);
     if(!support.length||!work||!finding)continue;
     const signature=JSON.stringify([finding,work,support]);if(seen.has(signature))continue;seen.add(signature);
@@ -122,7 +122,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       continue;
     }
 
-    const planningOnly=(configuration.contentDevelopment&&o.contentDevelopmentRequired&&/^Content Development/.test(o.planningOnly??'')?undefined:o.planningOnly)??(!packageModules.includes(module)||category==='Longer-term authority opportunities'||category==='Controlled experiments'?'Planning only; separate approval required':
+    const planningOnly=businessFactDependency(o)??(configuration.contentDevelopment&&o.contentDevelopmentRequired&&/^Content Development/.test(o.planningOnly??'')?undefined:o.planningOnly)??(!packageModules.includes(module)||category==='Longer-term authority opportunities'||category==='Controlled experiments'?'Planning only; separate approval required':
       undefined);
     groups[category].push({index,planningOnly,id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
       confidence:o.confidence,status:o.status,evidenceStatus:o.evidenceStatus,businessPriority:o.businessPriority,implementationImpact:o.implementationImpact,

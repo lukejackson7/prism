@@ -18,7 +18,10 @@ export function informationCoverage(raw:Row,value:string){
    for(const [surface,text] of [['body',p.text],['navigation',JSON.stringify(p.links??[])+' '+JSON.stringify(p.headings??[])],['structured data',JSON.stringify(p.structuredData??[])]])
      if(equivalentInformation(text,value))matches.push({url:p.url,surface});
  }
- for(const s of raw.ecosystemResearch?.admittedSources??raw.ecosystemResearch?.sources??[])if(s.identity==='matched')for(const p of s.passages??[])if(equivalentInformation(p.excerpt+' '+JSON.stringify(p.structuredData??[]),value))matches.push({url:p.url,surface:'external record'});
+ for(const s of raw.ecosystemResearch?.admittedSources??raw.ecosystemResearch?.sources??[])if(s.identity==='matched')for(const p of s.passages??[]){
+   const scoped=subjectContext(p,raw);
+   if(equivalentInformation(scoped.text+' '+JSON.stringify(scoped.nodes.filter(scoped.belongs)),value))matches.push({url:p.url,surface:'external record'});
+ }
  return {value,matches,status:matches.length?'Equivalent information found':'Not established in inspected evidence',absenceEstablished:false};
 }
 export function redundantPlacement(raw:Row,target:Row,value:string){
@@ -32,6 +35,39 @@ export function opportunityRedundancy(o:Row,raw:Row){
    redundant:!o.externalIntervention&&values.length>0&&targets.length>0&&/\b(?:add|include|place|insert|reuse|display|surface|group)\b/i.test(o.work??'')&&values.every(value=>targets.every((p:Row)=>redundantPlacement(raw,p,value))),
    limitation:'Conservative paraphrase and scoped phrase checks. Unknown paraphrases require inspection; external equivalence alone does not prove equivalent access at a website decision point.'};
 }
+function subjectContext(p:Row,subject?:Row){
+   let text=String(p.text??p.excerpt??'');
+   const nodes:Row[]=[];
+   const visit=(value:any)=>{if(Array.isArray(value)){value.forEach(visit);return;}if(!value||typeof value!=='object')return;nodes.push(value);if(value['@graph'])visit(value['@graph']);if(value.mainEntity)visit(value.mainEntity);if(value.about)visit(value.about);};
+   visit(p.structuredData??[]);
+   const subjectName=norm(subject?.analysis?.identity?.value).replace(/\b(?:and|llc|inc|co|company)\b/g,'').replace(/\s+/g,' ').trim();
+   const belongs=(node:Row)=>{
+     if(!subject)return true;
+     const name=norm(node.name).replace(/\b(?:and|llc|inc|co|company)\b/g,'').replace(/\s+/g,' ').trim();
+     return !!subjectName&&(name===subjectName);
+   };
+   if(subject){
+     // A listing's identity match does not transfer its publisher's footer,
+     // support contacts, schema, reviews or credential guidance to the subject.
+     const publisherNodes=nodes.filter(n=>/organization|business|contractor|professionalservice|plumber|electrician/i.test(String(n['@type']))&&!belongs(n)&&n.name);
+     const label=String(subject.analysis?.identity?.value??'').toLowerCase(),lower=text.toLowerCase();
+     let start=label?lower.indexOf(label):-1;
+     // A similarly named operator/branch is not an exact subject mention.
+     while(start>=0&&publisherNodes.some(n=>lower.startsWith(String(n.name).toLowerCase(),start)))start=lower.indexOf(label,start+label.length);
+     // Navigation can contain review/publisher labels before the subject. Use
+     // all occurrences after it, rather than the first page-wide review label
+     // or the publisher's last copyright occurrence beyond its contact block.
+     const boundaries=/customer reviews|reviews of |write a review|you might also be interested|compare more|nearby listings|more local .*? companies|before you hire|owned and operated|independent directory|copyright|\u00a9/gi;
+     const ends=[...Array.from(text.matchAll(boundaries),m=>m.index!),...publisherNodes.flatMap(n=>{
+       const label=String(n.name).toLowerCase(),positions:number[]=[];
+       for(let i=text.toLowerCase().indexOf(label,Math.max(0,start)+subjectName.length);i>=0;i=text.toLowerCase().indexOf(label,i+label.length))positions.push(i);
+       return positions;
+     })].filter(i=>i>=Math.max(0,start)+subjectName.length);
+     text=start<0?'':text.slice(start,ends.length?Math.min(...ends):undefined);
+     if(!subjectName||!subjectName.split(' ').every(w=>(' '+norm(text)+' ').includes(' '+w+' '))&&!nodes.some(belongs))text='';
+   }
+   return {text,nodes,belongs};
+}
 export function extractClaims(pages:Row[],origin:string,subject?:Row):Row[]{
  const claims:Row[]=[];
  const add=(category:string,field:string,value:string,excerpt:string,url:string,observedAt?:string)=>{
@@ -40,25 +76,8 @@ export function extractClaims(pages:Row[],origin:string,subject?:Row):Row[]{
    if(!claims.some(c=>c.url===url&&c.field===field&&c.value===value.trim()))claims.push({...claim,id:digest(claim)});
  };
  for(const p of pages){
-   let text=String(p.text??p.excerpt??'');if(p.status!==undefined&&p.status!==200)continue;
-   const nodes:Row[]=[];
-   const visit=(value:any)=>{if(Array.isArray(value)){value.forEach(visit);return;}if(!value||typeof value!=='object')return;nodes.push(value);if(value['@graph'])visit(value['@graph']);if(value.mainEntity)visit(value.mainEntity);if(value.about)visit(value.about);};
-   visit(p.structuredData??[]);
-   const subjectName=norm(subject?.analysis?.identity?.value).replace(/\b(?:and|llc|inc|co|company)\b/g,'').replace(/\s+/g,' ').trim();
-   const belongs=(node:Row)=>{
-     if(!subject)return true;
-     const name=norm(node.name).replace(/\b(?:and|llc|inc|co|company)\b/g,'').replace(/\s+/g,' ').trim();
-     return !!subjectName&&(name===subjectName||name.startsWith(subjectName+' '));
-   };
-   if(subject){
-     // A listing's identity match does not transfer its publisher's footer,
-     // support contacts, schema, reviews or credential guidance to the subject.
-     const start=text.toLowerCase().indexOf(String(subject.analysis?.identity?.value??'').toLowerCase());
-     const publisherNodes=nodes.filter(n=>/organization|business|professionalservice/i.test(String(n['@type']))&&!belongs(n)&&n.name);
-     const ends=[text.search(/customer reviews|write a review|you might also be interested|compare more|owned and operated|copyright|©/i),...publisherNodes.map(n=>text.toLowerCase().lastIndexOf(String(n.name).toLowerCase()))].filter(i=>i>=Math.max(0,start)+subjectName.length);
-     text=text.slice(Math.max(0,start),ends.length?Math.min(...ends):undefined);
-     if(!subjectName||!subjectName.split(' ').every(w=>(' '+norm(text)+' ').includes(' '+w+' '))&&!nodes.some(belongs))text='';
-   }
+   if(p.status!==undefined&&p.status!==200)continue;
+   const {text,nodes,belongs}=subjectContext(p,subject);
    // Explicit labelled facts only. An unlabelled number/name or a list difference is not a discrepancy.
    const patterns:[string,string,RegExp][]=[
      ['identity','business name',/(?:business name|company name|legal name)\s*[:：]\s*([^\n.!?]{3,100})/gi],
@@ -128,6 +147,11 @@ export function validateExternalReview(evidence:Row,review:Row):Row{
  }
  if(!before||!after||before.url===after.url||equivalentInformation(before.value,after.value)&&equivalentInformation(after.value,before.value))throw new Error('A substantive change requires distinct supported before/after claims.');
  const externalOriginal=evidence.sources.filter((s:Row)=>s.identity==='matched').flatMap((s:Row)=>s.passages??[]);
+ // Review flags and historical comparison IDs cannot override attribution.
+ const subject=comparison.external.subject??evidence.claims?.official?.find((c:Row)=>c.field==='business name')?.value;
+ if(!subject)throw new Error('External review requires an identified listing subject.');
+ const attributed=extractClaims(externalOriginal,'external source',{analysis:{identity:{value:subject}}});
+ if(!attributed.some(c=>c.url===comparison.external.url&&c.field===comparison.external.field&&equivalentInformation(c.value,comparison.external.value)&&equivalentInformation(comparison.external.value,c.value)))throw new Error('External claim is not attributable to the listing subject in the original source.');
  for(const c of [before,after]){
    const originals=c.origin==='external source'?externalOriginal:evidence.officialPages??[];
    if(!originals.some((p:Row)=>canonicalPageKey(p.url)===canonicalPageKey(c.url)&&[String(p.text??p.excerpt??''),JSON.stringify(p.structuredData??[])].join(' ').includes(c.excerpt))||!c.excerpt.includes(c.value))throw new Error('Reviewed claim is not present in the original inspected page.');

@@ -67,7 +67,8 @@ test('single-click source reasoning verifies a late proposal inside eight inspec
  const site='https://procurement-flow.example/',record='https://district.example/public-contract';
  const f=await fixture({evidenceFor:u=>{
   const base=evidence(site);
-  return {...base,page:{...base.page,url:u,text:base.page.text+' DRAINAGE CHANNEL MAINTENANCE AGREEMENT',links:[site]}};
+  const weak=u.startsWith('https://directory');
+  return {...base,page:{...base.page,url:u,text:weak?'Broad directory with no target business identity.':base.page.text+' DRAINAGE CHANNEL MAINTENANCE AGREEMENT',links:weak?[]:[site]}};
  }});
  const transport=globalThis.fetch;let calls=0;
  globalThis.fetch=async(input,init)=>{

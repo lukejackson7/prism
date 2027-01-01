@@ -26,6 +26,14 @@ export function optionalContentRejection(o:Row){
   return [need,o.why].some(value=>String(value??'').trim().length>=30) && format.test(o.work??'') && /customer|buyer|service|business|access|understand|entity|search|crawl|render|decision|scope|proof|evidence/i.test([need,o.why].join(' '))
     ?'':'Optional format absence lacks a specific customer or technical need and relevant implementation';
 }
+/** Explicit missing-fact placeholders are dependencies, unlike ordinary draft
+ * approval and CMS permission. Do not count the combined task as executable. */
+export function businessFactDependency(o:Row){
+ const missing=(o.required??[]).filter((s:unknown)=>typeof s==='string'&&/\[OWNER:/i.test(s)&&
+  !/^\[OWNER:\s*(?:provide|grant|authorize)\s+(?:website |CMS |template |publishing |account )*(?:access|permission)\b/i.test(s)&&
+  !/^\[OWNER:\s*approve\s+(?:the )?(?:exact |final )?(?:draft|copy|publication)\s*\.?\]$/i.test(s));
+ return missing.length?'Owner-dependent: unresolved business facts must be supplied before this task enters execution scope':undefined;
+}
 export function recommendationRejection(o:Row,context:Row){
   const admission=evidenceAdmission(o,context);if(admission)return admission;
   if(!o.planningOnly&&!o.externalIntervention&&!o.offsitePreparation&&context.industry&&context.pages?.length&&['services','questions','clarity','expertise','projects','cases'].includes(o.key)){
@@ -143,6 +151,7 @@ export function contentRestrictions(work:string){
 }
 
 function initialDeferral(o:Row,contentDevelopment=false){
+  const facts=businessFactDependency(o);if(facts)return facts;
   const restrictions=contentRestrictions(o.work??'');
   if(restrictions.excluded)return 'Excluded service activity';
   if(o.competitiveFinding&&sourcePreparation(o.competitiveFinding)&&(!o.planningOnly||/^Content Development/.test(o.planningOnly)))return '';

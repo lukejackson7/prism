@@ -14,6 +14,22 @@ export function interventionClaimRejection(proposal:Row,raw:Row){
  const {evidence,externalClaims,...narrative}=proposal;
  const texts=strings(narrative);
  const dependencies=new Set<string>();
+ for(const original of proposal.requiredOriginals??[]){
+  if(!passages.some((e:Row)=>e.url===original.url&&words(e.excerpt).includes(words(original.excerpt))))dependencies.add('required original document has no supporting passage: '+original.url);
+ }
+ // An issuer-dependent packet cannot qualify from the business's own claims.
+ // In particular, plural winners books/finalist lists escaped the older named
+ // singular-record matcher. A promise to verify in acceptance is not evidence.
+ const documentReliance=texts.some(t=>/\b(?:winners? books?|finalists? lists?|issuer records?|original (?:issuer|award|certification|case.study) (?:documents?|records?)|third.party (?:claims?|evidence)|award[- ]source|certification records?)\b/i.test(t));
+ if(documentReliance&&!external.length)dependencies.add('original issuer or third-party records are required; official claims and repeated profiles are not verification');
+ if(proposal.kind==='competitive'&&documentReliance&&external.length&&!(externalClaims?.length||proposal.requiredOriginals?.length))dependencies.add('map each required original and material external claim to its exact inspected passage');
+ // Numbered books/lists are separate dependencies, even when another award
+ // record or directory is available. Require the page-specific original map.
+ for(const t of texts)for(const m of t.matchAll(/\b(20\d{2})\s+(winners? books?|finalists? lists?)\s+pages?\s+(\d{1,3}\b(?:\s*(?:,|and|&)\s*\d{1,3}\b)*)/gi)){
+  for(const page of m[3].match(/\d+/g)??[])if(!(proposal.requiredOriginals??[]).some((e:Row)=>{
+   try{return new URL(e.url).hash==='#page='+page&&words(e.url+' '+e.excerpt).includes(m[1]);}catch{return false;}
+  }))dependencies.add('required numbered original is not mapped: '+m[1]+' '+m[2]+' page '+page);
+ }
  for(const text of texts){
   for(const url of text.match(/https?:\/\/[^\s<>"`]+/g)??[]){
    const clean=url.replace(/[),.;:]+$/,'');

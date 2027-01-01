@@ -52,6 +52,9 @@ export function evidenceAdmission(o:Row,context:Row={}){
  const key=o.key??'';
  const evidence=o.evidence??o.excerpts?.map((excerpt:string)=>({excerpt}))??[];
  const text=evidence.map((e:Row)=>e.excerpt??'').join(' ');
+ const description=[o.problem,o.work,o.detail].join(' ');
+ if(/(?:missing|absent|empty|unnamed|omitted|lack(?:s|ing)?|no name)/i.test(description)&&/Organization|JSON.LD|schema|structured.data/i.test(description)&&!o.claim)
+  return 'A missing retained schema field is not a confirmed production defect; inspect original HTML/schema and establish an explicit original claim before correction';
  if(context.pages&&['services','locations','questions','expertise','projects','cases','clarity','identity-consistency','structured-data'].includes(key)&&evidence.some((e:Row)=>{
    const p=context.pages.find((p:Row)=>pageKey(p.url)===pageKey(e.url));
    if(!p&&String(o.id??'').startsWith('corroboration:')&&e.url===o.supportingResearch?.sourceUrl&&Date.parse(context.ecosystemResearch?.expiresAt)>Date.now()&&

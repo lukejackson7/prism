@@ -2,9 +2,13 @@ import {z} from 'zod';
 import {businessText} from './researchEvidence.js';
 import {parseAnalysis} from './aiResponse.js';
 import {sourceHost} from './competitiveSources.js';
+import {primaryPageText} from './interventionTargeting.js';
 import {validatedCompetitiveFindings,competitiveOptimizationInstructions,competitiveFindingSchema,competitiveFindingRejection} from './competitiveOptimization.js';
 
 type Row=Record<string,any>;
+export const researchYieldInstructions=`Evaluate strategic content, documented expertise, project evidence, industry authority, third-party presence and technical discoverability together. Begin with verified competitive advantages and the specific purchasing decisions they support. A supported capability is not proof of superiority over unresearched competitors. Derive bounded actions from existing process explanations, project records and professional knowledge; do not primarily search for deficiencies or credentials. Compare with the current page and cancel equivalent or low-value work.
+Research failure describes a route, not absence of an advantage. Prefer exact issuer/record URLs, professional or project collaborators and identity anchors (official domain, grounded phone or registry identifier). Avoid generic indexes and similarly named people. Do not repeat factual questions through paraphrases. Use remaining authorized research for stronger sources or different viable interventions; retain failed originals as unresolved. Never reroute provider policy/access restrictions or uncertain billing.
+Return separately scoped findings for independently supported portions. Keep unresolved owner facts and their dependent actions deferred; evaluate another finding using only verified facts with its own destination, passages, purchasing contribution, permissions, counterevidence and validation. Do not strip a dependency from the same action or transfer unsupported claims to a smaller finding. Final draft approval and CMS access remain required. Rejecting an award, identity correction, credential or dataset must not end exploration of unrelated process, expertise, project and technical alternatives. No opportunity quota, forced project or visibility guarantee is allowed. Empty findings are valid after considering supported alternatives.`;
 const passage=z.object({url:z.string().url(),excerpt:z.string().min(12).max(1800)});
 export const researchLeadSchema=z.object({dimension:z.enum(['credentials','original','publication','profiles','entity','local','competitive','reputation']),
   subject:z.string().min(3).max(180),rationale:z.string().min(30).max(1200),buyerQuestion:z.string().min(15).max(500),
@@ -50,16 +54,35 @@ export const semanticResearchInstructions=`Reason about this individual business
 
 /** Bounded, sanitized context includes actual business facts and inspected records, not CRM notes. */
 export function semanticResearchContext(raw:Row){
+ const dependencies=new Set<string>((raw.ecosystemResearch?.pendingFindings??[]).flatMap((f:Row)=>[...(f.verificationUrls??[]),...(f.evidence??[]).map((e:Row)=>e.url)]));
+ const orderedPages:Row[]=[...(raw.pages??[])].sort((a:Row,b:Row)=>Number(dependencies.has(b.url))-Number(dependencies.has(a.url)));
  const claims=['differentiators','customers','services','areas'].flatMap(k=>(raw.analysis?.[k]??[]).filter((c:Row)=>c.confidence==='high'&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt))).map((c:Row)=>({url:c.url,value:businessText(c.value,180),excerpt:businessText(c.excerpt,900)})));
  const verificationEvidence=(raw.ecosystemResearch?.pendingFindings??[]).slice(0,3).flatMap((f:Row)=>(f.evidence??[]).filter((e:Row)=>(raw.pages??[]).some((p:Row)=>p.url===e.url&&String(p.text??'').includes(e.excerpt))).slice(0,2).map((e:Row)=>({url:e.url,excerpt:businessText(e.excerpt,1800)})));
  const context={verificationEvidence,pendingProposals:(raw.ecosystemResearch?.pendingFindings??[]).slice(0,3).map((f:Row)=>({opportunity:f.opportunity,buyerQuestion:f.buyerQuestion,evidence:f.evidence,rejectionReason:f.rejectionReason,status:'Discovery only; verify exact inspected passages or return no finding'})),name:raw.analysis?.identity?.value,industry:raw.industry,location:raw.researchLocation,claims:claims.slice(0,24),
-  pages:(raw.pages??[]).slice(0,10).map((p:Row)=>({url:p.url,text:businessText(p.text,1100)})),
+  // Shared navigation previously consumed most of each 1,100-character sample,
+  // hiding the actual process and project evidence. All supplied URLs remain
+  // originals; this is a bounded reading projection, never absence evidence.
+  pages:orderedPages.slice(0,15).map((p:Row)=>{
+   const original=String(p.text??''),h1=(p.headings??[]).find((h:Row)=>String(h.level).replace('h','')==='1')?.text;
+   const start=h1?original.indexOf(h1):original.indexOf(primaryPageText(p,raw.pages).slice(0,60));
+   // Select an original contiguous window. primaryPageText restores spacing for
+   // matching, which must never become a fabricated "exact" quoted passage.
+   return {url:p.url,text:businessText(original.slice(Math.max(0,start)),2100)};
+  }),
   inspectedSources:(raw.ecosystemResearch?.sources??[]).filter((s:Row)=>s.status==='inspected').slice(0,8).map((s:Row)=>({url:s.url,identity:s.identity,passages:(s.passages??[]).slice(0,3).map((p:Row)=>({url:p.url,page:p.page,excerpt:businessText(p.excerpt,4200)}))}))};
  // Keep valid JSON and retain the grounded claims before broad page samples.
  while(Buffer.byteLength(JSON.stringify(context))>30000&&context.pages.length)context.pages.pop();
  while(Buffer.byteLength(JSON.stringify(context))>30000&&context.inspectedSources.length)context.inspectedSources.pop();
  while(Buffer.byteLength(JSON.stringify(context))>30000&&context.claims.length)context.claims.pop();
- return JSON.stringify(context);
+ const feedback={
+  attemptedQuestions:(raw.ecosystemResearch?.dispatchCoverage??[]).map((q:Row)=>({query:q.query,status:q.status})).slice(0,8),
+  unsuccessfulSources:(raw.ecosystemResearch?.sources??[]).filter((s:Row)=>s.status!=='inspected'||s.identity!=='matched').map((s:Row)=>({url:s.url,status:s.status,identity:s.identity})).slice(0,8),
+  boundary:'These failed routes do not establish absence. Find independent supported alternatives; do not repeat the same question.'};
+ const bounded={...context,researchFeedback:feedback};
+ while(Buffer.byteLength(JSON.stringify(bounded))>30000&&bounded.pages.length)bounded.pages.pop();
+ while(Buffer.byteLength(JSON.stringify(bounded))>30000&&bounded.inspectedSources.length)bounded.inspectedSources.pop();
+ while(Buffer.byteLength(JSON.stringify(bounded))>30000&&bounded.claims.length)bounded.claims.pop();
+ return JSON.stringify(bounded);
 }
 
 export function semanticDiscovery(raw:Row,answer:string,returnedUrls:string[]){
@@ -74,9 +97,9 @@ export function semanticDiscovery(raw:Row,answer:string,returnedUrls:string[]){
    const c=p.data;
    if(!c.evidence.some(e=>(raw.pages??[]).some((p:Row)=>p.url===e.url&&String(p.text??'').includes(e.excerpt))))return [];
    const proseUrls=JSON.stringify(c).match(/https?:\/\/[^\s"<>]+/g)??[];
-   const verificationUrls=[...new Set([...c.evidence.map(e=>e.url),...proseUrls].filter(url=>sourceHost(url)!==sourceHost(raw.url)&&allowed.has(url)))];
+   const verificationUrls=[...new Set([...c.evidence.map(e=>e.url),...(c.requiredOriginals??[]).map(e=>e.url),...proseUrls].filter(url=>allowed.has(url)&&!(raw.pages??[]).some((p:Row)=>p.url===url)))];
    const rejectionReason=competitiveFindingRejection(raw,v);
    return verificationUrls.length||/^Verification dependency:|^Purchasing relevance/.test(rejectionReason)?[{...c,verificationUrls,status:'Unverified proposal; inspection and purchasing relevance required',rejectionReason,verificationDependencies:[rejectionReason]}]:[];
  });
- return {researchLeads:validatedResearchLeads(raw,parsed.researchLeads),findings:validatedResearchInterventions(raw,parsed.findings),pendingFindings,sources,validation:{parseStatus,proposedLeads:Array.isArray(parsed.researchLeads)?parsed.researchLeads.length:0,admittedLeads:validatedResearchLeads(raw,parsed.researchLeads).length,proposedFindings:Array.isArray(parsed.findings)?parsed.findings.length:0,admittedFindings:validatedResearchInterventions(raw,parsed.findings).length,pendingFindings:pendingFindings.length}};
+ return {researchLeads:validatedResearchLeads(raw,parsed.researchLeads),findings:validatedResearchInterventions(raw,parsed.findings),pendingFindings,sources,validation:{parseStatus,proposedLeads:Array.isArray(parsed.researchLeads)?parsed.researchLeads.length:0,admittedLeads:validatedResearchLeads(raw,parsed.researchLeads).length,proposedFindings:Array.isArray(parsed.findings)?parsed.findings.length:0,admittedFindings:validatedResearchInterventions(raw,parsed.findings).length,pendingFindings:pendingFindings.length,rejectedFindings:(Array.isArray(parsed.findings)?parsed.findings:[]).slice(0,6).filter((f:Row)=>f.kind==='competitive').map((f:Row)=>({opportunity:businessText(f.opportunity,500),reason:competitiveFindingRejection(raw,f)})).filter((f:Row)=>f.reason)}};
 }

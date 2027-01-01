@@ -5,7 +5,7 @@ import {gunzipSync} from 'node:zlib';
 import {generateImplementationPrompt} from './implementationPrompt.js';
 import {validatedAssessment} from './assessmentAccuracy.js';
 import {clientReportHtml,reportPriorities} from './clientReports.js';
-import {competitiveOptimizations,sourcePreparation} from './competitiveOptimization.js';
+import {competitiveOptimizations,sourcePreparation,competitiveFindingRejection} from './competitiveOptimization.js';
 import {consolidatedWorkload,recommendationRejection} from './recommendationQuality.js';
 import {packageConfiguration} from '../../src/implementationConfiguration.js';
 import {primaryServiceRelevant} from './interventionTargeting.js';
@@ -23,11 +23,11 @@ test('builder targets qualify through explicit building work and supporting cont
  const menuOnly={url,text:'Home Services Custom homes Contact\nWe sell office stationery.',headings:[{level:1,text:'Office stationery'}]};
  assert.equal(primaryServiceRelevant({...context,pages:[menuOnly]},menuOnly),false);
 });
-test('assessment 40 consolidates purchasing work and reduces the handoff without losing original sources',()=>{
+test('assessment 40 retains purchasing research but defers tasks needing unresolved owner facts',()=>{
  const {assessment,raw}=fixture,before=JSON.stringify(assessment);
  const a=validatedAssessment(assessment,raw.pages),priorities=reportPriorities(a);
- assert.equal(priorities.filter(p=>['services','expertise'].includes(p.key)).length,1);
- assert.ok(priorities.find(p=>p.key==='services')?.work.includes('selection-cost discussion'));
+ assert.equal(priorities.filter(p=>['services','expertise'].includes(p.key)).length,0);
+ assert.ok(a.optimizationPlan!.businessOpportunities!.some(o=>o.planningOnly?.startsWith('Owner-dependent')));
  const html=clientReportHtml(a);
  priorities.forEach((p,i)=>assert.ok(!html.includes(`<h3>${i+1}. ${p.title}</h3><p>${p.title}</p>`)));
  const prompt=generateImplementationPrompt({assessment,analysis:raw.analysis,pages:raw.pages,reportId:40,revision:1,auditId:1095});
@@ -40,18 +40,16 @@ test('assessment 40 consolidates purchasing work and reduces the handoff without
  assert.equal(JSON.stringify(assessment),before);
 });
 
-test('legacy award packet is preparation; publication and invented passages still fail their boundaries',()=>{
+test('legacy award packet without issuer originals is rejected even though private preparation fits capacity',()=>{
  const e=fixture.angelo.ecosystemResearch;
  const raw={url:'https://jangelodesignbuild.com/',pages:e.officialPages,ecosystemResearch:e};
- const o=competitiveOptimizations(raw)[0];assert.ok(o);
- assert.equal(sourcePreparation(o.competitiveFinding),true);
- assert.equal(o.contentDevelopmentRequired,false);assert.equal(o.planningOnly,undefined);
- assert.equal(recommendationRejection(o,raw),'');
- assert.equal(consolidatedWorkload([o]).recommended.length,1);
- const c={...o.competitiveFinding,actions:'Prepare a source packet and publish a new guide on the website.'};
+ const finding=e.findings.find((f:any)=>f.kind==='competitive');assert.ok(finding);
+ assert.equal(sourcePreparation(finding),true);
+ assert.match(competitiveFindingRejection(raw,finding),/Verification dependency/);
+ assert.equal(competitiveOptimizations(raw).length,0);
+ const c={...finding,actions:'Prepare a source packet and publish a new guide on the website.'};
  assert.equal(sourcePreparation(c),false);
- assert.ok(recommendationRejection({...o,work:c.actions},raw));
- assert.equal(competitiveOptimizations({...raw,ecosystemResearch:{...e,findings:[{...o.competitiveFinding,evidence:[{url:raw.url,excerpt:'Invented award credential unsupported by saved original records'}]}]}}).length,0);
+ assert.equal(competitiveOptimizations({...raw,ecosystemResearch:{...e,findings:[{...finding,evidence:[{url:raw.url,excerpt:'Invented award credential unsupported by saved original records'}]}]}}).length,0);
 });
 
 test('explicit initial strategic drafting is bounded by configuration, evidence and one-day effort',()=>{
@@ -67,8 +65,15 @@ test('explicit initial strategic drafting is bounded by configuration, evidence 
  assert.equal(consolidatedWorkload(Array.from({length:30},()=>o),configuration).estimatedHours<=8,true);
  assert.equal(packageConfiguration('foundation').contentDevelopment,false);
  const c={...fixture.angelo.opportunities.find((p:any)=>p.competitiveFinding).competitiveFinding,
-  actions:'Draft a purchasing guide explaining the published custom-home consultation and planning process. Deliver privately for owner review; no publication or outreach.',content:'new',delivery:'preparation'};
+  opportunity:'Draft a source-bounded introduction to the published custom-home service for prospective clients.',
+  actions:'Draft a purchasing guide quoting the published custom-home service description. Deliver privately for owner review; no publication or outreach.',content:'new',delivery:'preparation',
+  mechanism:'A concise, attributed explanation of the published custom-home offering may help buyers assess fit before inquiry; visibility improvement is unproven.',
+  commercialRelevance:'Custom-home buyers can identify the published offering before contacting the builder.',buyerQuestion:'What custom-home service does the builder describe?',
+  permissions:['Synthetic owner approval grants exact reuse of the published service description in a private draft.'],
+  independentValidation:['Independently compare all draft statements to the original published service description and preserve its limits.'],
+  counterevidence:'The service is already described on the website; cancel an equivalent introduction and do not claim missing content or a defect.'};
  const e=fixture.angelo.ecosystemResearch;
+ c.evidence=[{url:e.officialPages[0].url,excerpt:e.officialPages[0].text.slice(0,400)}];
  const candidate=competitiveOptimizations({url:c.targetUrl,pages:e.officialPages,ecosystemResearch:{...e,findings:[c]}})[0];
  const business={...fixture.assessment,business:'J. Angelo Design Build',website:c.targetUrl,findings:[],optimizationPlan:{opportunities:[candidate],holisticStrategy:{ecosystemResearch:e}}};
  assert.equal(generateImplementationPrompt({...input,assessment:business,configuration}).mode,'implementation','Configured strategic drafting belongs to competitive work at the official destination, without external execution rights');

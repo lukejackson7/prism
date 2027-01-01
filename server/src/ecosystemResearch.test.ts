@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ecosystemPlan,inspectEcosystemSource} from './ecosystemResearch.js';
-const raw={url:'https://target.example/',industry:'HVAC',analysis:{identity:{value:'Target Heating'},services:[{value:'Heat pump repair'}],areas:[{value:'Austin'}],contacts:[{value:'512 555 1212'}]},pages:[]};
+const raw={url:'https://target.example/',industry:'HVAC',analysis:{identity:{value:'Target Heating'},services:[{value:'Heat pump repair'}],areas:[{value:'Austin'}],contacts:[{value:'512 555 1212',url:'https://target.example/',excerpt:'Target Heating 512 555 1212',confidence:'high'}]},pages:[{url:'https://target.example/',text:'Target Heating 512 555 1212'}]};
 test('external discovery preserves provenance, suppresses duplicates and caps inspection',()=>{
  const citations=Array.from({length:20},(_,i)=>`https://source${i}.example/profile/target-heating-austin`);
  const plan=ecosystemPlan(raw,{observations:[{id:42,citations:[raw.url,...citations,...citations]}]});

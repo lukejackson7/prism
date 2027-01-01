@@ -1,0 +1,38 @@
+{
+  "frozenAt": "2027-01-01T08:51:33.973Z",
+  "files": {
+    "01-premier-implementation.md": "fd7476a8fde76b1b739020ae2e5f21452a0da62a2ac9098d9978cdc08b2e0ab9",
+    "01-premier-testing.md": "31b1d918b77167552c6459de0096be220f75d820d0e13aa29c3b962f9216d6bd",
+    "02-strategic-implementation.md": "fd4c386db6004c67f3e001a2b51ba64133d07e595fcf17f09afdc0e567266050",
+    "02-strategic-rejection.json": "30489f561c2f8dfc2ee0be9fa0df4cd75f35d1d6fe68c81af38e7975aaf8ccc6",
+    "02-strategic-testing.md": "a0091e9f8029781d0f31c5761f41fc6c966c25cd36a92c150e3c670d46f78705",
+    "03-profile-claims.json": "eb9d7e1631b336f8b8b3e391fe94e222ecc35a2350707dbc6b83d816ebf9bb60",
+    "03-profile-implementation.md": "6a927df7440ef304a9750466f30ace74d8142d2baaa40ccc2d8b0596baf5a454",
+    "03-profile-testing.md": "0f4533b88d65b4fdc58842779dbb1cdac61374a9ced145bf617c08574984a4af",
+    "bounded-retrieval.json": "931c681510e02ecdf12b2f85baf249bc0a8811a3a05a9ce8cd0b0a70c659490c",
+    "positive-profile-baseline.json": "132f0f067ae75cd79187b08c2ddb74374d117bb3f98ca03e10c195a2521aa3b4",
+    "positive-profile-candidate.json": "07033b565efdf7d1aabf1243f6e8ecfa87520017e357a794f8fe74c73d161bab",
+    "positive-profile-implementation.md": "2a48e4285777b8a8be021d21eb95a6eb923733a7d7f2a7b3b4b248a97340a543",
+    "positive-profile-originals.json": "5834e9bc2e75ce577a1f000a8abe596bf7f5e3ead2063e2b7d01a36856f7bc6d",
+    "positive-profile-testing.md": "7e6c554ec1533a05e355599851629b8f16d766f42a325f2b79976f5e6df22314",
+    "positive-strategic-draft.md": "7021892a81c14cb526d6c49ea82e169346d8ec07e7b9a7cf530c7db116790421",
+    "positive-strategic-implementation.md": "adbb8743b0f541f6bd87ff908e77edb9651e9a088b9b0fb8ec033a16e3e55ab5",
+    "positive-strategic-source.json": "06f0e2d1bce83148c71f1376f66a7de5bc2825925047bb44d57a14fb97dbe02a",
+    "positive-strategic-testing.md": "5dcc0bd346f908cf85e59d01c7a1f6328c406b0036171a6a2a4e591079ab2dcd"
+  },
+  "productFiles": {
+    "server/src/assessmentAccuracy.ts": "47ca80d014dd8f3af7c8b19022fca27d6fddd469761b7cffe462b35f0d37cd49",
+    "server/src/competitiveOptimization.ts": "300ebfb77ef7a40c79b30e3c39ab7da0b25fbe329428714adaec25901de00f74",
+    "server/src/ecosystemClaims.ts": "7ad91ddf78686366c61b13dbbcfe76e8017b67d429df78f09c47ed7d4aed19e0",
+    "server/src/ecosystemEvidence.ts": "98e178d4dcaaf7d04aa051b84827928710a86d758645be36d02ba9b68fb5fa08",
+    "server/src/ecosystemResearch.ts": "8aeba4621478191e6f1fa045ec51ecdbf5734f06b3ee5c5d18167e87ae94a0ea",
+    "server/src/evidenceAdmission.ts": "660756ae0d521dfaa065312d8e0755b218f006c39f40c82e3c989dc405047691",
+    "server/src/implementationPlaybook.ts": "6e50bfb09309f4cdd434055d3603bfcaed7d08d104056cadfd23407a468fe565",
+    "server/src/implementationPrompt.ts": "97af7ffe3e7741141c0a58e3648929386345f4bd5d6b0fe6e17effd3e86f8abd",
+    "server/src/interventionClaims.ts": "fbc37ab91fd21f78fc248772de964aea0283e69d6dc29a64bf52a1c1d4c2c015",
+    "server/src/interventionPriority.ts": "ba6678dc9054422c4e180d87f03d5aa2cc3876d349883c0eaf3f3aebdf66bb01",
+    "server/src/recommendationQuality.ts": "e39a38e26a7b958a8a84e050daca642d97cbbf8951a6be3b4d4d44156b613d45",
+    "server/src/semanticResearch.ts": "c85a35c4490cd2448f6ecaa9244de734591df6c8ff0f81ba3ab0df9e2ca7f555",
+    "server/src/closedLoopQualification.test.ts": "5f4e8a7f26eb6b24c25ce2187d124ac54915c595617976e3b088da884f44eb85"
+  }
+}

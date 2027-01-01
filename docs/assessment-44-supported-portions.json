@@ -1,0 +1,51 @@
+{
+  "provenance": "Assistant source review after the live replay. Newly derived standalone strategy using the newly inspected official project page; no new business fact, issuer verification or autonomous-model yield is claimed. The larger model proposal remains rejected.",
+  "businesses": [
+    {
+      "id": 416,
+      "findings": [
+        {
+          "kind": "competitive",
+          "opportunity": "Prepare a bounded source-linked brief showing how one published homeowner account describes pre-purchase lot input, budget choices and communication on a custom-home project.",
+          "targetUrl": "https://strobelcustomhomes.com/portfolio/luxurious-ranch-home/",
+          "delivery": "preparation",
+          "content": "existing",
+          "evidence": [
+            {
+              "url": "https://strobelcustomhomes.com/portfolio/luxurious-ranch-home/",
+              "excerpt": "Prior to purchasing the property for our dream home, Bryan met us at the lot to explore its potential, sharing valuable input so we felt confident in making an offer on the land."
+            },
+            {
+              "url": "https://strobelcustomhomes.com/portfolio/luxurious-ranch-home/",
+              "excerpt": "Bryan was very strategic in helping us allocate our budget dollars effectively, often advising us on where to invest for the greatest impact and where savings could be made without compromising quality."
+            },
+            {
+              "url": "https://strobelcustomhomes.com/portfolio/luxurious-ranch-home/",
+              "excerpt": "As first-time home builders, undertaking such a massive project both in terms of scope and financial investment, we truly appreciated his transparency and guidance throughout each phase—pre-construction, financing, building, and post-construction."
+            }
+          ],
+          "mechanism": "Mapping the attributed account to three pre-engagement questions can help a prospective land buyer evaluate the type of participation described in this example. It cannot establish independently measured performance, a current service commitment or comparative superiority.",
+          "actions": "Prepare a private source-linked brief mapping the three exact published homeowner statements to questions about discussing a lot before purchase, discussing budget tradeoffs, and communication through project stages. Attribute each statement to the homeowner account on the project page. Link the original so the buyer can inspect its full context. Do not include inspection results, response-time claims, PSA fees, current partner status, new imagery or unverified project outcomes. Deliver a reviewable private draft only; cancel if an equivalent approved brief already exists or the buyer-decision contribution is not useful to the business.",
+          "commercialRelevance": "A prospective client considering whether to involve Strobel before purchasing land can examine a concrete attributed example of lot and budget discussions rather than only a generic experience claim. Actual sales usefulness and agreement to this bounded preparation scope require confirmation.",
+          "buyerQuestion": "What published client example can I review about engaging this builder before buying a lot, discussing budget choices and communicating through a custom build?",
+          "permissions": [
+            "Private source organization and draft preparation only; obtain owner approval before external use, publication or changes to any website.",
+            "Use short attributed excerpts and source links only; do not reproduce imagery or imply additional client permissions."
+          ],
+          "independentValidation": [
+            "Reopen the official project page and compare each quotation character for character, its attribution and surrounding context before delivery.",
+            "Confirm the brief keeps reported experience separate from current contractual commitments. Cancel duplicate or commercially immaterial packaging."
+          ],
+          "counterevidence": "The account is already public on the project page and is company-published testimonial evidence. Its statements are not an independent audit, guaranteed outcomes or a general promise. Unresolved identity/address corrections, fees, credentials, inspection documents and current response policy remain outside this independently scoped brief.",
+          "externalClaims": [],
+          "requiredOriginals": [
+            {
+              "url": "https://strobelcustomhomes.com/portfolio/luxurious-ranch-home/",
+              "excerpt": "Prior to purchasing the property for our dream home, Bryan met us at the lot to explore its potential, sharing valuable input so we felt confident in making an offer on the land."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import type {Assessment} from './commercialReport.js';
 import {reconcileComparison} from './serviceSemantics.js';
-import {inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection,consolidateProjects,consolidateRecommendations} from './recommendationQuality.js';
+import {businessFactDependency,inScope,commercialQualification,maintenanceOnly,consolidatedWorkload,recommendationRejection,consolidateProjects,consolidateRecommendations} from './recommendationQuality.js';
 import {evidenceAdmission} from './evidenceAdmission.js';
 import {proactiveSupport} from './holisticStrategy.js';
 import {sourcePreparation,optimizationApproach} from './competitiveOptimization.js';
@@ -14,6 +14,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  // Recover matching saved evidence; never invent a passage to fill that gap.
  const withEvidence=(o:Record<string,any>)=>{
    o={...o,optimizationCategory:optimizationApproach(o)};
+   if(businessFactDependency(o))o={...o,planningOnly:businessFactDependency(o)};
    if(o.competitiveFinding&&sourcePreparation(o.competitiveFinding))o={...o,contentDevelopmentRequired:false,planningOnly:/^Content Development/.test(o.planningOnly??'')?undefined:o.planningOnly};
    // Lower-bound duration claims can coexist with a fixed start year. They do
    // not justify a paid factual correction merely because their wording differs.

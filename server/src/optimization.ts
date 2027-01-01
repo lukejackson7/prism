@@ -289,7 +289,7 @@ export function optimizationPlan(raw:Row,visibility:Row={},originalEvidence:Row=
   // services retain the market category without broadening to other trades.
   raw={...raw,industry:raw.industry||(raw.verification?.services??[]).find((s:Row)=>s.relevance==='primary')?.category||''};
   const ecosystemSaved=one('SELECT value FROM settings WHERE key=?','ecosystem.evidence.'+raw.url);
-  if(ecosystemSaved){const e=ecosystemEvidence(parse<unknown>(ecosystemSaved.value,{}),raw);if(ecosystemEvidenceCurrent(e,hash(originalEvidence)))raw={...raw,ecosystemResearch:e,pages:[...(raw.pages??[]),...(e.officialPages??[]).filter((p:Row)=>typeof p.text==='string'&&sourceHost(p.url)===sourceHost(raw.url)&&!(raw.pages??[]).some((x:Row)=>x.url===p.url))]};}
+  if(ecosystemSaved&&!raw.ecosystemResearch){const e=ecosystemEvidence(parse<unknown>(ecosystemSaved.value,{}),raw);if(ecosystemEvidenceCurrent(e,hash(originalEvidence)))raw={...raw,ecosystemResearch:e,pages:[...(raw.pages??[]),...(e.officialPages??[]).filter((p:Row)=>typeof p.text==='string'&&sourceHost(p.url)===sourceHost(raw.url)&&!(raw.pages??[]).some((x:Row)=>x.url===p.url))]};}
   raw={...raw,opportunityReviews:savedOpportunityReviews(raw.url||raw.pages?.[0]?.url||'')};
   const source=buildIdentity().sourceFingerprint;
   const key=hash([source,raw,visibility,one("SELECT 1 FROM sqlite_master WHERE name='assessment_revision'")?one('SELECT revision FROM assessment_revision WHERE id=1')?.revision:undefined]);

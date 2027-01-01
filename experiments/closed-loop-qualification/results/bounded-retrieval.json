@@ -1,0 +1,81 @@
+{
+  "synthetic": true,
+  "inspected": [
+    "https://award-control.example/",
+    "https://award-control.example/",
+    "https://issuer.example/2026-results"
+  ],
+  "searches": 3,
+  "committed": 0.254542,
+  "maxBudget": 4,
+  "findings": [
+    {
+      "kind": "competitive",
+      "opportunity": "Prepare an attributable roof-inspection methods comparison for repair customers.",
+      "targetUrl": "https://award-control.example/",
+      "delivery": "preparation",
+      "content": "existing",
+      "evidence": [
+        {
+          "url": "https://award-control.example/",
+          "excerpt": "Fixture award-controlFixture award-control. Roof repair. Serving Austin, Texas homeowners. public@example.com"
+        },
+        {
+          "url": "https://issuer.example/2026-results",
+          "excerpt": "Fixture award-control, 2026 roof-repair study: two documented inspection methods. Contact public@example.com. Results are limited to these methods."
+        }
+      ],
+      "mechanism": "The 2026 roof-repair study documents two inspection methods with explicit limits. This could help buyers assess inspection scope; recommendation effects remain unmeasured.",
+      "actions": "Prepare a source packet for owner review comparing the documented roof-inspection methods and their limits. Cite the original study; do not publish or submit.",
+      "commercialRelevance": "Austin roof-repair customers can compare inspection scope before booking a diagnosis for a leaking roof.",
+      "buyerQuestion": "Which documented roof-inspection method is appropriate before requesting a repair?",
+      "permissions": [
+        "Synthetic owner approves private reuse of the original source for this exact comparison packet."
+      ],
+      "independentValidation": [
+        "Reopen the original study and verify each method and limit before accepting the private packet."
+      ],
+      "counterevidence": "The methods are already documented; the packet aids comparison rather than proving missing evidence or a defect.",
+      "externalClaims": [
+        {
+          "claim": "The 2026 roof-repair study documents two inspection methods with explicit limits.",
+          "evidence": [
+            {
+              "url": "https://issuer.example/2026-results",
+              "excerpt": "Fixture award-control, 2026 roof-repair study: two documented inspection methods. Contact public@example.com. Results are limited to these methods."
+            }
+          ]
+        }
+      ],
+      "requiredOriginals": [
+        {
+          "url": "https://issuer.example/2026-results",
+          "excerpt": "Fixture award-control, 2026 roof-repair study: two documented inspection methods. Contact public@example.com. Results are limited to these methods."
+        }
+      ]
+    }
+  ],
+  "coverage": [
+    {
+      "kind": "branded organic and local",
+      "query": "\"Fixture award-control\" Austin  business profile address phone",
+      "runId": 12,
+      "status": "ecosystem_complete",
+      "discovered": 2
+    },
+    {
+      "kind": "independent mentions",
+      "query": "\"Fixture award-control\" Austin Roof repair projects reviews chamber industry certification manufacturer directory",
+      "runId": 13,
+      "status": "ecosystem_complete",
+      "discovered": 2
+    },
+    {
+      "kind": "inspected source opportunities",
+      "query": "\"Fixture award-control\" Austin derive commercially useful corrective and competitive interventions from official evidence and inspected records, including substantive work on an already-correct site",
+      "runId": 14,
+      "status": "ecosystem_complete",
+      "discovered": 2
+    }
+  ]
+}
