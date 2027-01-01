@@ -1,0 +1,42 @@
+[
+  {
+    "variant": "baseline",
+    "width": 390,
+    "body": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: (512) 364-0278\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+    "tel": [
+      "tel:5123640278"
+    ],
+    "overflow": false,
+    "focus": "<a href=\"tel:5123640278\">(512) 364-0278</a>"
+  },
+  {
+    "variant": "candidate",
+    "width": 390,
+    "body": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: (512) 364-0278\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+    "tel": [
+      "tel:5123640278"
+    ],
+    "overflow": false,
+    "focus": "<a href=\"tel:5123640278\">(512) 364-0278</a>"
+  },
+  {
+    "variant": "baseline",
+    "width": 1440,
+    "body": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: (512) 364-0278\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+    "tel": [
+      "tel:5123640278"
+    ],
+    "overflow": false,
+    "focus": "<a href=\"tel:5123640278\">(512) 364-0278</a>"
+  },
+  {
+    "variant": "candidate",
+    "width": 1440,
+    "body": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: (512) 364-0278\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+    "tel": [
+      "tel:5123640278"
+    ],
+    "overflow": false,
+    "focus": "<a href=\"tel:5123640278\">(512) 364-0278</a>"
+  }
+]

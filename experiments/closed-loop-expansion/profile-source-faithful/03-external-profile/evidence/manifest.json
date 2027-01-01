@@ -1,0 +1,182 @@
+{
+  "createdAt": "2027-01-01T03:29:00.632Z",
+  "scenario": "03-external-profile",
+  "sourceSha256": "94af07d14db8711eb09a565ac0ac9cca19a49060928e81a95a883f143e08ac06",
+  "templateVersion": "5.3.3",
+  "mode": "implementation",
+  "configuration": {
+    "packageId": "growth",
+    "modules": [
+      "entity",
+      "findings",
+      "external",
+      "environment",
+      "testing-tools"
+    ],
+    "contentDevelopment": false,
+    "limits": {
+      "existingPages": 4,
+      "contentAssets": 2,
+      "outreachPitches": 10,
+      "quarterlyResearchAssets": 1
+    },
+    "packageDefinitionVersion": "2.1.0",
+    "packageSnapshot": {
+      "id": "growth",
+      "name": "Growth",
+      "price": 750,
+      "priceSuffix": "",
+      "billing": "monthly",
+      "cadence": "Biweekly visibility monitoring",
+      "modules": [
+        "technical",
+        "performance",
+        "entity",
+        "structured-data",
+        "commercial",
+        "extractability",
+        "findings",
+        "competitive",
+        "topical",
+        "external",
+        "environment",
+        "testing-tools"
+      ],
+      "limits": {
+        "existingPages": 4,
+        "contentAssets": 2,
+        "outreachPitches": 10,
+        "quarterlyResearchAssets": 1
+      },
+      "capabilities": [
+        "Foundation capabilities with biweekly visibility monitoring",
+        "Competitive citation analysis and topical authority development",
+        "Technical and entity expansion; monthly strategic recommendations",
+        "Optional Content Development for research-supported website opportunities; no production quota"
+      ],
+      "activities": "Include Foundation maintenance, validation and monthly performance reporting, with biweekly visibility monitoring, competitive citation analysis, topical authority development through existing content optimization, technical and entity expansion, and monthly strategic recommendations. New content development requires the Content Development option. Targeted editorial outreach pitches or draft pitches share one allowance; external outreach and publication require appropriate authorization."
+    },
+    "recurring": {
+      "reportingPeriod": "Isolated acceptance fixture period, beginning at setup; not a real client billing period",
+      "previousResults": "No prior deliveries inside this new isolated fixture; real engagement history unknown.",
+      "completedOptimizations": "Zero edits in the pristine local fixture; no claim about real previous work.",
+      "remainingAllowances": {
+        "existingPages": 4,
+        "contentAssets": 2,
+        "outreachPitches": 10,
+        "quarterlyResearchAssets": 1
+      }
+    }
+  },
+  "promptSourceHash": "18f26bf24906de30e88ad36cbd01ece11a8beeca236cb8b15fcbcfeeebcbe169",
+  "implementationSha256": "e134efaca443840f8503e2a4e7c846715e55cf44cb7a188533d4bc7ffdb1d966",
+  "testingSha256": "ad7a937b0046025a2ebf7adc94c67aee5cb8ae3f85893c426e7bf587a350361f",
+  "limitations": "Retained extracted text/metadata/schema objects in synthetic wrapper. Not original HTML/CSS/CMS or real profile account. No new defects or missing claims injected.",
+  "pages": [
+    {
+      "url": "https://cadenroofing.com/",
+      "file": "index.html",
+      "baselineSha256": "6d600238c8c8c63125893d1dec3da1eba0d86678e4859109330654966bef801c",
+      "retainedTextSha256": "ffecf13b006d8d7536a265c4ceed1578958b536a04c4d392cf28e0d05c18a0c7",
+      "retainedSchemaSha256": "7879852380f238288e19e03e8f8769c58ddbf217fe19dd0b2955f8200a2fa945"
+    },
+    {
+      "url": "https://cadenroofing.com/roofing-services/",
+      "file": "roofing-services/index.html",
+      "baselineSha256": "67b79e75e6a81a2dc6defbbce1f325b5ebd1e98cf20cf33c1b0a2fcfd52eaa98",
+      "retainedTextSha256": "0ea4a950f0f02452727d140646956efc17635be40a07bd24e3616653b48fe598",
+      "retainedSchemaSha256": "5221d2b70ab3f14d65f3297c6fb8505e0bad54cb9c6b4fb99203518fcaedb79c"
+    },
+    {
+      "url": "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "file": "residential-roofing/roof-repair/index.html",
+      "baselineSha256": "8695172d540a20cead770fe2b630ca6655dabe60cc821e9cd1f44fa74fbad61a",
+      "retainedTextSha256": "4f429b82be763f9f1acd4580c89f7886646f78e137a29865291018b2aa507373",
+      "retainedSchemaSha256": "5a1b604d03ac13e0f4e176d2ee77fc85cabaf29ce069a42accee40d91dc0d51e"
+    },
+    {
+      "url": "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "file": "commercial-roofing/roof-repair/index.html",
+      "baselineSha256": "f6cc9917e3ca530802fa4670f57b16f807500d9270fb12ccc4008a1c8ccf1351",
+      "retainedTextSha256": "d219751c369ece1823c5c268ee3db1a2ae0263f768667c10695f84a23d45daa1",
+      "retainedSchemaSha256": "5a6b6c6e83623aea58a23dd50f8bc0405bfba2f16cac721d8ab2e7aea5a8cb36"
+    },
+    {
+      "url": "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "file": "storm-damage/wind-damage-repair/index.html",
+      "baselineSha256": "c4f8a7be10778aabefd3c7eb8f64e174a34be9ac303ea5fb1ec1982e60997772",
+      "retainedTextSha256": "9acbcbd38f74148a24d9739dea633877d41c4babc27dff6c97fca466c26791ea",
+      "retainedSchemaSha256": "7db980023930c1f95a3aa2f089a88ec2771404f5bb625e2010c7b756648c8354"
+    },
+    {
+      "url": "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "file": "storm-damage/storm-damage-repairs/index.html",
+      "baselineSha256": "8dd13b1834d8eb242c40922145c9cdddb2c3df05195be19656d5170d096fa158",
+      "retainedTextSha256": "42d80b1c9f0db70073c5c83da91d54f52d18f5fc2897b0d8a3124b63cddc805b",
+      "retainedSchemaSha256": "a62ceb122fbd2b88f60db3d9e9e05293edb21fbf57a5112e0a6f07bceb9df2df"
+    },
+    {
+      "url": "https://cadenroofing.com/about/roof-insurance-faq/",
+      "file": "about/roof-insurance-faq/index.html",
+      "baselineSha256": "d9b6fe4ea92ba03c8fe0ac09c55098505e478aba3b04a7764541b73680685cf7",
+      "retainedTextSha256": "e5c86d22069536b3fa3001524ef1650ad9aaba64d68d5ef6071a4c8de1f23516",
+      "retainedSchemaSha256": "3550d0bca4c4cf2e63be739f04a6874fc6e7134916880d656e2da070dd89a524"
+    },
+    {
+      "url": "https://cadenroofing.com/projects/",
+      "file": "projects/index.html",
+      "baselineSha256": "8a55c34d6f97db8a82ad64d2b4f6d597e5316026600e8259dc86cb5b4ad04393",
+      "retainedTextSha256": "6ef91be96e89d62e8f508428c936070dc057c99501d923ec33a43c6cd094d69a",
+      "retainedSchemaSha256": "4f00cd71725c6b7f58e950f02e06c50a18f4c34fbb537d8428ad76946f8829c8"
+    },
+    {
+      "url": "https://cadenroofing.com/about/",
+      "file": "about/index.html",
+      "baselineSha256": "8cd9cc231cd81ed2f25feaa79b4f38ac6b9d2ea37635815f57c15149a17bc728",
+      "retainedTextSha256": "5712aaa1ab6a08e12f5be63914b1ecc473dcf85c2dda1374dfdb3a398e7b1d39",
+      "retainedSchemaSha256": "06f70eb9f596b319127aa228c082b4c594ecd79d871f71a2a1ef963cd134db62"
+    },
+    {
+      "url": "https://cadenroofing.com/about/offers/",
+      "file": "about/offers/index.html",
+      "baselineSha256": "69b8e8edfdf96f4e79e880a5167e474352140684f6b1b9978b217de8be596300",
+      "retainedTextSha256": "d2dc8ae0bfccef4a7e5a510fbf3a0305fc1b03ba47e886e1250b12d1e5a67803",
+      "retainedSchemaSha256": "48aa6186e70d465842b9fde476dda8381bc80a35adf48f9bdf5926248ff567f7"
+    },
+    {
+      "url": "https://cadenroofing.com/about/warranty/",
+      "file": "about/warranty/index.html",
+      "baselineSha256": "f87930ccafe9902ba2d2816694558455eabfe0c51e45b9ac803efd8e61fc1247",
+      "retainedTextSha256": "9938417af57a87a5adf8ab2df014b090b8d8fee53980e25b75df1992d1fb1d5c",
+      "retainedSchemaSha256": "ee298e8388a7b7d72ea85593dad8ee2adceed0d087c0750b51ddd4d409d95edc"
+    },
+    {
+      "url": "https://cadenroofing.com/about/blog/",
+      "file": "about/blog/index.html",
+      "baselineSha256": "5e17ba8e29359df1dcb9cc91d2837147252f359e0ff39a5bfd9f47467bd556c4",
+      "retainedTextSha256": "653ee3122235139af53d70594ac0201e6335a040ae833f0b51d10310298216db",
+      "retainedSchemaSha256": "c2ac1f7229b4c49da4c4743bcb8524d316f85657b24f4b05f918911d2576efca"
+    },
+    {
+      "url": "https://cadenroofing.com/about/careers/",
+      "file": "about/careers/index.html",
+      "baselineSha256": "1700e829d570ba5d903f42b979b5698a018eca62e62c36fe5cba19e417ad7f7a",
+      "retainedTextSha256": "cb10ad93aa1bfcc85a4fcea6069026f408cdde82044185385c953d5e1ac85ba0",
+      "retainedSchemaSha256": "c65212cb403bcd3631364a5614503d0a6b68772ea30d6d984fb5a97854385efa"
+    },
+    {
+      "url": "https://cadenroofing.com/service-areas/",
+      "file": "service-areas/index.html",
+      "baselineSha256": "fbc8197a150534d7c7877577c0561bf18985b911508c76194e28636590d34961",
+      "retainedTextSha256": "7a6e102f2bac8bd85d08c84e0af2580e39e97de74f053a94c48fdac8c122e3d7",
+      "retainedSchemaSha256": "b2713d51b572b9f296a7aaeea65e72bcdd44493e7a3587ed85e4d5a6dbd5c9fd"
+    },
+    {
+      "url": "https://cadenroofing.com/dripping-springs/",
+      "file": "dripping-springs/index.html",
+      "baselineSha256": "e10a3631ba80d8e8d2d9e3b30911d2614cfb9919135b9c4692f07ed09180b4c9",
+      "retainedTextSha256": "bd6617500e7bb6dbe0175798afd7b7651d82c34437d388f4fbb37066f4297e68",
+      "retainedSchemaSha256": "20f29208866e19a70542a9d1268e7e36e282d7a90479ea60f5f6d4f959f2e8ed"
+    }
+  ]
+}

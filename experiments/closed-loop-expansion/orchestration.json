@@ -1,0 +1,54 @@
+{
+  "sourceCommit": "c54153b374aaa42fe14b1c82507f6ffafdbb05f9",
+  "template": "5.3.3",
+  "newResearchRequests": 0,
+  "paidRequests": 0,
+  "productionActionsAuthorized": false,
+  "expectedPatch": null,
+  "minimumChangeCount": null,
+  "sessions": {
+    "01-premier-technical-entity": {
+      "implementation": "/root/expand_technical_impl",
+      "freshContext": true,
+      "validation": "/root/expand_technical_validation",
+      "independentFreshContext": true
+    },
+    "02-strategic-evidence": {
+      "implementation": "/root/expand_asset_impl",
+      "freshContext": true,
+      "validation": "/root/expand_asset_validation",
+      "independentFreshContext": true
+    },
+    "03-external-profile": {
+      "implementation": "/root/expand_profile_impl",
+      "freshContext": true,
+      "validation": "/root/expand_profile_validation",
+      "independentFreshContext": true
+    },
+    "profile-source-faithful/03-external-profile": {
+      "implementation": "/root/expand_faithful_profile_impl",
+      "validation": "/root/expand_faithful_profile_validation",
+      "freshContext": true,
+      "independentFreshContext": true,
+      "promptChangesFromInitialProfileRun": false,
+      "expectedPatch": null,
+      "minimumChangeCount": null
+    }
+  },
+  "scope": "Evaluation only; no Prism implementation or functionality changes before tests complete. Setup corrections affect only experiment scripts.",
+  "environmentCorrections": [
+    "Corrected setup-only hash helper import before implementation sessions",
+    "Corrected setup-only UTF-8 selection serialization before implementation sessions; no candidate change prescribed",
+    "Initial account fixture seeded publisher-footer extraction as listing phone; original run preserved and rejected. Separate source-faithful repeat reconstructs listing state directly from original passage, uses unchanged prompts and new fresh sessions."
+  ],
+  "usageInterruption": "Original independent sessions resumed after platform usage interruption; waiting/runtime are not service labor. No implementation coaching supplied.",
+  "verification": {
+    "frozenPromptsMatchUnchangedGenerator": true,
+    "sourceFaithfulPromptsMatchOriginalExternalRun": true,
+    "originalProtectedRecordsUnchanged": true,
+    "productSourceUnchanged": true,
+    "allFrozenCandidatesUnchangedDuringValidation": true,
+    "protectedOriginalDatabaseRecords": 10
+  },
+  "completed": true
+}

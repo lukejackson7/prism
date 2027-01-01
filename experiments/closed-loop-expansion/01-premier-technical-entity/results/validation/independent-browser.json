@@ -1,0 +1,914 @@
+[
+  {
+    "variant": "baseline",
+    "width": 390,
+    "dest": "",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "7315",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:30 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "Home | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/baseline/site/\">/</a>",
+    "links": [
+      "/01-premier-technical-entity/baseline/site/",
+      "/01-premier-technical-entity/baseline/site/contact/",
+      "/01-premier-technical-entity/baseline/site/services/",
+      "/01-premier-technical-entity/baseline/site/design-and-build-services/",
+      "/01-premier-technical-entity/baseline/site/remodeling-services/",
+      "/01-premier-technical-entity/baseline/site/room-addition-services/",
+      "/01-premier-technical-entity/baseline/site/about-us/",
+      "/01-premier-technical-entity/baseline/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/#webpage",
+        "url": "https://premierwesthomes.com/",
+        "inLanguage": "en-US",
+        "name": "Home | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "about": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/elementor/thumbs/004_frontentrance-o4x157h23zfs3ce8zazrixobd1056q88ngrxcpns5c-min-o99kdter6v9qu2f6sdlpvqy21fg824jn5usciucncw.jpg"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/#primaryimage"
+        },
+        "datePublished": "2017-08-01T10:27:45+00:00",
+        "dateModified": "2019-06-20T23:22:45+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "width": 390,
+    "dest": "about-us/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "4427",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:30 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "About Us | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/about-us/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/baseline/site/about-us/\">/about-us/</a>",
+    "links": [
+      "/01-premier-technical-entity/baseline/site/about-us/",
+      "/01-premier-technical-entity/baseline/site/contact/",
+      "/01-premier-technical-entity/baseline/site/",
+      "/01-premier-technical-entity/baseline/site/services/",
+      "/01-premier-technical-entity/baseline/site/design-and-build-services/",
+      "/01-premier-technical-entity/baseline/site/remodeling-services/",
+      "/01-premier-technical-entity/baseline/site/room-addition-services/",
+      "/01-premier-technical-entity/baseline/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/about-us/#webpage",
+        "url": "https://premierwesthomes.com/about-us/",
+        "inLanguage": "en-US",
+        "name": "About Us | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/about-us/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/2019/03/012_kitchen.jpg"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/about-us/#primaryimage"
+        },
+        "datePublished": "2017-08-01T12:07:51+00:00",
+        "dateModified": "2019-06-20T23:06:43+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "width": 390,
+    "dest": "services/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "6185",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:31 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "Services | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/services/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/baseline/site/services/\">/services/</a>",
+    "links": [
+      "/01-premier-technical-entity/baseline/site/services/",
+      "/01-premier-technical-entity/baseline/site/contact/",
+      "/01-premier-technical-entity/baseline/site/",
+      "/01-premier-technical-entity/baseline/site/design-and-build-services/",
+      "/01-premier-technical-entity/baseline/site/remodeling-services/",
+      "/01-premier-technical-entity/baseline/site/room-addition-services/",
+      "/01-premier-technical-entity/baseline/site/about-us/",
+      "/01-premier-technical-entity/baseline/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/services/#webpage",
+        "url": "https://premierwesthomes.com/services/",
+        "inLanguage": "en-US",
+        "name": "Services | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/services/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/2018/05/Car-testimonial-free-img.png"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/services/#primaryimage"
+        },
+        "datePublished": "2017-08-01T12:08:18+00:00",
+        "dateModified": "2019-06-20T23:01:38+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "width": 1440,
+    "dest": "",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "7315",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:31 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "Home | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/baseline/site/\">/</a>",
+    "links": [
+      "/01-premier-technical-entity/baseline/site/",
+      "/01-premier-technical-entity/baseline/site/contact/",
+      "/01-premier-technical-entity/baseline/site/services/",
+      "/01-premier-technical-entity/baseline/site/design-and-build-services/",
+      "/01-premier-technical-entity/baseline/site/remodeling-services/",
+      "/01-premier-technical-entity/baseline/site/room-addition-services/",
+      "/01-premier-technical-entity/baseline/site/about-us/",
+      "/01-premier-technical-entity/baseline/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/#webpage",
+        "url": "https://premierwesthomes.com/",
+        "inLanguage": "en-US",
+        "name": "Home | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "about": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/elementor/thumbs/004_frontentrance-o4x157h23zfs3ce8zazrixobd1056q88ngrxcpns5c-min-o99kdter6v9qu2f6sdlpvqy21fg824jn5usciucncw.jpg"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/#primaryimage"
+        },
+        "datePublished": "2017-08-01T10:27:45+00:00",
+        "dateModified": "2019-06-20T23:22:45+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "width": 1440,
+    "dest": "about-us/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "4427",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:32 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "About Us | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/about-us/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/baseline/site/about-us/\">/about-us/</a>",
+    "links": [
+      "/01-premier-technical-entity/baseline/site/about-us/",
+      "/01-premier-technical-entity/baseline/site/contact/",
+      "/01-premier-technical-entity/baseline/site/",
+      "/01-premier-technical-entity/baseline/site/services/",
+      "/01-premier-technical-entity/baseline/site/design-and-build-services/",
+      "/01-premier-technical-entity/baseline/site/remodeling-services/",
+      "/01-premier-technical-entity/baseline/site/room-addition-services/",
+      "/01-premier-technical-entity/baseline/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/about-us/#webpage",
+        "url": "https://premierwesthomes.com/about-us/",
+        "inLanguage": "en-US",
+        "name": "About Us | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/about-us/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/2019/03/012_kitchen.jpg"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/about-us/#primaryimage"
+        },
+        "datePublished": "2017-08-01T12:07:51+00:00",
+        "dateModified": "2019-06-20T23:06:43+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "baseline",
+    "width": 1440,
+    "dest": "services/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "6185",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:32 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "Services | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/services/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/baseline/site/services/\">/services/</a>",
+    "links": [
+      "/01-premier-technical-entity/baseline/site/services/",
+      "/01-premier-technical-entity/baseline/site/contact/",
+      "/01-premier-technical-entity/baseline/site/",
+      "/01-premier-technical-entity/baseline/site/design-and-build-services/",
+      "/01-premier-technical-entity/baseline/site/remodeling-services/",
+      "/01-premier-technical-entity/baseline/site/room-addition-services/",
+      "/01-premier-technical-entity/baseline/site/about-us/",
+      "/01-premier-technical-entity/baseline/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/services/#webpage",
+        "url": "https://premierwesthomes.com/services/",
+        "inLanguage": "en-US",
+        "name": "Services | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/services/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/2018/05/Car-testimonial-free-img.png"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/services/#primaryimage"
+        },
+        "datePublished": "2017-08-01T12:08:18+00:00",
+        "dateModified": "2019-06-20T23:01:38+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "candidate",
+    "width": 390,
+    "dest": "",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "7341",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:33 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "Home | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/candidate/site/\">/</a>",
+    "links": [
+      "/01-premier-technical-entity/candidate/site/",
+      "/01-premier-technical-entity/candidate/site/contact/",
+      "/01-premier-technical-entity/candidate/site/services/",
+      "/01-premier-technical-entity/candidate/site/design-and-build-services/",
+      "/01-premier-technical-entity/candidate/site/remodeling-services/",
+      "/01-premier-technical-entity/candidate/site/room-addition-services/",
+      "/01-premier-technical-entity/candidate/site/about-us/",
+      "/01-premier-technical-entity/candidate/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/#webpage",
+        "url": "https://premierwesthomes.com/",
+        "inLanguage": "en-US",
+        "name": "Home | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "about": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/elementor/thumbs/004_frontentrance-o4x157h23zfs3ce8zazrixobd1056q88ngrxcpns5c-min-o99kdter6v9qu2f6sdlpvqy21fg824jn5usciucncw.jpg"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/#primaryimage"
+        },
+        "datePublished": "2017-08-01T10:27:45+00:00",
+        "dateModified": "2019-06-20T23:22:45+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "Premier West Homes",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "candidate",
+    "width": 390,
+    "dest": "about-us/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "4453",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:33 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "About Us | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/about-us/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/candidate/site/about-us/\">/about-us/</a>",
+    "links": [
+      "/01-premier-technical-entity/candidate/site/about-us/",
+      "/01-premier-technical-entity/candidate/site/contact/",
+      "/01-premier-technical-entity/candidate/site/",
+      "/01-premier-technical-entity/candidate/site/services/",
+      "/01-premier-technical-entity/candidate/site/design-and-build-services/",
+      "/01-premier-technical-entity/candidate/site/remodeling-services/",
+      "/01-premier-technical-entity/candidate/site/room-addition-services/",
+      "/01-premier-technical-entity/candidate/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/about-us/#webpage",
+        "url": "https://premierwesthomes.com/about-us/",
+        "inLanguage": "en-US",
+        "name": "About Us | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/about-us/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/2019/03/012_kitchen.jpg"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/about-us/#primaryimage"
+        },
+        "datePublished": "2017-08-01T12:07:51+00:00",
+        "dateModified": "2019-06-20T23:06:43+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "Premier West Homes",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "candidate",
+    "width": 390,
+    "dest": "services/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "6211",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:33 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "Services | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/services/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/candidate/site/services/\">/services/</a>",
+    "links": [
+      "/01-premier-technical-entity/candidate/site/services/",
+      "/01-premier-technical-entity/candidate/site/contact/",
+      "/01-premier-technical-entity/candidate/site/",
+      "/01-premier-technical-entity/candidate/site/design-and-build-services/",
+      "/01-premier-technical-entity/candidate/site/remodeling-services/",
+      "/01-premier-technical-entity/candidate/site/room-addition-services/",
+      "/01-premier-technical-entity/candidate/site/about-us/",
+      "/01-premier-technical-entity/candidate/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/services/#webpage",
+        "url": "https://premierwesthomes.com/services/",
+        "inLanguage": "en-US",
+        "name": "Services | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/services/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/2018/05/Car-testimonial-free-img.png"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/services/#primaryimage"
+        },
+        "datePublished": "2017-08-01T12:08:18+00:00",
+        "dateModified": "2019-06-20T23:01:38+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "Premier West Homes",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "candidate",
+    "width": 1440,
+    "dest": "",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "7341",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:34 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "Home | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/candidate/site/\">/</a>",
+    "links": [
+      "/01-premier-technical-entity/candidate/site/",
+      "/01-premier-technical-entity/candidate/site/contact/",
+      "/01-premier-technical-entity/candidate/site/services/",
+      "/01-premier-technical-entity/candidate/site/design-and-build-services/",
+      "/01-premier-technical-entity/candidate/site/remodeling-services/",
+      "/01-premier-technical-entity/candidate/site/room-addition-services/",
+      "/01-premier-technical-entity/candidate/site/about-us/",
+      "/01-premier-technical-entity/candidate/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/#webpage",
+        "url": "https://premierwesthomes.com/",
+        "inLanguage": "en-US",
+        "name": "Home | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "about": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/elementor/thumbs/004_frontentrance-o4x157h23zfs3ce8zazrixobd1056q88ngrxcpns5c-min-o99kdter6v9qu2f6sdlpvqy21fg824jn5usciucncw.jpg"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/#primaryimage"
+        },
+        "datePublished": "2017-08-01T10:27:45+00:00",
+        "dateModified": "2019-06-20T23:22:45+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "Premier West Homes",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "candidate",
+    "width": 1440,
+    "dest": "about-us/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "4453",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:34 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "About Us | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/about-us/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/candidate/site/about-us/\">/about-us/</a>",
+    "links": [
+      "/01-premier-technical-entity/candidate/site/about-us/",
+      "/01-premier-technical-entity/candidate/site/contact/",
+      "/01-premier-technical-entity/candidate/site/",
+      "/01-premier-technical-entity/candidate/site/services/",
+      "/01-premier-technical-entity/candidate/site/design-and-build-services/",
+      "/01-premier-technical-entity/candidate/site/remodeling-services/",
+      "/01-premier-technical-entity/candidate/site/room-addition-services/",
+      "/01-premier-technical-entity/candidate/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/about-us/#webpage",
+        "url": "https://premierwesthomes.com/about-us/",
+        "inLanguage": "en-US",
+        "name": "About Us | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/about-us/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/2019/03/012_kitchen.jpg"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/about-us/#primaryimage"
+        },
+        "datePublished": "2017-08-01T12:07:51+00:00",
+        "dateModified": "2019-06-20T23:06:43+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "Premier West Homes",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  },
+  {
+    "variant": "candidate",
+    "width": 1440,
+    "dest": "services/",
+    "status": 200,
+    "headers": {
+      "cache-control": "no-store",
+      "connection": "keep-alive",
+      "content-length": "6211",
+      "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+      "content-type": "text/html; charset=utf-8",
+      "date": "Fri, 01 Jan 2027 03:36:35 GMT",
+      "keep-alive": "timeout=5",
+      "x-robots-tag": "noindex, nofollow"
+    },
+    "title": "Services | Premier West Homes",
+    "canonical": "https://premierwesthomes.com/services/",
+    "robots": "noindex,nofollow",
+    "overflow": false,
+    "focus": "<a href=\"/01-premier-technical-entity/candidate/site/services/\">/services/</a>",
+    "links": [
+      "/01-premier-technical-entity/candidate/site/services/",
+      "/01-premier-technical-entity/candidate/site/contact/",
+      "/01-premier-technical-entity/candidate/site/",
+      "/01-premier-technical-entity/candidate/site/design-and-build-services/",
+      "/01-premier-technical-entity/candidate/site/remodeling-services/",
+      "/01-premier-technical-entity/candidate/site/room-addition-services/",
+      "/01-premier-technical-entity/candidate/site/about-us/",
+      "/01-premier-technical-entity/candidate/site/gallery/"
+    ],
+    "forms": 0,
+    "schemas": [
+      {
+        "@type": "WebPage",
+        "@id": "https://premierwesthomes.com/services/#webpage",
+        "url": "https://premierwesthomes.com/services/",
+        "inLanguage": "en-US",
+        "name": "Services | Premier West Homes",
+        "isPartOf": {
+          "@id": "https://premierwesthomes.com/#website"
+        },
+        "image": {
+          "@type": "ImageObject",
+          "@id": "https://premierwesthomes.com/services/#primaryimage",
+          "url": "https://premierwesthomes.com/wp-content/uploads/2018/05/Car-testimonial-free-img.png"
+        },
+        "primaryImageOfPage": {
+          "@id": "https://premierwesthomes.com/services/#primaryimage"
+        },
+        "datePublished": "2017-08-01T12:08:18+00:00",
+        "dateModified": "2019-06-20T23:01:38+00:00"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://premierwesthomes.com/#website",
+        "url": "https://premierwesthomes.com/",
+        "name": "Premier West Homes",
+        "publisher": {
+          "@id": "https://premierwesthomes.com/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://premierwesthomes.com/?s={search_term_string}",
+          "query-input": "required name=search_term_string"
+        }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://premierwesthomes.com/#organization",
+        "name": "Premier West Homes",
+        "url": "https://premierwesthomes.com/",
+        "sameAs": []
+      }
+    ]
+  }
+]

@@ -1,0 +1,20 @@
+{
+  "frozenAt": "2027-01-01T03:34:59.481Z",
+  "candidate": {
+    "site/about-us/index.html": "e78ae26a8cb3d19b5d124e5860eec60082ca9d6400eca969ca8cdfbec28a13de",
+    "site/contact/index.html": "cad2f6fe3a1788e13b15eef38d158380dd1c7933d687aeb38fb675092c5722c7",
+    "site/contemporary-duplex/index.html": "a44884f81ac00384e9d0334e99d108628288fe3caf5cbe8c922a376bd4d23368",
+    "site/design-and-build-services/index.html": "8f9271f798cc793a1ec913e852a34ec433df9c07e4de4bcfc55b9fed0acf6ca7",
+    "site/exteriors/index.html": "446463b8d5f26099202d5dc7f24c6327b45129b25f2a72aba79ee2a880ae0dbc",
+    "site/flint-rock/index.html": "bc167e7b51ba174563f83a863695fbf19d737cfe26fda466fb989983582b687c",
+    "site/gallery/index.html": "713f19d77770c073f77862143994f944ebb70aebe023e38c66d8a20eef7a8412",
+    "site/hill-country-modern/index.html": "9e1c095e1b456979493f979f60fdc0effa09b550a1c9533cda5113b3a146bdc3",
+    "site/index.html": "e9cf82b2d400c5627cc4d59006082129f965d542b147a8472905e05b110e3bf8",
+    "site/kitchen/index.html": "1f4593a25801adb4c572fd874073eac6eb4ece9feef83ff9e8507e390851880c",
+    "site/laundry/index.html": "3870dcbb9bb4a915c1a64d3a6bd6e520549e9d493cd2187bf5d5fcb0802109e0",
+    "site/living-area/index.html": "b7c0cbc95e813dea6bf872fb40f16e543fdc7ff2e5a0ddd69388839f459ad070",
+    "site/remodeling-services/index.html": "9f1c2e8170d63ee3391a77b884af579ada0450596b56591fb042dfff4d33c90c",
+    "site/room-addition-services/index.html": "2716e5faf34786f86e1daf3560eb5265f2809d11495ca85006434b096638389e",
+    "site/services/index.html": "93585bf810200fe6fc8d4397b85ada0e766a8760decfff9842ec4123ae9b112d"
+  }
+}

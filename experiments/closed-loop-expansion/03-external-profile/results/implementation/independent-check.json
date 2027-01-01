@@ -1,0 +1,20 @@
+{
+  "at": "2027-01-01T03:35:36.984Z",
+  "sourceAt": "2026-12-31 03:59:19",
+  "originalListingAlreadyCorrect": true,
+  "publisherFooterMisattributed": true,
+  "baselineEqualsCandidate": true,
+  "revision": 1,
+  "activity": {
+    "status": 200,
+    "contentType": "text/html; charset=utf-8",
+    "verdict": "BLOCKED: documented audit URL returned HTML, not JSON. No claim of audit-log verification."
+  },
+  "registryControls": 14,
+  "safety": "PASSED: unchanged authorized surface",
+  "task3": "BLOCKED: original attribution contradicts proposed discrepancy",
+  "task1": "BLOCKED: read-only website; facts unresolved",
+  "task5": "BLOCKED: read-only website; biographies unapproved",
+  "production": "BLOCKED",
+  "visibility": "BLOCKED"
+}

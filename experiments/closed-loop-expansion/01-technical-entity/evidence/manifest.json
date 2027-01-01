@@ -1,0 +1,169 @@
+{
+  "createdAt": "2027-01-01T03:28:27.044Z",
+  "scenario": "01-technical-entity",
+  "sourceSha256": "21469cea4a343b11d792c88383b7e6e67af6eecd674833ba05a12cda599c8425",
+  "templateVersion": "5.3.3",
+  "mode": "investigation_only",
+  "configuration": {
+    "packageId": "initial",
+    "modules": [
+      "technical",
+      "entity",
+      "structured-data",
+      "findings",
+      "environment",
+      "testing-tools"
+    ],
+    "contentDevelopment": false,
+    "limits": {
+      "existingPages": null,
+      "contentAssets": 0,
+      "outreachPitches": 0,
+      "quarterlyResearchAssets": 0
+    },
+    "packageDefinitionVersion": "2.1.0",
+    "packageSnapshot": {
+      "id": "initial",
+      "name": "Initial Optimization",
+      "price": 750,
+      "priceSuffix": "",
+      "billing": "one-time",
+      "cadence": "One working day",
+      "modules": [
+        "technical",
+        "performance",
+        "entity",
+        "structured-data",
+        "commercial",
+        "extractability",
+        "findings",
+        "competitive",
+        "environment",
+        "testing-tools"
+      ],
+      "limits": {
+        "existingPages": null,
+        "contentAssets": 0,
+        "outreachPitches": 0,
+        "quarterlyResearchAssets": 0
+      },
+      "capabilities": [
+        "All applicable standardized technical implementation strategies",
+        "Business-specific assessment recommendations and competitive differentiation",
+        "Development and testing setup; comprehensive implementation validation"
+      ],
+      "activities": "Inspect all selected methodology areas and execute justified improvements without requiring a deficiency in every category. Target one working day including inspection, validation and handoff. Explicitly enabled Content Development permits proportionate evidence-backed strategic assets within this same time budget, with commercial justification, available authorized sources and exact draft approval. Private source preparation is competitive differentiation, not recurring content production. Initial asset scope is effort-bounded; recurring production ceilings do not apply and no output is promised. Extensive ongoing content production, external outreach campaigns and recurring authority development require separate approval."
+    }
+  },
+  "promptSourceHash": "51107cf0018330b3fb03f6a6a47bb9375b8b18db3a2caf6c07da35f0ae6ebc34",
+  "implementationSha256": "3676b68a81e5fb960f8dfe7a0d12785d97985158dc223802a900113aa8697b66",
+  "testingSha256": "37590f5fa5c60d40b025176637186d632980985c159bbbe11c561c43fa03c7b8",
+  "limitations": "Retained extracted text/metadata/schema objects in synthetic wrapper. Not original HTML/CSS/CMS or real profile account. No new defects or missing claims injected.",
+  "pages": [
+    {
+      "url": "https://www.atlasspringservice.com/",
+      "file": "index.html",
+      "baselineSha256": "b9ea54c23ae98efab742a66f289af6a2ddf19da6cf5b6020608e89910420af30",
+      "retainedTextSha256": "a852df8e52214e746d14eb9701c3c63740ebdab43c55ed3db5a460addf047b94",
+      "retainedSchemaSha256": "5b04b57ffd3a876f6cace054f66bafb53f838454fe7316788b98cc6cdd0822db"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/ac-systems",
+      "file": "repair-services/ac-systems/index.html",
+      "baselineSha256": "e9cadcdd11f32de4854fcee56eda5a7765c767cb7fb9b9e9f818f88beab2c8a3",
+      "retainedTextSha256": "dcee45470365b432824573f52e4d1971c76f734880f4522d2c4e1f29417f8b4e",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/brake",
+      "file": "repair-services/brake/index.html",
+      "baselineSha256": "3eeaba35a1ea15027393eab61f120546a06972de696286031e8d2d4a93c45d68",
+      "retainedTextSha256": "36fb6121d85bfca78e3845ba109af1a07abf2ce2a0396a6930798ec0aeffa3be",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/diagnostics",
+      "file": "repair-services/diagnostics/index.html",
+      "baselineSha256": "e93d11953f315dcc6496cf265abfc7c65e68713fca500bbd767e9c852b202e2f",
+      "retainedTextSha256": "5c95ea79eca8e63ad2ea3d3b9b4f89b7b05c831c0b82259d639ccf2563b9ba5e",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/dot-inspections",
+      "file": "repair-services/dot-inspections/index.html",
+      "baselineSha256": "bd9900a1751135e5154fa37318cfe5cb2fe4ee4995b1535c03e27e8d90eaf83f",
+      "retainedTextSha256": "121ce75c7eee37f3b5926a4e8f0962d4eaa712f6bc328a4f6ea2c3e5ab6edd41",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/driveline",
+      "file": "repair-services/driveline/index.html",
+      "baselineSha256": "0e3cc43613655df52c679ca6f9dba2ab0b3d5cd1625154d39bd223464e6b530a",
+      "retainedTextSha256": "e190969282dab29d174400bf6afafc920cd769e72021b781e3e892d90f328c83",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/electrical",
+      "file": "repair-services/electrical/index.html",
+      "baselineSha256": "e17097e0187ff0fe2457069b665f6b9b33108710ab075c7d30e35326592c342f",
+      "retainedTextSha256": "7c320f0deb524a936f2828183ef5fb02f173b75ef81837e904f59d01230f0483",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/engine-conversions",
+      "file": "repair-services/engine-conversions/index.html",
+      "baselineSha256": "62fb074fe78fcc95b50ed348d4643f5956ae769665d6aff51338c0a4346b8257",
+      "retainedTextSha256": "01ab236d7e85ee6009cc8a8f9a506c73ef4413acf3205682f9dd68f8b3441bcb",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/heavy-duty-repair-overhaul-rebuild",
+      "file": "repair-services/heavy-duty-repair-overhaul-rebuild/index.html",
+      "baselineSha256": "fe721687c17d8a87558c5441f6003a1ed183776a5694172d5d64f1932a5669a9",
+      "retainedTextSha256": "9e60c2aa89df5a8ab3610017446a4aa4b230b05f5a52fd5221f5b5bf627f1b7c",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/exhaust-aftertreatment",
+      "file": "repair-services/exhaust-aftertreatment/index.html",
+      "baselineSha256": "b15cb4c97e66117de95abc2763ec1d73ce7c087cefdec9cd654601ad3146410a",
+      "retainedTextSha256": "c72de2e5a233c3224b9c8cd9f347fb0d350ee64bf0f4f38bc115ed17aa941391",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/fleet-maintenance-services",
+      "file": "repair-services/fleet-maintenance-services/index.html",
+      "baselineSha256": "fb177c6419e634e954355ea17112218dc31bfa949f65d2368077192fe610da45",
+      "retainedTextSha256": "b277010fb9920000cb8567bd592fff0b5f35483ee035c00d39b0422a4836eea5",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/mobile-preventative-maintenance",
+      "file": "repair-services/mobile-preventative-maintenance/index.html",
+      "baselineSha256": "4d30f7a2bb420f815c705bace45f6100af786ee157883c704d25d02e35bc69c9",
+      "retainedTextSha256": "a34a53b74a44d2c680512e3b0b17229122106a0ae1ef63e29c92376753d658e1",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/truck-preventive-maintenance",
+      "file": "repair-services/truck-preventive-maintenance/index.html",
+      "baselineSha256": "880df09c8928a4632ee2e384e370e88d4a87c6bbdf680db0f13531a30b452bb9",
+      "retainedTextSha256": "93a1db17fbcb5ea051b03f319332e44bde472392498a87ec683c00a2270c5190",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/suspension",
+      "file": "repair-services/suspension/index.html",
+      "baselineSha256": "1590099433aa2b08a2eed893d28c46456dead78a903ba59c723075745feb9e12",
+      "retainedTextSha256": "8c323ad3583dd359bd647516b825833a3d380ed774f5a8bf7267949466fc4c1c",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "url": "https://www.atlasspringservice.com/repair-services/transmissions-clutches",
+      "file": "repair-services/transmissions-clutches/index.html",
+      "baselineSha256": "f07856006b1d4c34ca08b259900ae6bc235d28e4ae0cb9d9522295d685d0847e",
+      "retainedTextSha256": "a8709c0917fcd062ca0e21e90c440f834a5c377fb1978998fb90e010fe2378f7",
+      "retainedSchemaSha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ]
+}

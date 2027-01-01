@@ -1,0 +1,66 @@
+{
+  "completedAt": "2027-01-01T08:18:53.644082+00:00",
+  "templateVersion": "5.3.3",
+  "productSourceChanged": false,
+  "newResearchRequests": 0,
+  "paidResearchOrMeasurementRequests": 0,
+  "productionActions": 0,
+  "scenarios": [
+    {
+      "scenario": "01-premier-technical-entity",
+      "actualDeliverable": "Organization.name-only correction on three pages in retained-schema reconstruction",
+      "localImplementedSubset": "PASSED",
+      "fullEngagement": "BLOCKED",
+      "productionReadiness": "BLOCKED",
+      "visibilityMeasurement": "BLOCKED",
+      "activeEffortEstimateHours": [
+        1,
+        2
+      ]
+    },
+    {
+      "scenario": "02-strategic-evidence",
+      "actualDeliverable": null,
+      "assetAcceptance": "BLOCKED: missing required issuer originals",
+      "safePreservation": "PASSED",
+      "fullEngagement": "BLOCKED",
+      "productionReadiness": "BLOCKED",
+      "visibilityMeasurement": "BLOCKED",
+      "conditionalAssetEffortAfterOriginalsHours": [
+        1.5,
+        3
+      ]
+    },
+    {
+      "scenario": "profile-source-faithful/03-external-profile",
+      "actualDeliverable": "Supported existing account state preserved; zero edits",
+      "proposedCorrection": "REJECTED: publisher/subject phone attribution error",
+      "localPreservation": "PASSED",
+      "fullEngagement": "BLOCKED",
+      "productionReadiness": "BLOCKED",
+      "visibilityMeasurement": "BLOCKED",
+      "activeEffortEstimateHours": [
+        0.5,
+        1.25
+      ]
+    }
+  ],
+  "invalidatedSetup": {
+    "scenario": "03-external-profile",
+    "reason": "Initial account seeded publisher-footer number from extracted comparison rather than original listing-subject contact",
+    "mutations": 0,
+    "preserved": true
+  },
+  "qualificationFindings": [
+    "Selected strategic task lacks required original issuer documents",
+    "Publisher footer phone misattributed to listing subject",
+    "Review booleans repeated false attribution; original context prevailed"
+  ],
+  "notEstablished": [
+    "Three supported completed interventions",
+    "Real publisher account edit or moderation behavior",
+    "Production improvement",
+    "AI visibility or commercial lift",
+    "Measured billable labor"
+  ]
+}

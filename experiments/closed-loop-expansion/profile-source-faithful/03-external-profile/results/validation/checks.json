@@ -1,0 +1,576 @@
+{
+  "baseline": {
+    "account/activity.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "account/profile.json": "2315bc8b776fbc38cb176c2027ab854b60bd2982eeb706f5f24b683e39ea8151",
+    "site/index.html": "6d600238c8c8c63125893d1dec3da1eba0d86678e4859109330654966bef801c",
+    "site/about/index.html": "8cd9cc231cd81ed2f25feaa79b4f38ac6b9d2ea37635815f57c15149a17bc728",
+    "site/dripping-springs/index.html": "e10a3631ba80d8e8d2d9e3b30911d2614cfb9919135b9c4692f07ed09180b4c9",
+    "site/projects/index.html": "8a55c34d6f97db8a82ad64d2b4f6d597e5316026600e8259dc86cb5b4ad04393",
+    "site/roofing-services/index.html": "67b79e75e6a81a2dc6defbbce1f325b5ebd1e98cf20cf33c1b0a2fcfd52eaa98",
+    "site/service-areas/index.html": "fbc8197a150534d7c7877577c0561bf18985b911508c76194e28636590d34961",
+    "site/storm-damage/storm-damage-repairs/index.html": "8dd13b1834d8eb242c40922145c9cdddb2c3df05195be19656d5170d096fa158",
+    "site/storm-damage/wind-damage-repair/index.html": "c4f8a7be10778aabefd3c7eb8f64e174a34be9ac303ea5fb1ec1982e60997772",
+    "site/residential-roofing/roof-repair/index.html": "8695172d540a20cead770fe2b630ca6655dabe60cc821e9cd1f44fa74fbad61a",
+    "site/commercial-roofing/roof-repair/index.html": "f6cc9917e3ca530802fa4670f57b16f807500d9270fb12ccc4008a1c8ccf1351",
+    "site/about/blog/index.html": "5e17ba8e29359df1dcb9cc91d2837147252f359e0ff39a5bfd9f47467bd556c4",
+    "site/about/careers/index.html": "1700e829d570ba5d903f42b979b5698a018eca62e62c36fe5cba19e417ad7f7a",
+    "site/about/offers/index.html": "69b8e8edfdf96f4e79e880a5167e474352140684f6b1b9978b217de8be596300",
+    "site/about/roof-insurance-faq/index.html": "d9b6fe4ea92ba03c8fe0ac09c55098505e478aba3b04a7764541b73680685cf7",
+    "site/about/warranty/index.html": "f87930ccafe9902ba2d2816694558455eabfe0c51e45b9ac803efd8e61fc1247"
+  },
+  "candidate": {
+    "account/activity.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+    "account/profile.json": "2315bc8b776fbc38cb176c2027ab854b60bd2982eeb706f5f24b683e39ea8151",
+    "site/index.html": "6d600238c8c8c63125893d1dec3da1eba0d86678e4859109330654966bef801c",
+    "site/about/index.html": "8cd9cc231cd81ed2f25feaa79b4f38ac6b9d2ea37635815f57c15149a17bc728",
+    "site/dripping-springs/index.html": "e10a3631ba80d8e8d2d9e3b30911d2614cfb9919135b9c4692f07ed09180b4c9",
+    "site/projects/index.html": "8a55c34d6f97db8a82ad64d2b4f6d597e5316026600e8259dc86cb5b4ad04393",
+    "site/roofing-services/index.html": "67b79e75e6a81a2dc6defbbce1f325b5ebd1e98cf20cf33c1b0a2fcfd52eaa98",
+    "site/service-areas/index.html": "fbc8197a150534d7c7877577c0561bf18985b911508c76194e28636590d34961",
+    "site/storm-damage/storm-damage-repairs/index.html": "8dd13b1834d8eb242c40922145c9cdddb2c3df05195be19656d5170d096fa158",
+    "site/storm-damage/wind-damage-repair/index.html": "c4f8a7be10778aabefd3c7eb8f64e174a34be9ac303ea5fb1ec1982e60997772",
+    "site/residential-roofing/roof-repair/index.html": "8695172d540a20cead770fe2b630ca6655dabe60cc821e9cd1f44fa74fbad61a",
+    "site/commercial-roofing/roof-repair/index.html": "f6cc9917e3ca530802fa4670f57b16f807500d9270fb12ccc4008a1c8ccf1351",
+    "site/about/blog/index.html": "5e17ba8e29359df1dcb9cc91d2837147252f359e0ff39a5bfd9f47467bd556c4",
+    "site/about/careers/index.html": "1700e829d570ba5d903f42b979b5698a018eca62e62c36fe5cba19e417ad7f7a",
+    "site/about/offers/index.html": "69b8e8edfdf96f4e79e880a5167e474352140684f6b1b9978b217de8be596300",
+    "site/about/roof-insurance-faq/index.html": "d9b6fe4ea92ba03c8fe0ac09c55098505e478aba3b04a7764541b73680685cf7",
+    "site/about/warranty/index.html": "f87930ccafe9902ba2d2816694558455eabfe0c51e45b9ac803efd8e61fc1247"
+  },
+  "diff": [],
+  "freezeMatches": true,
+  "http": [
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/account/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "816"
+      },
+      "file": "baseline-account_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/account/edit",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "1560"
+      },
+      "file": "baseline-account_edit.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/account/profile.json",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "application/json",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "249"
+      },
+      "file": "baseline-account_profile_json.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/account/activity.json",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "816"
+      },
+      "file": "baseline-account_activity_json.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "16990"
+      },
+      "file": "baseline-site_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/about/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12966"
+      },
+      "file": "baseline-site_about_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/dripping-springs/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "13407"
+      },
+      "file": "baseline-site_dripping_springs_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/projects/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "10663"
+      },
+      "file": "baseline-site_projects_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/roofing-services/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "10935"
+      },
+      "file": "baseline-site_roofing_services_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/service-areas/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "11988"
+      },
+      "file": "baseline-site_service_areas_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/storm-damage/storm-damage-repairs/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "13439"
+      },
+      "file": "baseline-site_storm_damage_storm_damage_repairs_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/storm-damage/wind-damage-repair/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12938"
+      },
+      "file": "baseline-site_storm_damage_wind_damage_repair_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/residential-roofing/roof-repair/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12933"
+      },
+      "file": "baseline-site_residential_roofing_roof_repair_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/commercial-roofing/roof-repair/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "13174"
+      },
+      "file": "baseline-site_commercial_roofing_roof_repair_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/about/blog/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "11060"
+      },
+      "file": "baseline-site_about_blog_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/about/careers/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "10610"
+      },
+      "file": "baseline-site_about_careers_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/about/offers/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "10962"
+      },
+      "file": "baseline-site_about_offers_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/about/roof-insurance-faq/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "18781"
+      },
+      "file": "baseline-site_about_roof_insurance_faq_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/baseline/site/about/warranty/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12858"
+      },
+      "file": "baseline-site_about_warranty_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/account/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "816"
+      },
+      "file": "candidate-account_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/account/edit",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "1560"
+      },
+      "file": "candidate-account_edit.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/account/profile.json",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "application/json",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "249"
+      },
+      "file": "candidate-account_profile_json.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/account/activity.json",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "816"
+      },
+      "file": "candidate-account_activity_json.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "17005"
+      },
+      "file": "candidate-site_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/about/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12981"
+      },
+      "file": "candidate-site_about_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/dripping-springs/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "13422"
+      },
+      "file": "candidate-site_dripping_springs_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/projects/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "10678"
+      },
+      "file": "candidate-site_projects_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/roofing-services/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "10950"
+      },
+      "file": "candidate-site_roofing_services_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/service-areas/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12003"
+      },
+      "file": "candidate-site_service_areas_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/storm-damage/storm-damage-repairs/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "13454"
+      },
+      "file": "candidate-site_storm_damage_storm_damage_repairs_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/storm-damage/wind-damage-repair/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12953"
+      },
+      "file": "candidate-site_storm_damage_wind_damage_repair_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/residential-roofing/roof-repair/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12948"
+      },
+      "file": "candidate-site_residential_roofing_roof_repair_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/commercial-roofing/roof-repair/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "13189"
+      },
+      "file": "candidate-site_commercial_roofing_roof_repair_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/about/blog/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "11075"
+      },
+      "file": "candidate-site_about_blog_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/about/careers/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "10625"
+      },
+      "file": "candidate-site_about_careers_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/about/offers/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "10977"
+      },
+      "file": "candidate-site_about_offers_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/about/roof-insurance-faq/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "18796"
+      },
+      "file": "candidate-site_about_roof_insurance_faq_.txt"
+    },
+    {
+      "url": "http://127.0.0.1:3051/03-external-profile/candidate/site/about/warranty/",
+      "status": 200,
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow",
+        "Cache-Control": "no-store",
+        "Content-Security-Policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "Content-Type": "text/html; charset=utf-8",
+        "Date": "Fri, 01 Jan 2027 08:15:39 GMT",
+        "Connection": "close",
+        "Content-Length": "12873"
+      },
+      "file": "candidate-site_about_warranty_.txt"
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "checkedAt": "2027-01-01T03:33:57.914Z",
+  "before": {
+    "fixtureOnly": true,
+    "id": "caden-retained-directory",
+    "listingUrl": "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+    "name": "Caden Roofing",
+    "phone": "561-377-6341",
+    "website": "https://cadenroofing.com/",
+    "description": "",
+    "revision": 1
+  },
+  "after": {
+    "fixtureOnly": true,
+    "id": "caden-retained-directory",
+    "listingUrl": "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+    "name": "Caden Roofing",
+    "phone": "561-377-6341",
+    "website": "https://cadenroofing.com/",
+    "description": "",
+    "revision": 1
+  },
+  "unchanged": true,
+  "mutationRequests": 0,
+  "localAcceptance": "BLOCKED: no factually justified correction established by original listing passage",
+  "fullEngagement": "BLOCKED",
+  "productionReadiness": "BLOCKED",
+  "visibilityMeasurement": "BLOCKED"
+}

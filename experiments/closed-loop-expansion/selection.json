@@ -1,0 +1,41 @@
+{
+  "selected": [
+    {
+      "scenario": "01-premier-technical-entity",
+      "business": "Premier West Homes",
+      "reportId": 41,
+      "auditId": 1236,
+      "mode": "implementation",
+      "contentDevelopment": false,
+      "sourceSha256": "bc90882772db18a1eb2c901c42759d828a2ad6012d559529f2547082284a7c1b",
+      "provenance": "Saved formal assessment"
+    },
+    {
+      "scenario": "02-strategic-evidence",
+      "business": "J. Angelo Design Build",
+      "reportId": 900423,
+      "auditId": 1102,
+      "mode": "implementation",
+      "contentDevelopment": true,
+      "sourceSha256": "56dfbad98a3e23c34c7fe7bb46b1252d047cdfd29a640e12608679b8b9fbd7eb",
+      "provenance": "Saved research plan; synthetic prompt association ID"
+    },
+    {
+      "scenario": "03-external-profile",
+      "business": "Caden Roofing",
+      "reportId": 38,
+      "auditId": 518,
+      "mode": "implementation",
+      "contentDevelopment": false,
+      "sourceSha256": "94af07d14db8711eb09a565ac0ac9cca19a49060928e81a95a883f143e08ac06",
+      "provenance": "Saved formal assessment"
+    }
+  ],
+  "screenedOut": [
+    {
+      "scenario": "01-technical-entity",
+      "business": "Atlas Truck Repair",
+      "reason": "Existing generator emitted investigation-only scope for selected technical/entity modules; no implementation agent launched and no edits made."
+    }
+  ]
+}

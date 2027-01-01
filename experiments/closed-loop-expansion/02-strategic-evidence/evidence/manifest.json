@@ -1,0 +1,167 @@
+{
+  "createdAt": "2027-01-01T03:28:28.852Z",
+  "scenario": "02-strategic-evidence",
+  "sourceSha256": "56dfbad98a3e23c34c7fe7bb46b1252d047cdfd29a640e12608679b8b9fbd7eb",
+  "templateVersion": "5.3.3",
+  "mode": "implementation",
+  "configuration": {
+    "packageId": "initial",
+    "modules": [
+      "technical",
+      "performance",
+      "entity",
+      "structured-data",
+      "commercial",
+      "extractability",
+      "findings",
+      "competitive",
+      "environment",
+      "testing-tools"
+    ],
+    "contentDevelopment": true,
+    "limits": {
+      "existingPages": null,
+      "contentAssets": 0,
+      "outreachPitches": 0,
+      "quarterlyResearchAssets": 0
+    },
+    "packageDefinitionVersion": "2.1.0",
+    "packageSnapshot": {
+      "id": "initial",
+      "name": "Initial Optimization",
+      "price": 750,
+      "priceSuffix": "",
+      "billing": "one-time",
+      "cadence": "One working day",
+      "modules": [
+        "technical",
+        "performance",
+        "entity",
+        "structured-data",
+        "commercial",
+        "extractability",
+        "findings",
+        "competitive",
+        "environment",
+        "testing-tools"
+      ],
+      "limits": {
+        "existingPages": null,
+        "contentAssets": 0,
+        "outreachPitches": 0,
+        "quarterlyResearchAssets": 0
+      },
+      "capabilities": [
+        "All applicable standardized technical implementation strategies",
+        "Business-specific assessment recommendations and competitive differentiation",
+        "Development and testing setup; comprehensive implementation validation"
+      ],
+      "activities": "Inspect all selected methodology areas and execute justified improvements without requiring a deficiency in every category. Target one working day including inspection, validation and handoff. Explicitly enabled Content Development permits proportionate evidence-backed strategic assets within this same time budget, with commercial justification, available authorized sources and exact draft approval. Private source preparation is competitive differentiation, not recurring content production. Initial asset scope is effort-bounded; recurring production ceilings do not apply and no output is promised. Extensive ongoing content production, external outreach campaigns and recurring authority development require separate approval."
+    }
+  },
+  "promptSourceHash": "750a4ef8287ed489dec6508fe31a29c4edad640759abb9ca5b1edd14633644a9",
+  "implementationSha256": "d3def9a305a4f7b5c75664215431d74838e6ec4c31f779f6a1e7e55ec622ab2f",
+  "testingSha256": "41f46ae701fe47534af8f155255401dba3da1b676e0041c34a9fb52efa4cbb9f",
+  "limitations": "Retained extracted text/metadata/schema objects in synthetic wrapper. Not original HTML/CSS/CMS or real profile account. No new defects or missing claims injected.",
+  "pages": [
+    {
+      "url": "https://jangelodesignbuild.com/",
+      "file": "index.html",
+      "baselineSha256": "42c36cd464bbbe0ee5d18dfc4e31eac1c2b02be3e4d336a1dd7d5ae2d73f9a30",
+      "retainedTextSha256": "12c0ca7b539d623624560f3e68c3b6cfb2b62ef8a2b67ba4fee7e5361926528a",
+      "retainedSchemaSha256": "7dc39de23b110b21b3d3d193316dd5dbaba2123e6d324f7e6d0c26de867ee847"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/about",
+      "file": "about/index.html",
+      "baselineSha256": "0adf52b70fb6460fccc4ef583792586c22b6c5ad8713a193a7b85452d523fe72",
+      "retainedTextSha256": "8f071c41e7597140324bac96c210a37c9f1d9cc8b715a4f9b83ea690cbd38cda",
+      "retainedSchemaSha256": "fdd6bed4af30e79ea077c1861d8ddb057140e4c26f245bfe0ccb7d962dfa2973"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/additions-remodeling-services",
+      "file": "additions-remodeling-services/index.html",
+      "baselineSha256": "604ea49489efe72f2d9afff8e1b5069c3e232519a75b9dfa69410193fbbe91c5",
+      "retainedTextSha256": "f9247ff32e2e6b02b960db9231869e807b63fd1d6e1210543ac8046b6e44bb64",
+      "retainedSchemaSha256": "57717c07e8b36ed3c8d38c600d1ae9dc5665de0c6cbe7a2d376ac94edbb91f9c"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/contact",
+      "file": "contact/index.html",
+      "baselineSha256": "e15aa598f5471167fe7b40a3df8d951ff4b1a2c49fddffbcec159a8a477656bb",
+      "retainedTextSha256": "54c949e44329eda86d327e25f6a98f85fa5fdbf41274ef7176e20d7bbb4f7415",
+      "retainedSchemaSha256": "0465589ff3b727c8d2fedd752ef115ce87c251b8fd9cbef96d80becc48654b2d"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/additions-remodeling-services?hsCtaAttrib=183474504068",
+      "aliasOf": "additions-remodeling-services/index.html"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/bathroom-remodel-services-austin-texas",
+      "file": "bathroom-remodel-services-austin-texas/index.html",
+      "baselineSha256": "a7fb802fad54fc13eb5157789919c6f3f1d8deef894a5c3b6a42511690c06d17",
+      "retainedTextSha256": "c54572f5d56b545197466c7da55a9854d6f838b67adf68e656f56963d6648617",
+      "retainedSchemaSha256": "0c674bc264ae79c85d525bb97408cb8ac4fed8574be44a3ed71b25f481ae6747"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/austin-custom-home-cost-guide-lp",
+      "file": "austin-custom-home-cost-guide-lp/index.html",
+      "baselineSha256": "22d21d6ac0074541e9c71bb00dd68cd0d62ebccf7d3a94464a9dabfb7e72090c",
+      "retainedTextSha256": "fde98358a85ae36abc96cb76b47f07b3c177d03d1369dac09fae6ca4ed48bff7",
+      "retainedSchemaSha256": "fdd6bed4af30e79ea077c1861d8ddb057140e4c26f245bfe0ccb7d962dfa2973"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/custom-home-services",
+      "file": "custom-home-services/index.html",
+      "baselineSha256": "d18e0ec307294e43026ff8ecd9b86301ed0724dba111d24f752269f227761b2a",
+      "retainedTextSha256": "fe6e553fe071170b829f9a04bb34cbf3cf5eff06e8fe626f49b36fad49d0d204",
+      "retainedSchemaSha256": "b34ebf571cac49986dadad6696dddb1e9530d4bcf33d6059a578c487bfa0977a"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/available-homes-lots-in-austin-tx",
+      "file": "available-homes-lots-in-austin-tx/index.html",
+      "baselineSha256": "bf79cbe64da7fddb185a8148c16e3df43db372f12c21c42dc6414a9e25a11772",
+      "retainedTextSha256": "ba4387354c43b2db9a8b42120bf33cee272e762fc1ce27e14d6463d02d3b7b6e",
+      "retainedSchemaSha256": "fdd6bed4af30e79ea077c1861d8ddb057140e4c26f245bfe0ccb7d962dfa2973"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/custom-home-services?hsCtaAttrib=183474504019",
+      "aliasOf": "custom-home-services/index.html"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/blog",
+      "file": "blog/index.html",
+      "baselineSha256": "80c370506df79165cad408727436adc181471402bde285769d96442ac58966aa",
+      "retainedTextSha256": "2ad2d5b5c68e85ff29867d50b590aff09a24e9fc42926c70c9d9a1bf12988c8c",
+      "retainedSchemaSha256": "fdd6bed4af30e79ea077c1861d8ddb057140e4c26f245bfe0ccb7d962dfa2973"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/blog/fixed-price-vs-cost-plus-contracts-what-to-know-austin-design-build-agreement",
+      "file": "blog/fixed-price-vs-cost-plus-contracts-what-to-know-austin-design-build-agreement/index.html",
+      "baselineSha256": "4bd5d72db67e2617d1c889f10ec3131318052967039205a6ea9691a14bff2704",
+      "retainedTextSha256": "4398c69d66aea8de2d30386a0cedd2aec3596b31cf7b7b9594488cef6317d93b",
+      "retainedSchemaSha256": "1ec042b7856cb5ec8d02654c5f96cd947d26598d3c817571a7134ebafece46a2"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/blog/remodeling-your-austin-tx-home-whats-required-how-to-know-project-possible",
+      "file": "blog/remodeling-your-austin-tx-home-whats-required-how-to-know-project-possible/index.html",
+      "baselineSha256": "944a4b1ce87b6d193de866c22443c17eb10e8204017eb55f444810c0b855596e",
+      "retainedTextSha256": "182f3cd7552bf14cc501884c739c7b61de5f0ab2376a707d9aec8027850bd100",
+      "retainedSchemaSha256": "b24e3407a57cc8501c13507b19499cd19901c2f245b34f58ec69e6df5ba707b4"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/blog/addition-adds-value-to-austin-tx-home",
+      "file": "blog/addition-adds-value-to-austin-tx-home/index.html",
+      "baselineSha256": "7150ac84a4f82563ff39ff7dc0838a96e68b5d01b5b24e6e6809388b8a3dbfa9",
+      "retainedTextSha256": "fc67462375e9b6d6bf4845febe07c41c21acd4f17ae87d2aadfa75da5da67afc",
+      "retainedSchemaSha256": "be4d44aae26d9de9cebd57880d986c8da18809487536aa70a471f343a02559fd"
+    },
+    {
+      "url": "https://jangelodesignbuild.com/blog/set-remodeling-project-up-for-success-austin-tx",
+      "file": "blog/set-remodeling-project-up-for-success-austin-tx/index.html",
+      "baselineSha256": "1edf7c2c6d814a9b27cfbdbaee59f02c6af025eab492df133971b1dc2dcc4924",
+      "retainedTextSha256": "3b18ae922cd14ebc40f11a2e4e86bb37636346565de12c9f919ae5e1c3ded183",
+      "retainedSchemaSha256": "c23309445e16986226573460c2d0b7e28fec60cb120a94c955863f59013064b7"
+    }
+  ]
+}

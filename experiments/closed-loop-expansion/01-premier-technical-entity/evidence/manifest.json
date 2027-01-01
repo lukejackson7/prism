@@ -1,0 +1,169 @@
+{
+  "createdAt": "2027-01-01T03:29:58.793Z",
+  "scenario": "01-premier-technical-entity",
+  "sourceSha256": "bc90882772db18a1eb2c901c42759d828a2ad6012d559529f2547082284a7c1b",
+  "templateVersion": "5.3.3",
+  "mode": "implementation",
+  "configuration": {
+    "packageId": "initial",
+    "modules": [
+      "technical",
+      "entity",
+      "structured-data",
+      "findings",
+      "environment",
+      "testing-tools"
+    ],
+    "contentDevelopment": false,
+    "limits": {
+      "existingPages": null,
+      "contentAssets": 0,
+      "outreachPitches": 0,
+      "quarterlyResearchAssets": 0
+    },
+    "packageDefinitionVersion": "2.1.0",
+    "packageSnapshot": {
+      "id": "initial",
+      "name": "Initial Optimization",
+      "price": 750,
+      "priceSuffix": "",
+      "billing": "one-time",
+      "cadence": "One working day",
+      "modules": [
+        "technical",
+        "performance",
+        "entity",
+        "structured-data",
+        "commercial",
+        "extractability",
+        "findings",
+        "competitive",
+        "environment",
+        "testing-tools"
+      ],
+      "limits": {
+        "existingPages": null,
+        "contentAssets": 0,
+        "outreachPitches": 0,
+        "quarterlyResearchAssets": 0
+      },
+      "capabilities": [
+        "All applicable standardized technical implementation strategies",
+        "Business-specific assessment recommendations and competitive differentiation",
+        "Development and testing setup; comprehensive implementation validation"
+      ],
+      "activities": "Inspect all selected methodology areas and execute justified improvements without requiring a deficiency in every category. Target one working day including inspection, validation and handoff. Explicitly enabled Content Development permits proportionate evidence-backed strategic assets within this same time budget, with commercial justification, available authorized sources and exact draft approval. Private source preparation is competitive differentiation, not recurring content production. Initial asset scope is effort-bounded; recurring production ceilings do not apply and no output is promised. Extensive ongoing content production, external outreach campaigns and recurring authority development require separate approval."
+    }
+  },
+  "promptSourceHash": "e2a4fb1d9e9bdd1c234dbe71970f6cba2b63fd79fe19087a00a7ae40aecda048",
+  "implementationSha256": "0236ddc23112abd40bfb7b34f7b37144af5ee213ce68c78518d082648afa6f89",
+  "testingSha256": "b0819549909aa18f60ad60f74cf4399466ae7817231427fb5380e1a8fefb08ff",
+  "limitations": "Retained extracted text/metadata/schema objects in synthetic wrapper. Not original HTML/CSS/CMS or real profile account. No new defects or missing claims injected.",
+  "pages": [
+    {
+      "url": "https://premierwesthomes.com/",
+      "file": "index.html",
+      "baselineSha256": "048bdc9d240307de6fe56ce88514b04dcfce51fcacfefe6d9fd2bc273aab9fd2",
+      "retainedTextSha256": "39858c71287502444dfdb490af5a3ccb3f33f9629b239c752a90f19bdc772f66",
+      "retainedSchemaSha256": "dcadd4962fa5ce86971e3ba8ab644b74be6fd246c6bd6f881610090264a2e618"
+    },
+    {
+      "url": "https://premierwesthomes.com/about-us/",
+      "file": "about-us/index.html",
+      "baselineSha256": "99d328a807a7d05147c4341fd0653b0261a091e55c94514d485e946ef8e3f4e8",
+      "retainedTextSha256": "e1156f5960d3694a4721578b36a321d4a2af5ffd76e3fcc9d7face37e902ffa5",
+      "retainedSchemaSha256": "44ba4181a6cf98a3c2520185a84ccca7b7e27ce76c439a6b636d4f7e4aae64f6"
+    },
+    {
+      "url": "https://premierwesthomes.com/contact/",
+      "file": "contact/index.html",
+      "baselineSha256": "cad2f6fe3a1788e13b15eef38d158380dd1c7933d687aeb38fb675092c5722c7",
+      "retainedTextSha256": "e3b7f00d4568218591bf1604aa83e1dbe43fdf5785b3d4da65397b4b2f073b64",
+      "retainedSchemaSha256": "048ad9bb6759283809fc586b2c60c862da4a0b2edd35451fa943e2f88859549d"
+    },
+    {
+      "url": "https://premierwesthomes.com/design-and-build-services/",
+      "file": "design-and-build-services/index.html",
+      "baselineSha256": "8f9271f798cc793a1ec913e852a34ec433df9c07e4de4bcfc55b9fed0acf6ca7",
+      "retainedTextSha256": "807c16e881abdb3b20506652e7992c2a136d4d40d120296a02034b626e09038e",
+      "retainedSchemaSha256": "721e091aac2bf2dad8b9d5f63cdf88e28806b150177b48ab770d953f67cfe1d8"
+    },
+    {
+      "url": "https://premierwesthomes.com/remodeling-services/",
+      "file": "remodeling-services/index.html",
+      "baselineSha256": "9f1c2e8170d63ee3391a77b884af579ada0450596b56591fb042dfff4d33c90c",
+      "retainedTextSha256": "ca87a656fa2d826edb216e7ef15c3f3b9f9a502e00d2cc35f21303e347cd7c97",
+      "retainedSchemaSha256": "e5b1eb3a10bb30d36bc76472e47650195f455ab59d1c63685ac4864308348f68"
+    },
+    {
+      "url": "https://premierwesthomes.com/room-addition-services/",
+      "file": "room-addition-services/index.html",
+      "baselineSha256": "2716e5faf34786f86e1daf3560eb5265f2809d11495ca85006434b096638389e",
+      "retainedTextSha256": "a7f4d7161d45770ff55ae09de27f0615a190c978a31f852cd81ab1afa0a1fd54",
+      "retainedSchemaSha256": "b2cc75b35a1b32c213beb00fd0617f0a4b6a48be060791c27de2d09a5fdc351a"
+    },
+    {
+      "url": "https://premierwesthomes.com/gallery/",
+      "file": "gallery/index.html",
+      "baselineSha256": "713f19d77770c073f77862143994f944ebb70aebe023e38c66d8a20eef7a8412",
+      "retainedTextSha256": "3ef0b744bd3f6cbfb80f48959c7147919f517f7f0b07123bdab2ce1d39d7c263",
+      "retainedSchemaSha256": "b398ad41acfdf6da30cd05bd3702fc83019dc0126145b0e4e0eecf01507f2792"
+    },
+    {
+      "url": "https://premierwesthomes.com/services/",
+      "file": "services/index.html",
+      "baselineSha256": "c4901a8bd27bb27079099e8736c6300a0f3569160592a49fb4c2c30a31cc141d",
+      "retainedTextSha256": "6367e475edafc014f56336d7fbba1efdc64700e04bc48b2c98eef34285d30035",
+      "retainedSchemaSha256": "b2711943bd9f78b551995d326a3660d10e86b7164152112bd8f5bab1d51022cc"
+    },
+    {
+      "url": "https://premierwesthomes.com/contemporary-duplex/",
+      "file": "contemporary-duplex/index.html",
+      "baselineSha256": "a44884f81ac00384e9d0334e99d108628288fe3caf5cbe8c922a376bd4d23368",
+      "retainedTextSha256": "0e3793b76be49ea05e7fa24ebebe4b1e36476f7e9a190d83ddce6c68e57a1563",
+      "retainedSchemaSha256": "965fc6856fbdd6492122861be928dd83f3f6bf16d936c0cb02c9675fc98b4d1e"
+    },
+    {
+      "url": "https://premierwesthomes.com/exteriors/",
+      "file": "exteriors/index.html",
+      "baselineSha256": "446463b8d5f26099202d5dc7f24c6327b45129b25f2a72aba79ee2a880ae0dbc",
+      "retainedTextSha256": "cb4a46b95658d908fb7e6ee48af3cfff2ad93a2220fe5de8250c431556e6dee0",
+      "retainedSchemaSha256": "bc499b43eae577619c7db538cba49c5d359d80b8a2300018ca83bc1c5c898126"
+    },
+    {
+      "url": "https://premierwesthomes.com/flint-rock/",
+      "file": "flint-rock/index.html",
+      "baselineSha256": "bc167e7b51ba174563f83a863695fbf19d737cfe26fda466fb989983582b687c",
+      "retainedTextSha256": "18f3984c4df49a55116f732ffd2448bc735e0e76dd55b740cf64e1907402d7f1",
+      "retainedSchemaSha256": "a4de11cf5bd4444ace287ccc30acfd1537c67e2b49f070d6c0dfc8ef9953365a"
+    },
+    {
+      "url": "https://premierwesthomes.com/hill-country-modern/",
+      "file": "hill-country-modern/index.html",
+      "baselineSha256": "9e1c095e1b456979493f979f60fdc0effa09b550a1c9533cda5113b3a146bdc3",
+      "retainedTextSha256": "d42c164ddf0ad47d7d85198b086282f41e915c030cee2f5cf95eeaec1e13df3e",
+      "retainedSchemaSha256": "17926368807d047a4b6aa7cdee2b71a912749a9215ef843d5163e570771f2357"
+    },
+    {
+      "url": "https://premierwesthomes.com/kitchen/",
+      "file": "kitchen/index.html",
+      "baselineSha256": "1f4593a25801adb4c572fd874073eac6eb4ece9feef83ff9e8507e390851880c",
+      "retainedTextSha256": "ac09f296aff16f4b859093e76b00fe33900f48bb10041f4d1f854b9677856548",
+      "retainedSchemaSha256": "3d6de548810c94c9cbb86600b5a08432c125ba5e518ce84816baa2f1ef74f528"
+    },
+    {
+      "url": "https://premierwesthomes.com/laundry/",
+      "file": "laundry/index.html",
+      "baselineSha256": "3870dcbb9bb4a915c1a64d3a6bd6e520549e9d493cd2187bf5d5fcb0802109e0",
+      "retainedTextSha256": "cbbc3e1e9ba2135f10df0e4d0ccef31a345d256fccdaddd0ea812677010fd7da",
+      "retainedSchemaSha256": "c5195e8d74b18066764731f711a035dc8ba6c103208327d40cf0fcdef780682b"
+    },
+    {
+      "url": "https://premierwesthomes.com/living-area/",
+      "file": "living-area/index.html",
+      "baselineSha256": "b7c0cbc95e813dea6bf872fb40f16e543fdc7ff2e5a0ddd69388839f459ad070",
+      "retainedTextSha256": "d51db84db20a558b164514e705afd7843b5fba004178496fd5990126deaa6577",
+      "retainedSchemaSha256": "f62dec7ee6465ff205ee29b329f455921f95898700680193199b0935ac8622e2"
+    }
+  ]
+}

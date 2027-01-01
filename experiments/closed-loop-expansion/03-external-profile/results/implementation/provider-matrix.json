@@ -1,0 +1,576 @@
+[
+  {
+    "providerControl": "OpenAI / OAI-SearchBot",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "OpenAI / ChatGPT-User",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "OpenAI / GPTBot",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Anthropic / Claude-SearchBot",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Anthropic / Claude-User",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Anthropic / ClaudeBot",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Google / Googlebot",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Google / Google-Extended",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Google / Search generative AI control",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Microsoft / Bingbot",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Microsoft / Bing/Copilot publishing controls",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Perplexity / PerplexityBot",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Perplexity / Perplexity-User",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  },
+  {
+    "providerControl": "Cross-provider / __usage_ai-training",
+    "relevantUrls": [
+      "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+      "https://cadenroofing.com/",
+      "https://cadenroofing.com/roofing-services/",
+      "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "https://cadenroofing.com/about/roof-insurance-faq/",
+      "https://cadenroofing.com/projects/",
+      "https://cadenroofing.com/about/",
+      "https://cadenroofing.com/about/offers/",
+      "https://cadenroofing.com/about/warranty/",
+      "https://cadenroofing.com/about/blog/",
+      "https://cadenroofing.com/about/careers/",
+      "https://cadenroofing.com/service-areas/",
+      "https://cadenroofing.com/dripping-springs/"
+    ],
+    "previousCondition": {
+      "declared": "Historical page meta/canonical/status retained in retained-inspection.json; full current origin robots policies unavailable",
+      "diagnostic": "Historical scoped rendering only",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "currentCondition": {
+      "declared": "BLOCKED current external requests; loopback deliberate noindex unchanged",
+      "diagnostic": "Account and local wrapper GET 200 only; not provider access",
+      "genuineTraffic": "UNKNOWN",
+      "indexing": "UNKNOWN"
+    },
+    "verificationMethod": "Reopened immutable saved input; current live origin/control documentation/log/console verification unavailable within authorization",
+    "implementedChanges": "None",
+    "remainingRestrictions": "All retained; no publishing/security policy modifications authorized",
+    "evidence": [
+      "retained-inspection.json",
+      "http-before.json"
+    ],
+    "limitations": "Original CMS/edge/robots/sitemap/live canonical destinations and production console exports unavailable; control rollout not reverified. All missing checks BLOCKED."
+  }
+]

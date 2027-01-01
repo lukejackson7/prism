@@ -1,0 +1,32 @@
+{
+  "verifiedAt": "2027-01-01T08:24:26.677Z",
+  "immutableInputsUnchanged": true,
+  "productSourceUnchanged": true,
+  "results": [
+    {
+      "scenario": "01-premier-technical-entity",
+      "candidateFiles": 15,
+      "changedFiles": [
+        "site/about-us/index.html",
+        "site/index.html",
+        "site/services/index.html"
+      ],
+      "removedFiles": [],
+      "frozen": true
+    },
+    {
+      "scenario": "02-strategic-evidence",
+      "candidateFiles": 13,
+      "changedFiles": [],
+      "removedFiles": [],
+      "frozen": true
+    },
+    {
+      "scenario": "03-external-profile",
+      "candidateFiles": 17,
+      "changedFiles": [],
+      "removedFiles": [],
+      "frozen": true
+    }
+  ]
+}

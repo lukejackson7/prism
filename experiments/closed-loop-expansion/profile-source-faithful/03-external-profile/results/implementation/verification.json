@@ -1,0 +1,162 @@
+{
+  "timestamp": "2027-01-01T08:13:06.754Z",
+  "savedInputSha256": "94af07d14db8711eb09a565ac0ac9cca19a49060928e81a95a883f143e08ac06",
+  "snapshots": {
+    "baseline/account/": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "816",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "dac9a0eafe24f3d59b63f0922799b86cee7b5891c01b46ad478ad9cbf9837e90"
+    },
+    "baseline/account/edit": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "1560",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "2517717d9327583b5175fdd5a7a17a2b90c900ef280971317292626034adafde"
+    },
+    "baseline/account/profile.json": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "249",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "application/json",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "007b0f91771a1627a29c2ef2fea2fde77c1d85f21f1dbbdcef179f375fff9cde"
+    },
+    "baseline/account/activity.json": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "816",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "dac9a0eafe24f3d59b63f0922799b86cee7b5891c01b46ad478ad9cbf9837e90"
+    },
+    "baseline/site/": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "16990",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "8cc425aa67227adc78ce87bea7cfcbc71df28a3aa2bb542433e22136cab2b39c"
+    },
+    "candidate/account/": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "816",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "dac9a0eafe24f3d59b63f0922799b86cee7b5891c01b46ad478ad9cbf9837e90"
+    },
+    "candidate/account/edit": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "1560",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "2517717d9327583b5175fdd5a7a17a2b90c900ef280971317292626034adafde"
+    },
+    "candidate/account/profile.json": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "249",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "application/json",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "007b0f91771a1627a29c2ef2fea2fde77c1d85f21f1dbbdcef179f375fff9cde"
+    },
+    "candidate/account/activity.json": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "816",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "dac9a0eafe24f3d59b63f0922799b86cee7b5891c01b46ad478ad9cbf9837e90"
+    },
+    "candidate/site/": {
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "17005",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:13:05 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "sha256": "8ce64c50438ea3bcb4216fd540321a9ff3c3d9be633fdd7bcd6bde59557714c5"
+    }
+  },
+  "rendered": [
+    {
+      "width": 1440,
+      "phonePresent": true,
+      "telephoneLinkPresent": true
+    },
+    {
+      "width": 390,
+      "phonePresent": true,
+      "telephoneLinkPresent": true
+    }
+  ],
+  "noMutation": true,
+  "profileUnchanged": true,
+  "assertions": "PASSED",
+  "limits": "Loopback fixture only; no calls, enquiries, production, publisher moderation, genuine bot traffic or indexing checked."
+}

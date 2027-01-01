@@ -1,0 +1,56 @@
+{
+  "createdAt": "2027-01-01T03:27:13.967610+00:00",
+  "databaseAccess": "read-only; selected original payloads hashed without rewriting",
+  "records": [
+    {
+      "table": "reports",
+      "key": 16,
+      "sha256": "1b2eb79ad2f66517862beccb81f297d56fd4221e5ecdd6afe1e42c9e378c0616"
+    },
+    {
+      "table": "audits",
+      "key": 561,
+      "sha256": "786198b63aaed28f257d434cd7d5cc875d4da8a71cc5b1820b1a3f99f94c9e36"
+    },
+    {
+      "table": "settings",
+      "key": "ecosystem.evidence.https://jangelodesignbuild.com/",
+      "sha256": "fe3206e43d56674165d771db7ab5e4e1e43661ffd6844ccee467081b1b6275c6"
+    },
+    {
+      "table": "settings",
+      "key": "research.plan.f29ac2bf-6fef-49ec-a83c-70e0149786a0.423",
+      "sha256": "747a4247b848cd1cc8c55cef204497c35c28953def948a7469dbb7078278dd1f"
+    },
+    {
+      "table": "audits",
+      "key": 1102,
+      "sha256": "954c2f4309289392e1afe2bf8ee3183ad23641d538fb3a10c0c438d5a01cee44"
+    },
+    {
+      "table": "reports",
+      "key": 38,
+      "sha256": "9566fa28560e96178e8d612245069b35c0674bb0c7a2bff1646165d7f0ac512a"
+    },
+    {
+      "table": "audits",
+      "key": 518,
+      "sha256": "b27b5cf0906258443f998b744aa2eec97d97b9d9c664718348cff963a98cbf44"
+    },
+    {
+      "table": "settings",
+      "key": "ecosystem.evidence.https://cadenroofing.com/",
+      "sha256": "40a2735cb22771a2d7bcbb01a790142e84ca0b95fbffc73cc27ade579e51429e"
+    },
+    {
+      "table": "reports",
+      "key": 41,
+      "sha256": "0a5a6e60027ebff9b162fe3bd071b5f9b4bd9692e8300827d0535322cd397e65"
+    },
+    {
+      "table": "audits",
+      "key": 1236,
+      "sha256": "dac52e9611e31b9f68d140165a53920928a77749d03f4df1f3e8d5a255b550f1"
+    }
+  ]
+}

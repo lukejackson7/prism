@@ -1,0 +1,34 @@
+[
+  {
+    "label": "desktop",
+    "url": "http://127.0.0.1:3050/03-external-profile/candidate/account/",
+    "text": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: 561-377-6341\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+    "links": [
+      {
+        "text": "561-377-6341",
+        "href": "tel:5613776341"
+      },
+      {
+        "text": "Edit local fixture",
+        "href": "edit"
+      }
+    ],
+    "overflow": false
+  },
+  {
+    "label": "mobile",
+    "url": "http://127.0.0.1:3050/03-external-profile/candidate/account/",
+    "text": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: 561-377-6341\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+    "links": [
+      {
+        "text": "561-377-6341",
+        "href": "tel:5613776341"
+      },
+      {
+        "text": "Edit local fixture",
+        "href": "edit"
+      }
+    ],
+    "overflow": false
+  }
+]

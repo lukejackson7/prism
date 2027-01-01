@@ -1,0 +1,593 @@
+{
+  "pages": [
+    {
+      "url": "https://cadenroofing.com/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/",
+      "invalidJsonLd": 0,
+      "renderingValidation": {
+        "visibleCharacters": 5681,
+        "mainCharacters": 5244,
+        "exposedMarkup": false,
+        "errors": [
+          "jQuery is not defined",
+          "jQuery is not defined",
+          "wp is not defined"
+        ],
+        "blockedResources": 33,
+        "status": "passed",
+        "scope": "Isolated browser with pinned same-origin scripts and styles; external resources blocked. This is targeted validation, not a full normal-browser compatibility test.",
+        "observedAt": "2026-12-17T23:52:41.859Z"
+      }
+    },
+    {
+      "url": "https://cadenroofing.com/roofing-services/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/roofing-services/",
+      "invalidJsonLd": 0,
+      "renderingValidation": {
+        "visibleCharacters": 1310,
+        "mainCharacters": 873,
+        "exposedMarkup": false,
+        "errors": [
+          "jQuery is not defined",
+          "wp is not defined"
+        ],
+        "blockedResources": 23,
+        "status": "passed",
+        "scope": "Isolated browser with pinned same-origin scripts and styles; external resources blocked. This is targeted validation, not a full normal-browser compatibility test.",
+        "observedAt": "2026-12-17T23:52:51.651Z"
+      }
+    },
+    {
+      "url": "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/residential-roofing/roof-repair/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/commercial-roofing/roof-repair/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/about/roof-insurance-faq/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/about/roof-insurance-faq/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/projects/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/projects/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/about/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/about/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/about/offers/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/about/offers/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/about/warranty/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/about/warranty/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/about/blog/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/about/blog/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/about/careers/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/about/careers/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/service-areas/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/service-areas/",
+      "invalidJsonLd": 0
+    },
+    {
+      "url": "https://cadenroofing.com/dripping-springs/",
+      "status": 200,
+      "robots": "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1",
+      "xRobotsTag": "",
+      "canonical": "https://cadenroofing.com/dripping-springs/",
+      "invalidJsonLd": 0
+    }
+  ],
+  "coverage": {
+    "passed": 90,
+    "evaluated": 90,
+    "technicalUnresolved": 0,
+    "checksObserved": 331,
+    "unresolved": 66,
+    "notTested": 0,
+    "notApplicable": 15,
+    "contentFindings": 0,
+    "pages": 15
+  },
+  "limitations": [
+    "Inspected 15 HTML page(s), page cap 15, request cap 72.",
+    "Robots policies describe declared access. Index inclusion, AI rankings and actual bot responses were not measured.",
+    "Content signals require manual verification. Browser rendering permits cached same-origin scripts only."
+  ],
+  "analysisSource": {
+    "industryMatches": [
+      {
+        "industry": "Roofing Contractors",
+        "relation": "provider",
+        "service": {
+          "value": "Since 2009, we’ve repaired and replaced residential and commercial roofs across Austin and all of Central Texas.",
+          "url": "https://cadenroofing.com/",
+          "excerpt": "Since 2009, we’ve repaired and replaced residential and commercial roofs across Austin and all of Central Texas.",
+          "confidence": "high"
+        },
+        "rationale": "The website explicitly describes performing residential and commercial roof repairs and replacements, matching the requested contractor service."
+      }
+    ],
+    "identity": {
+      "value": "Caden Roofing",
+      "url": "https://cadenroofing.com/",
+      "excerpt": "Caden Roofing is a family-owned Austin roofing company based in South Austin on Brodie Lane.",
+      "confidence": "high"
+    },
+    "services": [
+      {
+        "value": "Roof repair",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Roof repair: We find where the water is actually getting in, often around pipes, vents or flashing, and fix the source.",
+        "confidence": "high"
+      },
+      {
+        "value": "Roof replacement",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Roof replacement: When shingles are losing their granules or the roof is near the end of its life, we’ll tell you honestly whether a repair buys you time or a replacement makes more sense.",
+        "confidence": "high"
+      },
+      {
+        "value": "Commercial roofs: Replacement, repair, inspections and maintenance for Austin businesses, including TPO, PVC and modified bitumen roofs and silicone roof coatings.",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Commercial roofs: Replacement, repair, inspections and maintenance for Austin businesses, including TPO, PVC and modified bitumen roofs and silicone roof coatings.",
+        "confidence": "high"
+      },
+      {
+        "value": "Standing seam metal roofs",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Standing seam metal roofs: For metal, we install standing seam only.",
+        "confidence": "high"
+      },
+      {
+        "value": "Hail and storm damage",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Hail and storm damage: We inspect your roof, document the damage with photos, help you understand the insurance claims process, and repair or replace what’s needed.",
+        "confidence": "high"
+      },
+      {
+        "value": "Class 4 and FORTIFIED roofs",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Class 4 and FORTIFIED roofs: Class 4 impact-rated shingles are tested to resist hail better than standard shingles. We’re also an IBHS FORTIFIED Certified Roofing Contractor.",
+        "confidence": "high"
+      }
+    ],
+    "areas": [
+      {
+        "value": "Austin and Central Texas",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Residential and commercial roofs across Austin and Central Texas",
+        "confidence": "high"
+      },
+      {
+        "value": "Dripping Springs",
+        "url": "https://cadenroofing.com/dripping-springs/",
+        "excerpt": "Our Dripping Springs roofing team at Caden Roofing specializes commercial and residential roof repair and restoration.",
+        "confidence": "high"
+      },
+      {
+        "value": "Austin",
+        "url": "https://cadenroofing.com/service-areas/",
+        "excerpt": "Since 2009, we have provided roofing services to homeowners and businesses throughout Central Texas.",
+        "confidence": "high"
+      }
+    ],
+    "customers": [
+      {
+        "value": "homeowners and businesses",
+        "url": "https://cadenroofing.com/service-areas/",
+        "excerpt": "Since 2009, we have provided roofing services to homeowners and businesses throughout Central Texas.",
+        "confidence": "high"
+      },
+      {
+        "value": "commercial property owners in Central Texas",
+        "url": "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "excerpt": "For over three decades, our commercial roof repair team has been working alongside commercial property owners in Central Texas to help keep their businesses strong and profitable.",
+        "confidence": "high"
+      }
+    ],
+    "differentiators": [
+      {
+        "value": "Our owner, Fareed Tulbah, has inspected more than 8,000 roofs and personally supervises every installation.",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Our owner, Fareed Tulbah, has inspected more than 8,000 roofs and personally supervises every installation.",
+        "confidence": "high"
+      },
+      {
+        "value": "We offer workmanship warranties of up to 10 years, depending on the roof system.",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "We offer workmanship warranties of up to 10 years, depending on the roof system.",
+        "confidence": "high"
+      },
+      {
+        "value": "If a roof repair will buy you real time, we’ll recommend it over a replacement.",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "If a roof repair will buy you real time, we’ll recommend it over a replacement.",
+        "confidence": "high"
+      },
+      {
+        "value": "After each installation, we do a walk-through with the homeowner to make sure we nailed it (pun intended).",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "After each installation, we do a walk-through with the homeowner to make sure we nailed it (pun intended).",
+        "confidence": "high"
+      }
+    ],
+    "contacts": [
+      {
+        "value": "(512) 364-0278",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "Call (512) 364-0278 for a free roof inspection.",
+        "confidence": "high"
+      },
+      {
+        "value": "office@cadenroofing.com",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "\"email\":\"office@cadenroofing.com\"",
+        "confidence": "high"
+      },
+      {
+        "value": "7703 Brodie Ln. Suite C, Austin, TX 78745",
+        "url": "https://cadenroofing.com/",
+        "excerpt": "7703 Brodie Ln. Suite CAustin, TX 78745",
+        "confidence": "high"
+      }
+    ],
+    "conflicts": [
+      "Warranty scope differs: the homepage says workmanship warranties up to 10 years depending on roof system, while the residential roof-repair page says new shingles, flashing, and roof leak repairs are backed by a 5-year workmanship warranty; the warranty page also describes a 5-year workmanship warranty.",
+      "The About page contains apparent template content (“Our Team Lorem ipsum...” and a placeholder team bio) and says “For two decades” despite also stating the company started in 2009; verify and replace or remove the placeholder and reconcile the timeline.",
+      "The Dripping Springs page promotes ceiling-tile/interior work and uses the name “Caden Roofing and Restoration,” while the supplied evidence otherwise identifies Caden Roofing as a roofing company. Confirm whether these are actual current offerings and the correct business identity before retaining them.",
+      "The home page reports the owner has inspected more than 8,000 roofs; the supplied structured description says the company has operated since 2009, while several service pages claim more than three decades of company or team experience. Clarify whether that experience refers to individuals or the business."
+    ],
+    "assessments": [
+      {
+        "key": "services",
+        "status": "Existing strength",
+        "problem": "The supplied pages explicitly describe residential and commercial repairs, replacements, storm damage work, inspections, maintenance and several roof systems. However, the main services page lists many categories without the explanatory detail found on the homepage and individual service pages.",
+        "why": "The homepage and specific service pages communicate actual work performed; a coherent service overview can help visitors distinguish offerings and reach the relevant service page.",
+        "work": "Retain the existing service detail and ensure the overview links each described service to its corresponding supplied service page. Do not add unsupported service claims; verify whether the Dripping Springs ceiling-tile and restoration claims are in scope.",
+        "difficulty": "Medium",
+        "priority": "Medium",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/roofing-services/",
+            "excerpt": "Our Roofing Services At Caden Roofing, we offer a comprehensive range of roofing services designed to protect and enhance your home or commercial property."
+          },
+          {
+            "url": "https://cadenroofing.com/",
+            "excerpt": "Commercial roofs: Replacement, repair, inspections and maintenance for Austin businesses, including TPO, PVC and modified bitumen roofs and silicone roof coatings."
+          }
+        ],
+        "required": [
+          "[OWNER: confirm current service list, service-page destinations, and whether Dripping Springs ceiling-tile/interior work is offered]",
+          "[OWNER: provide CMS/editor access to update service-page links and content]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "locations",
+        "status": "Improvement opportunity",
+        "problem": "The homepage provides an extensive service-area list and claims Austin/Central Texas coverage, but the supplied service-areas page gives no location-specific descriptions in its text. The Dripping Springs landing page also includes unrelated ceiling-tile content and inconsistent restoration language.",
+        "why": "Visitors need a clear way to verify whether a specific location is served and what roofing work is available there. The supplied evidence already supports a named Dripping Springs service page and Central Texas coverage.",
+        "work": "On the service-areas page, organize only confirmed served areas into useful, linked location entries and link the existing Dripping Springs page. Review the Dripping Springs page for accurate roofing scope and remove unrelated material only if the owner confirms it is not an offered service.",
+        "difficulty": "Medium",
+        "priority": "High",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/service-areas/",
+            "excerpt": "Since 2009, we have provided roofing services to homeowners and businesses throughout Central Texas."
+          },
+          {
+            "url": "https://cadenroofing.com/",
+            "excerpt": "Service Areas Austin Bastrop Buda Cedar Park Converse Dripping Springs Georgetown Kyle Lakeway Leander New Braunfels Pflugerville Round Rock San Antonio San Marcos Schertz Spicewood Stone Oak Universal City Westlake"
+          },
+          {
+            "url": "https://cadenroofing.com/dripping-springs/",
+            "excerpt": "Get Creative with Your Interiors: Installing Ceiling Tile Our team at Caden Roofing specializes in transforming interiors"
+          }
+        ],
+        "required": [
+          "[OWNER: confirm the currently served locations, the locations represented by the service-area list, and whether ceiling-tile/interior services are offered]",
+          "[OWNER: provide CMS/editor access and approved destination URLs for service-area links]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "projects",
+        "status": "Existing strength",
+        "problem": "The projects page already lists 16 named roofing jobs with locations and types of work. The supplied evidence does not establish whether project detail pages fully document scope, products, or photos, despite the project-page description promising some of those details.",
+        "why": "Specific project listings provide concrete examples of roofing work and geographic coverage; no additional project claims should be made without checking the underlying pages.",
+        "work": "Maintain the existing project listings and verify that each linked detail page supports the location, work type, product, photo, and price-range statements used on the projects page. Do not invent missing project facts.",
+        "difficulty": "Low",
+        "priority": "Low",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/projects/",
+            "excerpt": "Recent roofing projects completed by Caden Roofing across Austin and Central Texas. Each project shows the location, the products installed and real job photos."
+          }
+        ],
+        "required": [
+          "[OWNER: confirm project details and authorize publication of any customer/property information]",
+          "[OWNER: provide CMS access and access to the linked project records, photos, and product details]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "cases",
+        "status": "Existing strength",
+        "problem": "The projects index and one supplied roof-repair page identify real work examples, including a repair in Shady Hollow West. The evidence does not establish whether every case has sufficiently detailed outcomes.",
+        "why": "The existing project evidence can help prospective customers understand the work performed without requiring invented case studies.",
+        "work": "Keep the existing project and repair references; check linked detail pages for accuracy and consistency with their index descriptions. Do not add unsupported outcomes or customer claims.",
+        "difficulty": "Low",
+        "priority": "Low",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/residential-roofing/roof-repair/",
+            "excerpt": "See a roof repair in Shady Hollow West, where a garage leak was traced to the dormer flashing and fixed in one day."
+          },
+          {
+            "url": "https://cadenroofing.com/projects/",
+            "excerpt": "Roof Repair in Shady Hollow West, Southwest Austin (78739)"
+          }
+        ],
+        "required": [
+          "[OWNER: confirm that the repair description and timing are accurate and approved for public use]",
+          "[OWNER: provide CMS access to the project index and detail pages]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "questions",
+        "status": "Existing strength",
+        "problem": "The site has a substantial roof-insurance FAQ page with questions and answers relevant to Austin-area homeowners. The supplied material does not establish whether other commonly asked service questions are missing or whether the answers receive current legal review.",
+        "why": "The existing page directly answers customer questions; absence of additional FAQs is not itself a deficiency.",
+        "work": "Keep the current FAQ content and have the owner verify time-sensitive insurance and legal statements before maintaining them. No new FAQ content is proposed.",
+        "difficulty": "Medium",
+        "priority": "Medium",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/about/roof-insurance-faq/",
+            "excerpt": "Answers to the questions Austin-area homeowners ask most about roof insurance claims."
+          }
+        ],
+        "required": [
+          "[OWNER: arrange qualified review of insurance, legal, and year-specific statements and confirm review date]",
+          "[OWNER: provide CMS access to revise the existing FAQ if required]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "expertise",
+        "status": "Improvement opportunity",
+        "problem": "The site gives useful expertise evidence, including the owner's roof-inspection count, personal installation supervision, warranty information, and project examples, but other pages contain unverified experience claims and placeholder biographies.",
+        "why": "Consistent, attributable experience information can make the business's claims clearer and more reliable; placeholder text and ambiguous company-versus-individual tenure undermine that clarity.",
+        "work": "As part of the identity/content correction, verify whether experience claims describe the company or individual team members, replace the Lorem ipsum and placeholder biography with owner-approved factual content, or remove them. Do not add credentials or certifications beyond those already supported.",
+        "difficulty": "Medium",
+        "priority": "High",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/about/",
+            "excerpt": "Our Team Lorem ipsum dolor sit amet, consectetuer adipiscing elit"
+          },
+          {
+            "url": "https://cadenroofing.com/about/",
+            "excerpt": "This is a placeholder for a brief bio about the leadership team."
+          },
+          {
+            "url": "https://cadenroofing.com/",
+            "excerpt": "Our owner, Fareed Tulbah, has inspected more than 8,000 roofs and personally supervises every installation."
+          }
+        ],
+        "required": [
+          "[OWNER: provide approved team biographies and clarify business-versus-individual years of experience]",
+          "[OWNER: provide CMS access to the About page and approve all factual edits]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "identity-consistency",
+        "status": "Improvement opportunity",
+        "problem": "The About page contains placeholder team copy and a timeline inconsistency, the Dripping Springs page names “Caden Roofing and Restoration,” and warranty messaging varies between five years and up to 10 years.",
+        "why": "Materially inconsistent identity, scope, experience, or warranty claims can confuse customers evaluating the contractor and should be reconciled before broader content changes.",
+        "work": "Make one scoped factual correction across the supplied About, Dripping Springs, homepage, roof-repair, and warranty pages: confirm the business name and service scope; distinguish company history from individual experience; replace/remove placeholders; and state warranty terms consistently by applicable roof system and service. Preserve only owner-verified claims.",
+        "difficulty": "Medium",
+        "priority": "High",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/about/",
+            "excerpt": "For two decades, our sole focus has been to transform the perception of the roofing business"
+          },
+          {
+            "url": "https://cadenroofing.com/dripping-springs/",
+            "excerpt": "Caden Roofing and Restoration: Dripping Springs’ Premier Choice"
+          },
+          {
+            "url": "https://cadenroofing.com/",
+            "excerpt": "We offer workmanship warranties of up to 10 years, depending on the roof system."
+          },
+          {
+            "url": "https://cadenroofing.com/residential-roofing/roof-repair/",
+            "excerpt": "New shingles, flashing, and roof leak repairs are backed by our 5-year workmanship warranty."
+          }
+        ],
+        "required": [
+          "[OWNER: confirm legal/public-facing business name and whether restoration or interior services are offered]",
+          "[OWNER: provide approved start date, individual experience figures, and warranty terms by service or roof system]",
+          "[OWNER: provide CMS access to the listed affected pages and approve a coordinated factual correction]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "clarity",
+        "status": "Improvement opportunity",
+        "problem": "The services overview is broad but comparatively high-level, and the Dripping Springs page has a malformed heading (“Roof ingRepair”), duplicate location headings, unrelated ceiling-tile material, and an unsupported-sounding restoration scope.",
+        "why": "Clear headings and focused descriptions help visitors understand the actual roofing offer and avoid confusion about unrelated work.",
+        "work": "Correct the malformed heading and review the Dripping Springs page for owner-confirmed service scope; remove irrelevant or unverified material only after confirmation. Link visitors to the supplied residential, commercial, storm-damage, service-area, and contact pages where relevant.",
+        "difficulty": "Medium",
+        "priority": "High",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/dripping-springs/",
+            "excerpt": "Dripping Springs Roof ingRepair and Restoration"
+          },
+          {
+            "url": "https://cadenroofing.com/dripping-springs/",
+            "excerpt": "Get Creative with Your Interiors: Installing Ceiling Tile"
+          },
+          {
+            "url": "https://cadenroofing.com/roofing-services/",
+            "excerpt": "Our Roofing Services At Caden Roofing, we offer a comprehensive range of roofing services designed to protect and enhance your home or commercial property."
+          }
+        ],
+        "required": [
+          "[OWNER: confirm the exact roofing services offered in Dripping Springs and whether any interior/ceiling work is current]",
+          "[OWNER: provide CMS access to the Dripping Springs and services pages and approve revised headings/content]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "accessibility",
+        "status": "Insufficient evidence",
+        "problem": "The supplied text includes form labels and a skip-to-content link, but it does not provide rendered-page, keyboard, screen-reader, contrast, or form-validation behavior.",
+        "why": "The available text is not enough to establish whether the inquiry paths are accessible or broken.",
+        "work": "No accessibility implementation is prescribed from this evidence alone. Test the supplied service and contact forms with keyboard and assistive-technology checks before proposing fixes.",
+        "difficulty": "Medium",
+        "priority": "Low",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/",
+            "excerpt": "Skip to content"
+          },
+          {
+            "url": "https://cadenroofing.com/residential-roofing/roof-repair/",
+            "excerpt": "Name Phone Service Services Needed Residential Roofing Commercial Roofing Storm Damage Restoration Email Submit"
+          }
+        ],
+        "required": [
+          "[OWNER: provide test access to the live forms and permission for keyboard and screen-reader evaluation]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "structured-data",
+        "status": "Existing strength",
+        "problem": "Supplied page evidence includes Organization, WebSite, WebPage, BreadcrumbList, and RoofingContractor structured data, including telephone, email, address, and areaServed. The evidence does not show rendered validation results or whether every value matches current approved business facts.",
+        "why": "Relevant business markup is already present; unsupported schema expansion is not justified. Its facts should be reconciled with the site’s conflicting public claims.",
+        "work": "After the scoped identity and coverage corrections, validate the existing markup and update only values confirmed by the owner. Avoid adding new markup types without a demonstrated need.",
+        "difficulty": "Low",
+        "priority": "Medium",
+        "confidence": "high",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/",
+            "excerpt": "\"@type\":[\"Organization\",\"RoofingContractor\"],\"name\":\"Caden Roofing\",\"url\":\"https://cadenroofing.com/\",\"telephone\":\"+1-512-364-0278\",\"email\":\"office@cadenroofing.com\""
+          }
+        ],
+        "required": [
+          "[OWNER: confirm the canonical business name, contact details, address, served areas, and service description for structured data]",
+          "[OWNER: provide CMS or source-code access and permission to run structured-data validation]"
+        ],
+        "materials": []
+      },
+      {
+        "key": "internal-linking",
+        "status": "Existing strength",
+        "problem": "Supplied pages expose links among services, projects, service areas, insurance FAQs, About, warranty, and contact content. The evidence does not demonstrate broken links or establish whether every relevant service/location page is linked from its overview.",
+        "why": "The supplied navigation and page links provide paths between key business content; no unsupported link-repair claim is warranted.",
+        "work": "Preserve the existing cross-linking and, during the service-area and service-overview updates, add only relevant links to already supplied pages after confirming their destinations work.",
+        "difficulty": "Low",
+        "priority": "Low",
+        "confidence": "medium",
+        "evidence": [
+          {
+            "url": "https://cadenroofing.com/projects/",
+            "excerpt": "https://cadenroofing.com/roofing-services/ https://cadenroofing.com/about/roof-insurance-faq/ https://cadenroofing.com/service-areas/ https://cadenroofing.com/contact-us/"
+          }
+        ],
+        "required": [
+          "[OWNER: provide CMS access and confirm the intended service and location page destinations]"
+        ],
+        "materials": []
+      }
+    ]
+  },
+  "note": "Historical retained evidence only. No current external verification; no live traffic, trusted IP match or indexing measurement."
+}

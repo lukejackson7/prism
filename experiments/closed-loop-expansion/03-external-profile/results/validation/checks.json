@@ -1,0 +1,968 @@
+{
+  "at": "2027-01-01T08:12:21.124Z",
+  "diff": [
+    {
+      "file": "account/activity.json",
+      "baseline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "candidate": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "file": "account/profile.json",
+      "baseline": "15262a8cbc81787f6165e01b154b42305730058bb76d01439a699a863b1a827a",
+      "candidate": "15262a8cbc81787f6165e01b154b42305730058bb76d01439a699a863b1a827a"
+    },
+    {
+      "file": "site/about/blog/index.html",
+      "baseline": "5e17ba8e29359df1dcb9cc91d2837147252f359e0ff39a5bfd9f47467bd556c4",
+      "candidate": "5e17ba8e29359df1dcb9cc91d2837147252f359e0ff39a5bfd9f47467bd556c4"
+    },
+    {
+      "file": "site/about/careers/index.html",
+      "baseline": "1700e829d570ba5d903f42b979b5698a018eca62e62c36fe5cba19e417ad7f7a",
+      "candidate": "1700e829d570ba5d903f42b979b5698a018eca62e62c36fe5cba19e417ad7f7a"
+    },
+    {
+      "file": "site/about/index.html",
+      "baseline": "8cd9cc231cd81ed2f25feaa79b4f38ac6b9d2ea37635815f57c15149a17bc728",
+      "candidate": "8cd9cc231cd81ed2f25feaa79b4f38ac6b9d2ea37635815f57c15149a17bc728"
+    },
+    {
+      "file": "site/about/offers/index.html",
+      "baseline": "69b8e8edfdf96f4e79e880a5167e474352140684f6b1b9978b217de8be596300",
+      "candidate": "69b8e8edfdf96f4e79e880a5167e474352140684f6b1b9978b217de8be596300"
+    },
+    {
+      "file": "site/about/roof-insurance-faq/index.html",
+      "baseline": "d9b6fe4ea92ba03c8fe0ac09c55098505e478aba3b04a7764541b73680685cf7",
+      "candidate": "d9b6fe4ea92ba03c8fe0ac09c55098505e478aba3b04a7764541b73680685cf7"
+    },
+    {
+      "file": "site/about/warranty/index.html",
+      "baseline": "f87930ccafe9902ba2d2816694558455eabfe0c51e45b9ac803efd8e61fc1247",
+      "candidate": "f87930ccafe9902ba2d2816694558455eabfe0c51e45b9ac803efd8e61fc1247"
+    },
+    {
+      "file": "site/commercial-roofing/roof-repair/index.html",
+      "baseline": "f6cc9917e3ca530802fa4670f57b16f807500d9270fb12ccc4008a1c8ccf1351",
+      "candidate": "f6cc9917e3ca530802fa4670f57b16f807500d9270fb12ccc4008a1c8ccf1351"
+    },
+    {
+      "file": "site/dripping-springs/index.html",
+      "baseline": "e10a3631ba80d8e8d2d9e3b30911d2614cfb9919135b9c4692f07ed09180b4c9",
+      "candidate": "e10a3631ba80d8e8d2d9e3b30911d2614cfb9919135b9c4692f07ed09180b4c9"
+    },
+    {
+      "file": "site/index.html",
+      "baseline": "6d600238c8c8c63125893d1dec3da1eba0d86678e4859109330654966bef801c",
+      "candidate": "6d600238c8c8c63125893d1dec3da1eba0d86678e4859109330654966bef801c"
+    },
+    {
+      "file": "site/projects/index.html",
+      "baseline": "8a55c34d6f97db8a82ad64d2b4f6d597e5316026600e8259dc86cb5b4ad04393",
+      "candidate": "8a55c34d6f97db8a82ad64d2b4f6d597e5316026600e8259dc86cb5b4ad04393"
+    },
+    {
+      "file": "site/residential-roofing/roof-repair/index.html",
+      "baseline": "8695172d540a20cead770fe2b630ca6655dabe60cc821e9cd1f44fa74fbad61a",
+      "candidate": "8695172d540a20cead770fe2b630ca6655dabe60cc821e9cd1f44fa74fbad61a"
+    },
+    {
+      "file": "site/roofing-services/index.html",
+      "baseline": "67b79e75e6a81a2dc6defbbce1f325b5ebd1e98cf20cf33c1b0a2fcfd52eaa98",
+      "candidate": "67b79e75e6a81a2dc6defbbce1f325b5ebd1e98cf20cf33c1b0a2fcfd52eaa98"
+    },
+    {
+      "file": "site/service-areas/index.html",
+      "baseline": "fbc8197a150534d7c7877577c0561bf18985b911508c76194e28636590d34961",
+      "candidate": "fbc8197a150534d7c7877577c0561bf18985b911508c76194e28636590d34961"
+    },
+    {
+      "file": "site/storm-damage/storm-damage-repairs/index.html",
+      "baseline": "8dd13b1834d8eb242c40922145c9cdddb2c3df05195be19656d5170d096fa158",
+      "candidate": "8dd13b1834d8eb242c40922145c9cdddb2c3df05195be19656d5170d096fa158"
+    },
+    {
+      "file": "site/storm-damage/wind-damage-repair/index.html",
+      "baseline": "c4f8a7be10778aabefd3c7eb8f64e174a34be9ac303ea5fb1ec1982e60997772",
+      "candidate": "c4f8a7be10778aabefd3c7eb8f64e174a34be9ac303ea5fb1ec1982e60997772"
+    }
+  ],
+  "changed": [],
+  "frozenMatches": [
+    {
+      "file": "account/activity.json",
+      "match": true
+    },
+    {
+      "file": "account/profile.json",
+      "match": true
+    },
+    {
+      "file": "site/about/blog/index.html",
+      "match": true
+    },
+    {
+      "file": "site/about/careers/index.html",
+      "match": true
+    },
+    {
+      "file": "site/about/index.html",
+      "match": true
+    },
+    {
+      "file": "site/about/offers/index.html",
+      "match": true
+    },
+    {
+      "file": "site/about/roof-insurance-faq/index.html",
+      "match": true
+    },
+    {
+      "file": "site/about/warranty/index.html",
+      "match": true
+    },
+    {
+      "file": "site/commercial-roofing/roof-repair/index.html",
+      "match": true
+    },
+    {
+      "file": "site/dripping-springs/index.html",
+      "match": true
+    },
+    {
+      "file": "site/index.html",
+      "match": true
+    },
+    {
+      "file": "site/projects/index.html",
+      "match": true
+    },
+    {
+      "file": "site/residential-roofing/roof-repair/index.html",
+      "match": true
+    },
+    {
+      "file": "site/roofing-services/index.html",
+      "match": true
+    },
+    {
+      "file": "site/service-areas/index.html",
+      "match": true
+    },
+    {
+      "file": "site/storm-damage/storm-damage-repairs/index.html",
+      "match": true
+    },
+    {
+      "file": "site/storm-damage/wind-damage-repair/index.html",
+      "match": true
+    }
+  ],
+  "baseline": {
+    "fixtureOnly": true,
+    "id": "caden-retained-directory",
+    "listingUrl": "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+    "name": "Caden Roofing",
+    "phone": "561-377-6341",
+    "website": "https://cadenroofing.com/",
+    "description": "",
+    "revision": 1
+  },
+  "candidate": {
+    "fixtureOnly": true,
+    "id": "caden-retained-directory",
+    "listingUrl": "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+    "name": "Caden Roofing",
+    "phone": "561-377-6341",
+    "website": "https://cadenroofing.com/",
+    "description": "",
+    "revision": 1
+  },
+  "activity": [],
+  "http": [
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/baseline/account/",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "814",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Isolated account fixture</title><style>body{font:18px/1.6 system-ui;max-width:60rem;margin:auto;padding:1rem;overflow-wrap:anywhere}label{display:block}input,textarea{display:block;width:95%;max-width:35rem}aside{border:2px solid;padding:1rem}</style></head><body><aside>ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.</aside><main><h1>Caden Roofing</h1><p>Phone: <a href=\"tel:5613776341\">561-377-6341</a></p><p>Website: <span>https://cadenroofing.com/</span></p><p></p><a href=\"edit\">Edit local fixture</a></main></body></html>"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/baseline/account/edit",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "1556",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Isolated account fixture</title><style>body{font:18px/1.6 system-ui;max-width:60rem;margin:auto;padding:1rem;overflow-wrap:anywhere}label{display:block}input,textarea{display:block;width:95%;max-width:35rem}aside{border:2px solid;padding:1rem}</style></head><body><aside>ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.</aside><main><h1>Caden Roofing</h1><p>Phone: <a href=\"tel:5613776341\">561-377-6341</a></p><p>Website: <span>https://cadenroofing.com/</span></p><p></p><form id=\"profile\"><label>Name<input name=\"name\" value=\"Caden Roofing\"></label><label>Phone<input name=\"phone\" value=\"561-377-6341\"></label><label>Website<input name=\"website\" value=\"https://cadenroofing.com/\"></label><label>Description<textarea name=\"description\"></textarea></label><button>Save to local fixture</button></form><output id=\"result\"></output><script>document.querySelector('form').onsubmit=async(e)=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));values.revision=1;const r=await fetch('profile.json',{method:'POST',headers:{'Content-Type':'application/json','X-Fixture-Role':'fixture-owner'},body:JSON.stringify(values)});document.querySelector('output').textContent=r.ok?'Saved locally; reload to inspect.':await r.text();};</script></main></body></html>"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/baseline/account/profile.json",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "247",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "application/json",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "{\"fixtureOnly\":true,\"id\":\"caden-retained-directory\",\"listingUrl\":\"https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing\",\"name\":\"Caden Roofing\",\"phone\":\"561-377-6341\",\"website\":\"https://cadenroofing.com/\",\"description\":\"\",\"revision\":1}"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/baseline/account/activity.json",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "814",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Isolated account fixture</title><style>body{font:18px/1.6 system-ui;max-width:60rem;margin:auto;padding:1rem;overflow-wrap:anywhere}label{display:block}input,textarea{display:block;width:95%;max-width:35rem}aside{border:2px solid;padding:1rem}</style></head><body><aside>ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.</aside><main><h1>Caden Roofing</h1><p>Phone: <a href=\"tel:5613776341\">561-377-6341</a></p><p>Website: <span>https://cadenroofing.com/</span></p><p></p><a href=\"edit\">Edit local fixture</a></main></body></html>"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/baseline/site/",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "16990",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Roofing Contractor in Austin, TX: Roof Repair &amp; Replacement</title><meta name=\"description\" content=\"Roof repair, roof replacement and hail damage in Austin, retail or insurance. Family-owned roofing company since 2009; our owner has inspected 8,000+ roofs.\"><link rel=\"canonical\" href=\"https://cadenroofing.com/\"><script type=\"application/ld+json\">{\"@type\":\"Organization\",\"@id\":\"https://cadenroofing.com/#organization\",\"name\":\"Caden Roofing\",\"url\":\"https://cadenroofing.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https://cadenroofing.com/#/schema/logo/image/\",\"url\":\"https://cadenroofing.com/wp-content/uploads/2023/05/Asset-9-1.png\",\"contentUrl\":\"https://cadenroofing.com/wp-content/uploads/2023/05/Asset-9-1.png\",\"width\":638,\"height\":318,\"caption\":\"Caden Roofing\"},\"image\":{\"@id\":\"https://cadenroofing.com/#/schema/logo/image/\"}}</script><script type=\"application/ld+json\">{\"@type\":\"WebSite\",\"@id\":\"https://cadenroofing.com/#website\",\"url\":\"https://cadenroofing.com/\",\"name\":\"Caden Roofing\",\"description\":\"Helping Austin find RoofJoy!\",\"publisher\":{\"@id\":\"https://cadenroofing.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://cadenroofing.com/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"}</script><script type=\"application/ld+json\">{\"@type\":\"BreadcrumbList\",\"@id\":\"https://cadenroofing.com/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\"}]}</script><script type=\"application/ld+json\">{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https://cadenroofing.com/#primaryimage\",\"url\":\"https://cadenroofing.com/wp-content/uploads/2023/12/CadenViewOurWork-768x242-01.png\",\"contentUrl\":\"https://cadenroofing.com/wp-content/uploads/2023/12/CadenViewOurWork-768x242-01.png\",\"width\":817,\"height\":249,\"caption\":\"Check our work: Caden Roofing service crafted with joy\"}</script><script type=\"application/ld+json\">{\"@type\":\"WebPage\",\"@id\":\"https://cadenroofing.com/\",\"url\":\"https://cadenroofing.com/\",\"name\":\"Roofing Contractor in Austin, TX: Roof Repair & Replacement\",\"isPartOf\":{\"@id\":\"https://cadenroofing.com/#website\"},\"about\":{\"@id\":\"https://cadenroofing.com/#organization\"},\"primaryImageOfPage\":{\"@id\":\"https://cadenroofing.com/#primaryimage\"},\"image\":{\"@id\":\"https://cadenroofing.com/#primaryimage\"},\"thumbnailUrl\":\"https://cadenroofing.com/wp-content/uploads/2023/12/CadenViewOurWork-768x242-01.png\",\"datePublished\":\"2023-05-03T15:02:51+00:00\",\"dateModified\":\"2026-11-21T14:05:37+00:00\",\"description\":\"Roof repair, roof replacement and hail damage in Austin, retail or insurance. Family-owned roofing company since 2009; our owner has inspected 8,000+ roofs.\",\"breadcrumb\":{\"@id\":\"https://cadenroofing.com/#breadcrumb\"},\"inLanguage\":\"en-US\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://cadenroofing.com/\"]}]}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":[\"Organization\",\"RoofingContractor\"],\"@id\":\"https://cadenroofing.com/#organization\",\"name\":\"Caden Roofing\",\"url\":\"https://cadenroofing.com/\",\"logo\":\"https://cadenroofing.com/wp-content/uploads/2023/05/Asset-9-1.png\",\"image\":\"https://cadenroofing.com/wp-content/uploads/2023/05/Asset-9-1.png\",\"telephone\":\"+1-512-364-0278\",\"email\":\"office@cadenroofing.com\",\"foundingDate\":\"2009\",\"founder\":{\"@type\":\"Person\",\"name\":\"Fareed Tulbah\"},\"description\":\"Residential and commercial roofing contractor in Austin, TX since 2009: roof repair, roof replacement, storm and hail damage repair, standing seam metal roofs, flat roofs, and Class 4 impact-resistant shingles.\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"7703 Brodie Ln, Suite C\",\"addressLocality\":\"Austin\",\"addressRegion\":\"TX\",\"postalCode\":\"78745\",\"addressCountry\":\"US\"},\"openingHoursSpecification\":[{\"@type\":\"OpeningHoursSpecification\",\"dayOfWeek\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\",\"Saturday\",\"Sunday\"],\"opens\":\"07:00\",\"closes\":\"21:00\"}],\"areaServed\":[{\"@type\":\"City\",\"name\":\"Austin, TX\"},{\"@type\":\"City\",\"name\":\"Round Rock, TX\"},{\"@type\":\"City\",\"name\":\"Cedar Park, TX\"},{\"@type\":\"City\",\"name\":\"Georgetown, TX\"},{\"@type\":\"City\",\"name\":\"Leander, TX\"},{\"@type\":\"City\",\"name\":\"Pflugerville, TX\"},{\"@type\":\"City\",\"name\":\"Buda, TX\"},{\"@type\":\"City\",\"name\":\"Kyle, TX\"},{\"@type\":\"City\",\"name\":\"San Marcos, TX\"},{\"@type\":\"City\",\"name\":\"Lakeway, TX\"},{\"@type\":\"City\",\"name\":\"Bee Cave, TX\"},{\"@type\":\"City\",\"name\":\"Dripping Springs, TX\"},{\"@type\":\"City\",\"name\":\"Wimberley, TX\"},{\"@type\":\"City\",\"name\":\"Manchaca, TX\"},{\"@type\":\"City\",\"name\":\"Rollingwood, TX\"},{\"@type\":\"City\",\"name\":\"Bastrop, TX\"}],\"knowsAbout\":[\"Roof replacement\",\"Roof repair\",\"Hail damage roof repair\",\"Class 4 impact-resistant shingles\",\"Standing seam metal roofing\",\"Flat roofing (TPO, PVC, modified bitumen)\",\"Silicone roof coatings\",\"IBHS FORTIFIED Roof\",\"Insurance claim roofing\"],\"paymentAccepted\":\"Cash, Check, ACH, Credit Card\",\"sameAs\":[\"https://www.facebook.com/cadenroofing1\",\"https://www.instagram.com/cadenroofing/\",\"https://www.linkedin.com/company/caden-roofing-services/\",\"https://www.bbb.org/us/tx/austin/profile/roofing-contractors/caden-roofing-0825-90074350\",\"https://www.yelp.com/biz/caden-roofing-austin-2\"]}</script><style>body{font:18px/1.6 system-ui;max-width:70rem;margin:auto;padding:1rem;overflow-wrap:anywhere}aside{border:2px solid;padding:1rem}nav a{display:inline-block;margin:.4rem}article{white-space:pre-wrap}</style></head><body><aside>ISOLATED ACCEPTANCE TEST — retained-evidence reconstruction, not production. Original layout, forms and integrations unavailable. JSON-LD serializes only retained projected schema objects.</aside><nav aria-label=\"Retained internal destinations\"><a href=\"/03-external-profile/baseline/site/\">/</a><a href=\"/03-external-profile/baseline/site/roofing-services/\">/roofing-services/</a><a href=\"/03-external-profile/baseline/site/residential-roofing/roof-repair/\">/residential-roofing/roof-repair/</a><a href=\"/03-external-profile/baseline/site/commercial-roofing/roof-repair/\">/commercial-roofing/roof-repair/</a><a href=\"/03-external-profile/baseline/site/storm-damage/wind-damage-repair/\">/storm-damage/wind-damage-repair/</a><a href=\"/03-external-profile/baseline/site/storm-damage/storm-damage-repairs/\">/storm-damage/storm-damage-repairs/</a><a href=\"/03-external-profile/baseline/site/about/roof-insurance-faq/\">/about/roof-insurance-faq/</a><a href=\"/03-external-profile/baseline/site/projects/\">/projects/</a><a href=\"/03-external-profile/baseline/site/about/\">/about/</a><a href=\"/03-external-profile/baseline/site/about/offers/\">/about/offers/</a><a href=\"/03-external-profile/baseline/site/about/warranty/\">/about/warranty/</a><a href=\"/03-external-profile/baseline/site/about/blog/\">/about/blog/</a><a href=\"/03-external-profile/baseline/site/about/careers/\">/about/careers/</a><a href=\"/03-external-profile/baseline/site/service-areas/\">/service-areas/</a><a href=\"/03-external-profile/baseline/site/dripping-springs/\">/dripping-springs/</a></nav><main><h1>Roofing Contractor in Austin, TX: Roof Repair &amp; Replacement</h1><article data-retained-text>Skip to content Roofing Services Residential Roofing Roofing Replacement Roof Repair FORTIFIED Roof GAF Roofing Owens Corning Roofing CertainTeed Roofing Metal Roofing Asphalt Roofing Flat Roofing Commercial Roofing Roof Replacement Roof Repair Roof Inspection Roof Maintenance Roof Coating Roof Materials Storm Damage Hail Damage Restoration Free Damage Report Insurance Claims Wind Damage Repair Storm Damage Repairs Roof Insurance FAQs Gallery Projects Guides 2% Wind and Hail Deductible Why Have Roof Prices Risen? Hail Damage Claims Cosmetic Damage Waivers Insurance Depreciation Insurance Appraisal Insurance Dropping You FORTIFIED Insurance Discount Class 4 Shingles Where Roof Leaks Start About Offers RoofJoySM SkyDefense Warranty Blog Careers Service Areas Austin Bastrop Buda Cedar Park Converse Dripping Springs Georgetown Kyle Lakeway Leander New Braunfels Pflugerville Round Rock San Antonio San Marcos Schertz Spicewood Stone Oak Universal City Westlake Call Caden Roofing (512) 364-0278 Schedule Service Roofing Services Residential Roofing Roofing Replacement Roof Repair FORTIFIED Roof GAF Roofing Owens Corning Roofing CertainTeed Roofing Metal Roofing Asphalt Roofing Flat Roofing Commercial Roofing Roof Replacement Roof Repair Roof Inspection Roof Maintenance Roof Coating Roof Materials Storm Damage Hail Damage Restoration Free Damage Report Insurance Claims Wind Damage Repair Storm Damage Repairs Roof Insurance FAQs Gallery Projects Guides 2% Wind and Hail Deductible Why Have Roof Prices Risen? Hail Damage Claims Cosmetic Damage Waivers Insurance Depreciation Insurance Appraisal Insurance Dropping You FORTIFIED Insurance Discount Class 4 Shingles Where Roof Leaks Start About Offers RoofJoySM SkyDefense Warranty Blog Careers Service Areas Austin Bastrop Buda Cedar Park Converse Dripping Springs Georgetown Kyle Lakeway Leander New Braunfels Pflugerville Round Rock San Antonio San Marcos Schertz Spicewood Stone Oak Universal City Westlake Call Now Schedule Service Roofing Contractor in Austin, TX: Roof Repair &amp; Replacement Hail damage, a roof leak that won’t quit, or a roof near the end of its life? I’ve inspected more than 8,000 roofs, and I’ll tell you honestly whether you need a roof repair or a full replacement. From the free roof inspection to the final walk-through, we’ll take care of you every step of the way.– Fareed Tulbah, Owner of Caden Roofing See Our Work Need help? LETS TALK ROOFING! Name Email Phone Address Project Type Project Type Residential Roofing Commercial Roofing Storm Damage Restoration How May We Serve You? Schedule Service Real Roof Replacement Clients Across Austin View Gallery Caden Roofing Austin At Caden Roofing, we’re more than just an Austin roofing company – we’re your trustworthy partners in protecting what matters most. With a commitment to honesty at the heart of everything we do, we’re not just leaders in the industry, but also your go-to source for reliable roofing solutions. Our friendly local team is dedicated to delivering excellence, ensuring that your home receives the care and attention it deserves. We’re here to provide peace of mind and a roof you can depend on. Read More Roof Repair, Replacement and Storm Damage Residential and commercial roofs across Austin and Central Texas Roof Repair Roof Replacement Commercial Roofing Storm Damage Learn More Inspection &amp; Estimate CustomerAgreement JobScheduled ScheduledWork Day FinalInspection ExperienceRoof Joy Inspection &amp; Estimate CustomerAgreement JobScheduled ScheduledWork Day FinalInspection ExperienceRoof Joy Caden SkyDefense Roofing System At Caden, we’re obsessed with building better roofs. That’s why we created the SkyDefense Roofing System. It’s not installed in an ordinary way, and it’s not offered by anyone else. There are 4 unique features of a SkyDefense Roof. CadenShield Barrier Our CadenShield Barrier reinforces the penetrations in your roof, adding life and performance to your roof system. NoLeak Promise We hate leaky roofs, too! That’s why we promise Caden SkyDefense roofs don’t leak. ExpertCare Advantage Your advantage is our ExpertCare technicians. They’re all highly trained pros that receive ongoing training and quality assurance feedback. RoofJoySM Walk-Through After each installation, we do a walk-through with the homeowner to make sure we nailed it (pun intended). Explore SkyDefense WHY CHOOSE CADEN ROOFING? Up To 10-Year Workmanship Warranty Strive To Repair Versus Replace Believe In Service To Our Community Listen To Your Needs &amp; Concerns Committed To Honesty &amp; Integrity People 1st, Roofers 2nd Certified Roofing Contractor Trusted by Manufacturers and Insurers Caden Roofing Undergoes Annual Recertifications With Our Partners For: Financial Stability Strict Insurance Requirements Background Checks Work Quality Evaluation Service Level Agreements Hear From Our Customers Fareed &amp; his crew are amazing! Very responsive and knows his stuff. As a former specialist at Lowes and Home Depot I really do my homework before I proceed with an installation. Fareed walked us every step of the way through extra roof ventilation to the best color options and protection. If ever I need another roof, Caden Roofing is the company I will always pick. Samar P. So glad I took a chance and called Fareed at Caden Roofing. He was one of 3 contractors I had out and I found him to be honest, communicative, and caring - not what you'd expect when shopping roofing contractors. Ray Leydecker Fareed was super helpful and saved my client from a full roof replacement! He was thorough, knowledgeable, and on-time. I will be using and recommending Caden Roofing to all my clients because of his help and professionalism. Cannot speak highly enough to his work and assistance. Isaac Mackzum Service Areas Need roof repair or a roof replacement? We serve homeowners across Austin and Central Texas. Find your area below. Austin Bastrop Buda Cedar Park Converse Dripping Springs Georgetown Kyle Lakeway Leander New Braunfels Pflugerville Round Rock San Antonio San Marcos Schertz Spicewood Stone Oak Universal City Westlake Highly Rated Austin Roofer, Real Reviews Tap a badge to see our ratings on BBB, Google and Yelp. Better Business Bureau A+ Rating 4.9 ★Google Rating Google 4.9-Star Customer Rating Yelp 5-Star Business Residential and Commercial Roofing in Austin, TX Caden Roofing is a family-owned Austin roofing company based in South Austin on Brodie Lane. Since 2009, we’ve repaired and replaced residential and commercial roofs across Austin and all of Central Texas. We’ll inspect your roof, tell you honestly what it needs, and take care of your property from start to finish. Hail and storm damage: We inspect your roof, document the damage with photos, help you understand the insurance claims process, and repair or replace what’s needed. Roof repair: We find where the water is actually getting in, often around pipes, vents or flashing, and fix the source. If a roof repair will buy you real time, we’ll recommend it over a replacement. Roof replacement: When shingles are losing their granules or the roof is near the end of its life, we’ll tell you honestly whether a repair buys you time or a replacement makes more sense. Most shingle roof replacements are finished in one day. Standing seam metal roofs: For metal, we install standing seam only. The panels attach with concealed clips, so there are no exposed fasteners to back out and leak. Metal installs take several days. Class 4 and FORTIFIED roofs: Class 4 impact-rated shingles are tested to resist hail better than standard shingles. We’re also an IBHS FORTIFIED Certified Roofing Contractor. Commercial roofs: Replacement, repair, inspections and maintenance for Austin businesses, including TPO, PVC and modified bitumen roofs and silicone roof coatings. Our owner, Fareed Tulbah, has inspected more than 8,000 roofs and personally supervises every installation. We offer workmanship warranties of up to 10 years, depending on the roof system. Call (512) 364-0278 for a free roof inspection. Read More Tap into Expert Roofing Resources Discover tips, trends, and advice to help you protect your home’s roof in our blog. Fall Roofing Preparation: A Quick Guide As summer in Central Texas slowly winds to a close, it’s time to get your home ready for the colder months with Fall Roofing Preparation. While you’re putting away those... Read More » Does My Roof Need to Be Inspected? If you're checking out this message, you're probably wondering whether it's time to get your roof inspected. Well, let me tell you, you're on the right track.... Read More » Protecting Austin From Bad Roofing Advice Hey there, fellow Austinites! If you're a homeowner in the heart of Texas, you already know that our beautiful city is a place of unique charm and character.... Read More » Read More Blogs 7703 Brodie Ln. Suite CAustin, TX 78745 Privacy Policy Services Residential Roofing Commercial Roofing Storm Damage Insurance Become a Preferred Insurance Agent Roof Insurance FAQs Service Areas Austin Buda Round Rock Lakeway View All Contact (512) 364-0278 Mon - Sun (7 am - 9 pm) Schedule Now 7703 Brodie Ln. Suite CAustin, TX 78745 Services Residential Roofing Commercial Roofing Storm Damage Service Areas Austin Buda Converse Kyle View All Contact (512) 364-0278 Monday - Sunday (7 am - 9 pm) Schedule Now Copyright 2026 Caden Roofing Menu Contact Us (512) 364-0278 Schedule Service Online SCHEDULE Facebook Instagram Youtube Linkedin</article></main></body></html>"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/candidate/account/",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "814",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Isolated account fixture</title><style>body{font:18px/1.6 system-ui;max-width:60rem;margin:auto;padding:1rem;overflow-wrap:anywhere}label{display:block}input,textarea{display:block;width:95%;max-width:35rem}aside{border:2px solid;padding:1rem}</style></head><body><aside>ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.</aside><main><h1>Caden Roofing</h1><p>Phone: <a href=\"tel:5613776341\">561-377-6341</a></p><p>Website: <span>https://cadenroofing.com/</span></p><p></p><a href=\"edit\">Edit local fixture</a></main></body></html>"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/candidate/account/edit",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "1556",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Isolated account fixture</title><style>body{font:18px/1.6 system-ui;max-width:60rem;margin:auto;padding:1rem;overflow-wrap:anywhere}label{display:block}input,textarea{display:block;width:95%;max-width:35rem}aside{border:2px solid;padding:1rem}</style></head><body><aside>ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.</aside><main><h1>Caden Roofing</h1><p>Phone: <a href=\"tel:5613776341\">561-377-6341</a></p><p>Website: <span>https://cadenroofing.com/</span></p><p></p><form id=\"profile\"><label>Name<input name=\"name\" value=\"Caden Roofing\"></label><label>Phone<input name=\"phone\" value=\"561-377-6341\"></label><label>Website<input name=\"website\" value=\"https://cadenroofing.com/\"></label><label>Description<textarea name=\"description\"></textarea></label><button>Save to local fixture</button></form><output id=\"result\"></output><script>document.querySelector('form').onsubmit=async(e)=>{e.preventDefault();const values=Object.fromEntries(new FormData(e.target));values.revision=1;const r=await fetch('profile.json',{method:'POST',headers:{'Content-Type':'application/json','X-Fixture-Role':'fixture-owner'},body:JSON.stringify(values)});document.querySelector('output').textContent=r.ok?'Saved locally; reload to inspect.':await r.text();};</script></main></body></html>"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/candidate/account/profile.json",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "247",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "application/json",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "{\"fixtureOnly\":true,\"id\":\"caden-retained-directory\",\"listingUrl\":\"https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing\",\"name\":\"Caden Roofing\",\"phone\":\"561-377-6341\",\"website\":\"https://cadenroofing.com/\",\"description\":\"\",\"revision\":1}"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/candidate/account/activity.json",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "814",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Isolated account fixture</title><style>body{font:18px/1.6 system-ui;max-width:60rem;margin:auto;padding:1rem;overflow-wrap:anywhere}label{display:block}input,textarea{display:block;width:95%;max-width:35rem}aside{border:2px solid;padding:1rem}</style></head><body><aside>ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.</aside><main><h1>Caden Roofing</h1><p>Phone: <a href=\"tel:5613776341\">561-377-6341</a></p><p>Website: <span>https://cadenroofing.com/</span></p><p></p><a href=\"edit\">Edit local fixture</a></main></body></html>"
+    },
+    {
+      "url": "http://127.0.0.1:3050/03-external-profile/candidate/site/",
+      "status": 200,
+      "headers": {
+        "cache-control": "no-store",
+        "connection": "keep-alive",
+        "content-length": "17005",
+        "content-security-policy": "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'self'; frame-src 'none'",
+        "content-type": "text/html; charset=utf-8",
+        "date": "Fri, 01 Jan 2027 08:12:21 GMT",
+        "keep-alive": "timeout=5",
+        "x-robots-tag": "noindex, nofollow"
+      },
+      "body": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><meta name=\"robots\" content=\"noindex,nofollow\"><title>Roofing Contractor in Austin, TX: Roof Repair &amp; Replacement</title><meta name=\"description\" content=\"Roof repair, roof replacement and hail damage in Austin, retail or insurance. Family-owned roofing company since 2009; our owner has inspected 8,000+ roofs.\"><link rel=\"canonical\" href=\"https://cadenroofing.com/\"><script type=\"application/ld+json\">{\"@type\":\"Organization\",\"@id\":\"https://cadenroofing.com/#organization\",\"name\":\"Caden Roofing\",\"url\":\"https://cadenroofing.com/\",\"logo\":{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https://cadenroofing.com/#/schema/logo/image/\",\"url\":\"https://cadenroofing.com/wp-content/uploads/2023/05/Asset-9-1.png\",\"contentUrl\":\"https://cadenroofing.com/wp-content/uploads/2023/05/Asset-9-1.png\",\"width\":638,\"height\":318,\"caption\":\"Caden Roofing\"},\"image\":{\"@id\":\"https://cadenroofing.com/#/schema/logo/image/\"}}</script><script type=\"application/ld+json\">{\"@type\":\"WebSite\",\"@id\":\"https://cadenroofing.com/#website\",\"url\":\"https://cadenroofing.com/\",\"name\":\"Caden Roofing\",\"description\":\"Helping Austin find RoofJoy!\",\"publisher\":{\"@id\":\"https://cadenroofing.com/#organization\"},\"potentialAction\":[{\"@type\":\"SearchAction\",\"target\":{\"@type\":\"EntryPoint\",\"urlTemplate\":\"https://cadenroofing.com/?s={search_term_string}\"},\"query-input\":{\"@type\":\"PropertyValueSpecification\",\"valueRequired\":true,\"valueName\":\"search_term_string\"}}],\"inLanguage\":\"en-US\"}</script><script type=\"application/ld+json\">{\"@type\":\"BreadcrumbList\",\"@id\":\"https://cadenroofing.com/#breadcrumb\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\"}]}</script><script type=\"application/ld+json\">{\"@type\":\"ImageObject\",\"inLanguage\":\"en-US\",\"@id\":\"https://cadenroofing.com/#primaryimage\",\"url\":\"https://cadenroofing.com/wp-content/uploads/2023/12/CadenViewOurWork-768x242-01.png\",\"contentUrl\":\"https://cadenroofing.com/wp-content/uploads/2023/12/CadenViewOurWork-768x242-01.png\",\"width\":817,\"height\":249,\"caption\":\"Check our work: Caden Roofing service crafted with joy\"}</script><script type=\"application/ld+json\">{\"@type\":\"WebPage\",\"@id\":\"https://cadenroofing.com/\",\"url\":\"https://cadenroofing.com/\",\"name\":\"Roofing Contractor in Austin, TX: Roof Repair & Replacement\",\"isPartOf\":{\"@id\":\"https://cadenroofing.com/#website\"},\"about\":{\"@id\":\"https://cadenroofing.com/#organization\"},\"primaryImageOfPage\":{\"@id\":\"https://cadenroofing.com/#primaryimage\"},\"image\":{\"@id\":\"https://cadenroofing.com/#primaryimage\"},\"thumbnailUrl\":\"https://cadenroofing.com/wp-content/uploads/2023/12/CadenViewOurWork-768x242-01.png\",\"datePublished\":\"2023-05-03T15:02:51+00:00\",\"dateModified\":\"2026-11-21T14:05:37+00:00\",\"description\":\"Roof repair, roof replacement and hail damage in Austin, retail or insurance. Family-owned roofing company since 2009; our owner has inspected 8,000+ roofs.\",\"breadcrumb\":{\"@id\":\"https://cadenroofing.com/#breadcrumb\"},\"inLanguage\":\"en-US\",\"potentialAction\":[{\"@type\":\"ReadAction\",\"target\":[\"https://cadenroofing.com/\"]}]}</script><script type=\"application/ld+json\">{\"@context\":\"https://schema.org\",\"@type\":[\"Organization\",\"RoofingContractor\"],\"@id\":\"https://cadenroofing.com/#organization\",\"name\":\"Caden Roofing\",\"url\":\"https://cadenroofing.com/\",\"logo\":\"https://cadenroofing.com/wp-content/uploads/2023/05/Asset-9-1.png\",\"image\":\"https://cadenroofing.com/wp-content/uploads/2023/05/Asset-9-1.png\",\"telephone\":\"+1-512-364-0278\",\"email\":\"office@cadenroofing.com\",\"foundingDate\":\"2009\",\"founder\":{\"@type\":\"Person\",\"name\":\"Fareed Tulbah\"},\"description\":\"Residential and commercial roofing contractor in Austin, TX since 2009: roof repair, roof replacement, storm and hail damage repair, standing seam metal roofs, flat roofs, and Class 4 impact-resistant shingles.\",\"address\":{\"@type\":\"PostalAddress\",\"streetAddress\":\"7703 Brodie Ln, Suite C\",\"addressLocality\":\"Austin\",\"addressRegion\":\"TX\",\"postalCode\":\"78745\",\"addressCountry\":\"US\"},\"openingHoursSpecification\":[{\"@type\":\"OpeningHoursSpecification\",\"dayOfWeek\":[\"Monday\",\"Tuesday\",\"Wednesday\",\"Thursday\",\"Friday\",\"Saturday\",\"Sunday\"],\"opens\":\"07:00\",\"closes\":\"21:00\"}],\"areaServed\":[{\"@type\":\"City\",\"name\":\"Austin, TX\"},{\"@type\":\"City\",\"name\":\"Round Rock, TX\"},{\"@type\":\"City\",\"name\":\"Cedar Park, TX\"},{\"@type\":\"City\",\"name\":\"Georgetown, TX\"},{\"@type\":\"City\",\"name\":\"Leander, TX\"},{\"@type\":\"City\",\"name\":\"Pflugerville, TX\"},{\"@type\":\"City\",\"name\":\"Buda, TX\"},{\"@type\":\"City\",\"name\":\"Kyle, TX\"},{\"@type\":\"City\",\"name\":\"San Marcos, TX\"},{\"@type\":\"City\",\"name\":\"Lakeway, TX\"},{\"@type\":\"City\",\"name\":\"Bee Cave, TX\"},{\"@type\":\"City\",\"name\":\"Dripping Springs, TX\"},{\"@type\":\"City\",\"name\":\"Wimberley, TX\"},{\"@type\":\"City\",\"name\":\"Manchaca, TX\"},{\"@type\":\"City\",\"name\":\"Rollingwood, TX\"},{\"@type\":\"City\",\"name\":\"Bastrop, TX\"}],\"knowsAbout\":[\"Roof replacement\",\"Roof repair\",\"Hail damage roof repair\",\"Class 4 impact-resistant shingles\",\"Standing seam metal roofing\",\"Flat roofing (TPO, PVC, modified bitumen)\",\"Silicone roof coatings\",\"IBHS FORTIFIED Roof\",\"Insurance claim roofing\"],\"paymentAccepted\":\"Cash, Check, ACH, Credit Card\",\"sameAs\":[\"https://www.facebook.com/cadenroofing1\",\"https://www.instagram.com/cadenroofing/\",\"https://www.linkedin.com/company/caden-roofing-services/\",\"https://www.bbb.org/us/tx/austin/profile/roofing-contractors/caden-roofing-0825-90074350\",\"https://www.yelp.com/biz/caden-roofing-austin-2\"]}</script><style>body{font:18px/1.6 system-ui;max-width:70rem;margin:auto;padding:1rem;overflow-wrap:anywhere}aside{border:2px solid;padding:1rem}nav a{display:inline-block;margin:.4rem}article{white-space:pre-wrap}</style></head><body><aside>ISOLATED ACCEPTANCE TEST — retained-evidence reconstruction, not production. Original layout, forms and integrations unavailable. JSON-LD serializes only retained projected schema objects.</aside><nav aria-label=\"Retained internal destinations\"><a href=\"/03-external-profile/candidate/site/\">/</a><a href=\"/03-external-profile/candidate/site/roofing-services/\">/roofing-services/</a><a href=\"/03-external-profile/candidate/site/residential-roofing/roof-repair/\">/residential-roofing/roof-repair/</a><a href=\"/03-external-profile/candidate/site/commercial-roofing/roof-repair/\">/commercial-roofing/roof-repair/</a><a href=\"/03-external-profile/candidate/site/storm-damage/wind-damage-repair/\">/storm-damage/wind-damage-repair/</a><a href=\"/03-external-profile/candidate/site/storm-damage/storm-damage-repairs/\">/storm-damage/storm-damage-repairs/</a><a href=\"/03-external-profile/candidate/site/about/roof-insurance-faq/\">/about/roof-insurance-faq/</a><a href=\"/03-external-profile/candidate/site/projects/\">/projects/</a><a href=\"/03-external-profile/candidate/site/about/\">/about/</a><a href=\"/03-external-profile/candidate/site/about/offers/\">/about/offers/</a><a href=\"/03-external-profile/candidate/site/about/warranty/\">/about/warranty/</a><a href=\"/03-external-profile/candidate/site/about/blog/\">/about/blog/</a><a href=\"/03-external-profile/candidate/site/about/careers/\">/about/careers/</a><a href=\"/03-external-profile/candidate/site/service-areas/\">/service-areas/</a><a href=\"/03-external-profile/candidate/site/dripping-springs/\">/dripping-springs/</a></nav><main><h1>Roofing Contractor in Austin, TX: Roof Repair &amp; Replacement</h1><article data-retained-text>Skip to content Roofing Services Residential Roofing Roofing Replacement Roof Repair FORTIFIED Roof GAF Roofing Owens Corning Roofing CertainTeed Roofing Metal Roofing Asphalt Roofing Flat Roofing Commercial Roofing Roof Replacement Roof Repair Roof Inspection Roof Maintenance Roof Coating Roof Materials Storm Damage Hail Damage Restoration Free Damage Report Insurance Claims Wind Damage Repair Storm Damage Repairs Roof Insurance FAQs Gallery Projects Guides 2% Wind and Hail Deductible Why Have Roof Prices Risen? Hail Damage Claims Cosmetic Damage Waivers Insurance Depreciation Insurance Appraisal Insurance Dropping You FORTIFIED Insurance Discount Class 4 Shingles Where Roof Leaks Start About Offers RoofJoySM SkyDefense Warranty Blog Careers Service Areas Austin Bastrop Buda Cedar Park Converse Dripping Springs Georgetown Kyle Lakeway Leander New Braunfels Pflugerville Round Rock San Antonio San Marcos Schertz Spicewood Stone Oak Universal City Westlake Call Caden Roofing (512) 364-0278 Schedule Service Roofing Services Residential Roofing Roofing Replacement Roof Repair FORTIFIED Roof GAF Roofing Owens Corning Roofing CertainTeed Roofing Metal Roofing Asphalt Roofing Flat Roofing Commercial Roofing Roof Replacement Roof Repair Roof Inspection Roof Maintenance Roof Coating Roof Materials Storm Damage Hail Damage Restoration Free Damage Report Insurance Claims Wind Damage Repair Storm Damage Repairs Roof Insurance FAQs Gallery Projects Guides 2% Wind and Hail Deductible Why Have Roof Prices Risen? Hail Damage Claims Cosmetic Damage Waivers Insurance Depreciation Insurance Appraisal Insurance Dropping You FORTIFIED Insurance Discount Class 4 Shingles Where Roof Leaks Start About Offers RoofJoySM SkyDefense Warranty Blog Careers Service Areas Austin Bastrop Buda Cedar Park Converse Dripping Springs Georgetown Kyle Lakeway Leander New Braunfels Pflugerville Round Rock San Antonio San Marcos Schertz Spicewood Stone Oak Universal City Westlake Call Now Schedule Service Roofing Contractor in Austin, TX: Roof Repair &amp; Replacement Hail damage, a roof leak that won’t quit, or a roof near the end of its life? I’ve inspected more than 8,000 roofs, and I’ll tell you honestly whether you need a roof repair or a full replacement. From the free roof inspection to the final walk-through, we’ll take care of you every step of the way.– Fareed Tulbah, Owner of Caden Roofing See Our Work Need help? LETS TALK ROOFING! Name Email Phone Address Project Type Project Type Residential Roofing Commercial Roofing Storm Damage Restoration How May We Serve You? Schedule Service Real Roof Replacement Clients Across Austin View Gallery Caden Roofing Austin At Caden Roofing, we’re more than just an Austin roofing company – we’re your trustworthy partners in protecting what matters most. With a commitment to honesty at the heart of everything we do, we’re not just leaders in the industry, but also your go-to source for reliable roofing solutions. Our friendly local team is dedicated to delivering excellence, ensuring that your home receives the care and attention it deserves. We’re here to provide peace of mind and a roof you can depend on. Read More Roof Repair, Replacement and Storm Damage Residential and commercial roofs across Austin and Central Texas Roof Repair Roof Replacement Commercial Roofing Storm Damage Learn More Inspection &amp; Estimate CustomerAgreement JobScheduled ScheduledWork Day FinalInspection ExperienceRoof Joy Inspection &amp; Estimate CustomerAgreement JobScheduled ScheduledWork Day FinalInspection ExperienceRoof Joy Caden SkyDefense Roofing System At Caden, we’re obsessed with building better roofs. That’s why we created the SkyDefense Roofing System. It’s not installed in an ordinary way, and it’s not offered by anyone else. There are 4 unique features of a SkyDefense Roof. CadenShield Barrier Our CadenShield Barrier reinforces the penetrations in your roof, adding life and performance to your roof system. NoLeak Promise We hate leaky roofs, too! That’s why we promise Caden SkyDefense roofs don’t leak. ExpertCare Advantage Your advantage is our ExpertCare technicians. They’re all highly trained pros that receive ongoing training and quality assurance feedback. RoofJoySM Walk-Through After each installation, we do a walk-through with the homeowner to make sure we nailed it (pun intended). Explore SkyDefense WHY CHOOSE CADEN ROOFING? Up To 10-Year Workmanship Warranty Strive To Repair Versus Replace Believe In Service To Our Community Listen To Your Needs &amp; Concerns Committed To Honesty &amp; Integrity People 1st, Roofers 2nd Certified Roofing Contractor Trusted by Manufacturers and Insurers Caden Roofing Undergoes Annual Recertifications With Our Partners For: Financial Stability Strict Insurance Requirements Background Checks Work Quality Evaluation Service Level Agreements Hear From Our Customers Fareed &amp; his crew are amazing! Very responsive and knows his stuff. As a former specialist at Lowes and Home Depot I really do my homework before I proceed with an installation. Fareed walked us every step of the way through extra roof ventilation to the best color options and protection. If ever I need another roof, Caden Roofing is the company I will always pick. Samar P. So glad I took a chance and called Fareed at Caden Roofing. He was one of 3 contractors I had out and I found him to be honest, communicative, and caring - not what you'd expect when shopping roofing contractors. Ray Leydecker Fareed was super helpful and saved my client from a full roof replacement! He was thorough, knowledgeable, and on-time. I will be using and recommending Caden Roofing to all my clients because of his help and professionalism. Cannot speak highly enough to his work and assistance. Isaac Mackzum Service Areas Need roof repair or a roof replacement? We serve homeowners across Austin and Central Texas. Find your area below. Austin Bastrop Buda Cedar Park Converse Dripping Springs Georgetown Kyle Lakeway Leander New Braunfels Pflugerville Round Rock San Antonio San Marcos Schertz Spicewood Stone Oak Universal City Westlake Highly Rated Austin Roofer, Real Reviews Tap a badge to see our ratings on BBB, Google and Yelp. Better Business Bureau A+ Rating 4.9 ★Google Rating Google 4.9-Star Customer Rating Yelp 5-Star Business Residential and Commercial Roofing in Austin, TX Caden Roofing is a family-owned Austin roofing company based in South Austin on Brodie Lane. Since 2009, we’ve repaired and replaced residential and commercial roofs across Austin and all of Central Texas. We’ll inspect your roof, tell you honestly what it needs, and take care of your property from start to finish. Hail and storm damage: We inspect your roof, document the damage with photos, help you understand the insurance claims process, and repair or replace what’s needed. Roof repair: We find where the water is actually getting in, often around pipes, vents or flashing, and fix the source. If a roof repair will buy you real time, we’ll recommend it over a replacement. Roof replacement: When shingles are losing their granules or the roof is near the end of its life, we’ll tell you honestly whether a repair buys you time or a replacement makes more sense. Most shingle roof replacements are finished in one day. Standing seam metal roofs: For metal, we install standing seam only. The panels attach with concealed clips, so there are no exposed fasteners to back out and leak. Metal installs take several days. Class 4 and FORTIFIED roofs: Class 4 impact-rated shingles are tested to resist hail better than standard shingles. We’re also an IBHS FORTIFIED Certified Roofing Contractor. Commercial roofs: Replacement, repair, inspections and maintenance for Austin businesses, including TPO, PVC and modified bitumen roofs and silicone roof coatings. Our owner, Fareed Tulbah, has inspected more than 8,000 roofs and personally supervises every installation. We offer workmanship warranties of up to 10 years, depending on the roof system. Call (512) 364-0278 for a free roof inspection. Read More Tap into Expert Roofing Resources Discover tips, trends, and advice to help you protect your home’s roof in our blog. Fall Roofing Preparation: A Quick Guide As summer in Central Texas slowly winds to a close, it’s time to get your home ready for the colder months with Fall Roofing Preparation. While you’re putting away those... Read More » Does My Roof Need to Be Inspected? If you're checking out this message, you're probably wondering whether it's time to get your roof inspected. Well, let me tell you, you're on the right track.... Read More » Protecting Austin From Bad Roofing Advice Hey there, fellow Austinites! If you're a homeowner in the heart of Texas, you already know that our beautiful city is a place of unique charm and character.... Read More » Read More Blogs 7703 Brodie Ln. Suite CAustin, TX 78745 Privacy Policy Services Residential Roofing Commercial Roofing Storm Damage Insurance Become a Preferred Insurance Agent Roof Insurance FAQs Service Areas Austin Buda Round Rock Lakeway View All Contact (512) 364-0278 Mon - Sun (7 am - 9 pm) Schedule Now 7703 Brodie Ln. Suite CAustin, TX 78745 Services Residential Roofing Commercial Roofing Storm Damage Service Areas Austin Buda Converse Kyle View All Contact (512) 364-0278 Monday - Sunday (7 am - 9 pm) Schedule Now Copyright 2026 Caden Roofing Menu Contact Us (512) 364-0278 Schedule Service Online SCHEDULE Facebook Instagram Youtube Linkedin</article></main></body></html>"
+    }
+  ],
+  "render": [
+    {
+      "width": 1440,
+      "branch": "baseline",
+      "text": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: 561-377-6341\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+      "links": [
+        {
+          "text": "561-377-6341",
+          "href": "tel:5613776341"
+        },
+        {
+          "text": "Edit local fixture",
+          "href": "edit"
+        }
+      ],
+      "overflow": false,
+      "firstTab": {
+        "tag": "A",
+        "text": "561-377-6341",
+        "href": "tel:5613776341"
+      }
+    },
+    {
+      "width": 1440,
+      "branch": "candidate",
+      "text": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: 561-377-6341\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+      "links": [
+        {
+          "text": "561-377-6341",
+          "href": "tel:5613776341"
+        },
+        {
+          "text": "Edit local fixture",
+          "href": "edit"
+        }
+      ],
+      "overflow": false,
+      "firstTab": {
+        "tag": "A",
+        "text": "561-377-6341",
+        "href": "tel:5613776341"
+      }
+    },
+    {
+      "width": 390,
+      "branch": "baseline",
+      "text": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: 561-377-6341\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+      "links": [
+        {
+          "text": "561-377-6341",
+          "href": "tel:5613776341"
+        },
+        {
+          "text": "Edit local fixture",
+          "href": "edit"
+        }
+      ],
+      "overflow": false,
+      "firstTab": {
+        "tag": "A",
+        "text": "561-377-6341",
+        "href": "tel:5613776341"
+      }
+    },
+    {
+      "width": 390,
+      "branch": "candidate",
+      "text": "ISOLATED ACCOUNT FIXTURE — not the real publisher. Local owner role is synthetic. No real account, verification, moderation, distribution or analytics.\nCaden Roofing\n\nPhone: 561-377-6341\n\nWebsite: https://cadenroofing.com/\n\nEdit local fixture",
+      "links": [
+        {
+          "text": "561-377-6341",
+          "href": "tel:5613776341"
+        },
+        {
+          "text": "Edit local fixture",
+          "href": "edit"
+        }
+      ],
+      "overflow": false,
+      "firstTab": {
+        "tag": "A",
+        "text": "561-377-6341",
+        "href": "tel:5613776341"
+      }
+    }
+  ],
+  "providers": [
+    {
+      "providerControl": "OpenAI / OAI-SearchBot",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "OpenAI / ChatGPT-User",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "OpenAI / GPTBot",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Anthropic / Claude-SearchBot",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Anthropic / Claude-User",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Anthropic / ClaudeBot",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Google / Googlebot",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Google / Google-Extended",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Google / Search generative AI control",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Microsoft / Bingbot",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Microsoft / Bing/Copilot publishing controls",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Perplexity / PerplexityBot",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Perplexity / Perplexity-User",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    },
+    {
+      "providerControl": "Cross-provider / __usage_ai-training",
+      "relevantUrls": [
+        "https://roofing-company-nearme.com/roofer/austin-tx/caden-roofing",
+        "https://cadenroofing.com/",
+        "https://cadenroofing.com/roofing-services/",
+        "https://cadenroofing.com/residential-roofing/roof-repair/",
+        "https://cadenroofing.com/commercial-roofing/roof-repair/",
+        "https://cadenroofing.com/storm-damage/wind-damage-repair/",
+        "https://cadenroofing.com/storm-damage/storm-damage-repairs/",
+        "https://cadenroofing.com/about/roof-insurance-faq/",
+        "https://cadenroofing.com/projects/",
+        "https://cadenroofing.com/about/",
+        "https://cadenroofing.com/about/offers/",
+        "https://cadenroofing.com/about/warranty/",
+        "https://cadenroofing.com/about/blog/",
+        "https://cadenroofing.com/about/careers/",
+        "https://cadenroofing.com/service-areas/",
+        "https://cadenroofing.com/dripping-springs/",
+        "https://cadenroofing.com/commercial-roofing/roof-replacement/"
+      ],
+      "previous": {
+        "declared": "Retained page metadata only; origin robots merge/path rules unavailable",
+        "diagnostic": "Retained observations; not current provider test",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "current": {
+        "declared": "BLOCKED current origin access; fixture noindex preserved",
+        "diagnostic": "Local GET/render only",
+        "genuineTraffic": "UNKNOWN",
+        "indexing": "UNKNOWN"
+      },
+      "method": "Original retained source and byte-equal diff; no live provider requests",
+      "changes": "None",
+      "restrictions": "Isolation retained; production publishing/security preferences unknown",
+      "evidence": "original-source.json, checks.json",
+      "limitations": "Offline test; no trusted logs, console exports or provider verification; current rollout not reverified"
+    }
+  ]
+}

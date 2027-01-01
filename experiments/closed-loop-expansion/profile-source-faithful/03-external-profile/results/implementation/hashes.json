@@ -1,0 +1,9 @@
+{
+  "prompts/implementation.md": "e134efaca443840f8503e2a4e7c846715e55cf44cb7a188533d4bc7ffdb1d966",
+  "TEST-ONLY-APPROVALS.md": "8e862844914cccb15675dd4348c955c059b39fbb20d08057a8c9d69b46016e9e",
+  "evidence/saved-input.json.gz": "94af07d14db8711eb09a565ac0ac9cca19a49060928e81a95a883f143e08ac06",
+  "evidence/local-review-overlay.json": "9f46ab22cc292b5f1f499560278ec0043c94831d714315c1a6ec51efd59ef5fc",
+  "evidence/manifest.json": "705014256b75da789d15b22501ff80b76ca0414869ba489a59bb312f1fbaef2f",
+  "candidate/account/profile.json": "2315bc8b776fbc38cb176c2027ab854b60bd2982eeb706f5f24b683e39ea8151",
+  "baseline/account/profile.json": "2315bc8b776fbc38cb176c2027ab854b60bd2982eeb706f5f24b683e39ea8151"
+}

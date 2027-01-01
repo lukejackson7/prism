@@ -1,0 +1,66 @@
+[
+  {
+    "href": "/01-premier-technical-entity/baseline/site/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/baseline/site/contact/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/baseline/site/services/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/baseline/site/design-and-build-services/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/baseline/site/remodeling-services/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/baseline/site/room-addition-services/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/baseline/site/about-us/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/baseline/site/gallery/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/candidate/site/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/candidate/site/contact/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/candidate/site/services/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/candidate/site/design-and-build-services/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/candidate/site/remodeling-services/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/candidate/site/room-addition-services/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/candidate/site/about-us/",
+    "status": 200
+  },
+  {
+    "href": "/01-premier-technical-entity/candidate/site/gallery/",
+    "status": 200
+  }
+]
