@@ -158,7 +158,7 @@ function initialDeferral(o:Row,contentDevelopment=false){
   if(o.planningOnly&&!(contentDevelopment&&o.contentDevelopmentRequired&&/^Content Development/.test(o.planningOnly)))return o.planningOnly;
   if(o.contentDevelopmentRequired&&!contentDevelopment)return 'Content Development and separate agreed production scope required';
   if(maintenanceOnly(o))return 'Routine maintenance outside commercial scope';
-  if(!interventionValue(o).sufficient)return 'Commercial value unresolved: '+interventionValue(o).reason;
+  if(!interventionValue(o).substantive)return 'Commercial value unresolved: '+interventionValue(o).reason;
   if(o.confidence!=='high')return 'Factual confidence remains provisional; verify the cited current facts before execution scope';
   if(o.comparativeFeature)return 'Optional benchmark; confirm business capability and customer value';
   if(restrictions.newContent&&!contentDevelopment)return 'Content Development disabled; new content deferred';
@@ -188,6 +188,10 @@ export function consolidatedWorkload(items:Row[],configuration:{contentDevelopme
     if(initialDeferral(o,configuration.contentDevelopment)||complex||estimate([...recommended,o]).max>8)deferred.push(o);
     else recommended.push(o);
   }
+  const contributions=new Set(recommended.map(o=>interventionValue(o)).filter(v=>v.grounded&&v.substantive).map(v=>v.assessment!.contribution));
+  const packageSupported=recommended.some(o=>interventionValue(o).sufficient)||contributions.size>=2&&recommended.some(o=>{const v=interventionValue(o);return v.grounded&&v.substantive&&v.assessment?.combinedValueFor750==='sufficient'&&!!v.assessment.combinedValueReason;});
+  const valueDeferred=packageSupported?[]:recommended.splice(0);
+  deferred.push(...valueDeferred);
   const hours=estimate(recommended);
   const complexItems=items.filter(o=>o.difficulty==='High'||!o.offsitePreparation&&/new (?:page|website)|rebuild|migration|integration|custom (?:code|development)/i.test(o.work??''));
   const consolidatedRange=estimate(items.filter(o=>!complexItems.includes(o)));
@@ -195,7 +199,7 @@ export function consolidatedWorkload(items:Row[],configuration:{contentDevelopme
   const required=[...new Set<string>(recommended.flatMap(o=>o.required??[]))].filter(s=>!/^Website |^Owner approval|^Approve /i.test(s));
   return {batches,consolidatedRange,estimatedHours:hours.max,range:hours,eligible:recommended.length>0,
     recommended:recommended.map(o=>({id:o.id,problem:o.problem,work:o.work,pages:o.pages??o.affectedUrls??o.urls??[]})),
-    deferred:deferred.map(o=>({id:o.id,problem:o.problem,work:o.work,reason:initialDeferral(o,configuration.contentDevelopment)||'Separate scope or exceeds one-day capacity'})),
+    deferred:deferred.map(o=>({id:o.id,problem:o.problem,work:o.work,reason:initialDeferral(o,configuration.contentDevelopment)||(valueDeferred.includes(o)?'Commercial value unresolved for the complete engagement':'Separate scope or exceeds one-day capacity')})),
     ownerConfirmationRequest:!recommended.length?'No additional owner facts or publishing access are requested until specific work is agreed.':required.length?'Please confirm '+required.map(s=>s.replace(/\[OWNER:\s*(.*?)\]/g,'$1').replace(/^confirm\s+/i,'')).join('; ')+'. Provide publishing access and approve the consolidated draft.':'Provide publishing access and approve the consolidated draft using verified existing facts.',
     estimateBasis:'Provisional agent-assisted existing-page edits: 2-3 shared hours for inspection, provider accessibility checks, validation and handoff; 0.35-0.75 hours per unique page plus 0.25-0.5 per task. Batch shared pages/templates and validate together. Re-estimate after CMS inspection; no new research included.',
     conditions:'Recommended scope fits eight hours with access and necessary factual confirmations ready. Preserve verified facts; defer unconfirmed capabilities and larger projects.'};
@@ -206,5 +210,11 @@ export function commercialQualification(items:Row[],verified:boolean,configurati
  const meaningful=items.filter(o=>!maintenanceOnly(o)&&! /hypothes|partially verified/i.test(o.evidenceStatus??'')&&
    (!o.status||['Confirmed issue','Improvement opportunity'].includes(o.status)));
  const workload=consolidatedWorkload(meaningful,configuration);
- return {meaningful,workload,valueReview:meaningful.map(o=>({id:o.id,problem:o.problem,...interventionValue(o)})),suitable:verified&&meaningful.some(o=>o.confidence==='high'&&interventionValue(o).sufficient&&!o.comparativeFeature&&inScope(workload,o))};
+ const selected=meaningful.filter(o=>inScope(workload,o));
+ const individuallySufficient=selected.some(o=>interventionValue(o).sufficient);
+ // A package needs distinct, substantive contributions, not a count of edits.
+ // Unknown, minor and presentation-only work never contributes to this test.
+ const contributions=new Set(selected.map(o=>interventionValue(o)).filter(v=>v.grounded&&v.substantive).map(v=>v.assessment!.contribution));
+ const combined=contributions.size>=2&&selected.some(o=>{const v=interventionValue(o);return v.grounded&&v.substantive&&v.assessment?.combinedValueFor750==='sufficient'&&!!v.assessment.combinedValueReason;});
+ return {meaningful,workload,valueReview:meaningful.map(o=>({id:o.id,problem:o.problem,...interventionValue(o)})),suitable:verified&&(individuallySufficient||combined)};
 }
