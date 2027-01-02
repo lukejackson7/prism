@@ -1,3 +1,4 @@
+import {fixtureValue} from '../../scripts/strategy-value-fixture.js';
 import {measurementCoverage,newMeasurementPlan} from './measurementPlan.js';
 import test from 'node:test';
 import {load} from 'cheerio';
@@ -22,7 +23,7 @@ test('proposal freezes configurable fees, factual requirements, affected pages a
   // Synthetic reviewed qualification tests fee rendering. The untouched legacy
   // fixture lacks confidence review and must not acquire paid-scope approval.
   assert.doesNotMatch(reportHtml({...fixture,format:'proposal'}),/One-time project fee|\$750/);
-  const reviewed={...fixture,optimizationPlan:{...fixture.optimizationPlan!,businessOpportunities:fixture.optimizationPlan!.businessOpportunities!.map(o=>({...o,confidence:'high',required:['Synthetic owner confirms the treatment terminology, sequence and scope and approves this exact correction.','Website CMS or template access']}))}};
+  const reviewed={...fixture,optimizationPlan:{...fixture.optimizationPlan!,businessOpportunities:fixture.optimizationPlan!.businessOpportunities!.map(o=>({...o,valueAssessment:fixtureValue(o.evidence??fixture.findings.filter(f=>f.key===o.key).flatMap(f=>f.excerpts.map((excerpt,i)=>({url:f.urls[i]??f.urls[0],excerpt}))),'Choose and request the correct pest treatment.','Correct the stipulated substantive treatment sequence so a buyer can request the right service.'),confidence:'high',required:['Synthetic owner confirms the treatment terminology, sequence and scope and approves this exact correction.','Website CMS or template access']}))}};
   const html=reportHtml({...reviewed,format:'proposal',settings:{...defaultReportSettings,brand:'Custom Consulting',consultant:'Jane Smith',contact:'jane@example.org',initialPrice:920}});
   for(const phrase of ['$920.00','Jane Smith','jane@example.org','Owner requirements','Affected pages','Exclusions','Completion:','not guaranteed'])assert.ok(html.includes(phrase),phrase);
   assert.doesNotMatch(html,/parts availability|repair warranty|Commercial assessment|subscription/i);

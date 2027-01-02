@@ -19,20 +19,12 @@ function fixture(){
  return {raw,visibility};
 }
 
-test('verified proactive capability reuse qualifies without a website defect and survives report/prompt revalidation',()=>{
- const {raw,visibility}=fixture(),original=JSON.stringify(raw),items:any[]=[];
+test('verified fact reuse alone never qualifies or generates paid scope',()=>{
+ const {raw,visibility}=fixture(),items:any[]=[];
  const plan=actionableIntelligence(raw,visibility,items);
- assert.equal(items.length,1);assert.equal(items[0].optimizationCategory,'competitive');
- assert.equal(plan.prospectAssessment.decision,'Ready to pitch');assert.equal(plan.initialProject.oneDayScope.eligible,true);
- assert.ok(plan.initialProject.oneDayScope.estimatedHours<=8);
- const a={business:'Example Pools',website:raw.url,industry:raw.industry,verification:raw.verification,services:['Pool equipment repair'],samples:[],findings:[],date:'2026-12-26',auditDate:'2026-12-26',pages:2,technical:100,title:'Assessment',summary:'',plan:'',counts:{},delivered:[],optimizationPlan:{opportunities:items,businessOpportunities:items,...plan}} as unknown as Assessment;
- assert.equal(validatedAssessment(a,raw.pages).optimizationPlan?.businessOpportunities?.length,1);
- assert.equal(qualifiedProposal(a),true);
- plan.holisticStrategy.ownerQuestions.push({page:'https://pools.example/private?token=fake-private-query',question:'API_KEY=sk-fake-sensitive-value',ask:'Owner question',unlocks:'Source review'});
- const prompt=generateImplementationPrompt({assessment:a,analysis:raw.analysis,pages:raw.pages,reportId:1,revision:1,auditId:1});
- assert.equal(prompt.mode,'implementation');assert.match(prompt.markdown,/apartment communities/);assert.match(prompt.markdown,/cancel if already equivalent/i);
- assert.doesNotMatch(prompt.markdown,/sk-fake-sensitive-value|fake-private-query/);
- assert.equal(JSON.stringify(raw),original);
+ assert.equal(items.length,0);
+ assert.equal(plan.prospectAssessment.decision,'Research further');
+ assert.equal(plan.initialProject.oneDayScope.eligible,false);
 });
 
 test('already accessible facts, unsupported claims and unrelated specialties produce no proactive paid work',()=>{
@@ -45,12 +37,12 @@ test('already accessible facts, unsupported claims and unrelated specialties pro
    if(mode==='generic-customer'){raw.analysis.customers[0].value='residential and commercial customers';raw.analysis.customers[0].excerpt=raw.pages[1].text='Our pool equipment repair supports residential and commercial customers in Austin with equipment service records.';}
    if(mode==='cosmetic-history'){raw.analysis.customers[0].value='Founded in 2006';raw.analysis.customers[0].excerpt=raw.pages[1].text='Founded in 2006, our pool equipment repair company serves apartment communities in Austin with equipment service records.';}
    const h=holisticStrategy(raw,visibility);assert.equal(h.opportunities.length,0,mode);
-   assert.ok(h.ownerQuestions.length>0,mode);
+   assert.equal(h.ownerQuestions.length,0,mode);
  }
 });
 
 test('proactive scope is withheld if original evidence disappears or current page already carries the fact',()=>{
- const {raw,visibility}=fixture(),o=holisticStrategy(raw,visibility).opportunities[0];assert.ok(o);
+ const {raw}=fixture(),o={id:'proactive:legacy',optimizationCategory:'competitive',page:raw.pages[0].url,verifiedCapabilities:raw.analysis.services,supportingResearch:{service:'Pool equipment repair'},evidence:[...raw.analysis.services,...raw.analysis.customers]};
  assert.equal(proactiveSupport(o,raw.pages),true);assert.equal(proactiveSupport(o,[]),false);
  raw.pages[0].text+=' apartment communities';assert.equal(proactiveSupport(o,raw.pages),false);
 });

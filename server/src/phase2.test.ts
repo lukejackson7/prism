@@ -1,3 +1,4 @@
+import {fixtureValue} from '../../scripts/strategy-value-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -54,12 +55,15 @@ const observation={id:1,versionId:1,query:'Which pool equipment repair providers
 const visibility={observations:[observation]};
 
 test('review requires inspectable impact, distinct reviewers, peer eligibility and matching evidence revision',()=>{
-  const initial=competitiveOpportunities(raw,visibility),o=initial.opportunities[0];assert.ok(o);
+  const candidate={page:url,urls:[url],evidence:[{url,excerpt}],confidence:'high',work:'Restore the existing repair-form route from the service navigation and test it on mobile and desktop.',valueAssessment:fixtureValue([{url,excerpt}],'Complete a pool equipment repair request.','The synthetic buyer-task control stipulates that repairing the existing navigation restores a failed repair request journey.')};
+  const initial=competitiveOpportunities(raw,visibility,[candidate]),o=initial.opportunities[0];assert.ok(o);
   const review:OpportunityReview={opportunityId:o.id,revision:o.revision,reviewer:'Owner reviewer',independentReviewer:'Independent reviewer',reviewedAt:'2026-12-23T12:00:00Z',
     customerImpact:{url,excerpt,detail:'Independent mobile buyer task could not find the repair request route from the existing service section.'},
     ownerApprovalArtifact:'records/owner-approval.json',accessArtifact:'records/cms-access.json',approvedFactsArtifact:'records/current-facts.json',independentReviewArtifact:'records/buyer-task.json',comparatorEligibilityArtifact:'records/peer-scope.json',scope:'existing_page'};
-  const qualify=(r:any,input=raw)=>competitiveOpportunities(input,visibility,[],[],[r]).opportunities[0].state;
+  const qualify=(r:any,input=raw)=>competitiveOpportunities(input,visibility,[candidate],[],[r]).opportunities[0].state;
   assert.equal(qualify(review),'qualified');
+  const lead=competitiveOpportunities(raw,visibility).opportunities[0];
+  assert.equal(competitiveOpportunities(raw,visibility,[],[],[{...review,opportunityId:lead.id,revision:lead.revision}]).opportunities[0].state,'needs_review','Review flags cannot promote the answer-pattern template into paid scope');
   assert.equal(qualify({...review,independentReviewer:review.reviewer}),'needs_review');
   assert.equal(qualify({...review,comparatorEligibilityArtifact:''}),'needs_review');
   assert.equal(qualify({...review,scope:'new_content'}),'needs_review');

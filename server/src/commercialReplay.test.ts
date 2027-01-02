@@ -52,7 +52,7 @@ test('qualification evaluates visibility independently and never equates missing
   assert.equal(monitoring.prospectAssessment.decision,'Monitoring candidate');
   const work={key:'services',problem:'Repair estimate process unclear',work:'Explain garage door repair estimate inclusions and exclusions',evidence:[{url:replay.prospect.url,excerpt:replay.prospect.pages[0].text}],urls:[replay.prospect.url],confidence:'high',difficulty:'Low',status:'Improvement opportunity'};
   const ready=actionableIntelligence(replay.prospect,visible,[work]);
-  assert.equal(ready.prospectAssessment.decision,'Ready to pitch','A verified customer-facing improvement can qualify even with strong AI visibility');
+  assert.equal(ready.prospectAssessment.decision,'Research further','High factual confidence and customer-facing wording alone do not establish $750 value');
   assert.equal(ready.prospectAssessment.visibilityWeakness.missedRecommendations,0);
   assert.ok(ready.prospectAssessment.feasibility.required.length);
   assert.equal(actionableIntelligence(replay.prospect,{observations:[{...replay.observations[0],recommendationEligible:false}]},[]).prospectAssessment.decision,'Research further');

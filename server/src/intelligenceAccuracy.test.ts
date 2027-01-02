@@ -58,6 +58,6 @@ test('cosmetic inconsistencies do not qualify prospects; overlapping page work f
   assert.equal(cosmetic.prospectAssessment.decision,'Research further');
   assert.equal(cosmetic.monthlyStrategy.status,'Do not propose a subscription yet');
   const project=actionableIntelligence(raw,{observations:[obs]},[item('services','Estimate steps missing'),item('questions','Customer quote questions unanswered')]);
-  assert.equal(project.initialProject.deliverables.length,1);
-  assert.equal(project.initialProject.deliverables[0].validation.length,3);
+  assert.equal(project.initialProject.deliverables.length,0,'Repeated quote-process wording does not establish substantive paid scope');
+  assert.ok(project.initialProject.oneDayScope.deferred.some(o=>/Commercial value/.test(o.reason)));
 });

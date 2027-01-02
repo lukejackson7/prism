@@ -6,7 +6,7 @@ import {primaryPageText} from './interventionTargeting.js';
 import {validatedCompetitiveFindings,competitiveOptimizationInstructions,competitiveFindingSchema,competitiveFindingRejection} from './competitiveOptimization.js';
 
 type Row=Record<string,any>;
-export const researchYieldInstructions=`Evaluate strategic content, documented expertise, project evidence, industry authority, third-party presence and technical discoverability together. Begin with verified competitive advantages and the specific purchasing decisions they support. A supported capability is not proof of superiority over unresearched competitors. Derive bounded actions from existing process explanations, project records and professional knowledge; do not primarily search for deficiencies or credentials. Compare with the current page and cancel equivalent or low-value work.
+export const researchYieldInstructions=`Evaluate strategic content, documented expertise, project evidence, industry authority, third-party presence and technical discoverability together. Begin with verified competitive advantages and the specific purchasing decisions they support. Evaluate the sampled competitor passages and response-level cited sources supplied in context; distinguish recommendations, retrieval, citations and unverified associations. Explain where the business evidence currently appears and what meaningful incremental value any intervention adds. Missing competitive evidence remains unknown. A supported capability is not proof of superiority over unresearched competitors. Derive bounded actions from existing process explanations, project records and professional knowledge; do not primarily search for deficiencies or credentials. Compare with the current page and cancel equivalent or low-value work.
 Research failure describes a route, not absence of an advantage. Prefer exact issuer/record URLs, professional or project collaborators and identity anchors (official domain, grounded phone or registry identifier). Avoid generic indexes and similarly named people. Do not repeat factual questions through paraphrases. Use remaining authorized research for stronger sources or different viable interventions; retain failed originals as unresolved. Never reroute provider policy/access restrictions or uncertain billing.
 Return separately scoped findings for independently supported portions. Keep unresolved owner facts and their dependent actions deferred; evaluate another finding using only verified facts with its own destination, passages, purchasing contribution, permissions, counterevidence and validation. Do not strip a dependency from the same action or transfer unsupported claims to a smaller finding. Final draft approval and CMS access remain required. Rejecting an award, identity correction, credential or dataset must not end exploration of unrelated process, expertise, project and technical alternatives. No opportunity quota, forced project or visibility guarantee is allowed. Empty findings are valid after considering supported alternatives.`;
 const passage=z.object({url:z.string().url(),excerpt:z.string().min(12).max(1800)});
@@ -52,13 +52,29 @@ export function validatedResearchLeads(raw:Row,input:unknown):(z.infer<typeof re
 
 export const semanticResearchInstructions=`Reason about this individual business and its competitive ecosystem, not word matches or a mandatory list of opportunities. Identify at most six promising leads supported by exact supplied official passages. A named designation can warrant an original issuer search even without the word certified. Ordinary financing, an email, a job title or the word project do not establish original research. Original research needs an actual identifiable dataset, documented measurements, completed-work records or a method with a useful buyer question. Do not invent data availability, eligibility, deficiencies or editorial independence. Evaluate existing representation and counterevidence. Pursue the highest-value relevant leads NOW using the available web searches, including exact named issuer/designation queries where justified; do not return investigation instructions in place of research. Empty leads are valid. Return JSON: {researchLeads:[{dimension:'credentials'|'original'|'publication'|'profiles'|'entity'|'local'|'competitive'|'reputation',subject:verbatim short phrase from official evidence,rationale,buyerQuestion,query,evidence:[{url,excerpt:verbatim official passage}]}],sources:[{url,title,excerpt:discovery summary only,role:'credential'|'profile'|'mention'|'commercial'}],findings:[{targetUrl,before:{url,excerpt},after:{url,excerpt},process:{url,excerpt},buyerBenefit,proposedText}]}. Findings are optional specific off-site update PREPARATION deliverables: require an inspected identity-matched current record, exact official factual copy that makes that record more useful for a specific buyer, and an inspected publisher passage providing a legitimate update route. Include counterevidence; do not propose duplicate information, contradictory contact changes with unknown roles, invented deficiencies, or bulk directory submissions. proposedText must be verbatim within after.excerpt. process must quote the inspected publisher update route. researchLeads.evidence must use ONLY the supplied official passages, preserving their exact wording and URLs. Put newly discovered evidence in sources, not researchLeads.evidence. Source summaries and search answers remain discovery, never inspected evidence. Findings may be empty. Do not claim permissions or successful publication.`+"\n"+competitiveOptimizationInstructions;
 
+/** Preserve original whitespace for quotations; sanitization must never silently
+ * manufacture a passage that cannot be found in the inspected original. */
+function exactResearchPassage(value:unknown,limit:number){
+ if(typeof value!=='string')return '';
+ const safe=(s:string)=>businessText(s,s.length*2)===s.replace(/\s+/g,' ').trim();
+ const window=value.slice(0,limit);
+ if(safe(window))return window;
+ return window.split(/\n/).filter(s=>s.trim()&&safe(s)).sort((a,b)=>b.length-a.length)[0]??'';
+}
+
 /** Bounded, sanitized context includes actual business facts and inspected records, not CRM notes. */
 export function semanticResearchContext(raw:Row){
  const dependencies=new Set<string>((raw.ecosystemResearch?.pendingFindings??[]).flatMap((f:Row)=>[...(f.verificationUrls??[]),...(f.evidence??[]).map((e:Row)=>e.url)]));
  const orderedPages:Row[]=[...(raw.pages??[])].sort((a:Row,b:Row)=>Number(dependencies.has(b.url))-Number(dependencies.has(a.url)));
- const claims=['differentiators','customers','services','areas'].flatMap(k=>(raw.analysis?.[k]??[]).filter((c:Row)=>c.confidence==='high'&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt))).map((c:Row)=>({url:c.url,value:businessText(c.value,180),excerpt:businessText(c.excerpt,900)})));
- const verificationEvidence=(raw.ecosystemResearch?.pendingFindings??[]).slice(0,3).flatMap((f:Row)=>(f.evidence??[]).filter((e:Row)=>(raw.pages??[]).some((p:Row)=>p.url===e.url&&String(p.text??'').includes(e.excerpt))).slice(0,2).map((e:Row)=>({url:e.url,excerpt:businessText(e.excerpt,1800)})));
- const context={verificationEvidence,pendingProposals:(raw.ecosystemResearch?.pendingFindings??[]).slice(0,3).map((f:Row)=>({opportunity:f.opportunity,buyerQuestion:f.buyerQuestion,evidence:f.evidence,rejectionReason:f.rejectionReason,status:'Discovery only; verify exact inspected passages or return no finding'})),name:raw.analysis?.identity?.value,industry:raw.industry,location:raw.researchLocation,claims:claims.slice(0,24),
+ const claims=['differentiators','customers','services','areas'].flatMap(k=>(raw.analysis?.[k]??[]).filter((c:Row)=>c.confidence==='high'&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt))).map((c:Row)=>({url:c.url,value:businessText(c.value,180),excerpt:exactResearchPassage(c.excerpt,900)})));
+ const verificationEvidence=(raw.ecosystemResearch?.pendingFindings??[]).slice(0,3).flatMap((f:Row)=>(f.evidence??[]).filter((e:Row)=>(raw.pages??[]).some((p:Row)=>p.url===e.url&&String(p.text??'').includes(e.excerpt))).slice(0,2).map((e:Row)=>({url:e.url,excerpt:exactResearchPassage(e.excerpt,1800)})));
+ const currentFindings=[...(raw.analysis?.assessments??[]),...(raw.findings??[])].filter((f:Row)=>['Confirmed issue','Improvement opportunity','Insufficient evidence','Needs review'].includes(f.status))
+  .sort((a:Row,b:Row)=>{const significance=(f:Row)=>Number(/critical|high/i.test(f.severity??''))*16+Number(f.key==='identity-consistency')*8+Number(f.status==='Confirmed issue')*4;return significance(b)-significance(a);})
+  .slice(0,8).map((f:Row)=>({key:f.key,status:f.status,severity:f.severity,observation:businessText(f.problem??f.detail,900),evidence:(f.evidence??[]).slice(0,2).map((e:Row)=>({url:e.url,excerpt:exactResearchPassage(e.excerpt,450)})),limitation:'Prior finding, not permission or a new diagnosis. Revalidate original facts and technical conditions; retain serious conditions regardless of package scope.'}));
+ const context={currentFindings,
+  observedSearchBehavior:(raw.strategicContext?.observations??[]).slice(0,12).map((o:Row)=>({responseId:o.id,question:o.query,service:o.service,location:o.location,provider:o.provider,recommended:o.recommended,reviewRequired:o.reviewRequired,recommendationEligible:o.recommendationEligible,citations:o.citations,retrievedSources:(o.retrieval?.sources??[]).slice(0,8),answer:businessText(o.answer,500)})),
+  competitiveEvidence:(raw.strategicContext?.competitors??[]).slice(0,6).map((c:Row)=>({name:c.name,url:c.url,responseId:c.responseId,pages:(c.pages??[]).slice(0,2).map((p:Row)=>({url:p.url,text:businessText(primaryPageText(p,c.pages),900)})),limitation:'Sampled competitor evidence; eligibility and comparative advantages require review. No source-selection causation established.'})),
+  verificationEvidence,pendingProposals:(raw.ecosystemResearch?.pendingFindings??[]).slice(0,3).map((f:Row)=>({opportunity:f.opportunity,buyerQuestion:f.buyerQuestion,evidence:f.evidence,rejectionReason:f.rejectionReason,status:'Discovery only; verify exact inspected passages or return no finding'})),name:raw.analysis?.identity?.value,industry:raw.industry,location:raw.researchLocation,claims:claims.slice(0,24),
   // Shared navigation previously consumed most of each 1,100-character sample,
   // hiding the actual process and project evidence. All supplied URLs remain
   // originals; this is a bounded reading projection, never absence evidence.
@@ -67,21 +83,28 @@ export function semanticResearchContext(raw:Row){
    const start=h1?original.indexOf(h1):original.indexOf(primaryPageText(p,raw.pages).slice(0,60));
    // Select an original contiguous window. primaryPageText restores spacing for
    // matching, which must never become a fabricated "exact" quoted passage.
-   return {url:p.url,text:businessText(original.slice(Math.max(0,start)),2100)};
+   return {url:p.url,text:exactResearchPassage(original.slice(Math.max(0,start)),1400)};
   }),
-  inspectedSources:(raw.ecosystemResearch?.sources??[]).filter((s:Row)=>s.status==='inspected').slice(0,8).map((s:Row)=>({url:s.url,identity:s.identity,passages:(s.passages??[]).slice(0,3).map((p:Row)=>({url:p.url,page:p.page,excerpt:businessText(p.excerpt,4200)}))}))};
- // Keep valid JSON and retain the grounded claims before broad page samples.
- while(Buffer.byteLength(JSON.stringify(context))>30000&&context.pages.length)context.pages.pop();
- while(Buffer.byteLength(JSON.stringify(context))>30000&&context.inspectedSources.length)context.inspectedSources.pop();
- while(Buffer.byteLength(JSON.stringify(context))>30000&&context.claims.length)context.claims.pop();
+  inspectedSources:(raw.ecosystemResearch?.admittedSources??raw.ecosystemResearch?.sources??[]).filter((s:Row)=>s.status==='inspected').slice(0,8).map((s:Row)=>({url:s.url,identity:s.identity,passages:(s.passages??[]).slice(0,3).map((p:Row)=>({url:p.url,page:p.page,excerpt:exactResearchPassage(p.excerpt,1800)}))}))};
  const feedback={
   attemptedQuestions:(raw.ecosystemResearch?.dispatchCoverage??[]).map((q:Row)=>({query:q.query,status:q.status})).slice(0,8),
   unsuccessfulSources:(raw.ecosystemResearch?.sources??[]).filter((s:Row)=>s.status!=='inspected'||s.identity!=='matched').map((s:Row)=>({url:s.url,status:s.status,identity:s.identity})).slice(0,8),
   boundary:'These failed routes do not establish absence. Find independent supported alternatives; do not repeat the same question.'};
  const bounded={...context,researchFeedback:feedback};
- while(Buffer.byteLength(JSON.stringify(bounded))>30000&&bounded.pages.length)bounded.pages.pop();
- while(Buffer.byteLength(JSON.stringify(bounded))>30000&&bounded.inspectedSources.length)bounded.inspectedSources.pop();
- while(Buffer.byteLength(JSON.stringify(bounded))>30000&&bounded.claims.length)bounded.claims.pop();
+ // Balance evidence families instead of deleting every destination page
+ // before considering source volume. Retain at least one record per populated
+ // family; passage bounds keep that minimum comfortably under the byte cap.
+ while(Buffer.byteLength(JSON.stringify(bounded))>30000){
+  const families=[bounded.currentFindings,bounded.pages,bounded.inspectedSources,bounded.claims,bounded.observedSearchBehavior,bounded.competitiveEvidence,bounded.pendingProposals,bounded.verificationEvidence,bounded.researchFeedback.attemptedQuestions,bounded.researchFeedback.unsuccessfulSources];
+  const largest=families.filter(a=>a.length>1).sort((a,b)=>Buffer.byteLength(JSON.stringify(b))-Buffer.byteLength(JSON.stringify(a)))[0];
+  if(!largest){
+   // A single oversized untrusted observation/proposal may still exceed the
+   // budget. Drop that context, never truncate it into invalid evidence JSON.
+   const oversized=families.filter(a=>a.length).sort((a,b)=>Buffer.byteLength(JSON.stringify(b))-Buffer.byteLength(JSON.stringify(a)))[0];
+   if(!oversized)break;
+   oversized.pop();
+  }else largest.pop();
+ }
  return JSON.stringify(bounded);
 }
 

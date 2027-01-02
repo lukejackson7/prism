@@ -1,3 +1,4 @@
+import {interventionValue} from './interventionValue.js';
 // Local quality gate shared by analysis, saved-research replay and report preparation.
 // Rejected proposals remain available to diagnostics; they cannot become paid scope.
 import {supportedComparison} from './serviceSemantics.js';
@@ -154,10 +155,11 @@ function initialDeferral(o:Row,contentDevelopment=false){
   const facts=businessFactDependency(o);if(facts)return facts;
   const restrictions=contentRestrictions(o.work??'');
   if(restrictions.excluded)return 'Excluded service activity';
-  if(o.competitiveFinding&&sourcePreparation(o.competitiveFinding)&&(!o.planningOnly||/^Content Development/.test(o.planningOnly)))return '';
   if(o.planningOnly&&!(contentDevelopment&&o.contentDevelopmentRequired&&/^Content Development/.test(o.planningOnly)))return o.planningOnly;
   if(o.contentDevelopmentRequired&&!contentDevelopment)return 'Content Development and separate agreed production scope required';
   if(maintenanceOnly(o))return 'Routine maintenance outside commercial scope';
+  if(!interventionValue(o).sufficient)return 'Commercial value unresolved: '+interventionValue(o).reason;
+  if(o.confidence!=='high')return 'Factual confidence remains provisional; verify the cited current facts before execution scope';
   if(o.comparativeFeature)return 'Optional benchmark; confirm business capability and customer value';
   if(restrictions.newContent&&!contentDevelopment)return 'Content Development disabled; new content deferred';
   if(o.competitiveFinding&&o.delivery==='preparation'&&o.competitiveFinding.content!=='external')return '';
@@ -204,5 +206,5 @@ export function commercialQualification(items:Row[],verified:boolean,configurati
  const meaningful=items.filter(o=>!maintenanceOnly(o)&&! /hypothes|partially verified/i.test(o.evidenceStatus??'')&&
    (!o.status||['Confirmed issue','Improvement opportunity'].includes(o.status)));
  const workload=consolidatedWorkload(meaningful,configuration);
- return {meaningful,workload,suitable:verified&&meaningful.some(o=>o.confidence==='high'&&!o.comparativeFeature&&inScope(workload,o))};
+ return {meaningful,workload,valueReview:meaningful.map(o=>({id:o.id,problem:o.problem,...interventionValue(o)})),suitable:verified&&meaningful.some(o=>o.confidence==='high'&&interventionValue(o).sufficient&&!o.comparativeFeature&&inScope(workload,o))};
 }

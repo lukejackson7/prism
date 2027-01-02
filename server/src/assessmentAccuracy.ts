@@ -14,6 +14,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  // Recover matching saved evidence; never invent a passage to fill that gap.
  const withEvidence=(o:Record<string,any>)=>{
    o={...o,optimizationCategory:optimizationApproach(o)};
+   if(o.competitiveFinding)o={...o,confidence:o.competitiveFinding.factualConfidence??'medium'};
    if(businessFactDependency(o))o={...o,planningOnly:businessFactDependency(o)};
    if(o.competitiveFinding&&sourcePreparation(o.competitiveFinding))o={...o,contentDevelopmentRequired:false,planningOnly:/^Content Development/.test(o.planningOnly??'')?undefined:o.planningOnly};
    // Lower-bound duration claims can coexist with a fixed start year. They do
@@ -53,7 +54,7 @@ export function validatedAssessment(a:Assessment,targetEvidence:Record<string,an
  const rejected=[...new Map([...(p.opportunities??[]),...(p.businessOpportunities??[])].map(withEvidence).filter(o=>!eligible(o)).map(o=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()];
  const requalified=removed||!qualification.suitable||p.prospectAssessment?.decision!=='Ready to pitch';
  const discoveryDiagnosis=p.discoveryDiagnosis?{...p.discoveryDiagnosis,websiteEvidence:p.discoveryDiagnosis.websiteEvidence.filter(f=>!evidenceAdmission({...f,problem:f.observation}))}:undefined;
- return {...a,findings,...(requalified?{summary:`${a.business}: corrected evidence projection identifies ${oneDayScope.recommended.length} executable priorities. Rejected historical claims remain diagnostic; visibility outcomes are unproven.`}:{}),...(initialProject?{plan:recommendedPlan}:removed?{plan:businessOpportunities.map(o=>o.work).join('\n')||recommendedPlan}:{ }),optimizationPlan:{...p,competitors,opportunities,businessOpportunities,initialProject,discoveryDiagnosis,
+ return {...a,findings,...(requalified?{summary:`${a.business}: corrected evidence projection identifies ${oneDayScope.recommended.length} executable priorities. Rejected historical claims remain diagnostic; visibility outcomes are unproven.`}:{}),...(initialProject?{plan:recommendedPlan}:removed?{plan:businessOpportunities.map(o=>o.work).join('\n')||recommendedPlan}:{ }),optimizationPlan:{...p,valueReview:qualification.valueReview,criticalFindings:businessOpportunities.filter(o=>o.businessPriority===0||o.status==='Confirmed issue'&&o.implementationImpact===1).map(o=>({...o,executionDisposition:o.planningOnly??oneDayScope.deferred.find(d=>d.id===o.id&&d.problem===o.problem)?.reason??'Conditional execution approval required'})),competitors,opportunities,businessOpportunities,initialProject,discoveryDiagnosis,
    ...(p.holisticStrategy?{holisticStrategy:{...p.holisticStrategy,strategy:{...p.holisticStrategy.strategy,initialScope:oneDayScope.recommended,deferred:oneDayScope.deferred}}}:{}),
    rejectedRecommendations:[...new Map([...(p.rejectedRecommendations??[]),...rejected.map(o=>({...o,rejectionReason:recommendationRejection(o,{industry:a.industry,pages:targetEvidence.filter(e=>typeof e.text==='string'),ecosystemResearch:p.holisticStrategy?.ecosystemResearch})||'Comparative evidence no longer supports this claim'}))].map((o:Record<string,any>)=>[JSON.stringify([o.key,o.problem,o.work]),o])).values()],
    ...{priorities:businessOpportunities.filter(o=>inScope(oneDayScope,o)).slice(0,3),confirmedImplementationOpportunities:businessOpportunities},

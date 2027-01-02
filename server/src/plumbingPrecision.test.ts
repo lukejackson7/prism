@@ -11,7 +11,7 @@ test('saved Austin operation: all ten targets, publisher exclusion, report #34 a
  createApp(async()=>{throw Error('Offline crawl blocked');},async()=>{throw Error('Offline discovery blocked');});
  const result=plumbingPrecisionReplay();
  assert.ok(result.afterQueries<result.beforeQueries/2);
- assert.ok(result.results.some((r:any)=>r.after.proactive.length));
+ assert.ok(result.results.every((r:any)=>r.after.proactive.length===0),'No automatic fact-relocation projects');
 });
 
 const raw={url:'https://target.example/',industry:'Plumbing',researchLocation:'Austin, Texas',analysis:{identity:{value:'Target Plumbing'},services:[{value:'Plumbing'}],areas:[{value:'Austin'}]}};

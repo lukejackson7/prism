@@ -59,9 +59,9 @@ test('explicit initial strategic drafting is bounded by configuration, evidence 
  const input={assessment,reportId:40,revision:1,auditId:1095};
  assert.equal(generateImplementationPrompt(input).mode,'investigation_only');
  const enabled=generateImplementationPrompt({...input,configuration});
- assert.equal(enabled.mode,'implementation');
- assert.ok(enabled.markdown.includes('Recommended implementation: Revalidate, then Create a purchasing guide'));
- assert.ok(enabled.markdown.includes('shared one-day budget'));
+ assert.equal(enabled.mode,'investigation_only','Enabling production capacity does not establish buyer value');
+ assert.ok(enabled.markdown.includes('No qualified implementation scope'));
+ assert.ok(enabled.markdown.includes('Commercial value unresolved'));
  assert.equal(consolidatedWorkload(Array.from({length:30},()=>o),configuration).estimatedHours<=8,true);
  assert.equal(packageConfiguration('foundation').contentDevelopment,false);
  const c={...fixture.angelo.opportunities.find((p:any)=>p.competitiveFinding).competitiveFinding,
@@ -76,5 +76,5 @@ test('explicit initial strategic drafting is bounded by configuration, evidence 
  c.evidence=[{url:e.officialPages[0].url,excerpt:e.officialPages[0].text.slice(0,400)}];
  const candidate=competitiveOptimizations({url:c.targetUrl,pages:e.officialPages,ecosystemResearch:{...e,findings:[c]}})[0];
  const business={...fixture.assessment,business:'J. Angelo Design Build',website:c.targetUrl,findings:[],optimizationPlan:{opportunities:[candidate],holisticStrategy:{ecosystemResearch:e}}};
- assert.equal(generateImplementationPrompt({...input,assessment:business,configuration}).mode,'implementation','Configured strategic drafting belongs to competitive work at the official destination, without external execution rights');
+ assert.equal(generateImplementationPrompt({...input,assessment:business,configuration}).mode,'investigation_only','Repackaging an existing service description has no demonstrated substantive value');
 });

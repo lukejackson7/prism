@@ -54,5 +54,5 @@ test('off-site packet requires inspected current record, exact official copy and
  const current={...context,ecosystemResearch:{...context.ecosystemResearch,officialPages:context.pages,expiresAt:new Date(Date.now()+86400000).toISOString()}};
  const plan=actionableIntelligence(current,{},[]);
  assert.ok(plan.confirmedImplementationOpportunities.some((o:any)=>o.offsitePreparation),'Supported drafting work reaches executable opportunity planning');
- assert.ok(plan.initialProject.oneDayScope.recommended.some((r:any)=>r.id.startsWith('source-preparation:')),'The exact packet can enter the bounded selected scope');
+ assert.equal(plan.initialProject.oneDayScope.recommended.length,0,'An exact-source packet is a candidate, not evidence of substantive engagement value');
 });

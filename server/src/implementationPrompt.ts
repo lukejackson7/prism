@@ -125,7 +125,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
     const planningOnly=businessFactDependency(o)??(configuration.contentDevelopment&&o.contentDevelopmentRequired&&/^Content Development/.test(o.planningOnly??'')?undefined:o.planningOnly)??(!packageModules.includes(module)||category==='Longer-term authority opportunities'||category==='Controlled experiments'?'Planning only; separate approval required':
       undefined);
     groups[category].push({index,planningOnly,id:`assessment:${reportId}:opportunity:${index+1}`,sourceFindingId:promptText(o.findingId,200),finding,support,pages,work,
-      confidence:o.confidence,status:o.status,evidenceStatus:o.evidenceStatus,businessPriority:o.businessPriority,implementationImpact:o.implementationImpact,
+      valueAssessment:(o.valueAssessment??o.competitiveFinding?.valueAssessment)?{...(o.valueAssessment??o.competitiveFinding?.valueAssessment),currentState:evidence((o.valueAssessment??o.competitiveFinding?.valueAssessment).currentState)}:undefined,customerImpact:o.customerImpact,claim:o.claim,externalIntervention:o.externalIntervention,externalReview:o.externalReview,confidence:o.confidence,status:o.status,evidenceStatus:o.evidenceStatus,businessPriority:o.businessPriority,implementationImpact:o.implementationImpact,
       relatedQuestions:strategyReference(o.relatedQuestions??[]),
       delivery:o.delivery,competitiveFinding:o.competitiveFinding,offsitePreparation:o.offsitePreparation,estimatedExternalHours:o.estimatedExternalHours,contentDevelopmentRequired:o.contentDevelopmentRequired,
       externalVerification:o.externalReview?strategyReference(o.externalReview):undefined,
@@ -186,6 +186,7 @@ export function generateImplementationPrompt(input:{assessment:Assessment;analys
       queries:texts(o.queries).slice(0,2).map(v=>promptText(v,300)),sources:list(o.sources).sort((a,b)=>Number(b.relationship==='first-party host')-Number(a.relationship==='first-party host')).slice(0,2).map(s=>({url:promptUrl(s.url),kind:promptText(s.kind,100)})),
       citations:list(o.citations).sort((a,b)=>Number(b.relationship==='first-party host')-Number(a.relationship==='first-party host')).slice(0,2).map(c=>({url:promptUrl(c.url),support:promptText(c.support,100),evidence:evidence(list(c.mappings).map(m=>({url:c.url,excerpt:m.sourceExcerpt})))}))})):['Retrieval evidence unavailable in this saved assessment; do not infer a cause.'],
     discoveryEvidenceLimit:'Every saved response is represented by source ID. Up to two queries, sources and citations per answer, prioritizing first-party host references; excerpts are registered once, at most 350 characters. Full records remain in the saved assessment and audit. Omitted evidence is unknown. No observed citation is not proof of non-retrieval. Observed facts, inferred explanations and unknowns must stay separate. Do not turn a retrieval hypothesis into an implementation task or claim citation attachment verifies factual support. Inspect actual source passages before asserting relevance, independent corroboration or stronger competitor evidence. Verify implemented deficiencies independently; recommendation changes are not proof of causation.',
+    criticalFindings:list(plan?.criticalFindings).map(o=>({finding:promptText(o.problem),disposition:promptText(o.executionDisposition),evidence:evidence(o.evidence),rule:'Severity remains visible regardless of purchased scope; no execution authorization inferred.'})),
     limitations:texts(a.limitations).slice(0,12).map(v=>promptText(v,500))};
 
   const tasks=Object.values(groups).flat().sort((a,b)=>a.index-b.index);
@@ -247,6 +248,7 @@ Independent outcome measurement (subsequent, not local acceptance): ${tasks[0]?.
     ...(t.competitiveSupport.length?[`- Comparative policy evidence: ${cite(t.competitiveSupport)}`]:[]),
     `- Affected pages / destination candidates (resolve exact target before editing): ${t.pages.join(', ')}`,`- Recommended implementation: Revalidate, then ${t.work}`,
     `- Plausible AI visibility mechanism (unproven): ${t.benefit}`,
+    `- Incremental buyer/source value and engagement rationale: ${promptText(t.valueAssessment?.incrementalValue??'Specific verified customer or functional correction; no visibility lift established',1800)} ${promptText(t.valueAssessment?.valueReason??'',1800)}`,
     `- Expected commercial relevance: ${typeof t.commercialRelevance==='string'?t.commercialRelevance:JSON.stringify(t.commercialRelevance)}`,
     `- Validation criteria (plus shared checks): ${t.validation.filter((check:string)=>!sharedValidation.includes(check)).join(' ')||'Shared checks apply.'}`,
     `- Optimization category: ${t.optimizationCategory}. ${t.limitations.join(' ')}`,

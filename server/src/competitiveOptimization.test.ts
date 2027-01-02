@@ -27,10 +27,10 @@ test('competitive contract qualifies on an already-correct business with success
  assert.equal(semanticDiscovery(raw,JSON.stringify({findings:[finding]}),[]).findings.length,1);
  const items:any[]=[];const plan=actionableIntelligence(raw,{observations:[{id:1,query:finding.buyerQuestion,service:'Acoustic consulting',location:'Austin',recommended:true,mentioned:true,cited:true}]},items);
  assert.equal(items.length,1);assert.equal(items[0].optimizationCategory,'competitive');
- assert.equal(plan.initialProject.oneDayScope.recommended.length,1);assert.ok(plan.initialProject.oneDayScope.estimatedHours<=8);
+ assert.equal(plan.initialProject.oneDayScope.recommended.length,0,'Factual admission alone does not establish incremental commercial value');assert.ok(plan.initialProject.oneDayScope.estimatedHours<=8);
  const assessment:any={business:'Acoustic Lab',website:raw.url,industry:raw.industry,verification:raw.verification,services:['Acoustic consulting'],samples:[],findings:[],date:'2026-12-31',auditDate:'2026-12-31',pages:2,title:'Assessment',summary:'',plan:'',delivered:[],optimizationPlan:{...plan,opportunities:items,businessOpportunities:items}};
  const p=generateImplementationPrompt({assessment,analysis:raw.analysis,pages:raw.pages,reportId:1,revision:1,auditId:1});
- assert.equal(p.mode,'implementation');assert.match(p.markdown,/controlled noise measurements/);assert.match(p.testingMarkdown,/equipment/);
+ assert.equal(p.mode,'investigation_only');assert.match(p.markdown,/controlled noise measurements/);assert.match(p.testingMarkdown,/equipment/);
  assert.equal(JSON.stringify(raw),original);
 });
 test('source summaries, invented passages, unrelated external identities and absent originals cannot establish competitive work',()=>{
@@ -65,13 +65,13 @@ test('preparation delivers only a source packet and is budgeted within the one-d
  const {raw,finding}=fixture();raw.ecosystemResearch.findings=[{...finding,delivery:'preparation',actions:'Prepare a source packet of the existing measured equipment values and test conditions for owner review. Include the source titles and attribution. Do not publish or contact any publisher.'}];
  const items:any[]=[];const plan=actionableIntelligence(raw,{observations:[]},items);
  assert.equal(items.length,1);assert.equal(items[0].offsitePreparation,true);
- assert.equal(plan.initialProject.oneDayScope.recommended.length,1);
+ assert.equal(plan.initialProject.oneDayScope.recommended.length,0,'Factual admission alone does not establish incremental commercial value');
  assert.ok(plan.initialProject.oneDayScope.estimatedHours<=8);
  assert.match(items[0].implementationPlan.estimateBasis,/excludes submission/);
  const assessment:any={business:'Acoustic Lab',website:raw.url,industry:raw.industry,verification:raw.verification,services:['Acoustic consulting'],samples:[],findings:[],date:'2026-12-31',auditDate:'2026-12-31',pages:2,title:'Assessment',summary:'',plan:'',delivered:[],optimizationPlan:{...plan,opportunities:items,businessOpportunities:items}};
  const p=generateImplementationPrompt({assessment,analysis:raw.analysis,pages:raw.pages,reportId:1,revision:1,auditId:1});
- assert.equal(p.mode,'implementation','Private existing-evidence preparation belongs to competitive differentiation, without adding external publication rights');
- assert.match(p.markdown,/Prepare a source packet/);
+ assert.equal(p.mode,'investigation_only','An ordinary source packet has no automatically established $750 value');
+ assert.match(p.markdown,/No qualified implementation scope/);
  raw.ecosystemResearch.findings=[{...finding,delivery:'preparation',content:'external'}];
  assert.equal(consolidatedWorkload(competitiveOptimizations(raw)).recommended.length,0,'External execution retains its separate package boundary');
 });
@@ -95,7 +95,7 @@ test('single-click acquisition retains competitive findings from existing discov
  try{
   const start=await f.call('/research',{kind:'analyze',website:'https://competitive-workflow.example/',location:'Austin',approved:true,maxBudget:4,holisticResearch:true});
   const done=await f.wait(start.id);
-  assert.equal(searches,2,'Reuse the two existing source-discovery requests');assert.ok(done.committed<=4);
+  assert.equal(searches,3,'Use the existing bounded synthesis request when the proposed packet lacks demonstrated value');assert.ok(done.committed<=4);
   const result=(await f.call(`/research/${start.id}/ecosystem-results`)).businesses[0];
   assert.ok(result.evidence.findings.some((c:any)=>c.kind==='competitive'));
   assert.equal(result.evidence.sources.length,0,'No external defect or matched external record is needed');

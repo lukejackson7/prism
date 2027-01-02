@@ -21,14 +21,15 @@ test('assessment 43 withholds municipal assertions while preserving the model-ho
  assert.match(competitiveFindingRejection(raw,packet),/Verification dependency.*Hutto/);
  assert.match(competitiveFindingRejection(raw,packet),/Austin/);
  const result=validatedAssessment(a,raw.pages),scope=result.optimizationPlan!.initialProject!.oneDayScope;
- assert.ok(scope.recommended.some((o:any)=>o.work===model.actions));
+ assert.equal(scope.recommended.length,0,'The historical model-home proposal lacks a substantive incremental-value evaluation');
+ assert.ok(scope.deferred.some((o:any)=>o.work===model.actions&&/Commercial value/.test(o.reason)));
  assert.ok(!scope.recommended.some((o:any)=>o.work===packet.actions));
  assert.ok(scope.estimatedHours<=8);
  assert.ok(result.optimizationPlan!.rejectedRecommendations!.some((o:any)=>o.work===packet.actions&&/Verification dependency/.test(o.rejectionReason)));
  assert.equal(JSON.stringify(saved),original);
  const p=generateImplementationPrompt({assessment:a,analysis:raw.analysis,pages:raw.pages,reportId:43,revision:1,auditId:saved.auditId,configuration:saved.configuration});
- assert.equal(p.mode,'implementation');assert.equal(p.configuration.contentDevelopment,false);
- assert.match(p.markdown,/Content Development: Disabled/);assert.ok(p.markdown.includes(model.actions));
+ assert.equal(p.mode,'investigation_only');assert.equal(p.configuration.contentDevelopment,false);
+ assert.match(p.markdown,/Content Development: Disabled/);assert.match(p.markdown,/No qualified implementation scope/);
  assert.ok(!p.markdown.includes(packet.actions),'Unsupported work cannot leak through implementation or strategy context');
  assert.ok(!p.testingMarkdown.includes(packet.actions));
 });
@@ -76,7 +77,7 @@ test('the selected package content setting reaches assessment qualification with
  const assessment={...a,optimizationPlan:{...a.optimizationPlan,opportunities:items,businessOpportunities:items}};
  const configuration={...packageConfiguration(),contentDevelopment:true};
  assert.equal(validatedAssessment(assessment,raw.pages).optimizationPlan!.initialProject!.oneDayScope.recommended.length,0);
- assert.equal(validatedAssessment(assessment,raw.pages,configuration).optimizationPlan!.initialProject!.oneDayScope.recommended.length,1);
+ assert.equal(validatedAssessment(assessment,raw.pages,configuration).optimizationPlan!.initialProject!.oneDayScope.recommended.length,0,'Content capacity cannot supply commercial justification');
  const prompt=generateImplementationPrompt({assessment,analysis:raw.analysis,pages:raw.pages,reportId:43,revision:1,auditId:saved.auditId,configuration});
  assert.equal(prompt.configuration.contentDevelopment,true);assert.match(prompt.markdown,/Content Development: Enabled/);
  assert.ok(!validatedAssessment(a,raw.pages,configuration).optimizationPlan!.initialProject!.oneDayScope.recommended.some((o:any)=>o.work===packet.actions));
@@ -85,28 +86,12 @@ test('the selected package content setting reaches assessment qualification with
 
 test('assessment 43 paired handoffs keep explicit selected IDs, gated work and bounded acceptance consistent',()=>{
  const p=generateImplementationPrompt({assessment:a,analysis:raw.analysis,pages:raw.pages,reportId:43,revision:1,auditId:saved.auditId,configuration:saved.configuration});
- const scope=(markdown:string)=>JSON.parse(markdown.split('## Consolidated implementation scope\n')[1].split('\nIndividual task estimates')[0]);
- const implementation=scope(p.markdown),validation=scope(p.testingMarkdown);
- assert.deepEqual(implementation,validation);
- assert.deepEqual(new Set(implementation.recommendedTaskIds),new Set(['assessment:43:opportunity:1']));
- assert.ok(implementation.deferred.some((o:any)=>o.id==='assessment:43:opportunity:3'&&/Owner-dependent/.test(o.reason)));
- const batched=implementation.batches.flatMap((b:any)=>b.taskIds);
- assert.equal(batched.length,new Set(batched).size);
- assert.deepEqual(new Set(batched),new Set(implementation.recommendedTaskIds));
- for(const deferred of implementation.deferred)assert.ok(!batched.includes(deferred.id));
- assert.doesNotMatch(JSON.stringify(implementation),/taskIndexes/);
+ assert.equal(p.mode,'investigation_only');
  for(const markdown of [p.markdown,p.testingMarkdown]){
-  assert.doesNotMatch(markdown,/locate its documented planning and approval process/);
-  assert.match(markdown,/exact URL and local file\/CMS target/);
-  assert.match(markdown,/destination as BLOCKED until resolved/);
-  assert.match(markdown,/owner-dependent facts\/rights\/approvals and access-dependent work/);
-  assert.match(markdown,/local implementation acceptance/);
-  assert.match(markdown,/full selected engagement completion/);
-  assert.match(markdown,/production readiness/);
-  assert.match(markdown,/subsequent AI visibility measurement/);
-  assert.match(markdown,/active inspection, implementation, independent validation and handoff effort separately from elapsed waiting/);
-  assert.match(markdown,/Agent runtime is not the service delivery estimate/);
-  const shared='Published content matches approved facts and the agreed work.';
-  assert.equal(markdown.split(shared).length-1,1,'Repeated task validation appears once');
+  assert.match(markdown,/No qualified implementation scope/);
+  assert.doesNotMatch(markdown,/Scope: Proposed initial engagement/);
  }
+
+ assert.ok(!p.markdown.includes(packet.actions));
+ assert.ok(!p.testingMarkdown.includes(packet.actions));
 });

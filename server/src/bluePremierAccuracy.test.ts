@@ -1,3 +1,4 @@
+import {fixtureValue} from '../../scripts/strategy-value-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -89,7 +90,8 @@ test('shared-page batches count setup once and optional capabilities are deferre
  const tasks=[{problem:'Coverage',work:'Standardize verified coverage',urls:['https://example.com/','https://example.com/services'],required:['Confirm the intended service-area list']},
  {problem:'Clarity',work:'Format existing service copy',urls:['https://example.com/services','https://example.com/contact']},
  {problem:'Availability',work:'Document availability',urls:['https://example.com/'],comparativeFeature:'same-day'}];
- const result=consolidatedWorkload(tasks);
+ const reviewed=tasks.map(o=>({...o,confidence:'high',evidence:[{url:o.urls[0],excerpt:'Synthetic confirmed coverage and service request instructions.'}],valueAssessment:fixtureValue([{url:o.urls[0],excerpt:'Synthetic confirmed coverage and service request instructions.'}],'Complete a service request in the confirmed coverage.','The synthetic scheduling control stipulates a consequential eligibility and request correction.')}));
+ const result=consolidatedWorkload(reviewed);
  assert.equal(result.batches.length,1);
  assert.equal(result.recommended.length,2);assert.equal(result.deferred.length,1);
  assert.deepEqual(result.range,{min:4,max:6.5});

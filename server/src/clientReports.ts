@@ -64,6 +64,10 @@ export function reportPriorities(a:Assessment){
 function minorMaintenance(f:{key?:string;label:string;detail:string;recommendation:string}){
   return maintenanceOnly({...f,problem:f.detail,work:f.recommendation})||/^page title$/i.test(f.label);
 }
+function listCriticalFindings(a:Assessment){
+ const items=a.optimizationPlan?.criticalFindings??[];
+ return items.length?'<h2>Critical findings</h2>'+items.map(o=>'<article><h3>'+esc(o.problem)+'</h3>'+paragraph(o.executionDisposition??o.planningOnly??'Execution scope requires review')+'<p>Severity is separate from the purchased package. This finding does not authorize implementation.</p></article>').join(''):'';
+}
 function maintenance(a:Assessment){
   const items=priorityFindings(a.findings).filter(minorMaintenance);
   return items.length?'<div class="maintenance"><h3>Minor maintenance</h3>'+items.map(f=>paragraph(f.detail+' '+f.recommendation)+' '+f.urls.map(u=>link(u)).join(' ')).join('')+'</div>':'';
@@ -87,7 +91,8 @@ function evidenceCards(a:Assessment){
   const e=a.optimizationPlan?.holisticStrategy?.ecosystemResearch as Record<string,any>|undefined;
   const research=e?.dispatchCoverage?.length?paragraph(`External research completed ${e.dispatchCoverage.filter((c:Record<string,any>)=>c.status==='ecosystem_complete').length} independent search questions out of ${e.dispatchCoverage.length} dispatched attempts; ${(e.sources??[]).filter((s:Record<string,any>)=>s.status==='inspected').length} selected original sources were inspected and ${(e.sources??[]).filter((s:Record<string,any>)=>s.identity==='matched').length} matched the business identity. ${(e.reviews??[]).length} specific changes have independent factual review and owner permission. Committed research cost: USD ${(e.costs??[]).reduce((s:number,c:Record<string,any>)=>s+(c.reported??c.reserved??0),0).toFixed(6)}; this includes retained reservations when provider charges are unavailable. These observations do not establish improved rankings, recommendations or revenue.`):'';
   const strategy=p.length&&a.optimizationPlan?.holisticStrategy?paragraph(`The recommended one-day project coordinates these changes across ${unique(p.flatMap(o=>o.urls)).length} selected destinations. Allow up to ${scope?.estimatedHours??8} hours including inspection, implementation, independent validation and handoff, conditional on access and factual approvals being ready. Validate the approved information, affected links and inquiry paths, and save before-and-after evidence. Evaluate visibility separately with authorized matching customer searches; improvement is not guaranteed.`):'';
-  return research+(p.length?strategy+p.map((o,i)=>`<article><h3>${i+1}. ${esc(o.title)}</h3>${o.title===o.finding?'':paragraph(o.finding)}${o.why!==o.finding?paragraph(o.why):''}${o.work!==o.finding?paragraph(o.work):''}<div class="source">${esc(o.priority)} priority | ${esc(o.verification)} | ${o.urls.map((u,i)=>link(u,`Page ${i+1}`)).join(' · ')} | Reviewed ${esc(a.auditDate?.slice(0,10)||'date unavailable')}</div></article>`).join(''):paragraph('The review did not identify changes with enough supporting evidence to recommend implementation.'));
+  const critical=listCriticalFindings(a);
+  return critical+research+(p.length?strategy+p.map((o,i)=>`<article><h3>${i+1}. ${esc(o.title)}</h3>${o.title===o.finding?'':paragraph(o.finding)}${o.why!==o.finding?paragraph(o.why):''}${o.work!==o.finding?paragraph(o.work):''}<div class="source">${esc(o.priority)} priority | ${esc(o.verification)} | ${o.urls.map((u,i)=>link(u,`Page ${i+1}`)).join(' · ')} | Reviewed ${esc(a.auditDate?.slice(0,10)||'date unavailable')}</div></article>`).join(''):paragraph('The review did not identify changes with enough supporting evidence to recommend implementation.'));
 }
 function platformResults(a:Assessment){
   return ['openai','claude','gemini'].map((provider,i)=>{

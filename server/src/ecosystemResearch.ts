@@ -58,10 +58,15 @@ export function sourceRelevance(raw:Row,c:Row){
  const trade=normalized(raw.industry).split(' '),base=name.filter(w=>!trade.includes(w));
  const named=name.length>0&&name.every(w=>(' '+label+' ').includes(' '+w+' '))||base.length>=2&&base.every(w=>(' '+label+' ').includes(' '+w+' '));
  const outbound=String(c.provenance??'').includes('official-site outbound');
+ // Public outbound links also include payment, login and generic product PDFs.
+ // These consume the same inspection cap but cannot verify the target business.
+ const route=new URL(c.url);
+ if(/paylink|paytrace|checkout|payment|\/(?:login|signup)(?:[/?#]|$)/i.test(route.hostname+route.pathname)||[...route.searchParams.keys()].some(k=>/token|signature|amountReadOnly|invoiceReadOnly/i.test(k)))return {eligible:false,reason:'Transactional or account route; no business evidence inspection value'};
  // Exact original URLs retained by grounded, provider-discovered proposals may
  // be generic issuer document names. Requiring the business name in the URL
  // prevents retrieval of precisely the originals needed to verify that name.
  const dependency=(raw.ecosystemResearch?.pendingFindings??[]).some((f:Row)=>(f.verificationUrls??[]).some((url:string)=>sourceEvidenceKey(url)===sourceEvidenceKey(c.url)));
+ if(!named&&!dependency&&/sample.{0,30}(?:guarantee|warranty)|(?:product|roof.deck).{0,20}(?:spec|data.sheet)|(?:specification|technical.data.sheet)/i.test(label))return {eligible:false,reason:'Generic product or sample document without a target-specific verification dependency'};
  const own=sourceHost(raw.url),official=own&&label.replace(/ /g,'').includes(own.replace(/[^a-z0-9]/g,''));
  // A known other city/state record is not a local record even for the same brand.
  const addressCities=(raw.analysis?.contacts??[]).filter((c:Row)=>c.confidence==='high'&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt))).flatMap((c:Row)=>{
@@ -84,7 +89,7 @@ export function inspectEcosystemSource(raw:Row,candidate:Row,source:Row,observed
  const contacts=(raw.analysis?.contacts??[]).filter((c:Row)=>c.confidence==='high'&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt))).map((c:Row)=>normalized(c.value)).filter((v:string)=>v.length>=7);
  const passages=pages.filter(p=>p.status===200&&typeof p.text==='string').map(p=>({url:p.url,page:p.documentPage,documentUrl:p.documentUrl,documentHash:p.documentHash,extraction:p.extraction,excerpt:p.text.slice(0,24000),structuredData:p.structuredData,observedAt}));
  const text=normalized(passages.map(p=>p.excerpt+' '+JSON.stringify(p.structuredData??[])).join(' '));
- const base=name.split(' ').filter(w=>!['llc','inc','corporation'].includes(w)&&!normalized(raw.industry).split(' ').includes(w));
+ const base=name.split(' ').filter(w=>!['llc','inc','corporation','company','co','ltd','the'].includes(w)&&!normalized(raw.industry).split(' ').includes(w));
  const named=!!name&&name.length>=5&&(text.includes(name)||base.join(' ').length>=5&&text.includes(base.join(' '))),linked=pages.some(p=>(p.links??[]).some((u:string)=>sourceHost(u)===own));
  const phones=(raw.analysis?.contacts??[]).filter((c:Row)=>c.confidence==='high'&&(raw.pages??[]).some((p:Row)=>p.url===c.url&&String(p.text??'').includes(c.excerpt)))
   .flatMap((c:Row)=>String(c.value).match(/(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}/g)??[]).map((v:string)=>v.replace(/\D/g,'').replace(/^1(?=\d{10}$)/,''));

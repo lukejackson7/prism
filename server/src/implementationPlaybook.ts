@@ -23,7 +23,7 @@ Mandatory regressions: missing provider/control coverage; intentional GPTBot/Cla
 `;
 
 // Immutable published version. Publish a new version when changing this methodology.
-export const implementationTemplateVersion = '5.3.4';
+export const implementationTemplateVersion = '5.4.0';
 export const implementationPlaybook = `## Standard implementation methodology
 Research the business as an entity across its digital ecosystem to maximize AI search discoverability, citation suitability, entity credibility and competitive recommendation potential. The selected modules are research dimensions, not mandatory implementation templates or a quota of deliverables. Derive interventions from this business, its industry, purchasing questions, eligible competitors and observed provider behavior. Mandatory safety and regression checks apply regardless of module selection. Inspect first and change only what current evidence justifies. Preserve already-correct implementations. Missing sampled information and incidental branding differences are not confirmed problems.
 

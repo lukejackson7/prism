@@ -72,7 +72,8 @@ test('three commercial stages separate bounded pilot from evidence-led ongoing w
  const opportunity=(key:string,problem:string,work:string,status='Improvement opportunity')=>({key,problem,work,status,confidence:'high',priority:'High',difficulty:'Low',evidence:[{url,excerpt:'HVAC repair'}],urls:[url],required:[],materials:[]});
  const obs=[1,2,3].map(id=>({id,query:'Who should I contact for HVAC repair in Austin?',service:'HVAC repair',location:'Austin',recommended:0,recommendationEligible:true,reviewRequired:false}));
  const plan=actionableIntelligence(raw,{observations:obs},[opportunity('questions','Estimate detail missing','Explain the HVAC repair quote process'),opportunity('accessibility','Broken booking form prevents inquiry','Repair and test the HVAC repair booking form','Confirmed issue')]);
- assert.match(plan.initialProject.deliverables[0].implementationSteps[0].work,/Repair and test/);
+ assert.equal(plan.initialProject.deliverables.length,0,'An asserted blocker without observed functional evidence cannot establish paid scope');
+ assert.ok(plan.criticalFindings.some(o=>/booking form/.test(o.problem)),'The serious finding remains prominent for investigation');
  assert.equal(plan.serviceStages.length,3);assert.equal(plan.monitoringPilot.status,'Optional monitoring pilot for review');assert.match(plan.monitoringPilot.duration,/Three/);assert.match(plan.monitoringPilot.successCriteria,/not a success condition/);
  assert.equal(plan.monthlyStrategy.status,'Do not propose a subscription yet');assert.match(plan.monthlyStrategy.entryCriteria,/New source or customer evidence/);
  assert.match(plan.monitoringPilot.deliverables.at(-1)!,/stop/);

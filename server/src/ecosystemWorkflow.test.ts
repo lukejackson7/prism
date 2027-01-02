@@ -69,7 +69,7 @@ test('claim comparisons require separate original evidence, independent review, 
  const purchasing=placementEvidence.claims.comparisons.find((c:any)=>c.field==='quote process');assert.equal(purchasing.official.length,0);
  const placementReview={...review,comparisonId:purchasing.id,evidenceHash:ecosystemHash(placementSources),afterClaimId:purchasing.external.id,interventionKind:'evidence placement',targetUrl:url,beforeExcerpt:raw.pages[0].text,accessMode:'website CMS edit'};
  placementEvidence.reviews=[validateExternalReview(placementEvidence,placementReview)];
- const placement=externalOpportunities({...raw,ecosystemResearch:placementEvidence});assert.equal(placement.length,1);assert.equal(placement[0].status,'Improvement opportunity');assert.match(placement[0].work,/link the original record/);assert.equal(commercialQualification(placement,true).suitable,true);
+ const placement=externalOpportunities({...raw,ecosystemResearch:placementEvidence});assert.equal(placement.length,1);assert.equal(placement[0].status,'Improvement opportunity');assert.match(placement[0].work,/link the original record/);assert.equal(commercialQualification(placement,true).suitable,false,'Reviewed fact placement alone does not establish substantive $750 value');
  placementEvidence.officialPages[0].structuredData=[{booking:purchasing.external.value}];
  assert.throws(()=>validateExternalReview(placementEvidence,placementReview),/already accessible/);
  const credentialSources=[inspected()];credentialSources[0].passages[0].excerpt=credentialSources[0].passages[0].excerpt.replace('TACLB12345','TACLB99999');

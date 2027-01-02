@@ -31,7 +31,7 @@ export function originalClaimValidation(claim:Row,pages:Row[]=[]):string{
 export function evidenceAdmission(o:Row,context:Row={}){
  // Apply the same prose boundary to ordinary assessment interventions. Keep
  // observed competitor answers and research metadata outside the proposed work.
- const proposal={evidence:o.evidence,problem:o.problem,work:o.work,why:o.why,commercialRelevance:o.commercialRelevance,materials:o.materials,required:o.required,independentAcceptance:o.independentAcceptance,
+ const proposal={valueAssessment:o.valueAssessment,evidence:o.evidence,problem:o.problem,work:o.work,why:o.why,commercialRelevance:o.commercialRelevance,materials:o.materials,required:o.required,independentAcceptance:o.independentAcceptance,
   steps:o.implementationPlan?.steps,ownerApprovals:o.implementationPlan?.ownerApprovals,validation:o.implementationPlan?.validation};
  if(!o.competitiveFinding&&(context.url||context.pages?.length||context.ecosystemResearch?.officialPages?.length)){
   const rejection=interventionClaimRejection(proposal,context);if(rejection)return rejection;
@@ -41,7 +41,7 @@ export function evidenceAdmission(o:Row,context:Row={}){
   const raw={...context,url:context.url??pages?.[0]?.url,pages};
   const rejection=competitiveFindingRejection(raw,o.competitiveFinding);if(rejection)return rejection;
   const c=o.competitiveFinding;
-  if(o.work!==c.actions||o.problem!==c.opportunity||o.why!==c.mechanism||o.commercialRelevance!==c.commercialRelevance||o.optimizationCategory!=='competitive'||o.status!=='Improvement opportunity'||o.page!==c.targetUrl||JSON.stringify(o.evidence)!==JSON.stringify(c.evidence)||o.delivery!==c.delivery||o.contentDevelopmentRequired!==(c.content==='new'&&!sourcePreparation(c))||o.offsitePreparation!==(c.delivery==='preparation')||((['owner-dependent','longer-term'].includes(c.delivery)||c.content!=='existing'&&!sourcePreparation(c))&&!o.planningOnly)||!c.permissions.every((v:string)=>o.required?.includes(v))||!c.independentValidation.every((v:string)=>o.independentAcceptance?.includes(v)))return 'Competitive intervention differs from its validated source proposal or execution boundary';
+  if(o.confidence!==(c.factualConfidence??'medium')||JSON.stringify(o.valueAssessment)!==JSON.stringify(c.valueAssessment)||o.work!==c.actions||o.problem!==c.opportunity||o.why!==c.mechanism||o.commercialRelevance!==c.commercialRelevance||o.optimizationCategory!=='competitive'||o.status!=='Improvement opportunity'||o.page!==c.targetUrl||JSON.stringify(o.evidence)!==JSON.stringify(c.evidence)||o.delivery!==c.delivery||o.contentDevelopmentRequired!==(c.content==='new'&&!sourcePreparation(c))||o.offsitePreparation!==(c.delivery==='preparation')||((['owner-dependent','longer-term'].includes(c.delivery)||c.content!=='existing'&&!sourcePreparation(c))&&!o.planningOnly)||!c.permissions.every((v:string)=>o.required?.includes(v))||!c.independentValidation.every((v:string)=>o.independentAcceptance?.includes(v)))return 'Competitive intervention differs from its validated source proposal or execution boundary';
   // The contract above checks external passages against inspected records too.
   return interventionClaimRejection(proposal,raw);
  }

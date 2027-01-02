@@ -67,9 +67,7 @@ test('corroboration derives from business evidence across issuers and cancels ex
  const raw={url,industry:'HVAC',pages:[{url:page,text,headings:[{text:'Heating repair'}],links:[],externalLinks:[]}],
    analysis:{services:[{value:'Heating repair'}],differentiators:[{value:'North Star Institute certified contractor',url:page,excerpt:text,confidence:'high'}]},
    ecosystemResearch:{sources:[{url:record,status:'inspected',identity:'matched',recordRole:'original issuer',passages:[{url:record,excerpt:'Example Heating holds North Star Institute certification.'}]}]}};
- const candidates=corroborationLinks(raw);assert.equal(candidates.length,1);
- assert.match(candidates[0].work,/North Star Institute/);assert.match(candidates[0].work,/visible descriptive link/);
- assert.match(candidates[0].limitations.join(' '),/not proof of issuer authority/);
+ const candidates=corroborationLinks(raw);assert.equal(candidates.length,0,'A credential record alone does not choose a paid intervention');
  assert.equal(corroborationLinks({...raw,ecosystemResearch:{sources:[{...raw.ecosystemResearch.sources[0],recordRole:'business-authored review profile'}]}}).length,0);
  assert.equal(corroborationLinks({...raw,pages:[{...raw.pages[0],externalLinks:[record]}]}).length,0);
  assert.equal(corroborationLinks({...raw,ecosystemResearch:{sources:[{...raw.ecosystemResearch.sources[0],identity:'unresolved'}]}}).length,0);

@@ -1,3 +1,4 @@
+import {fixtureValue} from '../../scripts/strategy-value-fixture.js';
 import {serviceCategories} from '../../src/serviceCategories.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +18,7 @@ import {providerRegistry} from './providerRegistry.js';
 const saved=JSON.parse(gunzipSync(fs.readFileSync('server/src/fixtures/report-refinement.json.gz')).toString()) as any[];
 const input=(row:any)=>({assessment:row.assessment as Assessment,analysis:row.raw?.analysis,reportId:row.sourceReportId??1,revision:1,auditId:row.auditId??null});
 const base=saved[0].assessment as Assessment;
-const opportunity=(key:string,overrides:Record<string,any>={})=>({key,status:'Improvement opportunity',problem:'Customers cannot find the consultation process on this service page.',
+const opportunity=(key:string,overrides:Record<string,any>={})=>({confidence:'high',valueAssessment:fixtureValue([{url:'https://garden.example/services',excerpt:'Contact our team to arrange a consultation.'}],'Complete the synthetic consultation request.','Resolve the stipulated consultation request ambiguity using already approved steps.'),key,status:'Improvement opportunity',problem:'Customers cannot find the consultation process on this service page.',
   work:'Add the verified consultation steps alongside the existing enquiry link.',why:'Clarify the next step for customers.',priority:'High',difficulty:'Low',
   urls:['https://garden.example/services'],evidence:[{url:'https://garden.example/services',excerpt:'Contact our team to arrange a consultation.'}],...overrides});
 const landscape:Assessment={...base,business:'Garden Fixture Landscaping',website:'https://garden.example/',industry:'Landscaping',services:['Landscape design'],samples:[],count:0,findings:[],competitorMetrics:[],

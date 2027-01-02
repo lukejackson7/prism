@@ -1,3 +1,4 @@
+import {fixtureValue} from '../../scripts/strategy-value-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {compareInterventions,interventionPriority} from './interventionPriority.js';
@@ -12,7 +13,7 @@ test('commercially supported external work competes with website structure insid
  const external={...website,id:'profile',key:'external-evidence',businessPriority:2,implementationImpact:3,
   problem:'Correct the existing profile quote route',work:'Correct the approved inquiry field on the existing record',
   externalIntervention:true,estimatedExternalHours:3,urls:['https://platform.example/record'],
-  externalReview:{customerBenefit:'Buyers seeking a commercial quote reach the correct team.'},required:['Fixture-only authorized account access']};
+  externalReview:{verified:true,reviewer:'Independent fixture reviewer',proposer:'Fixture proposer',customerBenefit:'Buyers seeking a commercial quote reach the correct team.'},required:['Fixture-only authorized account access']};
  const input=[website,external],before=JSON.stringify(input),scope=consolidatedWorkload(input);
  assert.deepEqual(scope.recommended.map(o=>o.id),['profile']);
  assert.equal(scope.deferred[0].id,'site');assert.ok(scope.estimatedHours<=8);
@@ -23,7 +24,7 @@ test('commercially supported external work competes with website structure insid
  assert.ok(compareInterventions({...external,confidence:'medium'},website)>0);
  assert.equal(consolidatedWorkload([{...external,planningOnly:'Publisher timing and permission pending'}]).recommended.length,0);
  const sameValue={...external,externalIntervention:undefined,externalReview:undefined,supportingResearch:{question:'Which team handles commercial quotes?'}};
- assert.equal(compareInterventions(external,sameValue),0,'Destination alone gives neither advantage nor penalty');
+ assert.equal(compareInterventions({...sameValue,urls:external.urls},sameValue),0,'Destination alone gives neither advantage nor penalty');
  assert.equal(compareInterventions({...website,relatedQuestions:[{uncertain:false,recommendationEligible:false}]},website),0,'Informational visibility is not purchasing-intent evidence');
 });
 

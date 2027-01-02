@@ -1,3 +1,4 @@
+import {interventionValue} from './interventionValue.js';
 import {validatedResearchLeads} from './semanticResearch.js';
 import {sourceRole} from './competitiveSources.js';
 type Row=Record<string,any>;
@@ -72,7 +73,7 @@ export function entityResearchAgenda(raw:Row,visibility:Row){
 
 /** Six-part intervention contract shared by saved strategy and implementation handoff. */
 export function interventionDossier(o:Row){
-  return {observedOpportunity:o.problem??o.detail,
+  return {commercialEvaluation:interventionValue(o),observedOpportunity:o.problem??o.detail,
     supportingEvidence:rows(o.evidence),
     plausibleMechanism:o.why??'Unestablished; substantiate the mechanism before agreeing implementation.',
     implementationActions:o.work,

@@ -35,13 +35,13 @@ test('proposal-supporting originals outrank generic directory slots while releva
  assert.equal(prioritizeSources(raw,candidates,0).length,0);
 });
 
-test('exact PDF page evidence can qualify private one-day preparation without public execution or outcome claims',()=>{
+test('exact PDF page evidence preserves preparation as a candidate without substituting provenance for commercial value',()=>{
  const source=inspectEcosystemSource(raw,{...summary,url:document},{pages:[{url:evidenceUrl,status:200,text:original,documentPage:1,documentUrl:document,links:[url]}]},new Date().toISOString());
  assert.equal(source.identity,'matched');assert.equal(source.passages[0].page,1);
  const context={...raw,ecosystemResearch:{sources:[source],findings:[proposal],expiresAt:new Date(Date.now()+86400000).toISOString()}};
  assert.equal(competitiveFindingRejection(context,proposal),'');
  const items=competitiveOptimizations(context);assert.equal(items.length,1);assert.equal(items[0].contentDevelopmentRequired,false);
- const plan=actionableIntelligence(context,{},[]);assert.ok(plan.initialProject.oneDayScope.recommended.some((o:any)=>o.id===items[0].id));assert.ok(plan.initialProject.oneDayScope.estimatedHours<=8);
+ const plan=actionableIntelligence(context,{},[]);assert.equal(plan.initialProject.oneDayScope.recommended.length,0);assert.ok(plan.initialProject.oneDayScope.deferred.some((o:any)=>/Commercial value/.test(o.reason)));assert.ok(plan.initialProject.oneDayScope.estimatedHours<=8);
  assert.match(competitiveFindingRejection(context,{...proposal,evidence:[proposal.evidence[0],{...proposal.evidence[1],url:document+'#page=2'}]}),/inspected/);
  assert.match(competitiveFindingRejection({...context,ecosystemResearch:{...context.ecosystemResearch,expiresAt:'2000-01-01'}},proposal),/current inspected/);
  assert.equal(promptUrl(evidenceUrl),evidenceUrl);

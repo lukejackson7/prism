@@ -78,7 +78,7 @@ test('one unavailable external intervention does not suppress a separate fully s
  assert.equal(validatedCompetitiveFindings(raw,[{...valid,evidence:[{url,excerpt:'Invented design and pricing guarantees.'}]}]).length,0);
 });
 
-test('frozen live results and separately reviewed portion reproduce two bounded projects without provider requests',()=>{
+test('frozen live results preserve factual admission without retroactively asserting substantive $750 value',()=>{
  let qualified=0,modelOnly=0;
  for(const b of fixture.businesses){
   const replay=refinement.businesses.find((v:any)=>v.id===b.id);
@@ -89,10 +89,10 @@ test('frozen live results and separately reviewed portion reproduce two bounded 
   const scope=commercialQualification(competitiveOptimizations(raw),true).workload;
   if(scope.eligible){qualified++;assert.ok(scope.range.max<=8);if(b.id!==416)modelOnly++;}
   if(b.id===416){
-   assert.equal(scope.recommended.length,1);
-   assert.doesNotMatch(scope.recommended[0].work,/within 24 hours|inspection results are verified/);
+   assert.equal(scope.recommended.length,0);
+   assert.ok(scope.deferred.some(o=>/Commercial value/.test(o.reason)));
    assert.ok(b.plan.initialProject.oneDayScope.deferred.some((v:any)=>/Owner-dependent/.test(v.reason)),'Original owner-dependent correction remains deferred');
   }
  }
- assert.equal(qualified,2);assert.equal(modelOnly,1);
+ assert.equal(qualified,0);assert.equal(modelOnly,0);
 });

@@ -1,3 +1,4 @@
+import {interventionValue} from './interventionValue.js';
 import {createHash} from 'node:crypto';
 import {competitiveSources,sourceHost,pageType} from './competitiveSources.js';
 import {purchasingEligibility} from './purchasingIntelligence.js';
@@ -44,8 +45,8 @@ export function competitiveOpportunities(raw:Row,visibility:Row,items:Row[]=[],l
     }
     const existingPages=interventionTargets(raw,observation);
     if(!facts.length||!existingPages.length)continue;
-    const matched=items.filter(o=>!maintenanceOnly(o)&&o.relatedQuestions?.some((q:Row)=>q.responseId===observation.id));
-    const candidate=matched.filter(o=>verifiedCustomerImpact(o)&&existingPages.some(p=>p.url===o.page)).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))[0];
+    const matched=items.filter(o=>!maintenanceOnly(o)&&existingPages.some(p=>p.url===o.page||o.urls?.includes(p.url)));
+    const candidate=matched.filter(o=>o.confidence==='high'&&(verifiedCustomerImpact(o)||interventionValue(o).sufficient)).sort((a,b)=>JSON.stringify(a).localeCompare(JSON.stringify(b)))[0];
     const evidence=candidate?.evidence??facts;
     candidates.push({version:1,business:analysis.identity?.value||website,question:observation.query,responseIds:[observation.id],eligibility:{...eligibility,state:'eligible'},
       disadvantage:'Business not recommended in the identified eligible saved selection responses; selected peers have attributable purchasing-information URLs. Mentions and citations are separate outcomes.',
@@ -53,7 +54,8 @@ export function competitiveOpportunities(raw:Row,visibility:Row,items:Row[]=[],l
       mechanism:'A clearer route to verified purchase-critical facts may help buyers and retrieval systems assess fit. Citation frequency does not establish why a provider was selected.',
       affectedPages:existingPages.map((p:Row)=>p.url),
       targetingEvidence:existingPages,
-      implementation:candidate?.work||`Test the buying task "${observation.query}" on ${existingPages.map((p:Row)=>p.url).join(', ')}. Only if independent testing demonstrates difficulty, label the existing ${observation.service} section, group its already-published scope and commercial terms, and link to the existing request route. Preserve current facts and service limits. Scope is limited to these existing pages.`,
+      implementation:candidate?.work||`No intervention selected. Investigate the actual buyer task "${observation.query}" against the supplied business and comparator evidence. A missed recommendation does not establish a website problem or authorize edits.`,
+      valueAssessment:candidate?.valueAssessment,customerImpact:candidate?.customerImpact,factualConfidence:candidate?.confidence,
       contentBoundary:'Additional pages and substantive original content require separately enabled Content Development and separate scope.',
       type:candidate?'existing_page_information':'request_path',lane:'experimental_hypothesis',
       permissions:['Owner confirms current scope and commercial terms','Existing CMS access, staging and rollback','Owner approval of the exact diff','Independent evidence review before paid scope'],
@@ -85,7 +87,7 @@ export function competitiveOpportunities(raw:Row,visibility:Row,items:Row[]=[],l
     // replace an inspectable buyer task, approved facts or independent review.
     const impact=review?.customerImpact;
     const grounded=impact&&(raw.pages??[]).some((p:Row)=>canonicalPageKey(p.url)===canonicalPageKey(impact.url)&&String(p.text??'').includes(impact.excerpt));
-    const qualified=review&&grounded&&impact!.excerpt.length>=40&&impact!.detail.length>=40&&review.reviewer!==review.independentReviewer&&
+    const qualified=c.evidenceStrength==='supported_customer_problem'&&interventionValue({evidence:c.customerEvidence,valueAssessment:c.valueAssessment,customerImpact:c.customerImpact,confidence:c.factualConfidence}).sufficient&&review&&grounded&&!!impact!.detail.trim()&&review.reviewer!==review.independentReviewer&&
       review.ownerApprovalArtifact&&review.accessArtifact&&review.approvedFactsArtifact&&review.independentReviewArtifact&&review.comparatorEligibilityArtifact&&review.scope==='existing_page';
     return {...c,id,revision,review:review??null,lane:qualified?'executable_initial':review?.scope==='new_content'?'optional_content':review?.scope==='external'?'external_authority':c.lane,
       state:qualified?'qualified':'needs_review',blockedReasons:qualified?[]:c.blockedReasons,

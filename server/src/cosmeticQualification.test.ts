@@ -60,7 +60,7 @@ test('substantive and mixed customer work survives metadata words in the finding
   for(const problem of ['Contact metadata needs improvement','Request flow is broken'])for(const key of ['services','description']){
     const item={...task,key,problem,work:'Repair the booking form routing and test the form. Update page titles.',interventionType:'mixed'};
     assert.equal(maintenanceOnly(item),false);
-    assert.equal(commercialQualification([item],true).suitable,true);
+    assert.equal(commercialQualification([item],true).suitable,false,'A proposed repair still needs a demonstrated customer consequence or substantive value assessment');
   }
   assert.equal(maintenanceOnly({...task,key:'services',problem:'Service detail',work:'Add service descriptions to the existing repair page'}),false);
   assert.equal(maintenanceOnly({...task,work:'Update page titles to clarify service scope and help customers request repair'}),true);

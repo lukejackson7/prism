@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import {gzipSync} from 'node:zlib';
+import Database from 'better-sqlite3';
+const d=new Database('data/aeo.db',{readonly:true});
+const folders=['dallas-refinement','dallas-refinement-concise'];
+const passes=folders.map(folder=>JSON.parse(fs.readFileSync(`output/strategy-correction/${folder}/summary.json`,'utf8')));
+const runIds=[...new Set<number>(passes.flatMap(p=>p.outcomes.flatMap((b:any)=>b.research.observations.map((o:any)=>o.id))))];
+const responses=runIds.map(id=>d.prepare('SELECT r.id,r.configuration,s.status,s.answer,s.error,u.reserved,u.estimated,u.reported FROM market_runs r JOIN provider_responses s ON s.id=r.id JOIN provider_usage u ON u.run_id=r.id WHERE r.id=?').get(id));
+const archive={passes,responses,provenance:'Original public model answers and bounded replay outcomes; no client action, original-source invention or observed visibility improvement',frozenAt:new Date().toISOString()};
+fs.writeFileSync('server/src/fixtures/dallas-strategy-refinement.json.gz',gzipSync(JSON.stringify(archive)));
+d.close();console.log(JSON.stringify({passes:passes.length,requests:responses.length,before:passes[0].committedBefore,after:passes.at(-1).committedAfter}));

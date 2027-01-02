@@ -29,7 +29,7 @@ test('commercial plans link only related questions, separate maintenance, and ne
   // Maintenance unrelated to a measured service must not inherit all visibility weaknesses.
   items[0].problem='Invalid JSON-LD';items[0].work='Repair JSON syntax';items[0].evidence=[{url,excerpt:'Invalid JSON'}];
   const plan=actionableIntelligence(raw,visibility,items);
-  assert.equal(items[0].key,'services');assert.equal(plan.initialProject.deliverables.length,1);
+  assert.equal(items[0].key,'services');assert.equal(plan.initialProject.deliverables.length,0,'Estimate-step copy alone has no demonstrated incremental value');
   assert.equal(plan.prospectAssessment.opportunityQuality.maintenanceOnly,1);
   assert.equal(plan.monthlyStrategy.activities.length,5);
   assert.equal((items[0] as any).relatedQuestions.length,2);

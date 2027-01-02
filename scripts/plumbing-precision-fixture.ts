@@ -40,7 +40,7 @@ export function plumbingPrecisionReplay(){
  const corrected=validatedAssessment({...saved,optimizationPlan:cox.plan},cox.raw.pages);
  assert.deepEqual(corrected.samples,saved.samples);
  assert.deepEqual(corrected.settings,saved.settings);
- assert.equal(corrected.optimizationPlan?.initialProject?.deliverables.length,1);
+ assert.equal(corrected.optimizationPlan?.initialProject?.deliverables.length,0,'Historical copy work has no demonstrated substantive engagement value');
  const beforeQueries=results.reduce((n:number,r:Row)=>n+r.before.queries.length,0),afterQueries=results.reduce((n:number,r:Row)=>n+r.after.queries.length,0);
  return {operationId:fixture.operationId,fixtureSha256:createHash('sha256').update(bytes).digest('hex'),externalRequests:0,
    beforeQueries,afterQueries,report34:{business:saved.business,beforeProjects:saved.optimizationPlan.initialProject.deliverables.length,afterProjects:corrected.optimizationPlan?.initialProject?.deliverables.length,samplesUnchanged:true,settingsUnchanged:true},

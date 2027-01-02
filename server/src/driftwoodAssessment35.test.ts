@@ -157,11 +157,7 @@ test('official outbound evidence survives extraction without crawling publishers
  const inspected={...inspectEcosystemSource(raw,{url},source,'2026-12-30'),recordRole:'original issuer'};
  const target={...raw.pages[0],url:raw.url+'roof-replacement-new-roof-installation-in-austin-tx/',externalLinks:[],links:[],text:'Driftwood Builders Roofing provides roof replacement in Austin. GAF Master Elite® contractor.'};
  const context={...raw,pages:[...raw.pages,target],ecosystemResearch:{sourceHash:manifest.sha256,expiresAt:new Date(Date.now()+86400000).toISOString(),sources:[inspected]}};
- const opportunities=corroborationLinks(context);assert.equal(opportunities.length,1);
- assert.match(opportunities[0].work,/visible descriptive link/);assert.match(opportunities[0].why,/unproven/);
- assert.ok(opportunities[0].evidence.some((e:any)=>e.url===url));
- assert.equal(recommendationRejection(opportunities[0],context),'');
- assert.match(recommendationRejection(opportunities[0],{...context,ecosystemResearch:{...context.ecosystemResearch,expiresAt:'2020-01-01'}}),/Supporting passage/);
+ assert.equal(corroborationLinks(context).length,0,'Matched issuer evidence remains available for reasoning, not an automatic link project');
  assert.equal(corroborationLinks({...context,pages:[{...target,externalLinks:[url]}]}).length,0);
  assert.equal(corroborationLinks({...context,ecosystemResearch:{sources:[{...inspected,identity:'unresolved'}]}}).length,0);
 });

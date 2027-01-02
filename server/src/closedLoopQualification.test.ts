@@ -1,3 +1,4 @@
+import {fixtureValue} from '../../scripts/strategy-value-fixture.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -91,7 +92,7 @@ function strategicControl(){
  const official='Acoustic Lab offers equipment selection consultations in Austin. Our controlled measurements compare machine noise at one metre.';
  const record='Acoustic Lab, 2026 equipment study: Machine A 60 dBA; Machine B 65 dBA, measured at one metre under identical operating conditions. These are test observations, not installation outcomes.';
  const claim='The 2026 equipment study documents Machine A at 60 dBA and Machine B at 65 dBA under identical operating conditions.';
- const finding={kind:'competitive',opportunity:'Develop an attributable equipment comparison brief for buyers planning a quieter workspace.',targetUrl:url,delivery:'preparation',content:'new',
+ const finding={factualConfidence:'high',valueAssessment:fixtureValue([{url,excerpt:official}],'Compare machine noise under identical documented conditions.','Develop a source-bounded comparison interpreting the measurement conditions and limits for an equipment choice.'),kind:'competitive',opportunity:'Develop an attributable equipment comparison brief for buyers planning a quieter workspace.',targetUrl:url,delivery:'preparation',content:'new',
   evidence:[{url,excerpt:official},{url:issuer,excerpt:record}],requiredOriginals:[{url:issuer,excerpt:record}],externalClaims:[{claim,evidence:[{url:issuer,excerpt:record}]}],
   mechanism:claim+' A sourced comparison with conditions may help answer equipment purchasing questions and support citation suitability; visibility lift is unmeasured.',
   actions:'Draft a concise public comparison resource for owner review using the two documented measurements and their conditions. Cite the inspected original, state the limits and link the equipment consultation. Deliver a draft only; publication requires approval.',

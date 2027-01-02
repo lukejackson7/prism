@@ -43,8 +43,8 @@ test('opportunity review and matched-repeat APIs preserve snapshots, enforce fro
     await call('/audits/1/opportunity-reviews?campaignId=1','POST',{...review,revision:'0'.repeat(64)},409);
     await call('/audits/1/opportunity-reviews?campaignId=1','POST',review,201);
     const reviewed=optimizationPlan(raw,visibilityFor(1,1));
-    assert.equal(reviewed.competitiveIntelligence.opportunities[0].state,'qualified');
-    assert.ok(reviewed.initialProject.deliverables.some((d:any)=>d.phase2OpportunityId===candidate.id),JSON.stringify({message:'Qualified work must reach the executable one-day batch',project:reviewed.initialProject,opportunities:reviewed.opportunities,rejected:reviewed.rejectedRecommendations}));
+    assert.equal(reviewed.competitiveIntelligence.opportunities[0].state,'needs_review','Review artifacts alone do not establish an intervention');
+    assert.equal(reviewed.initialProject.deliverables.length,0,'No predetermined website implementation');
     const frozen=await call('/reports/1/measurement-plans','POST',{outcomeWindow:'14–28 days after verified publication',stopRule:'One separately approved panel; retain null and adverse outcomes'},201);
     const design={outcomeWindow:'14-28 days after publication',stopRule:'One approved repeat'};
     const completionEvidence={implementationEvidence:'records/approved-diff.json',independentCompletionEvidence:'records/acceptance.json',liveAt:'2026-12-22T12:00:00Z'};
